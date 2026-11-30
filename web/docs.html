@@ -1337,6 +1337,27 @@ class Warrior from Entities.Player then
 end
 ivar w = Warrior();
 pasteLn(w is Entities.Player); ~~ TRUE</code></pre>
+
+        <h3>Documentation Comments (<code>~~~</code> &amp; <code>~~!</code>)</h3>
+        <p>Kuroba defines a lightweight documentation comment convention (ignored at runtime with zero overhead) for annotating functions, variables, classes, modules, and namespaces:</p>
+        <ul>
+          <li><code>~~~</code> — documents the item directly below it (<code>function</code>, <code>ivar</code>/<code>iconst</code>/<code>isealed</code>, <code>class</code>, <code>interface</code>, <code>enum</code>, <code>namespace</code>, or class member).</li>
+          <li><code>~~!</code> — documents the enclosing module file, <code>namespace</code>, or <code>class</code>.</li>
+          <li>Supported tags: <code>@param name description</code>, <code>@return description</code>, <code>@example code</code>, <code>@deprecated [reason]</code>.</li>
+        </ul>
+        <pre><code class="language-kuroba">~~! Combat utility module for damage calculations.
+~~! @example import Combat ~calcDamage;
+
+~~~ Default critical hit multiplier.
+iconst CRIT_MULT = 1.5;
+
+~~~ Computes final attack damage.
+~~~ @param dmg Raw weapon damage
+~~~ @param mult Critical multiplier (default: 1.5)
+~~~ @return Rounded integer damage
+function calcDamage(ivar dmg, ivar mult = 1.5) then
+    return [Int](dmg * mult);
+end</code></pre>
       </section>
 
       <!-- ====================================================================
