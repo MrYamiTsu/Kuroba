@@ -11,6 +11,23 @@
 VM vm;
 static bool trace_execution = false;
 
+static int protected_depth = 0;
+static int protected_try_floor = 0;
+static bool protected_caught = false;
+static char protected_err_name[64];
+static char protected_err_msg[1024];
+
+static bool native_error_pending = false;
+static char native_err_name[64];
+static char native_err_msg[1024];
+
+void krb_raise_error(const char *errorName, const char *message)
+{
+    native_error_pending = true;
+    snprintf(native_err_name, sizeof(native_err_name), "%s", errorName ? errorName : "RuntimeError");
+    snprintf(native_err_msg, sizeof(native_err_msg), "%s", message ? message : "");
+}
+
 void krb_set_trace_execution(bool enable)
 {
     trace_execution = enable;
@@ -45,6 +62,8 @@ static bool unwind_try_handler(KrbValue errVal)
 {
     if (vm.try_count <= 0)
         return false;
+    if (protected_depth > 0 && vm.try_count <= protected_try_floor)
+        return false;
     KrbTryHandler h = vm.try_stack[--vm.try_count];
     while (vm.frameCount - 1 > h.frame_index)
         vm.frameCount--;
@@ -75,6 +94,14 @@ static bool trigger_runtime_error(const char *errorName, const char *format, ...
     int line = current_line();
     if (unwind_try_handler(make_error_table(errorName, message, line)))
         return true;
+
+    if (protected_depth > 0)
+    {
+        protected_caught = true;
+        snprintf(protected_err_name, sizeof(protected_err_name), "%s", errorName ? errorName : "RuntimeError");
+        snprintf(protected_err_msg, sizeof(protected_err_msg), "%s", message);
+        return false;
+    }
 
     fprintf(stderr, "\x1b[31m[%s: Line %d, Col 1] %s\x1b[0m\n", errorName, line, message);
     reset_stack();
@@ -203,6 +230,10 @@ void krb_init_vm(void)
     vm.objects = NULL;
     vm.openUpvalues = NULL;
     vm.try_count = 0;
+    protected_depth = 0;
+    protected_try_floor = 0;
+    protected_caught = false;
+    native_error_pending = false;
     krb_init_table(&vm.globals);
     krb_init_table(&vm.constGlobals);
     krb_init_table(&vm.sealedGlobals);
@@ -741,6 +772,11 @@ static bool call_value(KrbValue callee, int argCount)
         {
             NativeFn native = AS_NATIVE(callee)->function;
             KrbValue result = native(argCount, vm.stackTop - argCount);
+            if (native_error_pending)
+            {
+                native_error_pending = false;
+                return trigger_runtime_error(native_err_name, "%s", native_err_msg);
+            }
             vm.stackTop -= argCount + 1;
             krb_push(result);
             return true;
@@ -1498,6 +1534,14 @@ static InterpretResult run(int minFrameCount)
                     {
                         NativeFn native = AS_NATIVE(methodVal)->function;
                         KrbValue res = native(argCount, vm.stackTop - argCount);
+                        if (native_error_pending)
+                        {
+                            native_error_pending = false;
+                            if (!trigger_runtime_error(native_err_name, "%s", native_err_msg))
+                                return INTERPRET_RUNTIME_ERROR;
+                            frame = &vm.frames[vm.frameCount - 1];
+                            break;
+                        }
                         vm.stackTop -= (argCount + 1);
                         krb_push(res);
                         break;
@@ -1593,9 +1637,17 @@ static InterpretResult run(int minFrameCount)
                 break;
             }
             ObjTable *tbl = AS_TABLE(val);
-            KrbValue eCtx;
+            KrbValue eName, eCtx;
+            const char *en = krb_table_get(&tbl->fields, "eName", 5, &eName) && eName.type == VAL_STRING ? eName.as.string : "Exception";
             const char *s = krb_table_get(&tbl->fields, "eContext", 8, &eCtx) && eCtx.type == VAL_STRING ? eCtx.as.string : "<exception>";
-            fprintf(stderr, "\x1b[38;2;255;85;0m[Exception: Line %d, Col 1] %s\x1b[0m\n", line, s);
+            if (protected_depth > 0)
+            {
+                protected_caught = true;
+                snprintf(protected_err_name, sizeof(protected_err_name), "%s", en);
+                snprintf(protected_err_msg, sizeof(protected_err_msg), "%s", s);
+                return INTERPRET_RUNTIME_ERROR;
+            }
+            fprintf(stderr, "\x1b[38;2;255;85;0m[%s: Line %d, Col 1] %s\x1b[0m\n", en, line, s);
             return INTERPRET_RUNTIME_ERROR;
         }
         case OP_IS:
@@ -1978,4 +2030,165 @@ InterpretResult krb_interpret_source(const char *source)
 
     InterpretResult result = run(0);
     return result;
+}
+
+bool krb_call_protected(KrbValue fnVal, char *errNameOut, size_t nameCap, char *errMsgOut, size_t msgCap)
+{
+    if (!IS_CLOSURE(fnVal) && !IS_FUNCTION(fnVal) && !IS_NATIVE(fnVal))
+    {
+        if (errNameOut && nameCap > 0)
+            snprintf(errNameOut, nameCap, "TypeError");
+        if (errMsgOut && msgCap > 0)
+            snprintf(errMsgOut, msgCap, "Expected a callable function.");
+        return false;
+    }
+
+    int baseFrames = vm.frameCount;
+    KrbValue *savedStackTop = vm.stackTop;
+    int savedTryCount = vm.try_count;
+
+    int prevFloor = protected_try_floor;
+    bool prevCaught = protected_caught;
+    char prevName[64];
+    char prevMsg[1024];
+    memcpy(prevName, protected_err_name, sizeof(prevName));
+    memcpy(prevMsg, protected_err_msg, sizeof(prevMsg));
+
+    protected_depth++;
+    protected_try_floor = savedTryCount;
+    protected_caught = false;
+    protected_err_name[0] = '\0';
+    protected_err_msg[0] = '\0';
+
+    krb_push(fnVal);
+    InterpretResult res = INTERPRET_OK;
+    if (!call_value(fnVal, 0))
+    {
+        res = INTERPRET_RUNTIME_ERROR;
+    }
+    else if (vm.frameCount > baseFrames)
+    {
+        res = run(baseFrames);
+    }
+
+    bool ok = (res == INTERPRET_OK && !protected_caught);
+    if (!ok)
+    {
+        if (errNameOut && nameCap > 0)
+            snprintf(errNameOut, nameCap, "%s", protected_err_name[0] ? protected_err_name : "RuntimeError");
+        if (errMsgOut && msgCap > 0)
+            snprintf(errMsgOut, msgCap, "%s", protected_err_msg[0] ? protected_err_msg : "Unhandled runtime error.");
+    }
+
+    close_upvalues(savedStackTop);
+    vm.frameCount = baseFrames;
+    vm.stackTop = savedStackTop;
+    vm.try_count = savedTryCount;
+
+    protected_depth--;
+    protected_try_floor = prevFloor;
+    protected_caught = prevCaught;
+    memcpy(protected_err_name, prevName, sizeof(prevName));
+    memcpy(protected_err_msg, prevMsg, sizeof(prevMsg));
+
+    return ok;
+}
+
+bool krb_values_equal_vm(KrbValue a, KrbValue b)
+{
+    if (IS_INSTANCE(a))
+    {
+        KrbValue opEq;
+        if (find_class_method(AS_INSTANCE(a)->klass, "__op_eq", &opEq))
+        {
+            int baseFrames = vm.frameCount;
+            KrbValue *savedTop = vm.stackTop;
+            krb_push(a);
+            krb_push(b);
+            if (call_fn_val(opEq, 1) && run(baseFrames) == INTERPRET_OK)
+            {
+                KrbValue res = krb_pop();
+                return !is_falsey(res);
+            }
+            vm.frameCount = baseFrames;
+            vm.stackTop = savedTop;
+            return false;
+        }
+    }
+    if (IS_LIST(a) && IS_LIST(b))
+    {
+        ObjList *la = AS_LIST(a);
+        ObjList *lb = AS_LIST(b);
+        if (la->elements.count != lb->elements.count)
+            return false;
+        for (int i = 0; i < la->elements.count; i++)
+        {
+            if (!krb_values_equal_vm(la->elements.values[i], lb->elements.values[i]))
+                return false;
+        }
+        return true;
+    }
+    return values_equal(a, b);
+}
+
+void krb_format_value(KrbValue v, char *buf, size_t bufSize)
+{
+    if (bufSize == 0)
+        return;
+    if (v.type == VAL_STRING)
+    {
+        snprintf(buf, bufSize, "\"%s\"", v.as.string ? v.as.string : "");
+        return;
+    }
+    if (v.type == VAL_INT)
+    {
+        snprintf(buf, bufSize, "%lld", (long long)v.as.integer);
+        return;
+    }
+    if (v.type == VAL_FLOAT)
+    {
+        snprintf(buf, bufSize, "%g", v.as.number);
+        return;
+    }
+    if (v.type == VAL_BOOL)
+    {
+        snprintf(buf, bufSize, "%s", v.as.boolean ? "TRUE" : "FALSE");
+        return;
+    }
+    if (v.type == VAL_NULL)
+    {
+        snprintf(buf, bufSize, "NULL");
+        return;
+    }
+    if (IS_LIST(v))
+    {
+        ObjList *l = AS_LIST(v);
+        size_t pos = (size_t)snprintf(buf, bufSize, "[");
+        for (int i = 0; i < l->elements.count && pos + 8 < bufSize; i++)
+        {
+            if (i > 0)
+                pos += (size_t)snprintf(buf + pos, bufSize - pos, ", ");
+            if (i >= 16)
+            {
+                pos += (size_t)snprintf(buf + pos, bufSize - pos, "...");
+                break;
+            }
+            char item[64];
+            krb_format_value(l->elements.values[i], item, sizeof(item));
+            pos += (size_t)snprintf(buf + pos, bufSize - pos, "%s", item);
+        }
+        snprintf(buf + pos, bufSize - pos, "]");
+        return;
+    }
+    if (IS_INSTANCE(v))
+    {
+        snprintf(buf, bufSize, "<%s>", AS_INSTANCE(v)->klass->name);
+        return;
+    }
+    if (IS_TABLE(v))
+    {
+        snprintf(buf, bufSize, "<Table(%d)>", AS_TABLE(v)->fields.count);
+        return;
+    }
+    snprintf(buf, bufSize, "<Object>");
 }

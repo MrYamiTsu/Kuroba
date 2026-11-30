@@ -284,13 +284,10 @@ Kuroba/
 │       ├── memory.c          # Allocation & memory safety manager
 │       ├── object.c          # Object allocation & string interning
 │       ├── scanner.c         # High-speed UTF-8 token scanner
-│       ├── stdlib_krb.c      # Native standard library bindings (I/O, Math, Time)
+│       ├── stdlib_krb.c      # Native standard library bindings (Std & StdE)
 │       ├── table.c           # Hash table lookup & linear probing
 │       ├── value.c           # Value operations & conversions
 │       └── vm.c              # Bytecode interpreter loop & call stack engine
-├── lib/              # Core Standard Library (.krb)
-│   ├── std/              # io.krb, math.krb, string.krb, time.krb
-│   └── stde/             # json.krb, path.krb, process.krb, random.krb, term.krb
 ├── web/              # Official Website, Web Docs, Learning Manual & Interactive IDE
 │   ├── index.html          # Language showcase & architectural principles
 │   ├── docs.html           # Complete technical documentation & specification
@@ -465,10 +462,10 @@ Kuroba/
   - [x] Textual representation & string inspection protocol (`toString()` auto-invoked by `paste` and `~` string interpolation)
   - [x] Basic operator overloading for vectors, games, and math (`operator +`, `operator -`, `operator *`, etc.)
   - [x] First-class `Function` type enforcement (`ivar~Function`, `is Function`) and null-function semantics
-- [ ] Integrated Unit Testing System:
-  - [ ] Built-in test runner CLI (`krb test` with automated test file discovery `*.test.krb`)
-  - [ ] Native test block & assertions (`test "feature" then ... end`, `assert(cond)`, `assertEqual(a, b)`)
-  - [ ] Clean formatted terminal report (passed, failed, duration, error diffs and stack traces)
+- [x] Integrated Unit Testing System:
+  - [x] Built-in test runner CLI (auto-detects `*.test.krb` files and folders directly via `krb <file.test.krb | dir>`)
+  - [x] Native test module & assertions (`StdE.Test`: `Test.run`, `Test.assert`, `Test.assertEq`, `Test.assertNotEq`, `Test.assertThrows`, `Test.summary`)
+  - [x] Clean formatted terminal report (passed, failed, duration, error diffs and stack traces)
 - [x] Interactive Learning Manual:
   - [x] Progressive step-by-step interactive lessons from basic syntax to OOP and packages
   - [x] In-browser code challenges with instant automated grading test suites

@@ -1232,8 +1232,156 @@ static KrbValue native_copy_key(int argCount, KrbValue *args)
     return krb_string(_strdup(str));
 }
 
+static int krb_test_passed_count = 0;
+static int krb_test_failed_count = 0;
+
+int krb_test_get_passed(void) { return krb_test_passed_count; }
+int krb_test_get_failed(void) { return krb_test_failed_count; }
+
+void krb_test_reset(void)
+{
+    krb_test_passed_count = 0;
+    krb_test_failed_count = 0;
+}
+
+static bool test_is_falsey(KrbValue v)
+{
+    if (v.type == VAL_NULL)
+        return true;
+    if (v.type == VAL_BOOL)
+        return !v.as.boolean;
+    if (v.type == VAL_INT)
+        return v.as.integer == 0;
+    return false;
+}
+
+static KrbValue test_run(int argCount, KrbValue *args)
+{
+    if (argCount < 2 || args[0].type != VAL_STRING)
+    {
+        krb_raise_error("TypeError", "Test.run(name, fn) expects a String name and a callable function.");
+        return krb_bool(false);
+    }
+    const char *name = args[0].as.string;
+    char errName[64] = {0};
+    char errMsg[1024] = {0};
+    int64_t t0 = get_time_ms();
+    bool ok = krb_call_protected(args[1], errName, sizeof(errName), errMsg, sizeof(errMsg));
+    int64_t elapsed = get_time_ms() - t0;
+    if (ok)
+    {
+        krb_test_passed_count++;
+        printf("  \x1b[32m[PASS]\x1b[0m %s \x1b[90m(%lldms)\x1b[0m\n", name, (long long)elapsed);
+    }
+    else
+    {
+        krb_test_failed_count++;
+        printf("  \x1b[31m[FAIL]\x1b[0m %s \x1b[90m(%lldms)\x1b[0m\n", name, (long long)elapsed);
+        printf("         \x1b[31m%s: %s\x1b[0m\n", errName[0] ? errName : "Error", errMsg);
+    }
+    fflush(stdout);
+    return krb_bool(ok);
+}
+
+static KrbValue test_assert(int argCount, KrbValue *args)
+{
+    if (argCount < 1 || test_is_falsey(args[0]))
+    {
+        const char *msg = (argCount >= 2 && args[1].type == VAL_STRING) ? args[1].as.string : "Assertion failed.";
+        krb_raise_error("AssertionError", msg);
+        return krb_bool(false);
+    }
+    return krb_bool(true);
+}
+
+static KrbValue test_assert_eq(int argCount, KrbValue *args)
+{
+    if (argCount < 2)
+    {
+        krb_raise_error("TypeError", "Test.assertEq(actual, expected, [msg]) expects at least 2 arguments.");
+        return krb_bool(false);
+    }
+    if (!krb_values_equal_vm(args[0], args[1]))
+    {
+        char gotBuf[256], expBuf[256], msgBuf[768];
+        krb_format_value(args[0], gotBuf, sizeof(gotBuf));
+        krb_format_value(args[1], expBuf, sizeof(expBuf));
+        if (argCount >= 3 && args[2].type == VAL_STRING)
+            snprintf(msgBuf, sizeof(msgBuf), "%s (Expected: %s | Got: %s)", args[2].as.string, expBuf, gotBuf);
+        else
+            snprintf(msgBuf, sizeof(msgBuf), "Expected: %s | Got: %s", expBuf, gotBuf);
+        krb_raise_error("AssertionError", msgBuf);
+        return krb_bool(false);
+    }
+    return krb_bool(true);
+}
+
+static KrbValue test_assert_not_eq(int argCount, KrbValue *args)
+{
+    if (argCount < 2)
+    {
+        krb_raise_error("TypeError", "Test.assertNotEq(actual, unexpected, [msg]) expects at least 2 arguments.");
+        return krb_bool(false);
+    }
+    if (krb_values_equal_vm(args[0], args[1]))
+    {
+        char valBuf[256], msgBuf[640];
+        krb_format_value(args[0], valBuf, sizeof(valBuf));
+        if (argCount >= 3 && args[2].type == VAL_STRING)
+            snprintf(msgBuf, sizeof(msgBuf), "%s (Values were both: %s)", args[2].as.string, valBuf);
+        else
+            snprintf(msgBuf, sizeof(msgBuf), "Expected values to differ, but both were: %s", valBuf);
+        krb_raise_error("AssertionError", msgBuf);
+        return krb_bool(false);
+    }
+    return krb_bool(true);
+}
+
+static KrbValue test_assert_throws(int argCount, KrbValue *args)
+{
+    if (argCount < 1)
+    {
+        krb_raise_error("TypeError", "Test.assertThrows(fn, [expectedSubstr]) expects a callable function.");
+        return krb_bool(false);
+    }
+    char errName[64] = {0};
+    char errMsg[1024] = {0};
+    bool ok = krb_call_protected(args[0], errName, sizeof(errName), errMsg, sizeof(errMsg));
+    if (ok)
+    {
+        krb_raise_error("AssertionError", "Expected function to throw an error, but it succeeded.");
+        return krb_bool(false);
+    }
+    if (argCount >= 2 && args[1].type == VAL_STRING)
+    {
+        const char *needle = args[1].as.string;
+        if (strstr(errMsg, needle) == NULL && strstr(errName, needle) == NULL)
+        {
+            char msgBuf[768];
+            snprintf(msgBuf, sizeof(msgBuf), "Expected error matching \"%s\", got \"%s: %s\"", needle, errName, errMsg);
+            krb_raise_error("AssertionError", msgBuf);
+            return krb_bool(false);
+        }
+    }
+    return krb_bool(true);
+}
+
+static KrbValue test_summary(int argCount, KrbValue *args)
+{
+    (void)argCount;
+    (void)args;
+    int total = krb_test_passed_count + krb_test_failed_count;
+    if (krb_test_failed_count == 0)
+        printf("\x1b[32mTests: %d passed, 0 failed, %d total\x1b[0m\n", krb_test_passed_count, total);
+    else
+        printf("\x1b[31mTests: %d passed, %d failed, %d total\x1b[0m\n", krb_test_passed_count, krb_test_failed_count, total);
+    fflush(stdout);
+    return krb_bool(krb_test_failed_count == 0);
+}
+
 void krb_init_stdlib(void)
 {
+    krb_test_reset();
     start_time_ms = get_time_ms();
 
     ObjTable *mathTbl = krb_new_table();
@@ -1342,16 +1490,26 @@ void krb_init_stdlib(void)
     table_set_fn(termTbl, "italic", term_italic);
     table_set_fn(termTbl, "underline", term_underline);
 
+    ObjTable *testTbl = krb_new_table();
+    table_set_fn(testTbl, "run", test_run);
+    table_set_fn(testTbl, "assert", test_assert);
+    table_set_fn(testTbl, "assertEq", test_assert_eq);
+    table_set_fn(testTbl, "assertEqual", test_assert_eq);
+    table_set_fn(testTbl, "assertNotEq", test_assert_not_eq);
+    table_set_fn(testTbl, "assertThrows", test_assert_throws);
+    table_set_fn(testTbl, "summary", test_summary);
+
     krb_table_set(&vm.globals, "Math", 4, krb_obj((Obj *)mathTbl), false);
     krb_table_set(&vm.globals, "String", 6, krb_obj((Obj *)strTbl), false);
     krb_table_set(&vm.globals, "Time", 4, krb_obj((Obj *)timeTbl), false);
     krb_table_set(&vm.globals, "IO", 2, krb_obj((Obj *)ioTbl), false);
+    krb_table_set(&vm.globals, "Random", 6, krb_obj((Obj *)randTbl), false);
 
     krb_table_set(&vm.globals, "Json", 4, krb_obj((Obj *)jsonTbl), false);
-    krb_table_set(&vm.globals, "Random", 6, krb_obj((Obj *)randTbl), false);
     krb_table_set(&vm.globals, "Path", 4, krb_obj((Obj *)pathTbl), false);
     krb_table_set(&vm.globals, "Process", 7, krb_obj((Obj *)procTbl), false);
     krb_table_set(&vm.globals, "Term", 4, krb_obj((Obj *)termTbl), false);
+    krb_table_set(&vm.globals, "Test", 4, krb_obj((Obj *)testTbl), false);
 
     ObjList *argsList = krb_new_list();
     krb_table_set(&vm.globals, "args", 4, krb_obj((Obj *)argsList), false);
@@ -1365,13 +1523,14 @@ void krb_init_stdlib(void)
     table_set_val(stdTbl, "String", krb_obj((Obj *)strTbl));
     table_set_val(stdTbl, "Time", krb_obj((Obj *)timeTbl));
     table_set_val(stdTbl, "IO", krb_obj((Obj *)ioTbl));
+    table_set_val(stdTbl, "Random", krb_obj((Obj *)randTbl));
     krb_table_set(&vm.globals, "Std", 3, krb_obj((Obj *)stdTbl), false);
 
     ObjTable *stdeTbl = krb_new_table();
     table_set_val(stdeTbl, "Json", krb_obj((Obj *)jsonTbl));
-    table_set_val(stdeTbl, "Random", krb_obj((Obj *)randTbl));
     table_set_val(stdeTbl, "Path", krb_obj((Obj *)pathTbl));
     table_set_val(stdeTbl, "Process", krb_obj((Obj *)procTbl));
     table_set_val(stdeTbl, "Term", krb_obj((Obj *)termTbl));
+    table_set_val(stdeTbl, "Test", krb_obj((Obj *)testTbl));
     krb_table_set(&vm.globals, "StdE", 4, krb_obj((Obj *)stdeTbl), false);
 }

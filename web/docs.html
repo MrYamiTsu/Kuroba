@@ -93,7 +93,7 @@
         </div>
       </div>
 
-      <!-- Scope 2: Dedicated Standard Libraries Reference (9 Modules) -->
+      <!-- Scope 2: Dedicated Standard Libraries Reference (10 Modules) -->
       <div class="docs-sidebar-nav-scope docs-scope-hidden" id="scope-nav-libraries">
         <div class="docs-group" data-group="std-core">
           <div class="docs-group-label"><span>Core Standard Library (<code>Std</code>)</span><span class="docs-group-toggle">▾</span></div>
@@ -101,15 +101,16 @@
           <a href="#std-time" class="docs-item-link">Std.Time (Timers &amp; Benchmarking)</a>
           <a href="#std-string" class="docs-item-link">Std.String (Text Processing)</a>
           <a href="#std-io" class="docs-item-link">Std.IO (Filesystem Persistence)</a>
+          <a href="#std-random" class="docs-item-link">Std.Random (PRNG &amp; Gaming)</a>
         </div>
 
         <div class="docs-group" data-group="stde-ext">
           <div class="docs-group-label"><span>Extended Library (<code>StdE</code>)</span><span class="docs-group-toggle">▾</span></div>
-          <a href="#stde-random" class="docs-item-link">StdE.Random (PRNG &amp; Gaming)</a>
           <a href="#stde-json" class="docs-item-link">StdE.Json (Serialization)</a>
           <a href="#stde-path" class="docs-item-link">StdE.Path (Filesystem Paths)</a>
           <a href="#stde-term" class="docs-item-link">StdE.Term (Terminal &amp; Colors)</a>
           <a href="#stde-process" class="docs-item-link">StdE.Process (System &amp; Env)</a>
+          <a href="#stde-test" class="docs-item-link">StdE.Test (Unit Testing)</a>
         </div>
       </div>
     </aside>
@@ -1290,7 +1291,7 @@ end</code></pre>
           <li><strong><code>Main</code> Namespace:</strong> Single entry point for applications. Strictly indivisible (cannot have <code>~Module</code>) and cannot be imported by other files.</li>
           <li><strong>Direct Namespaces:</strong> Declare a self-contained namespace using <code>namespace Utils then ... end</code> and access its exports directly via <code>Utils.helper()</code>.</li>
           <li><strong>Modular Slices:</strong> Split larger packages across multiple files or subfolders with <code>namespace Game ~Combat then ... end</code>, merging into <code>Game.Combat</code>.</li>
-          <li><strong>Built-in Standard Libraries:</strong> Kuroba ships with two built-in native C packages: <code>Std</code> (Core modules: <code>Math</code>, <code>Time</code>, <code>String</code>, <code>IO</code>) and <code>StdE</code> (Standard Extended modules: <code>Random</code>, <code>Json</code>, <code>Path</code>, <code>Term</code>, <code>Process</code>).</li>
+          <li><strong>Built-in Standard Libraries:</strong> Kuroba ships with two built-in native C packages: <code>Std</code> (Core modules: <code>Math</code>, <code>Time</code>, <code>String</code>, <code>IO</code>, <code>Random</code>) and <code>StdE</code> (Standard Extended modules: <code>Json</code>, <code>Path</code>, <code>Term</code>, <code>Process</code>, <code>Test</code>).</li>
           <li><strong>Namespace Class Modules:</strong> Declare a class directly as a module of a namespace using <code>namespace Entities ~class Player [from SuperClass] then ... end</code>. When imported, the class is accessible as <code>Entities.Player()</code> or directly as <code>Player()</code> with <code>alias ~</code>.</li>
           <li><strong>Qualified Paths &amp; Typing:</strong> Qualified dotted paths can be used in inheritance (<code>class Warrior from Entities.Player</code>), instance checks (<code>w is Entities.Player</code>), and type annotations (<code>ivar ~Entities.Player p = ...</code>).</li>
           <li><strong>Symbol Discovery &amp; Circular Guard:</strong> Kuroba indexes files by declared symbols (ignoring <code>node_modules</code>, <code>.git</code>, and the entry script) and raises an <code>[ImportError]</code> on circular dependencies.</li>
@@ -1309,8 +1310,9 @@ pasteLn(Math.PI);
 import Std ~(Math, Time, String, IO);
 pasteLn(Math.sqrt(16));
 
-~~ 4. Standard Extended Library (StdE)
-import StdE ~(Random, Json);
+~~ 4. Standard &amp; Extended Libraries (Std / StdE)
+import Std ~Random;
+import StdE ~(Json, Test);
 Random.seed(42);
 ivar roll = Random.int(1, 20);
 ivar json = Json.stringify({ level: 10, ready: TRUE });
@@ -1346,7 +1348,7 @@ pasteLn(w is Entities.Player); ~~ TRUE</code></pre>
             <span class="doc-module-badge std">Std Core Module</span>
             <span class="doc-module-import">import Std ~Math;</span>
           </div>
-          <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">Std.Math (Constants &amp; Algorithms)</h2>
+          <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">Std.Math</h2>
           <p class="doc-module-desc">Hardware-accelerated mathematical calculations, trigonometry, and gamedev numerical algorithms.</p>
         </div>
 
@@ -1519,7 +1521,7 @@ pasteLn(Math.degToRad(180));    ~~ 3.141592653589793</code></pre>
             <span class="doc-module-badge std">Std Core Module</span>
             <span class="doc-module-import">import Std ~Time;</span>
           </div>
-          <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">Std.Time (Timers &amp; Chronometry)</h2>
+          <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">Std.Time</h2>
           <p class="doc-module-desc">Synchronous timing and sleep operations with <strong>0% CPU burn</strong> (powered by native OS sleep primitives) and stateful benchmarking stopwatches.</p>
         </div>
 
@@ -1610,7 +1612,7 @@ pasteLn(~"ISO date: {Time.iso()}");</code></pre>
             <span class="doc-module-badge std">Std Core Module</span>
             <span class="doc-module-import">import Std ~String;</span>
           </div>
-          <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">Std.String (Text Processing)</h2>
+          <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">Std.String</h2>
           <p class="doc-module-desc">Text manipulation, string transformations, splitting, formatting, and character analysis.</p>
         </div>
 
@@ -1728,7 +1730,7 @@ pasteLn(String.repeat("=", 10)); ~~ "=========="</code></pre>
             <span class="doc-module-badge std">Std Core Module</span>
             <span class="doc-module-import">import Std ~IO;</span>
           </div>
-          <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">Std.IO (Filesystem Persistence)</h2>
+          <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">Std.IO</h2>
           <p class="doc-module-desc">Synchronous disk file operations with zero third-party dependencies (works in CLI and browser virtualFS).</p>
         </div>
 
@@ -1784,19 +1786,19 @@ end</code></pre>
       </section>
 
       <!-- ====================================================================
-           Section : StdE.Random Reference
+           Section : Std.Random Reference
            ==================================================================== -->
-      <section id="stde-random">
+      <section id="std-random">
         <div class="doc-module-card">
           <div class="doc-module-header">
-            <span class="doc-module-badge stde">StdE Extended Module</span>
-            <span class="doc-module-import">import StdE ~Random;</span>
+            <span class="doc-module-badge std">Std Core Module</span>
+            <span class="doc-module-import">import Std ~Random;</span>
           </div>
-          <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">StdE.Random (Deterministic PRNG &amp; Gaming Engine)</h2>
+          <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">Std.Random</h2>
           <p class="doc-module-desc">A high-performance stochastic module decoupled from <code>Std.Math</code>, powered by a 32-bit Mulberry32 pseudo-random number generator with full seed reproducibility.</p>
         </div>
 
-        <pre><code class="language-kuroba">import StdE ~Random;
+        <pre><code class="language-kuroba">import Std ~Random;
 
 ~~ Seedable PRNG for procedural generation
 Random.seed(42);
@@ -1874,7 +1876,7 @@ ivar key = Random.token(16);</code></pre>
             <span class="doc-module-badge stde">StdE Extended Module</span>
             <span class="doc-module-import">import StdE ~Json;</span>
           </div>
-          <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">StdE.Json (Serialization, Storage &amp; Formatting)</h2>
+          <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">StdE.Json</h2>
           <p class="doc-module-desc">Comprehensive JSON parser and serializer with seamless bidirectional translation between Kuroba Tables/Lists and JSON data.</p>
         </div>
 
@@ -1951,13 +1953,13 @@ pasteLn(loaded.player); ~~ "Kenji"</code></pre>
            Section : StdE.Path Reference
            ==================================================================== -->
       <section id="stde-path">
-        <div class="doc-module-header">
-          <div>
+        <div class="doc-module-card">
+          <div class="doc-module-header">
             <span class="doc-module-badge stde">StdE Extended Module</span>
             <span class="doc-module-import">import StdE ~Path;</span>
           </div>
-          <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">StdE.Path (Cross-Platform Path Resolution)</h2>
-          <p class="lead" style="margin-bottom: 0;">Cross-platform path resolution, directory traversal, extension extraction, and structured path table serialization for CLI and native workflows.</p>
+          <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">StdE.Path</h2>
+          <p class="doc-module-desc">Cross-platform path resolution, directory traversal, extension extraction, and structured path table serialization for CLI and native workflows.</p>
         </div>
 
         <pre><code class="language-kuroba">import StdE ~Path;
@@ -1986,11 +1988,11 @@ pasteLn(info.dir);  ~~ "saves/slot1"
 pasteLn(Path.sep);       ~~ "\" on Windows, "/" on POSIX/Web
 pasteLn(Path.delimiter); ~~ ";" on Windows, ":" on POSIX/Web</code></pre>
 
-        <table class="docs-table">
+        <table class="syntax-table" style="margin: 1.2rem 0 1.8rem;">
           <thead>
             <tr>
-              <th>Function / Constant</th>
-              <th>Signature</th>
+              <th>Member / Signature</th>
+              <th>Type &amp; Arguments</th>
               <th>Description</th>
             </tr>
           </thead>
@@ -2063,13 +2065,13 @@ pasteLn(Path.delimiter); ~~ ";" on Windows, ":" on POSIX/Web</code></pre>
            Section : StdE.Term Reference
            ==================================================================== -->
       <section id="stde-term">
-        <div class="doc-module-header">
-          <div>
+        <div class="doc-module-card">
+          <div class="doc-module-header">
             <span class="doc-module-badge stde">StdE Extended Module</span>
             <span class="doc-module-import">import StdE ~Term;</span>
           </div>
-          <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">StdE.Term (Terminal Styling, ANSI Colors &amp; Cursor Control)</h2>
-          <p class="lead" style="margin-bottom: 0;">Rich terminal text formatting, foreground &amp; background ANSI colors, cursor positioning, screen clearing, and terminal dimensions.</p>
+          <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">StdE.Term</h2>
+          <p class="doc-module-desc">Rich terminal text formatting, foreground &amp; background ANSI colors, cursor positioning, screen clearing, and terminal dimensions.</p>
         </div>
 
         <pre><code class="language-kuroba">import StdE ~Term;
@@ -2095,11 +2097,11 @@ pasteLn("Columns: " + Term.width());
 pasteLn("Rows:    " + Term.height());
 pasteLn("Is TTY:  " + Term.isTTY());</code></pre>
 
-        <table class="docs-table">
+        <table class="syntax-table" style="margin: 1.2rem 0 1.8rem;">
           <thead>
             <tr>
-              <th>Function / Constant</th>
-              <th>Signature</th>
+              <th>Member / Signature</th>
+              <th>Type &amp; Arguments</th>
               <th>Description</th>
             </tr>
           </thead>
@@ -2152,13 +2154,13 @@ pasteLn("Is TTY:  " + Term.isTTY());</code></pre>
            Section : StdE.Process Reference
            ==================================================================== -->
       <section id="stde-process">
-        <div class="doc-module-header">
-          <div>
+        <div class="doc-module-card">
+          <div class="doc-module-header">
             <span class="doc-module-badge stde">StdE Extended Module</span>
             <span class="doc-module-import">import StdE ~Process;</span>
           </div>
-          <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">StdE.Process (Process Execution, Environment &amp; System Control)</h2>
-          <p class="lead" style="margin-bottom: 0;">Synchronous command execution, child process spawning, environment variables, working directory management, and process lifecycle control.</p>
+          <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">StdE.Process</h2>
+          <p class="doc-module-desc">Synchronous command execution, child process spawning, environment variables, working directory management, and process lifecycle control.</p>
         </div>
 
         <pre><code class="language-kuroba">import StdE ~Process;
@@ -2196,11 +2198,11 @@ pasteLn("User: " + envTable.USERNAME);
 ~~ 6. Process Termination
 ~~ Process.quit(0);      ~~ Terminate with exit code 0 (alias: Process.terminate)</code></pre>
 
-        <table class="docs-table">
+        <table class="syntax-table" style="margin: 1.2rem 0 1.8rem;">
           <thead>
             <tr>
-              <th>Function / Constant</th>
-              <th>Signature</th>
+              <th>Member / Signature</th>
+              <th>Type &amp; Arguments</th>
               <th>Description</th>
             </tr>
           </thead>
@@ -2264,6 +2266,83 @@ pasteLn("User: " + envTable.USERNAME);
               <td><code>Process.quit(code)</code> / <code>Process.terminate(code)</code></td>
               <td><code>(ivar code?: Int) -&gt; Void</code></td>
               <td>Terminates current process immediately with specified status code (default: 0).</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ====================================================================
+           Section : StdE.Test Reference
+           ==================================================================== -->
+      <section id="stde-test">
+        <div class="doc-module-card">
+          <div class="doc-module-header">
+            <span class="doc-module-badge stde">StdE Extended Module</span>
+            <span class="doc-module-import">import StdE ~Test;</span>
+          </div>
+          <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">StdE.Test</h2>
+          <p class="doc-module-desc">Native unit testing framework with isolated protected execution, structured assertions, custom <code>operator ==</code> support, millisecond timing, and automatic CLI detection on <code>*.test.krb</code> files and folders.</p>
+        </div>
+
+        <pre><code class="language-kuroba">import StdE ~Test;
+
+Test.run("addition works", function~() then
+    Test.assertEq(2 + 2, 4);
+    Test.assertNotEq(2 + 2, 5);
+end);
+
+Test.run("division by zero throws", function~() then
+    Test.assertThrows(function~() then
+        ivar x = 10 / 0;
+    end, "Division by zero");
+end);
+
+Test.summary();</code></pre>
+
+        <h3>CLI Test Runner</h3>
+        <pre><code class="language-bash">.\krb.cmd math.test.krb         # Auto-detects .test.krb and runs in test mode
+.\krb.cmd tests/                # Discovers and runs all *.test.krb files in a folder
+.\krb.cmd .                     # Discovers and runs all *.test.krb files in the project</code></pre>
+
+        <h3>API Reference</h3>
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Signature</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Test.run(name, fn)</code></td>
+              <td><code>(ivar name: String, ivar fn: Function) -&gt; Bool</code></td>
+              <td>Runs <code>fn()</code> in protected mode, times execution in ms, prints colored <code>[PASS]</code> / <code>[FAIL]</code> + error diff, and updates test counters.</td>
+            </tr>
+            <tr>
+              <td><code>Test.assert(cond, [msg])</code></td>
+              <td><code>(ivar cond: Any, ivar msg?: String) -&gt; Bool</code></td>
+              <td>Raises <code>AssertionError</code> if <code>cond</code> is falsey (<code>FALSE</code>, <code>0</code>, or <code>NULL</code>).</td>
+            </tr>
+            <tr>
+              <td><code>Test.assertEq(actual, expected, [msg])</code> / <code>Test.assertEqual(...)</code></td>
+              <td><code>(ivar actual: Any, ivar expected: Any, ivar msg?: String) -&gt; Bool</code></td>
+              <td>Checks deep equality (including Lists and class <code>operator ==</code>). Prints <code>Expected: ... | Got: ...</code> diff on mismatch.</td>
+            </tr>
+            <tr>
+              <td><code>Test.assertNotEq(actual, unexpected, [msg])</code></td>
+              <td><code>(ivar actual: Any, ivar unexpected: Any, ivar msg?: String) -&gt; Bool</code></td>
+              <td>Fails with <code>AssertionError</code> if <code>actual</code> equals <code>unexpected</code>.</td>
+            </tr>
+            <tr>
+              <td><code>Test.assertThrows(fn, [substr])</code></td>
+              <td><code>(ivar fn: Function, ivar substr?: String) -&gt; Bool</code></td>
+              <td>Runs <code>fn()</code> safely; fails if no error is thrown or if <code>substr</code> is not found in the error name/message.</td>
+            </tr>
+            <tr>
+              <td><code>Test.summary()</code></td>
+              <td><code>() -&gt; Bool</code></td>
+              <td>Prints total passed/failed test counts and returns <code>TRUE</code> when zero tests failed.</td>
             </tr>
           </tbody>
         </table>
@@ -2393,8 +2472,8 @@ pasteLn("User: " + envTable.USERNAME);
       ];
 
       const LIBRARY_SECTIONS = [
-        'std-math', 'std-time', 'std-string', 'std-io',
-        'stde-random', 'stde-json', 'stde-path', 'stde-term', 'stde-process'
+        'std-math', 'std-time', 'std-string', 'std-io', 'std-random',
+        'stde-json', 'stde-path', 'stde-term', 'stde-process', 'stde-test'
       ];
 
       const SECTION_TRACKS = {
@@ -2418,11 +2497,12 @@ pasteLn("User: " + envTable.USERNAME);
         'std-time': 'std-core',
         'std-string': 'std-core',
         'std-io': 'std-core',
-        'stde-random': 'stde-ext',
+        'std-random': 'std-core',
         'stde-json': 'stde-ext',
         'stde-path': 'stde-ext',
         'stde-term': 'stde-ext',
-        'stde-process': 'stde-ext'
+        'stde-process': 'stde-ext',
+        'stde-test': 'stde-ext'
       };
 
       const TRACK_LABELS = {
@@ -2479,7 +2559,7 @@ pasteLn("User: " + envTable.USERNAME);
           });
         } else {
           const pills = [
-            { track: 'std-core', label: 'Std Core (4)' },
+            { track: 'std-core', label: 'Std Core (5)' },
             { track: 'stde-ext', label: 'StdE Extended (5)' }
           ];
           pills.forEach((p, idx) => {
@@ -2513,7 +2593,7 @@ pasteLn("User: " + envTable.USERNAME);
         }
 
         if (mobileMenuLabel) {
-          mobileMenuLabel.textContent = scope === 'guide' ? 'Browse Chapters (16)' : 'Browse Modules (9)';
+          mobileMenuLabel.textContent = scope === 'guide' ? 'Browse Chapters (16)' : 'Browse Modules (10)';
         }
 
         renderTrackPills();

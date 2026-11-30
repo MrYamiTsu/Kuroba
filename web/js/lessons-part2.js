@@ -945,22 +945,24 @@ end
     id: 49,
     chapter: 8,
     isBoss: false,
-    title: 'Seeded ProcGen & JSON Persistence (StdE)',
+    title: 'Seeded ProcGen & JSON Persistence (Std / StdE)',
     summary: 'Generate reproducible loot tables with Random.seed and round-trip state through Json.',
     body: `
-      <p><code>StdE.Random</code> decouples deterministic game randomness from <code>Math</code>, while <code>StdE.Json</code> parses, validates, formats, and persists structured data:</p>
-      <pre><code class="language-kuroba">import StdE ~(Random, Json);
+      <p><code>Std.Random</code> decouples deterministic game randomness from <code>Math</code>, while <code>StdE.Json</code> parses, validates, formats, and persists structured data:</p>
+      <pre><code class="language-kuroba">import Std ~Random;
+import StdE ~Json;
 Random.seed(99);
 Json.isValid("{\"ok\":true}"); ~~ TRUE</code></pre>
-      <p><strong>Challenge:</strong> Import <code>Random</code> and <code>Json</code> from <code>StdE</code>, and write <code>loadOrGenerateLoot(ivar rawJson, ivar seedVal)</code>:</p>
+      <p><strong>Challenge:</strong> Import <code>Random</code> from <code>Std</code> and <code>Json</code> from <code>StdE</code>, and write <code>loadOrGenerateLoot(ivar rawJson, ivar seedVal)</code>:</p>
       <ul>
         <li>If <code>rawJson</code> is non-null and valid JSON (<code>Json.isValid</code>), return <code>Json.parse(rawJson)</code>.</li>
         <li>Otherwise seed the PRNG with <code>seedVal</code>, shuffle <code>["Ruby", "Sapphire", "Emerald", "Topaz"]</code> in place, roll <code>gold = Random.int(50, 150)</code>, and return <code>Json.stringify({ gold: gold, firstGem: deck[0] })</code>.</li>
       </ul>
     `,
-    starter: `~~ Import Random & Json from StdE\n\n~~ Implement loadOrGenerateLoot(rawJson, seedVal)\n`,
+    starter: `~~ Import Random from Std and Json from StdE\n\n~~ Implement loadOrGenerateLoot(rawJson, seedVal)\n`,
     hint: 'Test !(rawJson is NULL) && Json.isValid(rawJson) first; otherwise seed, shuffle the 4-gem list, roll gold, and stringify.',
-    solution: `import StdE ~(Random, Json);
+    solution: `import Std ~Random;
+import StdE ~Json;
 
 function loadOrGenerateLoot(ivar rawJson, ivar seedVal) then
     if (!(rawJson is NULL) && Json.isValid(rawJson)) then

@@ -77,4 +77,10 @@ void krb_define_native(const char* name, NativeFn function);
 // Bytecode execution
 InterpretResult krb_interpret_source(const char* source);
 
+// Protected execution & runtime helpers (used by StdE.Test)
+void krb_raise_error(const char* errorName, const char* message);
+bool krb_call_protected(KrbValue fnVal, char* errNameOut, size_t nameCap, char* errMsgOut, size_t msgCap);
+bool krb_values_equal_vm(KrbValue a, KrbValue b);
+void krb_format_value(KrbValue v, char* buf, size_t bufSize);
+
 #endif // KUROBA_VM_H

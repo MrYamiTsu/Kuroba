@@ -174,8 +174,8 @@ end</code></pre>
       <div class="pillar-card">
         <span class="pillar-tag">GAMING &amp; MATH</span>
         <h3>Deterministic PRNG</h3>
-        <p>Decoupled from <code>Std.Math</code>, <code>StdE.Random</code> provides a 32-bit Mulberry32 pseudo-random engine with seed reproducibility, Fisher-Yates shuffle, and RFC4122 UUID generation.</p>
-        <pre><code>import StdE ~Random;
+        <p>Decoupled from <code>Std.Math</code>, <code>Std.Random</code> provides a 32-bit Mulberry32 pseudo-random engine with seed reproducibility, Fisher-Yates shuffle, and RFC4122 UUID generation.</p>
+        <pre><code>import Std ~Random;
 Random.seed(42);
 ivar roll = Random.int(1, 20);</code></pre>
       </div>
@@ -263,7 +263,7 @@ ivar save = Json.read("save.json");</code></pre>
           </tr>
           <tr data-category="stdlib">
             <td><strong>Standard Libraries (Std / StdE)</strong></td>
-            <td><code>Std.Math</code>, <code>Std.String</code>, <code>Std.IO</code><br/><code>StdE.Random</code>, <code>StdE.Json</code>, <code>StdE.Path</code></td>
+            <td><code>Std.Math</code>, <code>Std.String</code>, <code>Std.IO</code>, <code>Std.Random</code><br/><code>StdE.Json</code>, <code>StdE.Path</code>, <code>StdE.Test</code></td>
             <td>Decoupled PRNG with seed reproducibility, JSON storage, cross-platform filesystem, and process controls.</td>
           </tr>
         </tbody>
