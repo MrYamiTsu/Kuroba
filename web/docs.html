@@ -1296,30 +1296,26 @@ end</code></pre>
           <li><strong>Symbol Discovery &amp; Circular Guard:</strong> Kuroba indexes files by declared symbols (ignoring <code>node_modules</code>, <code>.git</code>, and the entry script) and raises an <code>[ImportError]</code> on circular dependencies.</li>
         </ul>
 
-        <h3>Import Variations &amp; Custom Project Files</h3>
-        <pre><code class="language-kuroba">~~ 1. Entire namespace
+        <h3>Import Variations</h3>
+        <pre><code class="language-kuroba">~~ 1. Entire package
 import Std;
 pasteLn(Std.Math.PI);
 
-~~ 2. Namespace alias
-import Std alias S;
-pasteLn(S.Math.PI);
-
-~~ 3. Root exposure of entire namespace
-import Std alias ~;
+~~ 2. Single-module import (parentheses optional)
+import Std ~Math;
 pasteLn(Math.PI);
 
-~~ 4. Selective module slices
-import Std ~(Math, Time, String, IO) alias ~;
+~~ 3. Multiple selective module slices
+import Std ~(Math, Time, String, IO);
 pasteLn(Math.sqrt(16));
 
-~~ 5. Standard Extended Library (StdE)
-import StdE ~(Random, Json) alias ~;
+~~ 4. Standard Extended Library (StdE)
+import StdE ~(Random, Json);
 Random.seed(42);
 ivar roll = Random.int(1, 20);
 ivar json = Json.stringify({ level: 10, ready: TRUE });
 
-~~ 6. Importing your own project files (e.g. utils.krb &amp; sub/combat.krb)
+~~ 5. Importing your own project files (e.g. utils.krb &amp; sub/combat.krb)
 ~~ utils.krb:      namespace Utils then function dbl(ivar n) then return n * 2; end end
 ~~ sub/combat.krb: namespace Game ~Combat then import Utils; function crit(ivar d) then return Utils.dbl(d); end end
 import Utils;
@@ -1348,13 +1344,13 @@ pasteLn(w is Entities.Player); ~~ TRUE</code></pre>
         <div class="doc-module-card">
           <div class="doc-module-header">
             <span class="doc-module-badge std">Std Core Module</span>
-            <span class="doc-module-import">import Std ~(Math) alias ~;</span>
+            <span class="doc-module-import">import Std ~Math;</span>
           </div>
           <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">Std.Math (Constants &amp; Algorithms)</h2>
           <p class="doc-module-desc">Hardware-accelerated mathematical calculations, trigonometry, and gamedev numerical algorithms.</p>
         </div>
 
-        <pre><code class="language-kuroba">import Std ~(Math) alias ~;
+        <pre><code class="language-kuroba">import Std ~Math;
 
 pasteLn(Math.PI);               ~~ 3.141592653589793
 pasteLn(Math.sqrt(144));        ~~ 12
@@ -1521,13 +1517,13 @@ pasteLn(Math.degToRad(180));    ~~ 3.141592653589793</code></pre>
         <div class="doc-module-card">
           <div class="doc-module-header">
             <span class="doc-module-badge std">Std Core Module</span>
-            <span class="doc-module-import">import Std ~(Time) alias ~;</span>
+            <span class="doc-module-import">import Std ~Time;</span>
           </div>
           <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">Std.Time (Timers &amp; Chronometry)</h2>
           <p class="doc-module-desc">Synchronous timing and sleep operations with <strong>0% CPU burn</strong> (powered by native OS sleep primitives) and stateful benchmarking stopwatches.</p>
         </div>
 
-        <pre><code class="language-kuroba">import Std ~(Time) alias ~;
+        <pre><code class="language-kuroba">import Std ~Time;
 
 ivar t0 = Time.now();
 Time.sleep(50); ~~ Suspend execution without CPU busy-wait
@@ -1612,13 +1608,13 @@ pasteLn(~"ISO date: {Time.iso()}");</code></pre>
         <div class="doc-module-card">
           <div class="doc-module-header">
             <span class="doc-module-badge std">Std Core Module</span>
-            <span class="doc-module-import">import Std ~(String) alias ~;</span>
+            <span class="doc-module-import">import Std ~String;</span>
           </div>
           <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">Std.String (Text Processing)</h2>
           <p class="doc-module-desc">Text manipulation, string transformations, splitting, formatting, and character analysis.</p>
         </div>
 
-        <pre><code class="language-kuroba">import Std ~(String) alias ~;
+        <pre><code class="language-kuroba">import Std ~String;
 
 ivar words = String.split("warrior,mage,rogue", ",");
 ivar joined = String.join(words, " | ");
@@ -1730,13 +1726,13 @@ pasteLn(String.repeat("=", 10)); ~~ "=========="</code></pre>
         <div class="doc-module-card">
           <div class="doc-module-header">
             <span class="doc-module-badge std">Std Core Module</span>
-            <span class="doc-module-import">import Std ~(IO) alias ~;</span>
+            <span class="doc-module-import">import Std ~IO;</span>
           </div>
           <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">Std.IO (Filesystem Persistence)</h2>
           <p class="doc-module-desc">Synchronous disk file operations with zero third-party dependencies (works in CLI and browser virtualFS).</p>
         </div>
 
-        <pre><code class="language-kuroba">import Std ~(IO) alias ~;
+        <pre><code class="language-kuroba">import Std ~IO;
 
 IO.filePaste("save.txt", "PlayerLevel=10");
 if (IO.fileExists("save.txt")) then
@@ -1794,13 +1790,13 @@ end</code></pre>
         <div class="doc-module-card">
           <div class="doc-module-header">
             <span class="doc-module-badge stde">StdE Extended Module</span>
-            <span class="doc-module-import">import StdE ~(Random) alias ~;</span>
+            <span class="doc-module-import">import StdE ~Random;</span>
           </div>
           <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">StdE.Random (Deterministic PRNG &amp; Gaming Engine)</h2>
           <p class="doc-module-desc">A high-performance stochastic module decoupled from <code>Std.Math</code>, powered by a 32-bit Mulberry32 pseudo-random number generator with full seed reproducibility.</p>
         </div>
 
-        <pre><code class="language-kuroba">import StdE ~(Random) alias ~;
+        <pre><code class="language-kuroba">import StdE ~Random;
 
 ~~ Seedable PRNG for procedural generation
 Random.seed(42);
@@ -1876,13 +1872,13 @@ ivar key = Random.token(16);</code></pre>
         <div class="doc-module-card">
           <div class="doc-module-header">
             <span class="doc-module-badge stde">StdE Extended Module</span>
-            <span class="doc-module-import">import StdE ~(Json) alias ~;</span>
+            <span class="doc-module-import">import StdE ~Json;</span>
           </div>
           <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">StdE.Json (Serialization, Storage &amp; Formatting)</h2>
           <p class="doc-module-desc">Comprehensive JSON parser and serializer with seamless bidirectional translation between Kuroba Tables/Lists and JSON data.</p>
         </div>
 
-        <pre><code class="language-kuroba">import StdE ~(Json) alias ~;
+        <pre><code class="language-kuroba">import StdE ~Json;
 
 ivar data = {
     player: "Kenji",
@@ -1958,13 +1954,13 @@ pasteLn(loaded.player); ~~ "Kenji"</code></pre>
         <div class="doc-module-header">
           <div>
             <span class="doc-module-badge stde">StdE Extended Module</span>
-            <span class="doc-module-import">import StdE ~(Path) alias ~;</span>
+            <span class="doc-module-import">import StdE ~Path;</span>
           </div>
           <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">StdE.Path (Cross-Platform Path Resolution)</h2>
           <p class="lead" style="margin-bottom: 0;">Cross-platform path resolution, directory traversal, extension extraction, and structured path table serialization for CLI and native workflows.</p>
         </div>
 
-        <pre><code class="language-kuroba">import StdE ~(Path) alias ~;
+        <pre><code class="language-kuroba">import StdE ~Path;
 
 ~~ 1. Joining &amp; Resolving Paths
 ivar savePath = Path.join("saves", "slot1", "hero.dat");
@@ -2070,13 +2066,13 @@ pasteLn(Path.delimiter); ~~ ";" on Windows, ":" on POSIX/Web</code></pre>
         <div class="doc-module-header">
           <div>
             <span class="doc-module-badge stde">StdE Extended Module</span>
-            <span class="doc-module-import">import StdE ~(Term) alias ~;</span>
+            <span class="doc-module-import">import StdE ~Term;</span>
           </div>
           <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">StdE.Term (Terminal Styling, ANSI Colors &amp; Cursor Control)</h2>
           <p class="lead" style="margin-bottom: 0;">Rich terminal text formatting, foreground &amp; background ANSI colors, cursor positioning, screen clearing, and terminal dimensions.</p>
         </div>
 
-        <pre><code class="language-kuroba">import StdE ~(Term) alias ~;
+        <pre><code class="language-kuroba">import StdE ~Term;
 
 ~~ 1. Text Colors &amp; Styles
 pasteLn(Term.green("Operational Status: OK"));
@@ -2159,13 +2155,13 @@ pasteLn("Is TTY:  " + Term.isTTY());</code></pre>
         <div class="doc-module-header">
           <div>
             <span class="doc-module-badge stde">StdE Extended Module</span>
-            <span class="doc-module-import">import StdE ~(Process) alias ~;</span>
+            <span class="doc-module-import">import StdE ~Process;</span>
           </div>
           <h2 style="margin: 0.25rem 0 0.5rem; border: none; padding: 0;">StdE.Process (Process Execution, Environment &amp; System Control)</h2>
           <p class="lead" style="margin-bottom: 0;">Synchronous command execution, child process spawning, environment variables, working directory management, and process lifecycle control.</p>
         </div>
 
-        <pre><code class="language-kuroba">import StdE ~(Process) alias ~;
+        <pre><code class="language-kuroba">import StdE ~Process;
 
 ~~ 1. System Introspection
 pasteLn("Platform: " + Process.platform); ~~ "win32", "linux", "darwin", "web"
@@ -2703,7 +2699,7 @@ pasteLn("User: " + envTable.USERNAME);
       const FLOW_KEYWORDS = new Set([
         'if', 'elif', 'else', 'then', 'end', 'given', 'case', 'break', 'skip',
         'for', 'in', 'while', 'do', 'try', 'catch', 'finally', 'throw',
-        'function', 'return', 'hook', 'this', 'import', 'alias', 'namespace',
+        'function', 'return', 'hook', 'this', 'import', 'namespace',
         'class', 'interface', 'enum', 'operator', 'as', 'public', 'protected', 'private', 'isolated', 'exclusive', 'from', 'base', 'orig', 'shared', 'get', 'set',
         'is', 'TRUE', 'FALSE', 'NULL', 'unlock', 'lock', 'kill'
       ]);

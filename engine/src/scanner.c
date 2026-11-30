@@ -235,17 +235,7 @@ static TokenType identifier_type(void)
     switch (scanner.start[0])
     {
     case 'a':
-        if (scanner.current - scanner.start > 1)
-        {
-            switch (scanner.start[1])
-            {
-            case 's':
-                return check_keyword(2, 0, "", TOKEN_AS);
-            case 'l':
-                return check_keyword(2, 3, "ias", TOKEN_ALIAS);
-            }
-        }
-        break;
+        return check_keyword(1, 1, "s", TOKEN_AS);
     case 'b':
         if (scanner.current - scanner.start > 1)
         {

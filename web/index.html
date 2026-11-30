@@ -175,7 +175,7 @@ end</code></pre>
         <span class="pillar-tag">GAMING &amp; MATH</span>
         <h3>Deterministic PRNG</h3>
         <p>Decoupled from <code>Std.Math</code>, <code>StdE.Random</code> provides a 32-bit Mulberry32 pseudo-random engine with seed reproducibility, Fisher-Yates shuffle, and RFC4122 UUID generation.</p>
-        <pre><code>import StdE ~(Random) alias ~;
+        <pre><code>import StdE ~Random;
 Random.seed(42);
 ivar roll = Random.int(1, 20);</code></pre>
       </div>
@@ -184,7 +184,7 @@ ivar roll = Random.int(1, 20);</code></pre>
         <span class="pillar-tag">PERSISTENCE &amp; I/O</span>
         <h3>Synchronous I/O &amp; JSON</h3>
         <p>Read terminal prompts (<code>copy</code>, <code>copyKey</code>), sleep with 0% CPU burn, and read/write files or JSON structures with zero async callback overhead.</p>
-        <pre><code>import StdE ~(Json) alias ~;
+        <pre><code>import StdE ~Json;
 Json.write("save.json", data);
 ivar save = Json.read("save.json");</code></pre>
       </div>
@@ -466,7 +466,7 @@ end`,
       const FLOW_KEYWORDS = new Set([
         'if', 'elif', 'else', 'then', 'end', 'given', 'case', 'break', 'skip',
         'for', 'in', 'while', 'do', 'try', 'catch', 'finally', 'throw',
-        'function', 'return', 'hook', 'this', 'orig', 'import', 'alias', 'namespace',
+        'function', 'return', 'hook', 'this', 'orig', 'import', 'namespace',
         'class', 'interface', 'operator', 'as', 'public', 'private', 'protected', 'isolated', 'exclusive',
         'get', 'set', 'enum', 'is', 'TRUE', 'FALSE', 'NULL', 'unlock', 'lock', 'kill'
       ]);

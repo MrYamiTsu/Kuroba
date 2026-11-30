@@ -847,22 +847,22 @@ end
     title: 'Selective Module Unpacking (import)',
     summary: 'Import specific submodules from Std, StdE, or custom package Tables cleanly into scope.',
     body: `
-      <p>Rather than writing verbose prefixes like <code>StdE.Path.extname(...)</code> everywhere, <code>import Pkg ~(Member1, Member2) alias ~;</code> binds the selected members directly in scope — and works on custom module tables too:</p>
-      <pre><code class="language-kuroba">import Std ~(Math) alias ~;
-import StdE ~(Path) alias ~;</code></pre>
+      <p>Rather than writing verbose prefixes like <code>StdE.Path.extname(...)</code> everywhere, <code>import Pkg ~Member;</code> (or <code>import Pkg ~(Member1, Member2);</code> for multiple members) binds them directly into scope — and works on custom module tables too:</p>
+      <pre><code class="language-kuroba">import Std ~Math;
+import StdE ~(Path, Json);</code></pre>
       <p><strong>Challenge:</strong> Import <code>Math</code> from <code>Std</code> and <code>Path</code> from <code>StdE</code>. Define a constant module table <code>BillingMod</code> containing <code>tax: 15</code> and a lambda <code>roundCents(v)</code> returning <code>Math.round(v)</code>. Unpack both <code>tax</code> and <code>roundCents</code> from <code>BillingMod</code> via <code>import</code>, then compute <code>finalBill = roundCents(Math.sqrt(200) * 10) + tax + [Int](Path.extname("report.csv") == ".csv")</code> (<code>157</code>).</p>
     `,
     starter: `~~ Import Math & Path\n\n~~ Define BillingMod & unpack its members\n\n~~ Compute finalBill\n`,
-    hint: 'Unpack Math from Std, Path from StdE, define iconst BillingMod = { ... };, then import BillingMod ~(tax, roundCents) alias ~;.',
-    solution: `import Std ~(Math) alias ~;
-import StdE ~(Path) alias ~;
+    hint: 'Use import Std ~Math; and import StdE ~Path;, define iconst BillingMod = { ... };, then import BillingMod ~(tax, roundCents);.',
+    solution: `import Std ~Math;
+import StdE ~Path;
 
 iconst BillingMod = {
     tax: 15,
     roundCents: function ~(ivar v) then return Math.round(v); end
 };
 
-import BillingMod ~(tax, roundCents) alias ~;
+import BillingMod ~(tax, roundCents);
 
 ivar finalBill = roundCents(Math.sqrt(200) * 10) + tax + [Int](Path.extname("report.csv") == ".csv");
 `,
@@ -888,7 +888,7 @@ ivar finalBill = roundCents(Math.sqrt(200) * 10) + tax + [Int](Path.extname("rep
     `,
     starter: `~~ Import Math & String from Std\n\n~~ Implement normalizeSlug(rawTitle, maxLen)\n`,
     hint: 'Chain String.trim -> String.lower -> String.replace(..., " ", "-"), clamp maxLen between 4 and 32, and slice if String.count(s) > limit.',
-    solution: `import Std ~(Math, String) alias ~;
+    solution: `import Std ~(Math, String);
 
 function normalizeSlug(ivar rawTitle, ivar~Int maxLen) then
     ivar s = String.replace(String.lower(String.trim(rawTitle)), " ", "-");
@@ -921,7 +921,7 @@ end
     `,
     starter: `~~ Import Time, IO & String from Std\n\n~~ Implement archiveEvents(path, events)\n`,
     hint: 'Handle events.count() == 0 first with IO.fileKill(path); otherwise build a list of "[MM:SS] TAG" entries, join with " | ", persist via IO.filePaste, and return IO.fileCopy(path).',
-    solution: `import Std ~(Time, IO, String) alias ~;
+    solution: `import Std ~(Time, IO, String);
 
 function archiveEvents(ivar path, ivar events) then
     if (events.count() == 0) then
@@ -949,7 +949,7 @@ end
     summary: 'Generate reproducible loot tables with Random.seed and round-trip state through Json.',
     body: `
       <p><code>StdE.Random</code> decouples deterministic game randomness from <code>Math</code>, while <code>StdE.Json</code> parses, validates, formats, and persists structured data:</p>
-      <pre><code class="language-kuroba">import StdE ~(Random, Json) alias ~;
+      <pre><code class="language-kuroba">import StdE ~(Random, Json);
 Random.seed(99);
 Json.isValid("{\"ok\":true}"); ~~ TRUE</code></pre>
       <p><strong>Challenge:</strong> Import <code>Random</code> and <code>Json</code> from <code>StdE</code>, and write <code>loadOrGenerateLoot(ivar rawJson, ivar seedVal)</code>:</p>
@@ -960,7 +960,7 @@ Json.isValid("{\"ok\":true}"); ~~ TRUE</code></pre>
     `,
     starter: `~~ Import Random & Json from StdE\n\n~~ Implement loadOrGenerateLoot(rawJson, seedVal)\n`,
     hint: 'Test !(rawJson is NULL) && Json.isValid(rawJson) first; otherwise seed, shuffle the 4-gem list, roll gold, and stringify.',
-    solution: `import StdE ~(Random, Json) alias ~;
+    solution: `import StdE ~(Random, Json);
 
 function loadOrGenerateLoot(ivar rawJson, ivar seedVal) then
     if (!(rawJson is NULL) && Json.isValid(rawJson)) then
@@ -1006,7 +1006,7 @@ end
     `,
     starter: `~~ Imports & sealed lastVaultDigest\n\n~~ Shard value class\n\n~~ exportVault(rawPath, shards, bonusFn = 0)\n`,
     hint: 'Start fused = shards[0] and loop 1..shards.count()-1 doing fused = fused + shards[i]. Annotate bonusFn as ivar~Function bonusFn = 0 so bonusFn() works uniformly, and unlock lastVaultDigest before writing.',
-    solution: `import StdE ~(Path, Json) alias ~;
+    solution: `import StdE ~(Path, Json);
 
 isealed lastVaultDigest = "NONE";
 

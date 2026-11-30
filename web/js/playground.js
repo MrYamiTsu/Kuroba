@@ -657,7 +657,7 @@ document.addEventListener('DOMContentLoaded', () => {
   } else if (!workspaceFiles[ENTRY_FILE] || !workspaceFiles[ENTRY_FILE].trim()) {
     workspaceFiles[ENTRY_FILE] = [
       '~~ Welcome to the Kuroba Web Playground!',
-      'import StdE ~(Random) alias ~;',
+      'import StdE ~Random;',
       '',
       'ivar hero = "Kenji";',
       'ivar roll = Random.int(1, 20);',

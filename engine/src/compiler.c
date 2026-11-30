@@ -1302,7 +1302,6 @@ ParseRule rules[] = {
     [TOKEN_ENUM] = {NULL, NULL, PREC_NONE},
     [TOKEN_NAMESPACE] = {NULL, NULL, PREC_NONE},
     [TOKEN_IMPORT] = {NULL, NULL, PREC_NONE},
-    [TOKEN_ALIAS] = {NULL, NULL, PREC_NONE},
     [TOKEN_PASTE] = {NULL, NULL, PREC_NONE},
     [TOKEN_PASTELN] = {NULL, NULL, PREC_NONE},
     [TOKEN_THIS] = {this_, NULL, PREC_NONE},
@@ -2820,35 +2819,37 @@ static void import_statement(void)
 
     if (match(TOKEN_TILDE))
     {
-        consume(TOKEN_LEFT_PAREN, "Expected '(' after '~'.");
-        while (!check(TOKEN_RIGHT_PAREN) && !check(TOKEN_EOF))
+        if (match(TOKEN_LEFT_PAREN))
         {
-            consume(TOKEN_IDENTIFIER, "Expected member name.");
+            while (!check(TOKEN_RIGHT_PAREN) && !check(TOKEN_EOF))
+            {
+                consume(TOKEN_IDENTIFIER, "Expected member name.");
+                Token mem = parser.previous;
+                uint16_t memConst = identifier_constant(&mem);
+
+                emit_op_16(OP_GET_GLOBAL, pkgConst);
+                emit_op_16(OP_GET_PROPERTY, memConst);
+                emit_op_16(OP_DEFINE_GLOBAL, memConst);
+
+                if (!check(TOKEN_RIGHT_PAREN))
+                {
+                    consume(TOKEN_COMMA, "Expected ',' between members.");
+                }
+            }
+            consume(TOKEN_RIGHT_PAREN, "Expected ')' to close import list.");
+        }
+        else
+        {
+            consume(TOKEN_IDENTIFIER, "Expected member name or '(' after '~'.");
             Token mem = parser.previous;
             uint16_t memConst = identifier_constant(&mem);
 
             emit_op_16(OP_GET_GLOBAL, pkgConst);
             emit_op_16(OP_GET_PROPERTY, memConst);
             emit_op_16(OP_DEFINE_GLOBAL, memConst);
-
-            if (!check(TOKEN_RIGHT_PAREN))
-            {
-                consume(TOKEN_COMMA, "Expected ',' between members.");
-            }
-        }
-        consume(TOKEN_RIGHT_PAREN, "Expected ')' to close import list.");
-    }
-
-    if (match(TOKEN_ALIAS))
-    {
-        if (match(TOKEN_TILDE))
-        {
-        }
-        else
-        {
-            consume(TOKEN_IDENTIFIER, "Expected alias name.");
         }
     }
+
     consume(TOKEN_SEMICOLON, "Expected ';' after 'import'.");
 }
 
