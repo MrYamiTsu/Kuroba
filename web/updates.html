@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="js/i18n.js"></script>
 </head>
 <body>
 
@@ -23,41 +24,41 @@
     </a>
 
     <nav class="main-nav">
-      <a href="index.html" class="nav-link">Home</a>
-      <a href="docs.html" class="nav-link">Documentation</a>
-      <a href="learn.html" class="nav-link">Learn</a>
-      <a href="playground.html" class="nav-link">Playground ▶</a>
+      <a href="index.html" class="nav-link" data-i18n="nav.home">Home</a>
+      <a href="docs.html" class="nav-link" data-i18n="nav.docs">Documentation</a>
+      <a href="learn.html" class="nav-link" data-i18n="nav.learn">Learn</a>
+      <a href="playground.html" class="nav-link" data-i18n="nav.playground">Playground ▶</a>
     </nav>
   </header>
 
   <main class="roadmap-container">
     <div class="roadmap-hero">
-      <div class="section-label">RELEASE TIMELINE &amp; ENGINE LOG</div>
-      <h1>Kuroba Update Log</h1>
-      <p class="roadmap-hero-lead">
+      <div class="section-label" data-i18n="updates.t.1">RELEASE TIMELINE &amp; ENGINE LOG</div>
+      <h1 data-i18n="updates.t.2">Kuroba Update Log</h1>
+      <p class="roadmap-hero-lead" data-i18n="updates.t.3">
         Chronological release history and engine changelog. Every syntax addition, runtime enhancement, and bug fix documented directly from the codebase.
       </p>
     </div>
 
     <!-- Live Release Summary Card -->
-    <section class="roadmap-overview-card" aria-label="Release Statistics">
+    <section class="roadmap-overview-card" aria-label="Release Statistics" data-i18n-aria="updates.attr.4">
       <div class="roadmap-stats-row">
         <div class="roadmap-stat-group">
           <div class="roadmap-stat-item">
             <span class="roadmap-stat-value moss">v1.1.1</span>
-            <span class="roadmap-stat-label">Current Version</span>
+            <span class="roadmap-stat-label" data-i18n="updates.t.5">Current Version</span>
           </div>
           <div class="roadmap-stat-item">
-            <span class="roadmap-stat-value">11 Releases</span>
-            <span class="roadmap-stat-label">Shipped Cycles</span>
+            <span class="roadmap-stat-value" data-i18n="updates.t.6">11 Releases</span>
+            <span class="roadmap-stat-label" data-i18n="updates.t.7">Shipped Cycles</span>
           </div>
           <div class="roadmap-stat-item">
-            <span class="roadmap-stat-value sand">Native C</span>
-            <span class="roadmap-stat-label">Compiled Standalone CLI</span>
+            <span class="roadmap-stat-value sand" data-i18n="updates.t.8">Native C</span>
+            <span class="roadmap-stat-label" data-i18n="updates.t.9">Compiled Standalone CLI</span>
           </div>
           <div class="roadmap-stat-item">
-            <span class="roadmap-stat-value">C + Web</span>
-            <span class="roadmap-stat-label">Dual Runtime Architecture</span>
+            <span class="roadmap-stat-value" data-i18n="updates.t.10">C + Web</span>
+            <span class="roadmap-stat-label" data-i18n="updates.t.11">Dual Runtime Architecture</span>
           </div>
         </div>
       </div>
@@ -65,17 +66,17 @@
 
     <!-- Filter Controls -->
     <div class="roadmap-controls">
-      <div class="roadmap-filters" role="group" aria-label="Filter update releases">
-        <button class="roadmap-filter-btn active" data-filter="all">All Releases</button>
-        <button class="roadmap-filter-btn" data-filter="v111">v1.1.1 (Latest)</button>
+      <div class="roadmap-filters" role="group" aria-label="Filter update releases" data-i18n-aria="updates.attr.12">
+        <button class="roadmap-filter-btn active" data-filter="all" data-i18n="updates.t.13">All Releases</button>
+        <button class="roadmap-filter-btn" data-filter="v111" data-i18n="updates.t.14">v1.1.1 (Latest)</button>
         <button class="roadmap-filter-btn" data-filter="v110">v1.1.0</button>
         <button class="roadmap-filter-btn" data-filter="v108">v1.0.8</button>
         <button class="roadmap-filter-btn" data-filter="v107">v1.0.7</button>
         <button class="roadmap-filter-btn" data-filter="v106">v1.0.6</button>
         <button class="roadmap-filter-btn" data-filter="v105">v1.0.5</button>
-        <button class="roadmap-filter-btn" data-filter="legacy">v1.0.0 – v1.0.4</button>
+        <button class="roadmap-filter-btn" data-filter="legacy" data-i18n="updates.t.15">v1.0.0 – v1.0.4</button>
       </div>
-      <button id="btn-toggle-completed" class="roadmap-toggle-completed">Expand All Logs</button>
+      <button id="btn-toggle-completed" class="roadmap-toggle-completed" data-i18n="updates.t.16">Expand All Logs</button>
     </div>
 
     <!-- Release Cards List (Newest to Oldest) -->
@@ -88,8 +89,8 @@
         <div class="roadmap-card-header">
           <div class="roadmap-card-title-wrap">
             <span class="roadmap-version-pill">v1.1.1</span>
-            <span class="roadmap-card-title">Advanced OOP, Native Unit Testing (<code>StdE.Test</code>) &amp; Interactive Learning Manual</span>
-            <span class="roadmap-status-badge active">LATEST RELEASE</span>
+            <span class="roadmap-card-title" data-i18n-html="updates.t.17">Advanced OOP, Native Unit Testing (<code>StdE.Test</code>) &amp; Interactive Learning Manual</span>
+            <span class="roadmap-status-badge active" data-i18n="updates.t.18">LATEST RELEASE</span>
           </div>
           <div class="roadmap-card-meta">
             <span class="roadmap-chevron">▾</span>
@@ -98,54 +99,54 @@
 
         <div class="roadmap-card-body">
           <div class="log-tag-list">
-            <span class="log-tag feat">★ Operator Overloading</span>
-            <span class="log-tag feat">toString() Protocol</span>
-            <span class="log-tag feat">Function Type &amp; Null-Fn</span>
-            <span class="log-tag feat">StdE.Test &amp; *.test.krb CLI</span>
-            <span class="log-tag feat">50-Lesson Learning Manual</span>
-            <span class="log-tag feat">Native Namespaces &amp; Multi-File Import</span>
-            <span class="log-tag feat">~~~ / ~~! Doc-Comments</span>
-            <span class="log-tag opt">100% Native C Std/StdE</span>
+            <span class="log-tag feat" data-i18n="updates.t.19">★ Operator Overloading</span>
+            <span class="log-tag feat" data-i18n="updates.t.20">toString() Protocol</span>
+            <span class="log-tag feat" data-i18n="updates.t.21">Function Type &amp; Null-Fn</span>
+            <span class="log-tag feat" data-i18n="updates.t.22">StdE.Test &amp; *.test.krb CLI</span>
+            <span class="log-tag feat" data-i18n="updates.t.23">50-Lesson Learning Manual</span>
+            <span class="log-tag feat" data-i18n="updates.t.24">Native Namespaces &amp; Multi-File Import</span>
+            <span class="log-tag feat" data-i18n="updates.t.25">~~~ / ~~! Doc-Comments</span>
+            <span class="log-tag opt" data-i18n="updates.t.26">100% Native C Std/StdE</span>
           </div>
 
           <div class="log-narrative">
-            <p>
+            <p data-i18n-html="updates.t.27">
               Kuroba <code>v1.1.1</code> completes Phase 10 with major ergonomic, object-oriented, and developer-experience upgrades across the native C engine, WebAssembly runtime, documentation, and VS Code extension. Classes now support custom <code>toString()</code> formatting and native operator overloading (<code>operator +</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code>, <code>==</code>, <code>&lt;</code>, <code>&gt;</code>), while first-class <code>Function</code> typing and null-function coercion make higher-order patterns effortless.
             </p>
-            <p>
+            <p data-i18n-html="updates.t.28">
               This release also ships the built-in <code>StdE.Test</code> unit testing framework with automatic <code>*.test.krb</code> CLI discovery, promotes <code>Random</code> into Core <code>Std</code> (retiring the legacy <code>.krb</code> files in <code>lib/</code>), restores native C <code>namespace</code> / <code>~Sub</code> multi-file imports (with <code>alias</code> removed), launches the 50-lesson <strong>Interactive Learning Manual</strong> powered by Native C WASM, and introduces <code>~~~</code> / <code>~~!</code> documentation comments.
             </p>
           </div>
 
           <div class="log-features-grid">
             <div class="log-feature-item">
-              <span class="log-feature-title"><code>toString()</code> &amp; Operator Overloading</span>
-              <p>Define <code>toString()</code> on classes for automatic invocation by <code>paste</code>, <code>pasteLn</code>, and <code>~"..."</code> interpolation, plus custom <code>operator +</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code>, <code>==</code>, <code>&lt;</code>, and <code>&gt;</code> methods.</p>
+              <span class="log-feature-title" data-i18n-html="updates.t.29"><code>toString()</code> &amp; Operator Overloading</span>
+              <p data-i18n-html="updates.t.30">Define <code>toString()</code> on classes for automatic invocation by <code>paste</code>, <code>pasteLn</code>, and <code>~"..."</code> interpolation, plus custom <code>operator +</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code>, <code>==</code>, <code>&lt;</code>, and <code>&gt;</code> methods.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">First-Class <code>Function</code> Type &amp; Coercion</span>
-              <p>Enforce callable contracts with <code>ivar~Function</code> and <code>val is Function</code>; assigning non-function values or <code>NULL</code> coerces cleanly into 0-arg getter / null-function semantics.</p>
+              <span class="log-feature-title" data-i18n-html="updates.t.31">First-Class <code>Function</code> Type &amp; Coercion</span>
+              <p data-i18n-html="updates.t.32">Enforce callable contracts with <code>ivar~Function</code> and <code>val is Function</code>; assigning non-function values or <code>NULL</code> coerces cleanly into 0-arg getter / null-function semantics.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">Native Unit Testing (<code>StdE.Test</code>)</span>
-              <p>Protected VM execution with <code>Test.run</code>, <code>assert</code>, <code>assertEq</code>/<code>assertEqual</code> (deep List &amp; <code>operator ==</code>), <code>assertNotEq</code>, <code>assertThrows</code>, and <code>summary</code>. Pass any <code>*.test.krb</code> file or folder directly to <code>krb</code> for automated discovery and colored reports.</p>
+              <span class="log-feature-title" data-i18n-html="updates.t.33">Native Unit Testing (<code>StdE.Test</code>)</span>
+              <p data-i18n-html="updates.t.34">Protected VM execution with <code>Test.run</code>, <code>assert</code>, <code>assertEq</code>/<code>assertEqual</code> (deep List &amp; <code>operator ==</code>), <code>assertNotEq</code>, <code>assertThrows</code>, and <code>summary</code>. Pass any <code>*.test.krb</code> file or folder directly to <code>krb</code> for automated discovery and colored reports.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">50-Lesson Interactive Learning Manual</span>
-              <p>New <code>learn.html</code> curriculum covering 8 progressive chapters from basics to OOP and Std/StdE, graded live in the browser by the exact same Native C Engine compiled to WebAssembly.</p>
+              <span class="log-feature-title" data-i18n="updates.t.35">50-Lesson Interactive Learning Manual</span>
+              <p data-i18n-html="updates.t.36">New <code>learn.html</code> curriculum covering 8 progressive chapters from basics to OOP and Std/StdE, graded live in the browser by the exact same Native C Engine compiled to WebAssembly.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">Native Namespaces &amp; Clean Imports</span>
-              <p>Full C support for <code>namespace Foo</code>, <code>namespace Foo ~Sub</code>, and <code>namespace Foo ~class Cls</code> with recursive multi-file discovery and circular-import guards. Removed <code>alias</code>; <code>import Pkg;</code> binds root + all submodules, while <code>import Pkg ~(Sub1, Sub2);</code> binds root + selected submodules.</p>
+              <span class="log-feature-title" data-i18n="updates.t.37">Native Namespaces &amp; Clean Imports</span>
+              <p data-i18n-html="updates.t.38">Full C support for <code>namespace Foo</code>, <code>namespace Foo ~Sub</code>, and <code>namespace Foo ~class Cls</code> with recursive multi-file discovery and circular-import guards. Removed <code>alias</code>; <code>import Pkg;</code> binds root + all submodules, while <code>import Pkg ~(Sub1, Sub2);</code> binds root + selected submodules.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">100% Native Std/StdE &amp; Doc-Comments</span>
-              <p>Moved <code>Random</code> into Core <code>Std</code> (5 Core + 5 Extended modules), removed legacy <code>lib/*.krb</code> files, and added <code>~~~</code> (item) &amp; <code>~~!</code> (module/namespace) doc-comments with Hover, Autocomplete, and Signature Help in VS Code.</p>
+              <span class="log-feature-title" data-i18n="updates.t.39">100% Native Std/StdE &amp; Doc-Comments</span>
+              <p data-i18n-html="updates.t.40">Moved <code>Random</code> into Core <code>Std</code> (5 Core + 5 Extended modules), removed legacy <code>lib/*.krb</code> files, and added <code>~~~</code> (item) &amp; <code>~~!</code> (module/namespace) doc-comments with Hover, Autocomplete, and Signature Help in VS Code.</p>
             </div>
           </div>
 
           <div class="log-code-snippet">
-            <div class="log-snippet-label">EXAMPLE : OPERATOR OVERLOADING, STDE.TEST &amp; DOC-COMMENTS (v1.1.1)</div>
+            <div class="log-snippet-label" data-i18n="updates.t.41">EXAMPLE : OPERATOR OVERLOADING, STDE.TEST &amp; DOC-COMMENTS (v1.1.1)</div>
             <pre><code>import Std ~Random;
 import StdE ~Test;
 
@@ -172,8 +173,8 @@ end);</code></pre>
         <div class="roadmap-card-header">
           <div class="roadmap-card-title-wrap">
             <span class="roadmap-version-pill">v1.1.0</span>
-            <span class="roadmap-card-title">Native C Engine Architecture, Typed Parameters &amp; Interactive Console I/O</span>
-            <span class="roadmap-status-badge completed">COMPLETED</span>
+            <span class="roadmap-card-title" data-i18n="updates.t.42">Native C Engine Architecture, Typed Parameters &amp; Interactive Console I/O</span>
+            <span class="roadmap-status-badge completed" data-i18n="updates.t.43">COMPLETED</span>
           </div>
           <div class="roadmap-card-meta">
             <span class="roadmap-chevron">▾</span>
@@ -182,53 +183,53 @@ end);</code></pre>
 
         <div class="roadmap-card-body">
           <div class="log-tag-list">
-            <span class="log-tag feat">★ Native C Engine</span>
-            <span class="log-tag feat">isealed &amp; unlock/lock</span>
-            <span class="log-tag feat">Emoji Identifiers</span>
-            <span class="log-tag feat">Typed Parameters</span>
-            <span class="log-tag feat">Interactive copy() / copyKey()</span>
-            <span class="log-tag feat">187/187 Crash Tests</span>
-            <span class="log-tag opt">Instant Startup</span>
+            <span class="log-tag feat" data-i18n="updates.t.44">★ Native C Engine</span>
+            <span class="log-tag feat" data-i18n="updates.t.45">isealed &amp; unlock/lock</span>
+            <span class="log-tag feat" data-i18n="updates.t.46">Emoji Identifiers</span>
+            <span class="log-tag feat" data-i18n="updates.t.47">Typed Parameters</span>
+            <span class="log-tag feat" data-i18n="updates.t.48">Interactive copy() / copyKey()</span>
+            <span class="log-tag feat" data-i18n="updates.t.49">187/187 Crash Tests</span>
+            <span class="log-tag opt" data-i18n="updates.t.50">Instant Startup</span>
           </div>
 
           <div class="log-narrative">
-            <p>
+            <p data-i18n-html="updates.t.51">
               Kuroba <code>v1.1.0</code> represents a monumental milestone in the language's evolution: the entire compiler, bytecode generator, and virtual machine have been re-engineered from the ground up as a blazing-fast, standalone <strong>Native C Engine</strong> (<code>kuroba.exe</code> / <code>engine/</code>). This release completely eliminates Node.js runtime overhead for desktop and CLI execution, achieving instant startup, zero background dependencies, and native binary efficiency while preserving full parity with the Web VM.
             </p>
-            <p>
+            <p data-i18n-html="updates.t.52">
               Along with native performance, <code>v1.1.0</code> introduces gradual type annotations on function parameters (<code>ivar~Type param</code>), strict non-nullable parameter contracts (<code>ivar~(String) strict</code>), native interactive keyboard inputs (<code>copy()</code> and <code>copyKey()</code>), postfix operators (<code>++</code>, <code>--</code>), sealed variables (<code>isealed</code>) with one-shot unlock mechanics (<code>unlock</code> / <code>lock</code> with auto-resealing), first-class UTF-8 and Emoji identifier support (<code>🚀</code>, <code>🔥</code>, <code>👑</code>), and an extensive 187-test crash torture suite.
             </p>
           </div>
 
           <div class="log-features-grid">
             <div class="log-feature-item">
-              <span class="log-feature-title">Native C Compiler &amp; Bytecode VM</span>
-              <p>Self-contained native executable (<code>engine/kuroba.exe</code>) written in pure C99 with manual memory management, custom arena allocation, and compact bytecode instruction dispatch.</p>
+              <span class="log-feature-title" data-i18n="updates.t.53">Native C Compiler &amp; Bytecode VM</span>
+              <p data-i18n-html="updates.t.54">Self-contained native executable (<code>engine/kuroba.exe</code>) written in pure C99 with manual memory management, custom arena allocation, and compact bytecode instruction dispatch.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">Sealed Variables (<code>isealed</code>) &amp; Unlock / Lock</span>
-              <p>Protected variables declared with <code>isealed</code> rejecting reassignment until explicitly unlocked with <code>unlock var;</code>, which automatically re-seals upon mutation, or can be re-locked with <code>lock var;</code>.</p>
+              <span class="log-feature-title" data-i18n-html="updates.t.55">Sealed Variables (<code>isealed</code>) &amp; Unlock / Lock</span>
+              <p data-i18n-html="updates.t.56">Protected variables declared with <code>isealed</code> rejecting reassignment until explicitly unlocked with <code>unlock var;</code>, which automatically re-seals upon mutation, or can be re-locked with <code>lock var;</code>.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">Emoji &amp; Unicode Identifiers</span>
-              <p>Full UTF-8 multi-byte support in identifiers allowing emojis (<code>🚀</code>, <code>🔥</code>, <code>👑</code>) and international characters across variables, constants, parameters, and functions.</p>
+              <span class="log-feature-title" data-i18n="updates.t.57">Emoji &amp; Unicode Identifiers</span>
+              <p data-i18n-html="updates.t.58">Full UTF-8 multi-byte support in identifiers allowing emojis (<code>🚀</code>, <code>🔥</code>, <code>👑</code>) and international characters across variables, constants, parameters, and functions.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">Typed Function &amp; Method Parameters</span>
-              <p>Annotate function and method signatures with explicit coercion types (<code>ivar~Int x</code>, <code>ivar~Stack&lt;Int&gt; s</code>) or enforce strict non-nullable constraints (<code>ivar~(String) name</code>) verified at call time.</p>
+              <span class="log-feature-title" data-i18n="updates.t.59">Typed Function &amp; Method Parameters</span>
+              <p data-i18n-html="updates.t.60">Annotate function and method signatures with explicit coercion types (<code>ivar~Int x</code>, <code>ivar~Stack&lt;Int&gt; s</code>) or enforce strict non-nullable constraints (<code>ivar~(String) name</code>) verified at call time.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">Interactive Console Input Primitives</span>
-              <p>First-class global native functions <code>copy(prompt)</code> for reading full terminal lines and <code>copyKey(prompt)</code> for capturing raw single keystrokes without external libraries.</p>
+              <span class="log-feature-title" data-i18n="updates.t.61">Interactive Console Input Primitives</span>
+              <p data-i18n-html="updates.t.62">First-class global native functions <code>copy(prompt)</code> for reading full terminal lines and <code>copyKey(prompt)</code> for capturing raw single keystrokes without external libraries.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">187/187 Conformance Torture Suite</span>
-              <p>Comprehensive torture suite in <code>main.krb</code> validating deep recursion, 10-level nested tables, PRNG determinism, metaprogramming hooks, 2D matrix swaps, sealed variables, and hot-loop exception trapping.</p>
+              <span class="log-feature-title" data-i18n="updates.t.63">187/187 Conformance Torture Suite</span>
+              <p data-i18n-html="updates.t.64">Comprehensive torture suite in <code>main.krb</code> validating deep recursion, 10-level nested tables, PRNG determinism, metaprogramming hooks, 2D matrix swaps, sealed variables, and hot-loop exception trapping.</p>
             </div>
           </div>
 
           <div class="log-code-snippet">
-            <div class="log-snippet-label">EXAMPLE : ISEALED, EMOJI IDENTIFIERS &amp; NATIVE INPUT (v1.1.0)</div>
+            <div class="log-snippet-label" data-i18n="updates.t.65">EXAMPLE : ISEALED, EMOJI IDENTIFIERS &amp; NATIVE INPUT (v1.1.0)</div>
             <pre><code>~~ Sealed variable with explicit unlock &amp; auto-reseal
 isealed 👑 = "Arthur";
 unlock 👑;
@@ -252,8 +253,8 @@ ivar confirm = copyKey("Confirmer ? (o/n): ");</code></pre>
         <div class="roadmap-card-header">
           <div class="roadmap-card-title-wrap">
             <span class="roadmap-version-pill">v1.0.8</span>
-            <span class="roadmap-card-title">OOP Finalization, Interface Contracts &amp; Modular StdE</span>
-            <span class="roadmap-status-badge completed">COMPLETED</span>
+            <span class="roadmap-card-title" data-i18n="updates.t.66">OOP Finalization, Interface Contracts &amp; Modular StdE</span>
+            <span class="roadmap-status-badge completed" data-i18n="updates.t.67">COMPLETED</span>
           </div>
           <div class="roadmap-card-meta">
             <span class="roadmap-chevron">▾</span>
@@ -262,54 +263,54 @@ ivar confirm = copyKey("Confirmer ? (o/n): ");</code></pre>
 
         <div class="roadmap-card-body">
           <div class="log-tag-list">
-            <span class="log-tag feat">★ Interfaces (as)</span>
-            <span class="log-tag feat">Extended Visibility</span>
-            <span class="log-tag syntax">Property Accessors (get/set)</span>
-            <span class="log-tag feat">StdE.Path</span>
-            <span class="log-tag feat">StdE.Term</span>
-            <span class="log-tag feat">StdE.Process</span>
-            <span class="log-tag feat">StdE.Random</span>
-            <span class="log-tag feat">StdE.Json</span>
+            <span class="log-tag feat" data-i18n="updates.t.68">★ Interfaces (as)</span>
+            <span class="log-tag feat" data-i18n="updates.t.69">Extended Visibility</span>
+            <span class="log-tag syntax" data-i18n="updates.t.70">Property Accessors (get/set)</span>
+            <span class="log-tag feat" data-i18n="updates.t.71">StdE.Path</span>
+            <span class="log-tag feat" data-i18n="updates.t.72">StdE.Term</span>
+            <span class="log-tag feat" data-i18n="updates.t.73">StdE.Process</span>
+            <span class="log-tag feat" data-i18n="updates.t.74">StdE.Random</span>
+            <span class="log-tag feat" data-i18n="updates.t.75">StdE.Json</span>
           </div>
 
           <div class="log-desc-prose">
-            <p>
+            <p data-i18n-html="updates.t.76">
               Kuroba <code>v1.0.8</code> completes the Object-Oriented Architecture phase and delivers the full <strong>Standard Extended (StdE)</strong> suite. This release introduces pure interface contracts with the expressive <code>as</code> syntax, extended encapsulation modifiers (<code>protected</code>, <code>isolated</code>, <code>exclusive</code>), declarative <code>get</code> / <code>set</code> property interceptors with backing storage binding, and a robust platform library available in both Node.js and the Web.
             </p>
           </div>
 
           <div class="log-features-grid">
             <div class="log-feature-item">
-              <div class="log-feature-title">Pure Interface Contracts (<code>interface</code> &amp; <code>as</code>)</div>
-              <div class="log-feature-desc">
+              <div class="log-feature-title" data-i18n-html="updates.t.77">Pure Interface Contracts (<code>interface</code> &amp; <code>as</code>)</div>
+              <div class="log-feature-desc" data-i18n-html="updates.t.78">
                 Define structural contracts without implementation. Classes implement interfaces via <code>class Sub from Super as Inter1, Inter2 then ... end</code> with strict ordering enforcement (<code>from</code> must precede <code>as</code>). Interfaces are non-callable and non-accessible directly, with full polymorphic runtime validation via <code>is</code> across class and interface hierarchies.
               </div>
             </div>
 
             <div class="log-feature-item">
-              <div class="log-feature-title">Extended Encapsulation Modifiers</div>
-              <div class="log-feature-desc">
+              <div class="log-feature-title" data-i18n="updates.t.79">Extended Encapsulation Modifiers</div>
+              <div class="log-feature-desc" data-i18n-html="updates.t.80">
                 Granular control over class member access: <code>protected</code> (accessible across subclasses, hidden from external callers), <code>isolated</code> (strictly exclusive and private to declaring class, completely uninherited), and <code>exclusive</code> (public on declaring class, absent from subclasses).
               </div>
             </div>
 
             <div class="log-feature-item">
-              <div class="log-feature-title">Declarative Property Accessors (<code>get</code> / <code>set</code>)</div>
-              <div class="log-feature-desc">
+              <div class="log-feature-title" data-i18n-html="updates.t.81">Declarative Property Accessors (<code>get</code> / <code>set</code>)</div>
+              <div class="log-feature-desc" data-i18n-html="updates.t.82">
                 Seamless getter and setter property interceptors with raw backing storage access via the special <code>value</code> binding, preventing infinite recursion. Permissive layering allows defining single getters or setters, with strict <code>iconst</code> immutability enforcement.
               </div>
             </div>
 
             <div class="log-feature-item">
-              <div class="log-feature-title">Extended Standard Library (<code>StdE</code>)</div>
-              <div class="log-feature-desc">
+              <div class="log-feature-title" data-i18n-html="updates.t.83">Extended Standard Library (<code>StdE</code>)</div>
+              <div class="log-feature-desc" data-i18n-html="updates.t.84">
                 Rich modular platform library: <strong>StdE.Path</strong> (cross-platform path resolution, normalization, and joining), <strong>StdE.Term</strong> (ANSI colors, terminal styling, cursor movement, and screen clearing), <strong>StdE.Process</strong> (synchronous execution, arguments, env variables, and system introspection), <strong>StdE.Random</strong> (stochastic engine with seeding, shuffling, UUIDs, tokens), and <strong>StdE.Json</strong> (bidirectional JSON parse/stringify).
               </div>
             </div>
           </div>
 
           <div class="log-code-preview">
-            <div class="log-code-label">Example: Interfaces, Encapsulation &amp; Custom Accessors</div>
+            <div class="log-code-label" data-i18n="updates.t.85">Example: Interfaces, Encapsulation &amp; Custom Accessors</div>
             <pre><code class="language-kuroba">~~ Pure interface contract
 interface IMammal then
     function breathe();
@@ -353,8 +354,8 @@ pasteLn(d is IMammal);       ~~ TRUE</code></pre>
         <div class="roadmap-card-header">
           <div class="roadmap-card-title-wrap">
             <span class="roadmap-version-pill">v1.0.7</span>
-            <span class="roadmap-card-title">Object-Oriented Programming, Encapsulation &amp; Language Ergonomics</span>
-            <span class="roadmap-status-badge completed">COMPLETED</span>
+            <span class="roadmap-card-title" data-i18n="updates.t.86">Object-Oriented Programming, Encapsulation &amp; Language Ergonomics</span>
+            <span class="roadmap-status-badge completed" data-i18n="updates.t.87">COMPLETED</span>
           </div>
           <div class="roadmap-card-meta">
             <span class="roadmap-chevron">▾</span>
@@ -363,56 +364,56 @@ pasteLn(d is IMammal);       ~~ TRUE</code></pre>
 
         <div class="roadmap-card-body">
           <div class="log-tag-list">
-            <span class="log-tag feat">★ Classes &amp; OOP</span>
-            <span class="log-tag syntax">C#-Style Constructors</span>
-            <span class="log-tag feat">Inheritance (from)</span>
-            <span class="log-tag feat">base(...) Chaining</span>
-            <span class="log-tag feat">shared Members</span>
-            <span class="log-tag feat">hook &amp; orig</span>
-            <span class="log-tag feat">public / private</span>
-            <span class="log-tag feat">is Operator</span>
-            <span class="log-tag feat">Native Enumerations (enum)</span>
-            <span class="log-tag syntax">Multi-Var Declarations</span>
-            <span class="log-tag syntax">Default Params</span>
-            <span class="log-tag fix">Nested Member Assignments</span>
-            <span class="log-tag fix">Browser CWD Guard</span>
+            <span class="log-tag feat" data-i18n="updates.t.88">★ Classes &amp; OOP</span>
+            <span class="log-tag syntax" data-i18n="updates.t.89">C#-Style Constructors</span>
+            <span class="log-tag feat" data-i18n="updates.t.90">Inheritance (from)</span>
+            <span class="log-tag feat" data-i18n="updates.t.91">base(...) Chaining</span>
+            <span class="log-tag feat" data-i18n="updates.t.92">shared Members</span>
+            <span class="log-tag feat" data-i18n="updates.t.93">hook &amp; orig</span>
+            <span class="log-tag feat" data-i18n="updates.t.94">public / private</span>
+            <span class="log-tag feat" data-i18n="updates.t.95">is Operator</span>
+            <span class="log-tag feat" data-i18n="updates.t.96">Native Enumerations (enum)</span>
+            <span class="log-tag syntax" data-i18n="updates.t.97">Multi-Var Declarations</span>
+            <span class="log-tag syntax" data-i18n="updates.t.98">Default Params</span>
+            <span class="log-tag fix" data-i18n="updates.t.99">Nested Member Assignments</span>
+            <span class="log-tag fix" data-i18n="updates.t.100">Browser CWD Guard</span>
           </div>
 
           <div class="log-narrative">
-            <p>
+            <p data-i18n-html="updates.t.101">
               A landmark release introducing Kuroba's declarative Object-Oriented model layered cleanly on top of structured Tables. Developers gain first-class classes without verbose boilerplate: direct C#-style constructors without a <code>new</code> keyword, field encapsulation, method binding via <code>this</code>, and runtime type verification with <code>is</code>.
             </p>
           </div>
 
           <div class="log-features-grid">
             <div class="log-feature-item">
-              <span class="log-feature-title">Classes, Constructors &amp; Encapsulation</span>
-              <p>Declarative <code>class Name then ... end</code> with C#-style constructors, parameterless default fallback, <code>private</code>/<code>public</code> fields, and dynamic <code>this</code> binding.</p>
+              <span class="log-feature-title" data-i18n="updates.t.102">Classes, Constructors &amp; Encapsulation</span>
+              <p data-i18n-html="updates.t.103">Declarative <code>class Name then ... end</code> with C#-style constructors, parameterless default fallback, <code>private</code>/<code>public</code> fields, and dynamic <code>this</code> binding.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">Single Inheritance (<code>from</code>) &amp; <code>base</code></span>
-              <p>Subtyping hierarchy <code>class Child from Parent</code> with constructor chaining <code>base(args...)</code>, parent method delegation <code>base.method(...)</code>, and polymorphic <code>is</code> checks.</p>
+              <span class="log-feature-title" data-i18n-html="updates.t.104">Single Inheritance (<code>from</code>) &amp; <code>base</code></span>
+              <p data-i18n-html="updates.t.105">Subtyping hierarchy <code>class Child from Parent</code> with constructor chaining <code>base(args...)</code>, parent method delegation <code>base.method(...)</code>, and polymorphic <code>is</code> checks.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">Shared Static Members &amp; Method Hooks</span>
-              <p>Static class members via <code>shared</code> blocks/declarations and dynamic method interception with <code>hook ClassName.method</code> and <code>orig(...)</code> delegation.</p>
+              <span class="log-feature-title" data-i18n="updates.t.106">Shared Static Members &amp; Method Hooks</span>
+              <p data-i18n-html="updates.t.107">Static class members via <code>shared</code> blocks/declarations and dynamic method interception with <code>hook ClassName.method</code> and <code>orig(...)</code> delegation.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">Native Enumerations (<code>enum</code>)</span>
-              <p>Fixed sets of immutable named constants with automatic indexing, custom values, duplicate detection, and instant <code>is</code> runtime type verification.</p>
+              <span class="log-feature-title" data-i18n-html="updates.t.108">Native Enumerations (<code>enum</code>)</span>
+              <p data-i18n-html="updates.t.109">Fixed sets of immutable named constants with automatic indexing, custom values, duplicate detection, and instant <code>is</code> runtime type verification.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">Namespace Class Modules &amp; Error Tables</span>
-              <p>Direct class modules via <code>namespace Name ~class Cls</code>, recursive multi-file imports, and unified structured error tables (<code>eName</code>, <code>eContext</code>, <code>eLine</code>, <code>eCol</code>).</p>
+              <span class="log-feature-title" data-i18n="updates.t.110">Namespace Class Modules &amp; Error Tables</span>
+              <p data-i18n-html="updates.t.111">Direct class modules via <code>namespace Name ~class Cls</code>, recursive multi-file imports, and unified structured error tables (<code>eName</code>, <code>eContext</code>, <code>eLine</code>, <code>eCol</code>).</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">Language Ergonomics</span>
-              <p>Trailing multi-variable declarations (<code>ivar a, b = 1, 2;</code>), default parameter values, and arbitrarily deep nested assignments (<code>game.players[0].bag[1] += 5;</code>).</p>
+              <span class="log-feature-title" data-i18n="updates.t.112">Language Ergonomics</span>
+              <p data-i18n-html="updates.t.113">Trailing multi-variable declarations (<code>ivar a, b = 1, 2;</code>), default parameter values, and arbitrarily deep nested assignments (<code>game.players[0].bag[1] += 5;</code>).</p>
             </div>
           </div>
 
           <div class="log-code-snippet">
-            <div class="log-snippet-label">EXAMPLE : CLASSES, ENCAPSULATION &amp; IS OPERATOR (v1.0.7)</div>
+            <div class="log-snippet-label" data-i18n="updates.t.114">EXAMPLE : CLASSES, ENCAPSULATION &amp; IS OPERATOR (v1.0.7)</div>
             <pre><code>class Character then
     public ivar name = "Warrior";
     private ivar _energy = 100;
@@ -448,8 +449,8 @@ pasteLn(hero is Table);     ~~ TRUE</code></pre>
         <div class="roadmap-card-header">
           <div class="roadmap-card-title-wrap">
             <span class="roadmap-version-pill">v1.0.6</span>
-            <span class="roadmap-card-title">Structured Exceptions, Recursion Guard &amp; Web Playground</span>
-            <span class="roadmap-status-badge completed">COMPLETED</span>
+            <span class="roadmap-card-title" data-i18n="updates.t.115">Structured Exceptions, Recursion Guard &amp; Web Playground</span>
+            <span class="roadmap-status-badge completed" data-i18n="updates.t.116">COMPLETED</span>
           </div>
           <div class="roadmap-card-meta">
             <span class="roadmap-chevron">▾</span>
@@ -458,40 +459,40 @@ pasteLn(hero is Table);     ~~ TRUE</code></pre>
 
         <div class="roadmap-card-body">
           <div class="log-tag-list">
-            <span class="log-tag feat">try / catch / finally</span>
-            <span class="log-tag feat">throw</span>
-            <span class="log-tag fix">512 Recursion Guard</span>
-            <span class="log-tag syntax">Unified given / case</span>
-            <span class="log-tag feat">Web IDE &amp; Playground</span>
+            <span class="log-tag feat" data-i18n="updates.t.117">try / catch / finally</span>
+            <span class="log-tag feat" data-i18n="updates.t.118">throw</span>
+            <span class="log-tag fix" data-i18n="updates.t.119">512 Recursion Guard</span>
+            <span class="log-tag syntax" data-i18n="updates.t.120">Unified given / case</span>
+            <span class="log-tag feat" data-i18n="updates.t.121">Web IDE &amp; Playground</span>
           </div>
 
           <div class="log-narrative">
-            <p>
+            <p data-i18n="updates.t.122">
               Introduced mission-critical resilience with structured exception handling, a 512-frame call stack guard against runaway infinite loops, unified pattern matching semantics, and the official interactive in-browser playground.
             </p>
           </div>
 
           <div class="log-features-grid">
             <div class="log-feature-item">
-              <span class="log-feature-title">Structured Exception Handling</span>
-              <p>Full <code>try</code>, <code>catch (ivar err)</code>, <code>finally</code>, and <code>end</code> block scoping with structured exception tables (<code>eName</code>, <code>eCode</code>, <code>eContext</code>, <code>eTime</code>).</p>
+              <span class="log-feature-title" data-i18n="updates.t.123">Structured Exception Handling</span>
+              <p data-i18n-html="updates.t.124">Full <code>try</code>, <code>catch (ivar err)</code>, <code>finally</code>, and <code>end</code> block scoping with structured exception tables (<code>eName</code>, <code>eCode</code>, <code>eContext</code>, <code>eTime</code>).</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">Infinite Recursion Guard</span>
-              <p>Hard call-stack frame limit throwing descriptive <code>[RecursionError]</code> before overflowing the host stack.</p>
+              <span class="log-feature-title" data-i18n="updates.t.125">Infinite Recursion Guard</span>
+              <p data-i18n-html="updates.t.126">Hard call-stack frame limit throwing descriptive <code>[RecursionError]</code> before overflowing the host stack.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">Unified Pattern Matching</span>
-              <p><code>given</code> statement supporting both <code>case &lt;val&gt; then</code> branches and wildcard fallback <code>case ~ then</code>.</p>
+              <span class="log-feature-title" data-i18n="updates.t.127">Unified Pattern Matching</span>
+              <p data-i18n-html="updates.t.128"><code>given</code> statement supporting both <code>case &lt;val&gt; then</code> branches and wildcard fallback <code>case ~ then</code>.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">Official Web IDE &amp; Playground</span>
-              <p>Multi-file tabs, virtual terminal, smart auto-indentation, and shareable URL snippets directly in the browser.</p>
+              <span class="log-feature-title" data-i18n="updates.t.129">Official Web IDE &amp; Playground</span>
+              <p data-i18n="updates.t.130">Multi-file tabs, virtual terminal, smart auto-indentation, and shareable URL snippets directly in the browser.</p>
             </div>
           </div>
 
           <div class="log-code-snippet">
-            <div class="log-snippet-label">EXAMPLE : STRUCTURED EXCEPTIONS (v1.0.6)</div>
+            <div class="log-snippet-label" data-i18n="updates.t.131">EXAMPLE : STRUCTURED EXCEPTIONS (v1.0.6)</div>
             <pre><code>import Std ~Time;
 
 ivar balance = 50;
@@ -522,8 +523,8 @@ end</code></pre>
         <div class="roadmap-card-header">
           <div class="roadmap-card-title-wrap">
             <span class="roadmap-version-pill">v1.0.5</span>
-            <span class="roadmap-card-title">Standard Library Modules, Namespaces &amp; String Interpolation</span>
-            <span class="roadmap-status-badge completed">COMPLETED</span>
+            <span class="roadmap-card-title" data-i18n="updates.t.132">Standard Library Modules, Namespaces &amp; String Interpolation</span>
+            <span class="roadmap-status-badge completed" data-i18n="updates.t.133">COMPLETED</span>
           </div>
           <div class="roadmap-card-meta">
             <span class="roadmap-chevron">▾</span>
@@ -532,17 +533,17 @@ end</code></pre>
 
         <div class="roadmap-card-body">
           <div class="log-tag-list">
-            <span class="log-tag feat">Std.Math</span>
-            <span class="log-tag feat">Std.Time</span>
-            <span class="log-tag feat">Std.String</span>
-            <span class="log-tag feat">Std.IO</span>
-            <span class="log-tag syntax">namespace Main / Std</span>
-            <span class="log-tag syntax">String Interpolation ~"..."</span>
-            <span class="log-tag feat">String Indexing</span>
+            <span class="log-tag feat" data-i18n="updates.t.134">Std.Math</span>
+            <span class="log-tag feat" data-i18n="updates.t.135">Std.Time</span>
+            <span class="log-tag feat" data-i18n="updates.t.136">Std.String</span>
+            <span class="log-tag feat" data-i18n="updates.t.137">Std.IO</span>
+            <span class="log-tag syntax" data-i18n="updates.t.138">namespace Main / Std</span>
+            <span class="log-tag syntax" data-i18n="updates.t.139">String Interpolation ~"..."</span>
+            <span class="log-tag feat" data-i18n="updates.t.140">String Indexing</span>
           </div>
 
           <div class="log-narrative">
-            <p>
+            <p data-i18n="updates.t.141">
               Standardized Kuroba's modular library ecosystem with built-in Core modules, full string manipulation capabilities, string interpolation syntax, and namespace symbol discovery.
             </p>
           </div>
@@ -550,24 +551,24 @@ end</code></pre>
           <div class="log-features-grid">
             <div class="log-feature-item">
               <span class="log-feature-title"><code>Std.Math</code> &amp; <code>Std.Time</code></span>
-              <p>Constants <code>PI</code>, <code>TAU</code>, <code>E</code>, trigonometry, <code>clamp</code>, <code>dist</code>, high-resolution timers, <code>sleep(ms)</code>, and clock benchmarks.</p>
+              <p data-i18n-html="updates.t.142">Constants <code>PI</code>, <code>TAU</code>, <code>E</code>, trigonometry, <code>clamp</code>, <code>dist</code>, high-resolution timers, <code>sleep(ms)</code>, and clock benchmarks.</p>
             </div>
             <div class="log-feature-item">
               <span class="log-feature-title"><code>Std.String</code> &amp; <code>Std.IO</code></span>
-              <p>Text utilities (<code>split</code>, <code>join</code>, <code>trim</code>, <code>upper</code>, <code>lower</code>, <code>replace</code>) and synchronous filesystem I/O (<code>fileCopy</code>, <code>filePaste</code>, <code>fileExists</code>, <code>fileKill</code>).</p>
+              <p data-i18n-html="updates.t.143">Text utilities (<code>split</code>, <code>join</code>, <code>trim</code>, <code>upper</code>, <code>lower</code>, <code>replace</code>) and synchronous filesystem I/O (<code>fileCopy</code>, <code>filePaste</code>, <code>fileExists</code>, <code>fileKill</code>).</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">String Interpolation &amp; Indexing</span>
-              <p>Inline expression evaluation via <code>~"Value is {val + 1}"</code>, zero-indexed character access <code>str[i]</code>, and <code>str.count()</code>.</p>
+              <span class="log-feature-title" data-i18n="updates.t.144">String Interpolation &amp; Indexing</span>
+              <p data-i18n-html="updates.t.145">Inline expression evaluation via <code>~"Value is {val + 1}"</code>, zero-indexed character access <code>str[i]</code>, and <code>str.count()</code>.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">Modular Namespaces</span>
-              <p>Structured packages via <code>namespace Pkg ~Sub then ... end</code> and selective imports.</p>
+              <span class="log-feature-title" data-i18n="updates.t.146">Modular Namespaces</span>
+              <p data-i18n-html="updates.t.147">Structured packages via <code>namespace Pkg ~Sub then ... end</code> and selective imports.</p>
             </div>
           </div>
 
           <div class="log-code-snippet">
-            <div class="log-snippet-label">EXAMPLE : STANDARD LIBRARY &amp; INTERPOLATION (v1.0.5)</div>
+            <div class="log-snippet-label" data-i18n="updates.t.148">EXAMPLE : STANDARD LIBRARY &amp; INTERPOLATION (v1.0.5)</div>
             <pre><code>import Std ~(Math, Time);
 
 ivar root = Math.sqrt(144);
@@ -584,8 +585,8 @@ pasteLn(~"Adventurer {hero} computed {root} at {Time.now()}!");</code></pre>
         <div class="roadmap-card-header">
           <div class="roadmap-card-title-wrap">
             <span class="roadmap-version-pill">v1.0.4</span>
-            <span class="roadmap-card-title">Interactive REPL Shell &amp; Strict Table Dot-Notation</span>
-            <span class="roadmap-status-badge completed">COMPLETED</span>
+            <span class="roadmap-card-title" data-i18n="updates.t.149">Interactive REPL Shell &amp; Strict Table Dot-Notation</span>
+            <span class="roadmap-status-badge completed" data-i18n="updates.t.150">COMPLETED</span>
           </div>
           <div class="roadmap-card-meta">
             <span class="roadmap-chevron">▾</span>
@@ -594,21 +595,21 @@ pasteLn(~"Adventurer {hero} computed {root} at {Time.now()}!");</code></pre>
 
         <div class="roadmap-card-body">
           <div class="log-tag-list">
-            <span class="log-tag feat">REPL Shell (krb)</span>
-            <span class="log-tag feat">table.prop</span>
-            <span class="log-tag syntax">CLI Args</span>
+            <span class="log-tag feat" data-i18n="updates.t.151">REPL Shell (krb)</span>
+            <span class="log-tag feat" data-i18n="updates.t.152">table.prop</span>
+            <span class="log-tag syntax" data-i18n="updates.t.153">CLI Args</span>
           </div>
           <div class="log-narrative">
-            <p>Added the interactive REPL shell for live experimentation, command-line argument injection, and clean dot-notation access on Tables.</p>
+            <p data-i18n="updates.t.154">Added the interactive REPL shell for live experimentation, command-line argument injection, and clean dot-notation access on Tables.</p>
           </div>
           <div class="log-features-grid">
             <div class="log-feature-item">
-              <span class="log-feature-title">Interactive REPL</span>
-              <p>Run <code>krb</code> with zero arguments to launch an interactive multi-line shell.</p>
+              <span class="log-feature-title" data-i18n="updates.t.155">Interactive REPL</span>
+              <p data-i18n-html="updates.t.156">Run <code>krb</code> with zero arguments to launch an interactive multi-line shell.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">CLI Arguments &amp; Table Dot-Notation</span>
-              <p>Trailing CLI arguments injected into global <code>args</code>, alongside strict <code>table.field</code> property access.</p>
+              <span class="log-feature-title" data-i18n="updates.t.157">CLI Arguments &amp; Table Dot-Notation</span>
+              <p data-i18n-html="updates.t.158">Trailing CLI arguments injected into global <code>args</code>, alongside strict <code>table.field</code> property access.</p>
             </div>
           </div>
         </div>
@@ -621,8 +622,8 @@ pasteLn(~"Adventurer {hero} computed {root} at {Time.now()}!");</code></pre>
         <div class="roadmap-card-header">
           <div class="roadmap-card-title-wrap">
             <span class="roadmap-version-pill">v1.0.3</span>
-            <span class="roadmap-card-title">Explicit Memory Control, First-Class Functions &amp; Interceptor Hooks</span>
-            <span class="roadmap-status-badge completed">COMPLETED</span>
+            <span class="roadmap-card-title" data-i18n="updates.t.159">Explicit Memory Control, First-Class Functions &amp; Interceptor Hooks</span>
+            <span class="roadmap-status-badge completed" data-i18n="updates.t.160">COMPLETED</span>
           </div>
           <div class="roadmap-card-meta">
             <span class="roadmap-chevron">▾</span>
@@ -631,26 +632,26 @@ pasteLn(~"Adventurer {hero} computed {root} at {Time.now()}!");</code></pre>
 
         <div class="roadmap-card-body">
           <div class="log-tag-list">
-            <span class="log-tag feat">kill Statement</span>
-            <span class="log-tag syntax">function ~(...)</span>
-            <span class="log-tag feat">hook Statement</span>
-            <span class="log-tag feat">Collections Engine</span>
+            <span class="log-tag feat" data-i18n="updates.t.161">kill Statement</span>
+            <span class="log-tag syntax" data-i18n="updates.t.162">function ~(...)</span>
+            <span class="log-tag feat" data-i18n="updates.t.163">hook Statement</span>
+            <span class="log-tag feat" data-i18n="updates.t.164">Collections Engine</span>
           </div>
           <div class="log-narrative">
-            <p>Introduced explicit variable deallocation, first-class closures/lambdas, dynamic function interception hooks, and core collection primitives.</p>
+            <p data-i18n="updates.t.165">Introduced explicit variable deallocation, first-class closures/lambdas, dynamic function interception hooks, and core collection primitives.</p>
           </div>
           <div class="log-features-grid">
             <div class="log-feature-item">
-              <span class="log-feature-title">Explicit Memory Deallocation</span>
-              <p><code>kill variable;</code> immediately removes identifiers and releases their bindings.</p>
+              <span class="log-feature-title" data-i18n="updates.t.166">Explicit Memory Deallocation</span>
+              <p data-i18n-html="updates.t.167"><code>kill variable;</code> immediately removes identifiers and releases their bindings.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">First-Class Functions &amp; Hooks</span>
-              <p>Anonymous lambdas (<code>function ~(x) then ... end</code>) and dynamic interception via <code>hook name(...)</code>.</p>
+              <span class="log-feature-title" data-i18n="updates.t.168">First-Class Functions &amp; Hooks</span>
+              <p data-i18n-html="updates.t.169">Anonymous lambdas (<code>function ~(x) then ... end</code>) and dynamic interception via <code>hook name(...)</code>.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">Core Collections</span>
-              <p>Native <code>List</code>, <code>Stack</code> (LIFO), <code>Queue</code> (FIFO), and <code>Table</code> key-value maps.</p>
+              <span class="log-feature-title" data-i18n="updates.t.170">Core Collections</span>
+              <p data-i18n-html="updates.t.171">Native <code>List</code>, <code>Stack</code> (LIFO), <code>Queue</code> (FIFO), and <code>Table</code> key-value maps.</p>
             </div>
           </div>
         </div>
@@ -663,8 +664,8 @@ pasteLn(~"Adventurer {hero} computed {root} at {Time.now()}!");</code></pre>
         <div class="roadmap-card-header">
           <div class="roadmap-card-title-wrap">
             <span class="roadmap-version-pill">v1.0.2</span>
-            <span class="roadmap-card-title">Console I/O Primitives, Control Flow &amp; Compound Operators</span>
-            <span class="roadmap-status-badge completed">COMPLETED</span>
+            <span class="roadmap-card-title" data-i18n="updates.t.172">Console I/O Primitives, Control Flow &amp; Compound Operators</span>
+            <span class="roadmap-status-badge completed" data-i18n="updates.t.173">COMPLETED</span>
           </div>
           <div class="roadmap-card-meta">
             <span class="roadmap-chevron">▾</span>
@@ -673,22 +674,22 @@ pasteLn(~"Adventurer {hero} computed {root} at {Time.now()}!");</code></pre>
 
         <div class="roadmap-card-body">
           <div class="log-tag-list">
-            <span class="log-tag feat">paste / pasteLn</span>
-            <span class="log-tag feat">copy / copyKey</span>
-            <span class="log-tag syntax">for / while / do</span>
+            <span class="log-tag feat" data-i18n="updates.t.174">paste / pasteLn</span>
+            <span class="log-tag feat" data-i18n="updates.t.175">copy / copyKey</span>
+            <span class="log-tag syntax" data-i18n="updates.t.176">for / while / do</span>
             <span class="log-tag syntax">+= -= *= /= %=</span>
           </div>
           <div class="log-narrative">
-            <p>Built out interactive terminal I/O primitives, structured iteration constructs, and shorthand compound assignment operators.</p>
+            <p data-i18n="updates.t.177">Built out interactive terminal I/O primitives, structured iteration constructs, and shorthand compound assignment operators.</p>
           </div>
           <div class="log-features-grid">
             <div class="log-feature-item">
-              <span class="log-feature-title">Console I/O</span>
-              <p><code>paste(val)</code>, <code>pasteLn(val)</code>, line input via <code>copy(prompt)</code>, and single-key capture via <code>copyKey()</code>.</p>
+              <span class="log-feature-title" data-i18n="updates.t.178">Console I/O</span>
+              <p data-i18n-html="updates.t.179"><code>paste(val)</code>, <code>pasteLn(val)</code>, line input via <code>copy(prompt)</code>, and single-key capture via <code>copyKey()</code>.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">Loops &amp; Compound Operators</span>
-              <p><code>for</code>, <code>while</code>, and <code>do ... while</code> loops with <code>break;</code> / <code>skip;</code>, plus <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>, <code>++</code>, <code>--</code>.</p>
+              <span class="log-feature-title" data-i18n="updates.t.180">Loops &amp; Compound Operators</span>
+              <p data-i18n-html="updates.t.181"><code>for</code>, <code>while</code>, and <code>do ... while</code> loops with <code>break;</code> / <code>skip;</code>, plus <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>, <code>++</code>, <code>--</code>.</p>
             </div>
           </div>
         </div>
@@ -701,8 +702,8 @@ pasteLn(~"Adventurer {hero} computed {root} at {Time.now()}!");</code></pre>
         <div class="roadmap-card-header">
           <div class="roadmap-card-title-wrap">
             <span class="roadmap-version-pill">v1.0.1</span>
-            <span class="roadmap-card-title">Fundamental Data Types, Transtyping &amp; Swap Operator</span>
-            <span class="roadmap-status-badge completed">COMPLETED</span>
+            <span class="roadmap-card-title" data-i18n="updates.t.182">Fundamental Data Types, Transtyping &amp; Swap Operator</span>
+            <span class="roadmap-status-badge completed" data-i18n="updates.t.183">COMPLETED</span>
           </div>
           <div class="roadmap-card-meta">
             <span class="roadmap-chevron">▾</span>
@@ -711,21 +712,21 @@ pasteLn(~"Adventurer {hero} computed {root} at {Time.now()}!");</code></pre>
 
         <div class="roadmap-card-body">
           <div class="log-tag-list">
-            <span class="log-tag syntax">&lt;-&gt; Swap</span>
-            <span class="log-tag feat">Strict Non-Nullability</span>
-            <span class="log-tag syntax">Dynamic Transtyping</span>
+            <span class="log-tag syntax" data-i18n="updates.t.184">&lt;-&gt; Swap</span>
+            <span class="log-tag feat" data-i18n="updates.t.185">Strict Non-Nullability</span>
+            <span class="log-tag syntax" data-i18n="updates.t.186">Dynamic Transtyping</span>
           </div>
           <div class="log-narrative">
-            <p>Established Kuroba's distinct numeric types, non-nullable variable contracts, explicit casting, and atomic variable swap operator.</p>
+            <p data-i18n="updates.t.187">Established Kuroba's distinct numeric types, non-nullable variable contracts, explicit casting, and atomic variable swap operator.</p>
           </div>
           <div class="log-features-grid">
             <div class="log-feature-item">
-              <span class="log-feature-title">Atomic Swap Operator (<code>&lt;-&gt;</code>)</span>
-              <p>Instant variable value exchange via <code>a &lt;-&gt; b;</code> without temporary variables.</p>
+              <span class="log-feature-title" data-i18n-html="updates.t.188">Atomic Swap Operator (<code>&lt;-&gt;</code>)</span>
+              <p data-i18n-html="updates.t.189">Instant variable value exchange via <code>a &lt;-&gt; b;</code> without temporary variables.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">Strict Types &amp; Transtyping</span>
-              <p>Distinct <code>Int</code> and <code>Float</code> types, <code>NULL</code>, non-nullable <code>~(Type)</code> contracts, and explicit <code>[Type]expr</code> casting.</p>
+              <span class="log-feature-title" data-i18n="updates.t.190">Strict Types &amp; Transtyping</span>
+              <p data-i18n-html="updates.t.191">Distinct <code>Int</code> and <code>Float</code> types, <code>NULL</code>, non-nullable <code>~(Type)</code> contracts, and explicit <code>[Type]expr</code> casting.</p>
             </div>
           </div>
         </div>
@@ -738,8 +739,8 @@ pasteLn(~"Adventurer {hero} computed {root} at {Time.now()}!");</code></pre>
         <div class="roadmap-card-header">
           <div class="roadmap-card-title-wrap">
             <span class="roadmap-version-pill">v1.0.0</span>
-            <span class="roadmap-card-title">Core Engine Foundation &amp; Grammar Genesis</span>
-            <span class="roadmap-status-badge completed">COMPLETED</span>
+            <span class="roadmap-card-title" data-i18n="updates.t.192">Core Engine Foundation &amp; Grammar Genesis</span>
+            <span class="roadmap-status-badge completed" data-i18n="updates.t.193">COMPLETED</span>
           </div>
           <div class="roadmap-card-meta">
             <span class="roadmap-chevron">▾</span>
@@ -748,22 +749,22 @@ pasteLn(~"Adventurer {hero} computed {root} at {Time.now()}!");</code></pre>
 
         <div class="roadmap-card-body">
           <div class="log-tag-list">
-            <span class="log-tag feat">Recursive Descent Parser</span>
-            <span class="log-tag syntax">ivar / iconst</span>
-            <span class="log-tag syntax">then ... end</span>
-            <span class="log-tag syntax">Feather Comments ~~</span>
+            <span class="log-tag feat" data-i18n="updates.t.194">Recursive Descent Parser</span>
+            <span class="log-tag syntax" data-i18n="updates.t.195">ivar / iconst</span>
+            <span class="log-tag syntax" data-i18n="updates.t.196">then ... end</span>
+            <span class="log-tag syntax" data-i18n="updates.t.197">Feather Comments ~~</span>
           </div>
           <div class="log-narrative">
-            <p>The initial genesis of the Kuroba language: handcrafted lexer, recursive descent parser, core variable bindings, and readable block delimiters.</p>
+            <p data-i18n="updates.t.198">The initial genesis of the Kuroba language: handcrafted lexer, recursive descent parser, core variable bindings, and readable block delimiters.</p>
           </div>
           <div class="log-features-grid">
             <div class="log-feature-item">
-              <span class="log-feature-title">Core Grammar &amp; Variables</span>
-              <p>Inferred variables (<code>ivar</code>), immutable constants (<code>iconst</code>), and explicit <code>then ... end</code> block delimiters.</p>
+              <span class="log-feature-title" data-i18n="updates.t.199">Core Grammar &amp; Variables</span>
+              <p data-i18n-html="updates.t.200">Inferred variables (<code>ivar</code>), immutable constants (<code>iconst</code>), and explicit <code>then ... end</code> block delimiters.</p>
             </div>
             <div class="log-feature-item">
-              <span class="log-feature-title">Raven Comments</span>
-              <p>Single-line <code>~~ ...</code> and multi-line block comments <code>~~{{ ... }}</code>.</p>
+              <span class="log-feature-title" data-i18n="updates.t.201">Raven Comments</span>
+              <p data-i18n-html="updates.t.202">Single-line <code>~~ ...</code> and multi-line block comments <code>~~{{ ... }}</code>.</p>
             </div>
           </div>
         </div>
@@ -784,46 +785,46 @@ pasteLn(~"Adventurer {hero} computed {root} at {Time.now()}!");</code></pre>
             <span class="footer-brand-name">Kuroba</span>
             <span class="version-badge">v1.1.1</span>
           </div>
-          <p class="footer-tagline">
+          <p class="footer-tagline" data-i18n="updates.t.203">
             A high-performance interpreted language powered by a native C engine on desktop and an in-browser WebAssembly runtime.
           </p>
         </div>
 
         <div>
-          <div class="footer-col-title">Language</div>
+          <div class="footer-col-title" data-i18n="updates.t.204">Language</div>
           <ul class="footer-links">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="docs.html">Documentation</a></li>
-            <li><a href="learn.html">Learning Manual</a></li>
-            <li><a href="playground.html">Web Playground</a></li>
-            <li><a href="docs.html#std-math">Standard Library</a></li>
+            <li data-i18n-html="updates.t.205"><a href="index.html">Home</a></li>
+            <li data-i18n-html="updates.t.206"><a href="docs.html">Documentation</a></li>
+            <li data-i18n-html="updates.t.207"><a href="learn.html">Learning Manual</a></li>
+            <li data-i18n-html="updates.t.208"><a href="playground.html">Web Playground</a></li>
+            <li data-i18n-html="updates.t.209"><a href="docs.html#std-math">Standard Library</a></li>
           </ul>
         </div>
 
         <div>
-          <div class="footer-col-title">Project</div>
+          <div class="footer-col-title" data-i18n="updates.t.210">Project</div>
           <ul class="footer-links">
-            <li><a href="about.html">About Kuroba</a></li>
-            <li><a href="updates.html">Update Log</a></li>
-            <li><a href="about.html#architecture">Architecture</a></li>
-            <li><a href="docs.html#errors">Error Diagnostics</a></li>
+            <li data-i18n-html="updates.t.211"><a href="about.html">About Kuroba</a></li>
+            <li data-i18n-html="updates.t.212"><a href="updates.html">Update Log</a></li>
+            <li data-i18n-html="updates.t.213"><a href="about.html#architecture">Architecture</a></li>
+            <li data-i18n-html="updates.t.214"><a href="docs.html#errors">Error Diagnostics</a></li>
           </ul>
         </div>
 
         <div>
-          <div class="footer-col-title">Community</div>
+          <div class="footer-col-title" data-i18n="updates.t.215">Community</div>
           <ul class="footer-links">
-            <li><a href="https://github.com/MrYamiTsu/Kuroba" target="_blank" rel="noopener noreferrer">GitHub Repository ↗</a></li>
-            <li><a href="https://github.com/MrYamiTsu/Kuroba/issues" target="_blank" rel="noopener noreferrer">Report an Issue ↗</a></li>
-            <li><a href="https://github.com/MrYamiTsu/Kuroba/releases" target="_blank" rel="noopener noreferrer">Releases ↗</a></li>
-            <li><a href="https://github.com/MrYamiTsu/Kuroba/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License ↗</a></li>
+            <li data-i18n-html="updates.t.216"><a href="https://github.com/MrYamiTsu/Kuroba" target="_blank" rel="noopener noreferrer">GitHub Repository ↗</a></li>
+            <li data-i18n-html="updates.t.217"><a href="https://github.com/MrYamiTsu/Kuroba/issues" target="_blank" rel="noopener noreferrer">Report an Issue ↗</a></li>
+            <li data-i18n-html="updates.t.218"><a href="https://github.com/MrYamiTsu/Kuroba/releases" target="_blank" rel="noopener noreferrer">Releases ↗</a></li>
+            <li data-i18n-html="updates.t.219"><a href="https://github.com/MrYamiTsu/Kuroba/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License ↗</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>Kuroba (KRB) • Created by MrYamiTsu • MIT Licensed</span>
-        <span class="footer-bottom-meta">Native C99 Engine &amp; WebAssembly Runtime • Zero External Dependencies</span>
+        <span data-i18n="updates.t.220">Kuroba (KRB) • Created by MrYamiTsu • MIT Licensed</span>
+        <span class="footer-bottom-meta" data-i18n="updates.t.221">Native C99 Engine &amp; WebAssembly Runtime • Zero External Dependencies</span>
       </div>
     </div>
   </footer>
@@ -943,19 +944,22 @@ pasteLn(~"Adventurer {hero} computed {root} at {Time.now()}!");</code></pre>
         const actions = document.createElement('div');
         actions.className = 'doc-code-actions';
 
+        const trU = (k, fb) => (window.KrbI18n ? window.KrbI18n.t(k, fb) : fb);
         const copyBtn = document.createElement('button');
         copyBtn.className = 'doc-btn-copy';
-        copyBtn.textContent = 'Copy';
+        copyBtn.setAttribute('data-i18n', 'btn.copy');
+        copyBtn.textContent = trU('btn.copy', 'Copy');
         copyBtn.addEventListener('click', () => {
           navigator.clipboard.writeText(rawCode).then(() => {
-            copyBtn.textContent = '✓ Copied';
-            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
+            copyBtn.textContent = trU('btn.copied', '✓ Copied');
+            setTimeout(() => { copyBtn.textContent = trU('btn.copy', 'Copy'); }, 1800);
           });
         });
 
         const runLink = document.createElement('a');
         runLink.className = 'doc-btn-run';
-        runLink.textContent = 'Run in Playground ▶';
+        runLink.setAttribute('data-i18n', 'btn.runPlayground');
+        runLink.textContent = trU('btn.runPlayground', 'Run in Playground ▶');
         runLink.href = `playground.html?code=${encodeURIComponent(rawCode)}`;
 
         actions.appendChild(copyBtn);
@@ -1011,7 +1015,9 @@ pasteLn(~"Adventurer {hero} computed {root} at {Time.now()}!");</code></pre>
             }
           }
         });
-        toggleAllBtn.textContent = allExpanded ? 'Collapse Older Logs' : 'Expand All Logs';
+        toggleAllBtn.textContent = allExpanded
+          ? (window.KrbI18n ? window.KrbI18n.t('updates.collapseAll', 'Collapse Older Logs') : 'Collapse Older Logs')
+          : (window.KrbI18n ? window.KrbI18n.t('updates.expandAll', 'Expand All Logs') : 'Expand All Logs');
       });
     });
   </script>

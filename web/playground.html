@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="js/i18n.js"></script>
 </head>
 <body class="ide-body">
 
@@ -23,10 +24,10 @@
     </a>
 
     <nav class="main-nav">
-      <a href="index.html" class="nav-link">Home</a>
-      <a href="docs.html" class="nav-link">Documentation</a>
-      <a href="learn.html" class="nav-link">Learn</a>
-      <a href="playground.html" class="nav-link active">Playground ▶</a>
+      <a href="index.html" class="nav-link" data-i18n="nav.home">Home</a>
+      <a href="docs.html" class="nav-link" data-i18n="nav.docs">Documentation</a>
+      <a href="learn.html" class="nav-link" data-i18n="nav.learn">Learn</a>
+      <a href="playground.html" class="nav-link active" data-i18n="nav.playground">Playground ▶</a>
     </nav>
   </header>
 
@@ -39,35 +40,35 @@
     <div class="ide-panel ide-panel-editor">
       <div class="ide-toolbar">
         <div class="ide-toolbar-left">
-          <span class="ide-toolbar-title">Editor</span>
+          <span class="ide-toolbar-title" data-i18n="playground.t.1">Editor</span>
         </div>
 
         <div class="ide-toolbar-right">
-          <button class="ide-btn" id="btn-clear-editor" title="Clear active file content">Clear</button>
-          <button class="ide-btn ide-btn-stop" id="btn-stop" title="Stop execution (Ctrl + C)" style="display: none;">Stop ■</button>
-          <button class="ide-btn ide-btn-run" id="btn-execute" title="Run main.krb (Ctrl + Enter)">Run main.krb ▶</button>
+          <button class="ide-btn" id="btn-clear-editor" title="Clear active file content" data-i18n="playground.t.3" data-i18n-title="playground.attr.2">Clear</button>
+          <button class="ide-btn ide-btn-stop" id="btn-stop" title="Stop execution (Ctrl + C)" style="display: none;" data-i18n="playground.t.5" data-i18n-title="playground.attr.4">Stop ■</button>
+          <button class="ide-btn ide-btn-run" id="btn-execute" title="Run main.krb (Ctrl + Enter)" data-i18n="playground.t.7" data-i18n-title="playground.attr.6">Run main.krb ▶</button>
         </div>
       </div>
 
       <!-- Multi-File Workspace Tabs (main.krb is pinned as entry point) -->
       <div class="ide-file-tabs" id="ide-file-tabs">
         <div class="ide-file-tabs-list" id="ide-file-tabs-list"></div>
-        <button class="ide-add-file-btn" id="btn-add-file" title="Create new .krb module file">+ New File</button>
+        <button class="ide-add-file-btn" id="btn-add-file" title="Create new .krb module file" data-i18n="playground.t.9" data-i18n-title="playground.attr.8">+ New File</button>
       </div>
 
       <!-- Editor Body with Synchronized Line Numbers -->
       <div class="ide-editor-container">
         <div class="ide-line-numbers" id="ide-gutter"></div>
-        <textarea class="ide-textarea" id="ide-editor" spellcheck="false" placeholder="Write Kuroba (.krb) code here..."></textarea>
+        <textarea class="ide-textarea" id="ide-editor" spellcheck="false" placeholder="Write Kuroba (.krb) code here..." data-i18n-placeholder="playground.attr.10"></textarea>
       </div>
 
       <!-- Bottom Status Bar -->
       <div class="ide-statusbar">
-        <span class="ide-status-item" id="status-active-file">
+        <span class="ide-status-item" id="status-active-file" data-i18n-html="playground.t.11">
           <span class="status-indicator">●</span> Entry: main.krb
         </span>
-        <span class="ide-status-item" id="status-cursor">Ln 1, Col 1</span>
-        <span class="ide-status-item ide-shortcuts-hint">[Ctrl+Enter] Run &nbsp;•&nbsp; [Ctrl+L] Clear &nbsp;•&nbsp; [Ctrl+/] Comment</span>
+        <span class="ide-status-item" id="status-cursor" data-i18n="playground.t.12">Ln 1, Col 1</span>
+        <span class="ide-status-item ide-shortcuts-hint" data-i18n="playground.t.13">[Ctrl+Enter] Run &nbsp;•&nbsp; [Ctrl+L] Clear &nbsp;•&nbsp; [Ctrl+/] Comment</span>
       </div>
     </div>
 
@@ -75,18 +76,18 @@
     <div class="ide-panel ide-panel-terminal">
       <div class="ide-toolbar">
         <div class="ide-toolbar-left">
-          <span class="ide-toolbar-title">Virtual Terminal</span>
+          <span class="ide-toolbar-title" data-i18n="playground.t.14">Virtual Terminal</span>
           <span id="timing-badge" class="ide-timing-badge" style="display: none;">• 0.0 ms</span>
         </div>
 
         <div class="ide-toolbar-right">
-          <button class="ide-btn" id="btn-clear-term" title="Clear console output">Clear Console</button>
+          <button class="ide-btn" id="btn-clear-term" title="Clear console output" data-i18n="playground.t.16" data-i18n-title="playground.attr.15">Clear Console</button>
         </div>
       </div>
 
       <div class="ide-terminal-area" id="terminal-screen">
-        <div class="term-line sys">Kuroba (KRB) Web Runtime Engine v1.1.1</div>
-        <div class="term-line sys">Type your code on the left and click [Run ▶] or press [Ctrl + Enter].</div>
+        <div class="term-line sys" data-i18n="playground.t.17">Kuroba (KRB) Web Runtime Engine v1.1.1</div>
+        <div class="term-line sys" data-i18n="playground.t.18">Type your code on the left and click [Run ▶] or press [Ctrl + Enter].</div>
       </div>
     </div>
 
@@ -170,7 +171,10 @@
           if (term) {
             var line = document.createElement('div');
             line.className = 'term-line ok';
-            line.textContent = '>> Kuroba Native C WebAssembly Engine (v1.1.1) ready.';
+            line.setAttribute('data-i18n', 'playground.wasmReady');
+            line.textContent = window.KrbI18n
+              ? window.KrbI18n.t('playground.wasmReady', '>> Kuroba Native C WebAssembly Engine (v1.1.1) ready.')
+              : '>> Kuroba Native C WebAssembly Engine (v1.1.1) ready.';
             term.appendChild(line);
           }
         }

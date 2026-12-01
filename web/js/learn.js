@@ -6,6 +6,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const CHAPTERS = window.KUROBA_CHAPTERS || [];
   const LESSONS = (window.KUROBA_LESSONS_PART1 || []).concat(window.KUROBA_LESSONS_PART2 || []);
 
+  const tr = (k, fb, vars) => (window.KrbI18n ? window.KrbI18n.t(k, fb, vars) : (vars ? fb.replace(/\{(\w+)\}/g, (m, x) => x in vars ? vars[x] : m) : fb));
+  function locLesson(l) {
+    const o = window.KrbI18n && window.KrbI18n.getLesson(l.id);
+    if (!o) return l;
+    return Object.assign({}, l, {
+      title: o.title || l.title,
+      summary: o.summary || l.summary,
+      body: o.body || l.body,
+      hint: o.hint || l.hint,
+      checks: (l.checks || []).map((c, i) => (o.checks && o.checks[i]) ? Object.assign({}, c, { label: o.checks[i] }) : c)
+    });
+  }
+  function locChapter(c) {
+    const o = window.KrbI18n && window.KrbI18n.getChapter(c.id);
+    return o ? Object.assign({}, c, { title: o.title || c.title, shortTitle: o.shortTitle || c.shortTitle }) : c;
+  }
+
   const STORAGE_KEY = 'kuroba_learn_state_v3';
 
   // DOM Elements
@@ -242,12 +259,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const total = LESSONS.length;
     const done = LESSONS.filter(l => state.completed[l.id]).length;
     const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-    progressText.textContent = `${done} / ${total} Completed (${pct}%)`;
+    progressText.textContent = tr('learn.progress', '{done} / {total} Completed ({pct}%)', { done, total, pct });
     progressFill.style.width = `${pct}%`;
 
     if (currentLesson) {
       const isDone = !!state.completed[currentLesson.id];
-      statusPill.textContent = isDone ? '✓ Completed' : 'In Progress';
+      statusPill.textContent = isDone ? tr('learn.completed', '✓ Completed') : tr('learn.inProgress', 'In Progress');
       statusPill.className = 'learn-status-pill' + (isDone ? ' done' : '');
     }
   }
@@ -256,8 +273,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const q = filterQuery.trim().toLowerCase();
     drawerGrid.innerHTML = '';
 
-    CHAPTERS.forEach(ch => {
-      const chLessons = LESSONS.filter(l => l.chapter === ch.id && (
+    CHAPTERS.forEach(rawCh => {
+      const ch = locChapter(rawCh);
+      const chLessons = LESSONS.map(locLesson).filter(l => l.chapter === ch.id && (
         !q ||
         l.title.toLowerCase().includes(q) ||
         l.summary.toLowerCase().includes(q) ||
@@ -321,7 +339,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================================
   function renderObjectives(results = null) {
     if (!currentLesson) return;
-    const checks = currentLesson.checks || [];
+    const loc = locLesson(currentLesson);
+    const checks = loc.checks || [];
     objectivesList.innerHTML = '';
 
     let passedCount = 0;
@@ -347,8 +366,46 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     objectivesScore.textContent = results
-      ? `${passedCount} / ${checks.length} Passed`
-      : `${checks.length} Objective${checks.length > 1 ? 's' : ''}`;
+      ? tr('learn.passed', '{passed} / {total} Passed', { passed: passedCount, total: checks.length })
+      : tr(checks.length > 1 ? 'learn.objectivesPlural' : 'learn.objectivesSingular', `${checks.length} Objective${checks.length > 1 ? 's' : ''}`, { count: checks.length });
+  }
+
+  function renderLessonText(lesson) {
+    const loc = locLesson(lesson);
+    const padId = String(lesson.id).padStart(2, '0');
+    const total = String(LESSONS.length).padStart(2, '0');
+    topbarTitle.textContent = `${padId} / ${total} • ${loc.title}`;
+
+    const rawCh = CHAPTERS.find(c => c.id === lesson.chapter);
+    const ch = rawCh ? locChapter(rawCh) : null;
+    chapterBadge.textContent = ch
+      ? tr('learn.chapterFull', 'Chapter {id}: {title}', { id: ch.id, title: ch.title })
+      : tr('learn.chapterNum', 'Chapter {id}', { id: lesson.chapter });
+    bossBadge.style.display = lesson.isBoss ? 'inline-flex' : 'none';
+
+    lessonTitle.textContent = `${lesson.id}. ${loc.title}`;
+    lessonSummary.textContent = loc.summary;
+    lessonBody.innerHTML = loc.body;
+
+    lessonBody.querySelectorAll('pre code.language-kuroba').forEach(block => {
+      block.innerHTML = highlightKuroba(block.textContent.trim());
+    });
+
+    hintBox.innerHTML = `<strong>${tr('learn.hintLabel', 'Hint:')}</strong> ${loc.hint}`;
+    btnToggleHint.textContent = hintBox.style.display === 'none'
+      ? tr('learn.showHint', 'Show Hint')
+      : tr('learn.hideHint', 'Hide Hint');
+  }
+
+  if (window.KrbI18n) {
+    window.KrbI18n.onChange(() => {
+      if (currentLesson) {
+        renderLessonText(currentLesson);
+        renderObjectives(null);
+      }
+      renderDrawer(searchInput.value);
+      updateProgressUI();
+    });
   }
 
   // ==========================================================================
@@ -377,24 +434,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const padId = String(lesson.id).padStart(2, '0');
     const total = String(LESSONS.length).padStart(2, '0');
-    topbarTitle.textContent = `${padId} / ${total} • ${lesson.title}`;
-
-    const ch = CHAPTERS.find(c => c.id === lesson.chapter);
-    chapterBadge.textContent = ch ? `Chapter ${ch.id}: ${ch.title}` : `Chapter ${lesson.chapter}`;
-    bossBadge.style.display = lesson.isBoss ? 'inline-flex' : 'none';
-
-    lessonTitle.textContent = `${lesson.id}. ${lesson.title}`;
-    lessonSummary.textContent = lesson.summary;
-    lessonBody.innerHTML = lesson.body;
-
-    lessonBody.querySelectorAll('pre code.language-kuroba').forEach(block => {
-      block.innerHTML = highlightKuroba(block.textContent.trim());
-    });
-
-    // Reset hint & banner
     hintBox.style.display = 'none';
-    hintBox.innerHTML = `<strong>Hint:</strong> ${lesson.hint}`;
-    btnToggleHint.textContent = 'Show Hint';
+    renderLessonText(lesson);
     successBanner.style.display = 'none';
 
     // Prev / Next state
@@ -419,8 +460,9 @@ document.addEventListener('DOMContentLoaded', () => {
     guideScroll.scrollTop = 0;
 
     clearConsole();
-    appendTerm(`Lesson ${padId}/${total}: ${lesson.title}`, 'sys');
-    appendTerm('Click [Verify ✓] or press [Ctrl + Enter] to run and validate your code.', 'sys');
+    const loc = locLesson(lesson);
+    appendTerm(tr('learn.termLesson', 'Lesson {padId}/{total}: {title}', { padId, total, title: loc.title }), 'sys');
+    appendTerm(tr('learn.termHint', 'Click [Verify ✓] or press [Ctrl + Enter] to run and validate your code.'), 'sys');
   }
 
   // ==========================================================================
@@ -437,7 +479,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================================
   function runUserCode(gradeMode) {
     if (!window.Kuroba || !window.Kuroba.isReady) {
-      appendTerm('WebAssembly runtime is still loading, please wait a moment...', 'err');
+      appendTerm(tr('learn.wasmLoading', 'WebAssembly runtime is still loading, please wait a moment...'), 'err');
       return;
     }
 
@@ -547,19 +589,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const idx = LESSONS.findIndex(l => l.id === currentLesson.id);
       const hasNext = idx < LESSONS.length - 1;
+      const nextLoc = hasNext ? locLesson(LESSONS[idx + 1]) : null;
       successHeading.textContent = currentLesson.isBoss
-        ? `★ Boss Challenge Conquered! (${currentLesson.id}/${LESSONS.length})`
-        : `✓ Lesson ${currentLesson.id} Completed!`;
+        ? tr('learn.bossConquered', '★ Boss Challenge Conquered! ({id}/{total})', { id: currentLesson.id, total: LESSONS.length })
+        : tr('learn.lessonDone', '✓ Lesson {id} Completed!', { id: currentLesson.id });
       successSub.textContent = hasNext
-        ? `Next up: ${LESSONS[idx + 1].title}`
-        : 'Congratulations — you have completed all 50 lessons of the Kuroba Manual!';
+        ? tr('learn.nextUp', 'Next up: {title}', { title: nextLoc.title })
+        : tr('learn.allComplete', 'Congratulations — you have completed all 50 lessons of the Kuroba Manual!');
       btnBannerNext.style.display = hasNext ? 'inline-flex' : 'none';
       successBanner.style.display = 'flex';
-      appendTerm(`✓ All ${results.length}/${results.length} objectives passed in ${elapsed} ms!`, 'ok');
+      appendTerm(tr('learn.allPassed', '✓ All {n}/{n} objectives passed in {elapsed} ms!', { n: results.length, elapsed }), 'ok');
     } else {
       successBanner.style.display = 'none';
       const failedCount = results.filter(r => !r.passed).length;
-      appendTerm(`✗ ${failedCount} objective${failedCount > 1 ? 's' : ''} still failing — check the checklist on the left.`, 'exc');
+      appendTerm(tr(failedCount > 1 ? 'learn.failedPlural' : 'learn.failedSingular', `✗ ${failedCount} objective${failedCount > 1 ? 's' : ''} still failing — check the checklist on the left.`, { n: failedCount }), 'exc');
     }
   }
 
@@ -567,8 +610,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // Event Listeners & Shortcuts
   // ==========================================================================
   window.__onKurobaLearnReady = () => {
-    engineStatus.innerHTML = `<span class="status-indicator" style="color: var(--text-moss);">●</span> WASM Engine Ready`;
-    appendTerm('>> Kuroba Native C99 WebAssembly Engine ready.', 'ok');
+    engineStatus.innerHTML = `<span class="status-indicator" style="color: var(--text-moss);">●</span> <span data-i18n="learn.wasmReadyBadge">${tr('learn.wasmReadyBadge', 'WASM Engine Ready')}</span>`;
+    appendTerm(tr('learn.wasmReady', '>> Kuroba Native C99 WebAssembly Engine ready.'), 'ok');
   };
   if (window.Kuroba && window.Kuroba.isReady) {
     window.__onKurobaLearnReady();
@@ -585,7 +628,7 @@ document.addEventListener('DOMContentLoaded', () => {
   searchInput.addEventListener('input', () => renderDrawer(searchInput.value));
 
   btnResetProgress.addEventListener('click', () => {
-    if (confirm('Clear all completed checkmarks across the 50 lessons? (Your code drafts will be kept.)')) {
+    if (confirm(tr('learn.confirmResetProgress', 'Clear all completed checkmarks across the 50 lessons? (Your code drafts will be kept.)'))) {
       state.completed = {};
       saveState();
       updateProgressUI();
@@ -609,12 +652,12 @@ document.addEventListener('DOMContentLoaded', () => {
   btnToggleHint.addEventListener('click', () => {
     const open = hintBox.style.display === 'none';
     hintBox.style.display = open ? 'block' : 'none';
-    btnToggleHint.textContent = open ? 'Hide Hint' : 'Show Hint';
+    btnToggleHint.textContent = open ? tr('learn.hideHint', 'Hide Hint') : tr('learn.showHint', 'Show Hint');
   });
 
   btnShowSolution.addEventListener('click', () => {
     if (!currentLesson) return;
-    if (confirm('Replace the editor contents with the reference solution for this lesson?')) {
+    if (confirm(tr('learn.confirmSolution', 'Replace the editor contents with the reference solution for this lesson?'))) {
       currentFiles = buildFreshFiles(currentLesson, true);
       activeFile = 'main.krb';
       editor.value = currentFiles['main.krb'];

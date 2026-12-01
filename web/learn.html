@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="js/i18n.js"></script>
 </head>
 <body class="ide-body learn-body">
 
@@ -23,10 +24,10 @@
     </a>
 
     <nav class="main-nav">
-      <a href="index.html" class="nav-link">Home</a>
-      <a href="docs.html" class="nav-link">Documentation</a>
-      <a href="learn.html" class="nav-link active">Learn</a>
-      <a href="playground.html" class="nav-link">Playground ▶</a>
+      <a href="index.html" class="nav-link" data-i18n="nav.home">Home</a>
+      <a href="docs.html" class="nav-link" data-i18n="nav.docs">Documentation</a>
+      <a href="learn.html" class="nav-link active" data-i18n="nav.learn">Learn</a>
+      <a href="playground.html" class="nav-link" data-i18n="nav.playground">Playground ▶</a>
     </nav>
   </header>
 
@@ -37,14 +38,14 @@
     <div class="learn-topbar-left">
       <button class="learn-curriculum-btn" id="btn-curriculum-toggle" aria-expanded="false">
         <span class="learn-curriculum-icon">☰</span>
-        <span id="learn-topbar-title">01 / 50 • Hello, Kuroba!</span>
+        <span id="learn-topbar-title" data-i18n="learn.t.1">01 / 50 • Hello, Kuroba!</span>
         <span class="learn-chevron">▾</span>
       </button>
     </div>
 
     <div class="learn-topbar-center">
-      <div class="learn-progress-wrap" title="Completed lessons stored locally in your browser">
-        <span class="learn-progress-text" id="learn-progress-text">0 / 50 Completed (0%)</span>
+      <div class="learn-progress-wrap" title="Completed lessons stored locally in your browser" data-i18n-title="learn.attr.2">
+        <span class="learn-progress-text" id="learn-progress-text" data-i18n="learn.t.3">0 / 50 Completed (0%)</span>
         <div class="learn-progress-bar">
           <div class="learn-progress-fill" id="learn-progress-fill" style="width: 0%;"></div>
         </div>
@@ -52,23 +53,23 @@
     </div>
 
     <div class="learn-topbar-right">
-      <button class="ide-btn" id="btn-prev-lesson" title="Previous Lesson (Alt + Left)">← Prev</button>
-      <button class="ide-btn" id="btn-next-lesson" title="Next Lesson (Alt + Right)">Next →</button>
+      <button class="ide-btn" id="btn-prev-lesson" title="Previous Lesson (Alt + Left)" data-i18n="learn.t.5" data-i18n-title="learn.attr.4">← Prev</button>
+      <button class="ide-btn" id="btn-next-lesson" title="Next Lesson (Alt + Right)" data-i18n="learn.t.7" data-i18n-title="learn.attr.6">Next →</button>
     </div>
   </div>
 
   <!-- Slide-Down Curriculum Drawer (8 Chapters, 50 Lessons) -->
   <div class="learn-drawer-backdrop" id="learn-drawer-backdrop" style="display: none;">
-    <div class="learn-drawer" role="dialog" aria-label="Course Curriculum">
+    <div class="learn-drawer" role="dialog" aria-label="Course Curriculum" data-i18n-aria="learn.attr.8">
       <div class="learn-drawer-header">
         <div>
-          <div class="section-label" style="margin-bottom: 0.2rem;">THE RAVEN'S MANUAL</div>
-          <h3 class="learn-drawer-heading">Tour of Kuroba — 50 Interactive Lessons</h3>
+          <div class="section-label" style="margin-bottom: 0.2rem;" data-i18n="learn.t.9">THE RAVEN'S MANUAL</div>
+          <h3 class="learn-drawer-heading" data-i18n="learn.t.10">Tour of Kuroba — 50 Interactive Lessons</h3>
         </div>
         <div class="learn-drawer-actions">
-          <input type="search" id="learn-search-input" class="learn-search-input" placeholder="Filter lessons (e.g. isealed, operator, json)..." autocomplete="off">
-          <button class="ide-btn" id="btn-reset-progress" title="Clear all lesson checkmarks">Reset Progress</button>
-          <button class="ide-btn" id="btn-close-drawer">Close ✕</button>
+          <input type="search" id="learn-search-input" class="learn-search-input" placeholder="Filter lessons (e.g. isealed, operator, json)..." autocomplete="off" data-i18n-placeholder="learn.attr.11">
+          <button class="ide-btn" id="btn-reset-progress" title="Clear all lesson checkmarks" data-i18n="learn.t.13" data-i18n-title="learn.attr.12">Reset Progress</button>
+          <button class="ide-btn" id="btn-close-drawer" data-i18n="learn.t.14">Close ✕</button>
         </div>
       </div>
       <div class="learn-drawer-grid" id="learn-drawer-grid"></div>
@@ -84,12 +85,12 @@
     <section class="learn-pane-guide" id="learn-pane-guide">
       <div class="learn-guide-scroll" id="learn-guide-scroll">
         <div class="learn-meta-row">
-          <span class="learn-chapter-badge" id="learn-chapter-badge">Chapter 1</span>
-          <span class="learn-boss-badge" id="learn-boss-badge" style="display: none;">★ Boss Challenge</span>
-          <span class="learn-status-pill" id="learn-status-pill">Pending</span>
+          <span class="learn-chapter-badge" id="learn-chapter-badge" data-i18n="learn.t.15">Chapter 1</span>
+          <span class="learn-boss-badge" id="learn-boss-badge" style="display: none;" data-i18n="learn.t.16">★ Boss Challenge</span>
+          <span class="learn-status-pill" id="learn-status-pill" data-i18n="learn.t.17">Pending</span>
         </div>
 
-        <h1 class="learn-lesson-title" id="learn-lesson-title">Loading lesson...</h1>
+        <h1 class="learn-lesson-title" id="learn-lesson-title" data-i18n="learn.t.18">Loading lesson...</h1>
         <p class="learn-lesson-summary" id="learn-lesson-summary"></p>
 
         <div class="learn-lesson-body" id="learn-lesson-body"></div>
@@ -97,8 +98,8 @@
         <!-- Automated Grading Objectives Card -->
         <div class="learn-objectives-card">
           <div class="learn-objectives-header">
-            <span class="learn-objectives-title">Challenge Objectives</span>
-            <span class="learn-objectives-score" id="learn-objectives-score">0 / 0 Passed</span>
+            <span class="learn-objectives-title" data-i18n="learn.t.19">Challenge Objectives</span>
+            <span class="learn-objectives-score" id="learn-objectives-score" data-i18n="learn.t.20">0 / 0 Passed</span>
           </div>
           <ul class="learn-objectives-list" id="learn-objectives-list"></ul>
         </div>
@@ -107,15 +108,15 @@
         <div class="learn-success-banner" id="learn-success-banner" style="display: none;">
           <div>
             <strong id="learn-success-heading">Lesson Completed!</strong>
-            <p id="learn-success-sub">All runtime state and console checks passed.</p>
+            <p id="learn-success-sub" data-i18n="learn.t.21">All runtime state and console checks passed.</p>
           </div>
-          <button class="ide-btn ide-btn-run" id="btn-banner-next">Next Lesson →</button>
+          <button class="ide-btn ide-btn-run" id="btn-banner-next" data-i18n="learn.t.22">Next Lesson →</button>
         </div>
 
         <!-- Hint & Reference Solution Controls -->
         <div class="learn-help-bar">
-          <button class="ide-btn" id="btn-toggle-hint">Show Hint</button>
-          <button class="ide-btn" id="btn-show-solution">Reveal Solution</button>
+          <button class="ide-btn" id="btn-toggle-hint" data-i18n="learn.t.23">Show Hint</button>
+          <button class="ide-btn" id="btn-show-solution" data-i18n="learn.t.24">Reveal Solution</button>
         </div>
         <div class="learn-hint-box" id="learn-hint-box" style="display: none;"></div>
       </div>
@@ -129,38 +130,38 @@
             <span class="ide-toolbar-title">main.krb</span>
           </div>
           <div class="ide-toolbar-right">
-            <button class="ide-btn" id="btn-reset-code" title="Restore starter code for this lesson">Reset Code</button>
-            <button class="ide-btn" id="btn-run-only" title="Run code without grading (Shift + Enter)">Run ▶</button>
-            <button class="ide-btn ide-btn-run" id="btn-verify" title="Run & grade objectives (Ctrl + Enter)">Verify ✓</button>
+            <button class="ide-btn" id="btn-reset-code" title="Restore starter code for this lesson" data-i18n="learn.t.26" data-i18n-title="learn.attr.25">Reset Code</button>
+            <button class="ide-btn" id="btn-run-only" title="Run code without grading (Shift + Enter)" data-i18n="btn.run" data-i18n-title="learn.attr.27">Run ▶</button>
+            <button class="ide-btn ide-btn-run" id="btn-verify" title="Run & grade objectives (Ctrl + Enter)" data-i18n="learn.t.29" data-i18n-title="learn.attr.28">Verify ✓</button>
           </div>
         </div>
 
         <div class="ide-editor-container">
           <div class="ide-line-numbers" id="learn-gutter"></div>
-          <textarea class="ide-textarea" id="learn-editor" spellcheck="false" placeholder="Write your Kuroba solution here..."></textarea>
+          <textarea class="ide-textarea" id="learn-editor" spellcheck="false" placeholder="Write your Kuroba solution here..." data-i18n-placeholder="learn.attr.30"></textarea>
         </div>
 
         <div class="ide-statusbar">
-          <span class="ide-status-item" id="learn-engine-status">
+          <span class="ide-status-item" id="learn-engine-status" data-i18n-html="learn.t.31">
             <span class="status-indicator">●</span> Initializing WASM...
           </span>
-          <span class="ide-status-item" id="learn-cursor">Ln 1, Col 1</span>
-          <span class="ide-status-item ide-shortcuts-hint">[Ctrl+Enter] Verify &nbsp;•&nbsp; [Ctrl+/] Comment &nbsp;•&nbsp; [Alt+←/→] Navigate</span>
+          <span class="ide-status-item" id="learn-cursor" data-i18n="learn.t.32">Ln 1, Col 1</span>
+          <span class="ide-status-item ide-shortcuts-hint" data-i18n="learn.t.33">[Ctrl+Enter] Verify &nbsp;•&nbsp; [Ctrl+/] Comment &nbsp;•&nbsp; [Alt+←/→] Navigate</span>
         </div>
       </div>
 
       <div class="ide-panel ide-panel-terminal learn-terminal-panel">
         <div class="ide-toolbar">
           <div class="ide-toolbar-left">
-            <span class="ide-toolbar-title">Console &amp; Grading Output</span>
+            <span class="ide-toolbar-title" data-i18n="learn.t.34">Console &amp; Grading Output</span>
             <span id="learn-timing-badge" class="ide-timing-badge" style="display: none;">• 0.0 ms</span>
           </div>
           <div class="ide-toolbar-right">
-            <button class="ide-btn" id="btn-clear-console">Clear</button>
+            <button class="ide-btn" id="btn-clear-console" data-i18n="learn.t.35">Clear</button>
           </div>
         </div>
         <div class="ide-terminal-area" id="learn-terminal">
-          <div class="term-line sys">Kuroba Interactive Manual • Loading Native C99 WebAssembly VM...</div>
+          <div class="term-line sys" data-i18n="learn.t.36">Kuroba Interactive Manual • Loading Native C99 WebAssembly VM...</div>
         </div>
       </div>
     </section>

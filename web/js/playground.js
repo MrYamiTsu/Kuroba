@@ -54,14 +54,17 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
   }
 
+  const tr = (k, fb, vars) => (window.KrbI18n ? window.KrbI18n.t(k, fb, vars) : (vars ? fb.replace(/\{(\w+)\}/g, (m, x) => x in vars ? vars[x] : m) : fb));
+
   function updateActiveFileStatus() {
     if (!statusActiveFile) return;
     if (activeFile === ENTRY_FILE) {
-      statusActiveFile.innerHTML = `<span class="status-indicator">●</span> Entry: ${ENTRY_FILE}`;
+      statusActiveFile.innerHTML = `<span class="status-indicator">●</span> ${tr('playground.entry', 'Entry: {file}', { file: ENTRY_FILE })}`;
     } else {
-      statusActiveFile.innerHTML = `<span class="status-indicator">●</span> Editing: ${activeFile} (Run executes ${ENTRY_FILE})`;
+      statusActiveFile.innerHTML = `<span class="status-indicator">●</span> ${tr('playground.editing', 'Editing: {file} (Run executes {entry})', { file: activeFile, entry: ENTRY_FILE })}`;
     }
   }
+  if (window.KrbI18n) window.KrbI18n.onChange(() => updateActiveFileStatus());
 
   function switchToFile(fileName) {
     if (!(fileName in workspaceFiles)) return;
@@ -278,7 +281,9 @@ document.addEventListener('DOMContentLoaded', () => {
     isRunning = running;
     if (btnRun) {
       btnRun.disabled = running;
-      btnRun.textContent = running ? 'Running...' : 'Run main.krb ▶';
+      btnRun.textContent = running
+        ? tr('playground.running', 'Running...')
+        : tr('playground.t.7', 'Run main.krb ▶');
     }
     if (btnStop) {
       btnStop.style.display = running ? 'inline-flex' : 'none';
@@ -318,8 +323,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     terminalScreen.innerHTML = `
-      <div class="term-line sys">Kuroba (KRB) Web Runtime Engine v${(typeof Kuroba !== 'undefined' && Kuroba.version) ? Kuroba.version : '1.1.0'}</div>
-      <div class="term-line sys">Terminal output cleared. Ready for execution.</div>
+      <div class="term-line sys" data-i18n="playground.t.17">${tr('playground.t.17', 'Kuroba (KRB) Web Runtime Engine v1.1.1')}</div>
+      <div class="term-line sys" data-i18n="playground.cleared">${tr('playground.cleared', 'Terminal output cleared. Ready for execution.')}</div>
     `;
     timingBadge.style.display = 'none';
   }

@@ -3732,3 +3732,31 @@ nav.main-nav {
     display: none;
   }
 }
+
+
+/* ============================================================================
+   Language Switcher (i18n)
+   ============================================================================ */
+.lang-switcher {
+  background: var(--bg-elevated, #122014);
+  color: var(--text-primary, #e6f0e6);
+  border: 1px solid var(--border-subtle, #233825);
+  border-radius: 6px;
+  padding: 0.35rem 0.55rem;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+  margin-left: 0.35rem;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.lang-switcher:hover,
+.lang-switcher:focus {
+  border-color: var(--accent-moss, #4ade80);
+}
+.lang-switcher option {
+  background: var(--bg-surface, #0c170e);
+  color: var(--text-primary, #e6f0e6);
+}
