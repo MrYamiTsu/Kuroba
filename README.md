@@ -473,7 +473,7 @@ Kuroba/
 ### Phase 11: Native Asynchronism, Full-Stack Web & Universal Tooling `(v1.1.2)`
 
 - [ ] Native Concurrency & Asynchronous Programming:
-  - [ ] Event loop integration & cooperative coroutines / fibers in C (`async function`, `await expr`, `yield`)
+  - [x] Event loop integration & cooperative coroutines / fibers in C (`async function`, `await expr`, `yield`)
   - [ ] Non-blocking native I/O (epoll / IOCP / kqueue) replacing synchronous blocking primitives
   - [ ] Asynchronous exception handling and timeout cancellation within `try / catch`
 - [ ] Full-Stack `Web` Package (Native HTTP & Networking):

@@ -529,5 +529,7 @@ window.__krbI18nRegister('fr', 'docs', {
   "docs.nav.practiceIde": "Pratiquer dans l’IDE interactif →",
   "docs.nav.openPlayground": "Ouvrir le Playground Web ▶",
   "docs.givenMulti.h": "Filtrage multi-valeurs &amp; Wildcards partiels (<code>given x, y then</code>)",
-  "docs.givenMulti.p": "Tu peux tester jusqu’à 16 expressions séparées par des virgules dans un même bloc <code>given</code>. Utilise <code>~</code> sur n’importe quelle position comme wildcard partiel (valeur ignorée), et un <code>case ~ then</code> seul comme défaut universel. Les comparaisons s’évaluent en court-circuit de gauche à droite :"
+  "docs.givenMulti.p": "Tu peux tester jusqu’à 16 expressions séparées par des virgules dans un même bloc <code>given</code>. Utilise <code>~</code> sur n’importe quelle position comme wildcard partiel (valeur ignorée), et un <code>case ~ then</code> seul comme défaut universel. Les comparaisons s’évaluent en court-circuit de gauche à droite :",
+  "docs.async.h": "Fonctions asynchrones &amp; Fibres coopératives (<code>async</code>, <code>await</code>, <code>yield</code>)",
+  "docs.async.p": "Préfixe n’importe quelle fonction, lambda (<code>async function ~(...)</code>) ou méthode de classe avec <code>async</code> pour la planifier sur l’event loop coopérative intégrée de Kuroba. Appeler une fonction async retourne immédiatement une <code>Task</code> (<code>t is Task</code>, <code>type(t) == \"Task\"</code>). Utilise <code>yield;</code> pour rendre la main aux autres tâches prêtes, et <code>await expr</code> (dans une fonction async ou au top-level) pour attendre le résultat. Les erreurs non capturées dans une tâche se propagent directement dans le <code>try / catch</code> appelant :"
 });

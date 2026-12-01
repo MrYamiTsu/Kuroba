@@ -235,7 +235,19 @@ static TokenType identifier_type(void)
     switch (scanner.start[0])
     {
     case 'a':
-        return check_keyword(1, 1, "s", TOKEN_AS);
+        if (scanner.current - scanner.start > 1)
+        {
+            switch (scanner.start[1])
+            {
+            case 's':
+                if (scanner.current - scanner.start == 2)
+                    return TOKEN_AS;
+                return check_keyword(2, 3, "ync", TOKEN_ASYNC);
+            case 'w':
+                return check_keyword(2, 3, "ait", TOKEN_AWAIT);
+            }
+        }
+        break;
     case 'b':
         if (scanner.current - scanner.start > 1)
         {
@@ -452,6 +464,8 @@ static TokenType identifier_type(void)
         return check_keyword(1, 5, "nlock", TOKEN_UNLOCK);
     case 'w':
         return check_keyword(1, 4, "hile", TOKEN_WHILE);
+    case 'y':
+        return check_keyword(1, 4, "ield", TOKEN_YIELD);
     case 'F':
         return check_keyword(1, 4, "ALSE", TOKEN_FALSE);
     case 'T':

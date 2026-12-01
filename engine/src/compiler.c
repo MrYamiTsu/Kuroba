@@ -1145,11 +1145,28 @@ static void is_expression(bool canAssign)
     emit_byte(OP_IS);
 }
 
+static void function_body_ex(FunctionType type, bool isAsync);
+
 static void lambda_expression(bool canAssign)
 {
     (void)canAssign;
     consume(TOKEN_TILDE, "Expected '~' for lambda function.");
-    function_body(TYPE_FUNCTION);
+    function_body_ex(TYPE_FUNCTION, false);
+}
+
+static void async_expression(bool canAssign)
+{
+    (void)canAssign;
+    consume(TOKEN_FUNCTION, "Expected 'function' after 'async'.");
+    consume(TOKEN_TILDE, "Expected '~' for async lambda function.");
+    function_body_ex(TYPE_FUNCTION, true);
+}
+
+static void await_expression(bool canAssign)
+{
+    (void)canAssign;
+    parse_precedence(PREC_UNARY);
+    emit_byte(OP_AWAIT);
 }
 
 static void interpolated_string_expr(bool canAssign)
@@ -1287,6 +1304,9 @@ ParseRule rules[] = {
     [TOKEN_RETURN] = {NULL, NULL, PREC_NONE},
     [TOKEN_HOOK] = {NULL, NULL, PREC_NONE},
     [TOKEN_OPERATOR] = {NULL, NULL, PREC_NONE},
+    [TOKEN_ASYNC] = {async_expression, NULL, PREC_NONE},
+    [TOKEN_AWAIT] = {await_expression, NULL, PREC_NONE},
+    [TOKEN_YIELD] = {NULL, NULL, PREC_NONE},
     [TOKEN_CLASS] = {NULL, NULL, PREC_NONE},
     [TOKEN_INTERFACE] = {NULL, NULL, PREC_NONE},
     [TOKEN_AS] = {NULL, NULL, PREC_NONE},
@@ -1949,10 +1969,11 @@ static void emit_closure(Compiler *compiler)
     }
 }
 
-static void function_body(FunctionType type)
+static void function_body_ex(FunctionType type, bool isAsync)
 {
     Compiler compiler;
     init_compiler(&compiler, type);
+    compiler.function->isAsync = isAsync;
     begin_scope();
 
     consume(TOKEN_LEFT_PAREN, "Expected '(' after function name.");
@@ -2056,7 +2077,12 @@ static void function_body(FunctionType type)
     emit_closure(&compiler);
 }
 
-static void function_declaration(void)
+static void function_body(FunctionType type)
+{
+    function_body_ex(type, false);
+}
+
+static void function_declaration_ex(bool isAsync)
 {
     consume(TOKEN_IDENTIFIER, "Expected function name after 'function'.");
     Token nameToken = parser.previous;
@@ -2064,7 +2090,7 @@ static void function_declaration(void)
     {
         uint16_t global = identifier_constant(&nameToken);
         set_global_var_type(&nameToken, "Function");
-        function_body(TYPE_FUNCTION);
+        function_body_ex(TYPE_FUNCTION, isAsync);
         define_variable(global, VAR_MUTABLE);
         return;
     }
@@ -2083,7 +2109,7 @@ static void function_declaration(void)
 
     if (existing != -1)
     {
-        function_body(TYPE_FUNCTION);
+        function_body_ex(TYPE_FUNCTION, isAsync);
         if (current->locals[existing].isConst)
         {
             emit_byte(OP_POP);
@@ -2102,8 +2128,13 @@ static void function_declaration(void)
 
     declare_variable(VAR_MUTABLE);
     snprintf(current->locals[current->localCount - 1].typeName, 32, "Function");
-    function_body(TYPE_FUNCTION);
+    function_body_ex(TYPE_FUNCTION, isAsync);
     define_variable(0, VAR_MUTABLE);
+}
+
+static void function_declaration(void)
+{
+    function_declaration_ex(false);
 }
 
 static void return_statement(void)
@@ -2258,6 +2289,20 @@ static void class_declaration(void)
                 emit_op_16(OP_CLASS_FIELD, fieldConst);
                 emit_byte((uint8_t)visibility);
             }
+        }
+        else if (match(TOKEN_ASYNC))
+        {
+            consume(TOKEN_FUNCTION, "Expected 'function' after 'async' in class body.");
+            consume(TOKEN_IDENTIFIER, "Expected method name.");
+            Token methTok = parser.previous;
+            uint16_t constant = identifier_constant(&methTok);
+            if ((methTok.length == 4 && memcmp(methTok.start, "init", 4) == 0) ||
+                identifiers_equal(&methTok, &className))
+            {
+                error("Constructors cannot be declared 'async'.");
+            }
+            function_body_ex(TYPE_METHOD, true);
+            emit_op_16(OP_METHOD, constant);
         }
         else if (match(TOKEN_FUNCTION))
         {
@@ -3219,6 +3264,19 @@ static void statement(void)
     {
         return_statement();
     }
+    else if (match(TOKEN_YIELD))
+    {
+        if (match(TOKEN_SEMICOLON))
+        {
+            emit_constant(krb_null());
+        }
+        else
+        {
+            expression();
+            consume(TOKEN_SEMICOLON, "Expected ';' after 'yield' expression.");
+        }
+        emit_byte(OP_YIELD);
+    }
     else
     {
         if (check(TOKEN_IDENTIFIER) && krb_is_swap_ahead())
@@ -3249,6 +3307,11 @@ static void declaration(void)
     else if (match(TOKEN_ISEALED))
     {
         var_declaration(VAR_SEALED);
+    }
+    else if (match(TOKEN_ASYNC))
+    {
+        consume(TOKEN_FUNCTION, "Expected 'function' after 'async'.");
+        function_declaration_ex(true);
     }
     else if (match(TOKEN_FUNCTION))
     {

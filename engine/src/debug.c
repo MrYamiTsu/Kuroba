@@ -200,6 +200,10 @@ int krb_disassemble_instruction(Chunk *chunk, int offset)
         return constant_instruction("OP_CONSUME_UNLOCK", chunk, offset);
     case OP_RETURN:
         return simple_instruction("OP_RETURN", offset);
+    case OP_AWAIT:
+        return simple_instruction("OP_AWAIT", offset);
+    case OP_YIELD:
+        return simple_instruction("OP_YIELD", offset);
     default:
         printf("Unknown opcode %d\n", instruction);
         return offset + 1;

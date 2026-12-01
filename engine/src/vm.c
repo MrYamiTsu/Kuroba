@@ -84,6 +84,8 @@ static bool unwind_try_handler(KrbValue errVal)
 {
     if (vm.try_count <= 0)
         return false;
+    if (vm.activeTask != NULL && vm.try_count <= vm.activeTaskBaseTry)
+        return false;
     if (protected_depth > 0 && vm.try_count <= protected_try_floor)
         return false;
     KrbTryHandler h = vm.try_stack[--vm.try_count];
@@ -114,8 +116,17 @@ static bool trigger_runtime_error(const char *errorName, const char *format, ...
     va_end(args);
 
     int line = current_line();
-    if (unwind_try_handler(make_error_table(errorName, message, line)))
+    KrbValue errVal = make_error_table(errorName, message, line);
+    if (unwind_try_handler(errVal))
         return true;
+
+    if (vm.activeTask != NULL)
+    {
+        vm.activeTask->state = TASK_REJECTED;
+        vm.activeTask->result = errVal;
+        vm.taskSettledByError = true;
+        return false;
+    }
 
     if (protected_depth > 0)
     {
@@ -203,6 +214,8 @@ static KrbValue native_type(int argCount, KrbValue *args)
             return krb_string("Function");
         case OBJ_CLOSURE:
             return krb_string("Function");
+        case OBJ_TASK:
+            return krb_string("Task");
         case OBJ_UPVALUE:
             return krb_string("Upvalue");
         case OBJ_NATIVE:
@@ -253,6 +266,15 @@ void krb_init_vm(void)
     vm.openUpvalues = NULL;
     vm.try_count = 0;
     vm.nsDepth = 0;
+    vm.activeTask = NULL;
+    vm.activeTaskBaseFrame = 0;
+    vm.activeTaskBaseStack = NULL;
+    vm.activeTaskBaseTry = 0;
+    vm.taskYielded = false;
+    vm.taskSettledByError = false;
+    vm.taskQueue = NULL;
+    vm.taskQueueCount = 0;
+    vm.taskQueueCap = 0;
     protected_depth = 0;
     protected_try_floor = 0;
     protected_caught = false;
@@ -282,6 +304,15 @@ void krb_free_vm(void)
     krb_free_table(&vm.nonNullGlobals);
     krb_free_table(&vm.loadedModules);
     krb_free_table(&vm.loadingModules);
+
+    if (vm.taskQueue)
+    {
+        free(vm.taskQueue);
+        vm.taskQueue = NULL;
+    }
+    vm.taskQueueCount = 0;
+    vm.taskQueueCap = 0;
+    vm.activeTask = NULL;
 
     Obj *object = vm.objects;
     while (object != NULL)
@@ -435,6 +466,8 @@ static bool eval_is_check(KrbValue val, const char *spec)
         return IS_TABLE(val) || IS_INSTANCE(val);
     if (strcmp(spec, "Function") == 0)
         return IS_CLOSURE(val) || IS_FUNCTION(val) || IS_NATIVE(val);
+    if (strcmp(spec, "Task") == 0)
+        return IS_TASK(val);
 
     if (IS_INSTANCE(val))
     {
@@ -752,9 +785,286 @@ static bool binary_op(char op, CallFrame **frameOut)
     return true;
 }
 
+static void enqueue_task(ObjTask *task)
+{
+    for (int i = 0; i < vm.taskQueueCount; i++)
+    {
+        if (vm.taskQueue[i] == task)
+            return;
+    }
+    if (vm.taskQueueCount >= vm.taskQueueCap)
+    {
+        int newCap = vm.taskQueueCap < 16 ? 16 : vm.taskQueueCap * 2;
+        vm.taskQueue = (ObjTask **)realloc(vm.taskQueue, sizeof(ObjTask *) * (size_t)newCap);
+        vm.taskQueueCap = newCap;
+    }
+    vm.taskQueue[vm.taskQueueCount++] = task;
+}
+
+static void wake_waiters(ObjTask *settled)
+{
+    for (int i = 0; i < vm.taskQueueCount; i++)
+    {
+        ObjTask *t = vm.taskQueue[i];
+        if (t && t->state == TASK_SUSPENDED && t->waitingOn == settled)
+        {
+            t->waitingOn = NULL;
+            t->state = TASK_READY;
+        }
+    }
+}
+
+static void save_task_state(ObjTask *task, int baseFrame, KrbValue *baseStack, int baseTry)
+{
+    close_upvalues(baseStack);
+
+    int fCount = vm.frameCount - baseFrame;
+    int sCount = (int)(vm.stackTop - baseStack);
+    int tCount = vm.try_count - baseTry;
+
+    if (task->savedFrames) free(task->savedFrames);
+    if (task->savedSlotOffsets) free(task->savedSlotOffsets);
+    if (task->savedStack) free(task->savedStack);
+    if (task->savedTryHandlers) free(task->savedTryHandlers);
+
+    task->frameCount = fCount;
+    if (fCount > 0)
+    {
+        CallFrame *fs = (CallFrame *)malloc(sizeof(CallFrame) * (size_t)fCount);
+        int *offs = (int *)malloc(sizeof(int) * (size_t)fCount);
+        for (int i = 0; i < fCount; i++)
+        {
+            fs[i] = vm.frames[baseFrame + i];
+            offs[i] = (int)(vm.frames[baseFrame + i].slots - baseStack);
+        }
+        task->savedFrames = fs;
+        task->savedSlotOffsets = offs;
+    }
+    else
+    {
+        task->savedFrames = NULL;
+        task->savedSlotOffsets = NULL;
+    }
+
+    task->stackCount = sCount;
+    if (sCount > 0)
+    {
+        KrbValue *st = (KrbValue *)malloc(sizeof(KrbValue) * (size_t)sCount);
+        memcpy(st, baseStack, sizeof(KrbValue) * (size_t)sCount);
+        task->savedStack = st;
+    }
+    else
+    {
+        task->savedStack = NULL;
+    }
+
+    task->tryCount = tCount;
+    if (tCount > 0)
+    {
+        KrbTryHandler *ts = (KrbTryHandler *)malloc(sizeof(KrbTryHandler) * (size_t)tCount);
+        int stackBaseIdx = (int)(baseStack - vm.stack);
+        for (int i = 0; i < tCount; i++)
+        {
+            ts[i] = vm.try_stack[baseTry + i];
+            ts[i].frame_index -= baseFrame;
+            ts[i].stack_count -= stackBaseIdx;
+        }
+        task->savedTryHandlers = ts;
+    }
+    else
+    {
+        task->savedTryHandlers = NULL;
+    }
+
+    vm.frameCount = baseFrame;
+    vm.stackTop = baseStack;
+    vm.try_count = baseTry;
+}
+
+static bool spawn_async_task(ObjClosure *closure, int argCount)
+{
+    ObjFunction *function = closure->function;
+    if (argCount < function->minArity || argCount > function->arity)
+    {
+        if (!runtime_error("Expected between %d and %d arguments but got %d.", function->minArity, function->arity, argCount))
+            return false;
+        return true;
+    }
+
+    while (argCount < function->arity)
+    {
+        krb_push(function->defaultValues[argCount]);
+        argCount++;
+    }
+
+    ObjTask *task = krb_new_task();
+    int sCount = argCount + 1;
+    KrbValue *st = (KrbValue *)malloc(sizeof(KrbValue) * (size_t)sCount);
+    memcpy(st, vm.stackTop - sCount, sizeof(KrbValue) * (size_t)sCount);
+    task->savedStack = st;
+    task->stackCount = sCount;
+
+    CallFrame *fs = (CallFrame *)malloc(sizeof(CallFrame));
+    int *offs = (int *)malloc(sizeof(int));
+    fs[0].closure = closure;
+    fs[0].ip = function->chunk.code;
+    fs[0].slots = NULL;
+    offs[0] = 0;
+    task->savedFrames = fs;
+    task->savedSlotOffsets = offs;
+    task->frameCount = 1;
+
+    vm.stackTop -= sCount;
+    krb_push(krb_obj_val((Obj *)task));
+    enqueue_task(task);
+    return true;
+}
+
+static void step_task(ObjTask *task)
+{
+    if (!task || task->state != TASK_READY)
+        return;
+
+    ObjTask *prevTask = vm.activeTask;
+    int prevBaseFrame = vm.activeTaskBaseFrame;
+    KrbValue *prevBaseStack = vm.activeTaskBaseStack;
+    int prevBaseTry = vm.activeTaskBaseTry;
+    bool prevYielded = vm.taskYielded;
+    bool prevSettledErr = vm.taskSettledByError;
+
+    int baseFrame = vm.frameCount;
+    KrbValue *baseStack = vm.stackTop;
+    int baseTry = vm.try_count;
+
+    if (task->stackCount > 0 && task->savedStack)
+    {
+        memcpy(baseStack, task->savedStack, sizeof(KrbValue) * (size_t)task->stackCount);
+        vm.stackTop = baseStack + task->stackCount;
+        free(task->savedStack);
+        task->savedStack = NULL;
+        task->stackCount = 0;
+    }
+    if (task->frameCount > 0 && task->savedFrames)
+    {
+        CallFrame *fs = (CallFrame *)task->savedFrames;
+        for (int i = 0; i < task->frameCount; i++)
+        {
+            vm.frames[baseFrame + i] = fs[i];
+            vm.frames[baseFrame + i].slots = baseStack + task->savedSlotOffsets[i];
+        }
+        vm.frameCount = baseFrame + task->frameCount;
+        free(task->savedFrames);
+        free(task->savedSlotOffsets);
+        task->savedFrames = NULL;
+        task->savedSlotOffsets = NULL;
+        task->frameCount = 0;
+    }
+    if (task->tryCount > 0 && task->savedTryHandlers)
+    {
+        KrbTryHandler *ts = (KrbTryHandler *)task->savedTryHandlers;
+        int stackBaseIdx = (int)(baseStack - vm.stack);
+        for (int i = 0; i < task->tryCount; i++)
+        {
+            vm.try_stack[baseTry + i] = ts[i];
+            vm.try_stack[baseTry + i].frame_index += baseFrame;
+            vm.try_stack[baseTry + i].stack_count += stackBaseIdx;
+        }
+        vm.try_count = baseTry + task->tryCount;
+        free(task->savedTryHandlers);
+        task->savedTryHandlers = NULL;
+        task->tryCount = 0;
+    }
+
+    vm.activeTask = task;
+    vm.activeTaskBaseFrame = baseFrame;
+    vm.activeTaskBaseStack = baseStack;
+    vm.activeTaskBaseTry = baseTry;
+    vm.taskYielded = false;
+    vm.taskSettledByError = false;
+
+    InterpretResult res = run(baseFrame);
+
+    if (vm.taskYielded)
+    {
+        /* State already saved by OP_YIELD or OP_AWAIT */
+    }
+    else if (vm.taskSettledByError || res != INTERPRET_OK)
+    {
+        close_upvalues(baseStack);
+        vm.frameCount = baseFrame;
+        vm.stackTop = baseStack;
+        vm.try_count = baseTry;
+        if (task->state != TASK_REJECTED)
+        {
+            task->state = TASK_REJECTED;
+            task->result = make_error_table("RuntimeError", "Async task failed.", 1);
+        }
+        wake_waiters(task);
+    }
+    else
+    {
+        KrbValue retval = (vm.stackTop > baseStack) ? krb_pop() : krb_null();
+        close_upvalues(baseStack);
+        vm.frameCount = baseFrame;
+        vm.stackTop = baseStack;
+        vm.try_count = baseTry;
+        task->state = TASK_RESOLVED;
+        task->result = retval;
+        wake_waiters(task);
+    }
+
+    vm.activeTask = prevTask;
+    vm.activeTaskBaseFrame = prevBaseFrame;
+    vm.activeTaskBaseStack = prevBaseStack;
+    vm.activeTaskBaseTry = prevBaseTry;
+    vm.taskYielded = prevYielded;
+    vm.taskSettledByError = prevSettledErr;
+}
+
+static void drain_event_loop(ObjTask *waitTarget)
+{
+    for (;;)
+    {
+        if (waitTarget != NULL &&
+            (waitTarget->state == TASK_RESOLVED || waitTarget->state == TASK_REJECTED))
+        {
+            break;
+        }
+        int readyIdx = -1;
+        for (int i = 0; i < vm.taskQueueCount; i++)
+        {
+            if (vm.taskQueue[i] && vm.taskQueue[i]->state == TASK_READY)
+            {
+                readyIdx = i;
+                break;
+            }
+        }
+        if (readyIdx == -1)
+            break;
+
+        ObjTask *task = vm.taskQueue[readyIdx];
+        for (int i = readyIdx; i < vm.taskQueueCount - 1; i++)
+        {
+            vm.taskQueue[i] = vm.taskQueue[i + 1];
+        }
+        vm.taskQueueCount--;
+
+        step_task(task);
+
+        if (task->state == TASK_READY || task->state == TASK_SUSPENDED)
+        {
+            enqueue_task(task);
+        }
+    }
+}
+
 static bool call(ObjClosure *closure, int argCount)
 {
     ObjFunction *function = closure->function;
+    if (function->isAsync)
+    {
+        return spawn_async_task(closure, argCount);
+    }
     if (argCount < function->minArity || argCount > function->arity)
     {
         if (!runtime_error("Expected between %d and %d arguments but got %d.", function->minArity, function->arity, argCount))
@@ -1977,6 +2287,13 @@ static InterpretResult run(int minFrameCount)
                 frame = &vm.frames[vm.frameCount - 1];
                 break;
             }
+            if (vm.activeTask != NULL)
+            {
+                vm.activeTask->state = TASK_REJECTED;
+                vm.activeTask->result = val;
+                vm.taskSettledByError = true;
+                return INTERPRET_RUNTIME_ERROR;
+            }
             ObjTable *tbl = AS_TABLE(val);
             KrbValue eName, eCtx;
             const char *en = krb_table_get(&tbl->fields, "eName", 5, &eName) && eName.type == VAL_STRING ? eName.as.string : "Exception";
@@ -2459,6 +2776,144 @@ static InterpretResult run(int minFrameCount)
             }
             break;
         }
+        case OP_YIELD:
+        {
+            krb_pop();
+            if (vm.activeTask != NULL)
+            {
+                save_task_state(vm.activeTask, vm.activeTaskBaseFrame, vm.activeTaskBaseStack, vm.activeTaskBaseTry);
+                vm.activeTask->state = TASK_READY;
+                vm.taskYielded = true;
+                return INTERPRET_OK;
+            }
+            /* Top-level yield: step one ready task if available */
+            for (int i = 0; i < vm.taskQueueCount; i++)
+            {
+                if (vm.taskQueue[i] && vm.taskQueue[i]->state == TASK_READY)
+                {
+                    ObjTask *t = vm.taskQueue[i];
+                    for (int j = i; j < vm.taskQueueCount - 1; j++)
+                        vm.taskQueue[j] = vm.taskQueue[j + 1];
+                    vm.taskQueueCount--;
+                    step_task(t);
+                    if (t->state == TASK_READY || t->state == TASK_SUSPENDED)
+                        enqueue_task(t);
+                    break;
+                }
+            }
+            frame = &vm.frames[vm.frameCount - 1];
+            break;
+        }
+        case OP_AWAIT:
+        {
+            KrbValue val = krb_pop();
+            if (!IS_TASK(val))
+            {
+                krb_push(val);
+                break;
+            }
+            ObjTask *target = AS_TASK(val);
+            if (target->state == TASK_RESOLVED)
+            {
+                krb_push(target->result);
+                break;
+            }
+            if (target->state == TASK_REJECTED)
+            {
+                KrbValue errVal = target->result;
+                if (unwind_try_handler(errVal))
+                {
+                    frame = &vm.frames[vm.frameCount - 1];
+                    break;
+                }
+                if (vm.activeTask != NULL)
+                {
+                    vm.activeTask->state = TASK_REJECTED;
+                    vm.activeTask->result = errVal;
+                    vm.taskSettledByError = true;
+                    return INTERPRET_RUNTIME_ERROR;
+                }
+                const char *en = "Exception";
+                const char *s = "<exception>";
+                if (IS_TABLE(errVal))
+                {
+                    ObjTable *tbl = AS_TABLE(errVal);
+                    KrbValue eName, eCtx;
+                    if (krb_table_get(&tbl->fields, "eName", 5, &eName) && eName.type == VAL_STRING)
+                        en = eName.as.string;
+                    if (krb_table_get(&tbl->fields, "eContext", 8, &eCtx) && eCtx.type == VAL_STRING)
+                        s = eCtx.as.string;
+                }
+                if (protected_depth > 0)
+                {
+                    protected_caught = true;
+                    snprintf(protected_err_name, sizeof(protected_err_name), "%s", en);
+                    snprintf(protected_err_msg, sizeof(protected_err_msg), "%s", s);
+                    return INTERPRET_RUNTIME_ERROR;
+                }
+                fprintf(stderr, "\x1b[38;2;255;85;0m[%s: Line %d, Col 1] %s\x1b[0m\n", en, current_line(), s);
+                return INTERPRET_RUNTIME_ERROR;
+            }
+            /* Target task is still pending/suspended */
+            if (vm.activeTask != NULL)
+            {
+                if (target == vm.activeTask)
+                {
+                    if (!trigger_runtime_error("RuntimeError", "Deadlock: a task cannot await itself."))
+                        return INTERPRET_RUNTIME_ERROR;
+                    frame = &vm.frames[vm.frameCount - 1];
+                    break;
+                }
+                krb_push(val);
+                frame->ip--;
+                save_task_state(vm.activeTask, vm.activeTaskBaseFrame, vm.activeTaskBaseStack, vm.activeTaskBaseTry);
+                vm.activeTask->state = TASK_SUSPENDED;
+                vm.activeTask->waitingOn = target;
+                vm.taskYielded = true;
+                return INTERPRET_OK;
+            }
+            /* Top-level await: drive event loop until target settles */
+            drain_event_loop(target);
+            frame = &vm.frames[vm.frameCount - 1];
+            if (target->state == TASK_RESOLVED)
+            {
+                krb_push(target->result);
+                break;
+            }
+            if (target->state == TASK_REJECTED)
+            {
+                KrbValue errVal = target->result;
+                if (unwind_try_handler(errVal))
+                {
+                    frame = &vm.frames[vm.frameCount - 1];
+                    break;
+                }
+                const char *en = "Exception";
+                const char *s = "<exception>";
+                if (IS_TABLE(errVal))
+                {
+                    ObjTable *tbl = AS_TABLE(errVal);
+                    KrbValue eName, eCtx;
+                    if (krb_table_get(&tbl->fields, "eName", 5, &eName) && eName.type == VAL_STRING)
+                        en = eName.as.string;
+                    if (krb_table_get(&tbl->fields, "eContext", 8, &eCtx) && eCtx.type == VAL_STRING)
+                        s = eCtx.as.string;
+                }
+                if (protected_depth > 0)
+                {
+                    protected_caught = true;
+                    snprintf(protected_err_name, sizeof(protected_err_name), "%s", en);
+                    snprintf(protected_err_msg, sizeof(protected_err_msg), "%s", s);
+                    return INTERPRET_RUNTIME_ERROR;
+                }
+                fprintf(stderr, "\x1b[38;2;255;85;0m[%s: Line %d, Col 1] %s\x1b[0m\n", en, current_line(), s);
+                return INTERPRET_RUNTIME_ERROR;
+            }
+            if (!trigger_runtime_error("RuntimeError", "Deadlock: awaited task never settled."))
+                return INTERPRET_RUNTIME_ERROR;
+            frame = &vm.frames[vm.frameCount - 1];
+            break;
+        }
         case OP_RETURN:
         {
             KrbValue result = krb_pop();
@@ -2499,6 +2954,10 @@ InterpretResult krb_interpret_source(const char *source)
     call(closure, 0);
 
     InterpretResult result = run(0);
+    if (result == INTERPRET_OK)
+    {
+        drain_event_loop(NULL);
+    }
     return result;
 }
 

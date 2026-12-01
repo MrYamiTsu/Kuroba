@@ -1,14 +1,10 @@
 /* ============================================================================
-   Kuroba Interactive Learning Manual — Part 2 (Chapters 5–8, Lessons 27–50)
-   Clean Comment-Only Starters + Problem-Solving Challenges
+   Kuroba Interactive Learning Manual — Part 2 (Chapters 5–8, Lessons 28–52)
    ============================================================================ */
 
 window.KUROBA_LESSONS_PART2 = [
-  // ==========================================================================
-  // CHAPTER 5: Exceptions & Fault Tolerance (Lessons 27–30)
-  // ==========================================================================
   {
-    id: 27,
+    id: 28,
     chapter: 5,
     isBoss: false,
     title: 'Fault Recovery with try / catch',
@@ -52,7 +48,7 @@ ivar totalAvg = batchAverage([
   },
 
   {
-    id: 28,
+    id: 29,
     chapter: 5,
     isBoss: false,
     title: 'Guaranteed Cleanup with finally',
@@ -102,7 +98,7 @@ withLock(0);
   },
 
   {
-    id: 29,
+    id: 30,
     chapter: 5,
     isBoss: false,
     title: 'Domain Validation with throw',
@@ -138,7 +134,7 @@ end
   },
 
   {
-    id: 30,
+    id: 31,
     chapter: 5,
     isBoss: true,
     title: 'Atomic Escrow Vault',
@@ -184,11 +180,8 @@ settleEscrow(-5, 2);
     ]
   },
 
-  // ==========================================================================
-  // CHAPTER 6: Functions, Closures & Hooks (Lessons 31–37)
-  // ==========================================================================
   {
-    id: 31,
+    id: 32,
     chapter: 6,
     isBoss: false,
     title: 'Typed Signatures & Default Arguments',
@@ -218,7 +211,7 @@ end
   },
 
   {
-    id: 32,
+    id: 33,
     chapter: 6,
     isBoss: false,
     title: 'Tilde Lambdas & Lexical Closures',
@@ -250,7 +243,7 @@ end
   },
 
   {
-    id: 33,
+    id: 34,
     chapter: 6,
     isBoss: false,
     title: 'First-Class Function Coercion',
@@ -277,7 +270,7 @@ end
   },
 
   {
-    id: 34,
+    id: 35,
     chapter: 6,
     isBoss: false,
     title: 'Null-Function Semantics',
@@ -307,7 +300,7 @@ end
   },
 
   {
-    id: 35,
+    id: 36,
     chapter: 6,
     isBoss: false,
     title: 'Guarding Lambdas with iconst & isealed',
@@ -344,7 +337,7 @@ end;
   },
 
   {
-    id: 36,
+    id: 37,
     chapter: 6,
     isBoss: false,
     title: 'Runtime Interception (hook & orig)',
@@ -376,7 +369,57 @@ end
   },
 
   {
-    id: 37,
+    id: 38,
+    chapter: 6,
+    isBoss: false,
+    title: 'Cooperative Concurrency (async, await, yield)',
+    summary: 'Spawn concurrent fibers with async function, interleave execution with yield, and propagate errors with await.',
+    body: `
+      <p>Prefixing a function with <code>async</code> makes calling it return a <code>Task</code> scheduled on Kuroba's built-in cooperative event loop:</p>
+      <ul>
+        <li><code>yield;</code> pauses the current fiber and hands control to the next ready task.</li>
+        <li><code>await task</code> waits for a <code>Task</code> to settle and returns its value — or re-throws its error directly into <code>try / catch</code>.</li>
+      </ul>
+      <pre><code class="language-kuroba">async function compute(ivar n) then
+    yield;
+    return n * 2;
+end
+ivar t = compute(21); ~~ t is Task
+ivar res = await t;   ~~ 42</code></pre>
+      <p><strong>Challenge:</strong></p>
+      <ol>
+        <li>Declare a global list <code>ivar~List trace = [];</code>.</li>
+        <li>Write an <code>async function pulse(ivar tag)</code> that pushes <code>~"{tag}1"</code> into <code>trace</code>, calls <code>yield;</code>, pushes <code>~"{tag}2"</code> into <code>trace</code>, and returns <code>tag</code>.</li>
+        <li>Write an <code>async function runPair()</code> that launches <code>pulse("A")</code> and <code>pulse("B")</code> concurrently, awaits both, and returns <code>~"{rA}+{rB}"</code>.</li>
+      </ol>
+    `,
+    starter: `~~ Global trace list\n\n~~ async function pulse(tag)\n\n~~ async function runPair()\n`,
+    hint: 'Start both tasks before awaiting them: ivar tA = pulse("A"); ivar tB = pulse("B"); then ivar rA = await tA; ivar rB = await tB;.',
+    solution: `ivar~List trace = [];
+
+async function pulse(ivar tag) then
+    push(trace, ~"{tag}1");
+    yield;
+    push(trace, ~"{tag}2");
+    return tag;
+end
+
+async function runPair() then
+    ivar tA = pulse("A");
+    ivar tB = pulse("B");
+    ivar rA = await tA;
+    ivar rB = await tB;
+    return ~"{rA}+{rB}";
+end
+`,
+    checks: [
+      { label: 'Uses async function, yield, and await', type: 'code', pattern: /\basync\s+function\b[\s\S]*\byield\b[\s\S]*\bawait\b/ },
+      { label: 'Interleaves A and B cooperatively into trace and returns "A+B"', type: 'krb', script: 'ivar out = await runPair();\nif (out == "A+B" && len(trace) == 4 && trace[0] == "A1" && trace[1] == "B1" && trace[2] == "A2" && trace[3] == "B2") then pasteLn("__KRB_OK__"); end' }
+    ]
+  },
+
+  {
+    id: 39,
     chapter: 6,
     isBoss: true,
     title: 'Authenticated Webhook Gateway',
@@ -417,11 +460,8 @@ end
     ]
   },
 
-  // ==========================================================================
-  // CHAPTER 7: Object-Oriented Programming (Lessons 38–45)
-  // ==========================================================================
   {
-    id: 38,
+    id: 40,
     chapter: 7,
     isBoss: false,
     title: 'Classes & C#-Style Constructors',
@@ -468,7 +508,7 @@ end
   },
 
   {
-    id: 39,
+    id: 41,
     chapter: 7,
     isBoss: false,
     title: 'Visibility & Inheritance Boundaries',
@@ -513,7 +553,7 @@ end
   },
 
   {
-    id: 40,
+    id: 42,
     chapter: 7,
     isBoss: false,
     title: 'Shared Class State & Factories',
@@ -559,7 +599,7 @@ end
   },
 
   {
-    id: 41,
+    id: 43,
     chapter: 7,
     isBoss: false,
     title: 'Computed & Validated Properties (get / set)',
@@ -608,7 +648,7 @@ end
   },
 
   {
-    id: 42,
+    id: 44,
     chapter: 7,
     isBoss: false,
     title: 'Inheritance & Polymorphic Dispatch',
@@ -656,7 +696,7 @@ end
   },
 
   {
-    id: 43,
+    id: 45,
     chapter: 7,
     isBoss: false,
     title: 'Interfaces & State Enumerations',
@@ -712,7 +752,7 @@ end
   },
 
   {
-    id: 44,
+    id: 46,
     chapter: 7,
     isBoss: false,
     title: 'toString() & Operator Overloading',
@@ -764,7 +804,7 @@ end
   },
 
   {
-    id: 45,
+    id: 47,
     chapter: 7,
     isBoss: true,
     title: 'Combat Shielding & Vector Telemetry',
@@ -837,11 +877,8 @@ end
     ]
   },
 
-  // ==========================================================================
-  // CHAPTER 8: Modules & Standard Libraries (Lessons 46–50)
-  // ==========================================================================
   {
-    id: 46,
+    id: 48,
     chapter: 8,
     isBoss: false,
     title: 'Namespaces & Selective Submodule Imports (import)',
@@ -881,7 +918,7 @@ ivar finalBill = roundCents(Math.sqrt(200) * 10) + tax + [Int](Check.isCsv("repo
   },
 
   {
-    id: 47,
+    id: 49,
     chapter: 8,
     isBoss: false,
     title: 'Numerical & Text Pipelines (Std.Math, Std.String)',
@@ -914,7 +951,7 @@ end
   },
 
   {
-    id: 48,
+    id: 50,
     chapter: 8,
     isBoss: false,
     title: 'File Rotation & Timestamps (Std.IO, Std.Time)',
@@ -950,7 +987,7 @@ end
   },
 
   {
-    id: 49,
+    id: 51,
     chapter: 8,
     isBoss: false,
     title: 'Seeded ProcGen & JSON Persistence (Std / StdE)',
@@ -989,11 +1026,11 @@ end
   },
 
   {
-    id: 50,
+    id: 52,
     chapter: 8,
     isBoss: true,
     title: 'Grand Finale: The Raven\'s Dungeon Engine',
-    summary: 'Final Boss (50/50): Architect a complete saveable RPG inventory engine from specification!',
+    summary: 'Final Boss (52/52): Architect a complete saveable RPG inventory engine from specification!',
     body: `
       <p><strong>Final Boss Specification:</strong> Combine OOP, operator overloading, sealed security, exceptions, and standard libraries into a working save engine:</p>
       <ol>

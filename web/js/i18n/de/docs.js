@@ -529,5 +529,7 @@ window.__krbI18nRegister('de', 'docs', {
   "docs.nav.practiceIde": "In der interaktiven IDE üben →",
   "docs.nav.openPlayground": "Web-Playground öffnen ▶",
   "docs.givenMulti.h": "Mehrwert-Matching &amp; partielle Platzhalter (<code>given x, y then</code>)",
-  "docs.givenMulti.p": "Du kannst bis zu 16 kommagetrennte Ausdrücke in einem einzigen <code>given</code>-Block prüfen. Verwende <code>~</code> an beliebiger Stelle als partiellen Platzhalter (ignorierter Wert) und ein alleinstehendes <code>case ~ then</code> als universellen Fallback. Vergleiche werden von links nach rechts per Kurzschluss ausgewertet:"
+  "docs.givenMulti.p": "Du kannst bis zu 16 kommagetrennte Ausdrücke in einem einzigen <code>given</code>-Block prüfen. Verwende <code>~</code> an beliebiger Stelle als partiellen Platzhalter (ignorierter Wert) und ein alleinstehendes <code>case ~ then</code> als universellen Fallback. Vergleiche werden von links nach rechts per Kurzschluss ausgewertet:",
+  "docs.async.h": "Asynchrone Funktionen &amp; kooperative Fibers (<code>async</code>, <code>await</code>, <code>yield</code>)",
+  "docs.async.p": "Stelle <code>async</code> vor jede Funktion, Lambda (<code>async function ~(...)</code>) oder Klassenmethode, um sie in Kurobas eingebauter kooperativer Event-Loop zu planen. Der Aufruf gibt sofort eine <code>Task</code> zurück (<code>t is Task</code>, <code>type(t) == \"Task\"</code>). Nutze <code>yield;</code>, um die Kontrolle an andere bereite Tasks abzugeben, und <code>await expr</code> (in async-Funktionen oder auf Top-Level), um auf das Ergebnis zu warten. Unbehandelte Fehler werden direkt in das aufrufende <code>try / catch</code> weitergeleitet:"
 });

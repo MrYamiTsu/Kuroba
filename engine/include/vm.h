@@ -53,6 +53,16 @@ typedef struct {
     int nsDepth;
     Table loadedModules;
     Table loadingModules;
+
+    ObjTask* activeTask;
+    int activeTaskBaseFrame;
+    KrbValue* activeTaskBaseStack;
+    int activeTaskBaseTry;
+    bool taskYielded;
+    bool taskSettledByError;
+    ObjTask** taskQueue;
+    int taskQueueCount;
+    int taskQueueCap;
 } VM;
 
 extern VM vm;

@@ -529,5 +529,7 @@ window.__krbI18nRegister('pt', 'docs', {
   "docs.nav.practiceIde": "Praticar no IDE interativo →",
   "docs.nav.openPlayground": "Abrir Playground Web ▶",
   "docs.givenMulti.h": "Correspondência multivalor e curingas parciais (<code>given x, y then</code>)",
-  "docs.givenMulti.p": "Você pode comparar até 16 expressões separadas por vírgulas em um único bloco <code>given</code>. Use <code>~</code> em qualquer posição como curinga parcial (valor ignorado) e um <code>case ~ then</code> isolado como fallback universal. As comparações usam curto-circuito da esquerda para a direita:"
+  "docs.givenMulti.p": "Você pode comparar até 16 expressões separadas por vírgulas em um único bloco <code>given</code>. Use <code>~</code> em qualquer posição como curinga parcial (valor ignorado) e um <code>case ~ then</code> isolado como fallback universal. As comparações usam curto-circuito da esquerda para a direita:",
+  "docs.async.h": "Funções assíncronas e fibras cooperativas (<code>async</code>, <code>await</code>, <code>yield</code>)",
+  "docs.async.p": "Prefixe qualquer função, lambda (<code>async function ~(...)</code>) ou método de classe com <code>async</code> para agendá-lo no loop de eventos cooperativo nativo do Kuroba. Chamar uma função async retorna imediatamente uma <code>Task</code> (<code>t is Task</code>, <code>type(t) == \"Task\"</code>). Use <code>yield;</code> para ceder o controle a outras tarefas prontas e <code>await expr</code> (dentro de funções async ou no nível superior) para aguardar o resultado. Erros não capturados se propagam diretamente para o <code>try / catch</code> chamador:"
 });

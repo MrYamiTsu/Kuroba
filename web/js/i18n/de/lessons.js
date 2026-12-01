@@ -216,6 +216,16 @@ window.__krbI18nRegister('de', 'lessons', {
       ]
     },
     "18": {
+      "title": "Mehrwert-given & partielle Platzhalter",
+      "summary": "Prüfe mehrere Koordinaten gleichzeitig mit given x, y, partiellen Platzhaltern ~ und universellem case ~.",
+      "body": "<p>Ein einziger <code>given</code>-Block kann bis zu <strong>16 kommagetrennte Werte</strong> gleichzeitig prüfen. Nutze <code>~</code> an beliebiger Stelle als partiellen Platzhalter (ignorierter Wert) und ein alleinstehendes <code>case ~ then</code> als universellen Fallback:</p>\n      <pre><code class=\"language-kuroba\">given x, y then\n    case 0, 0 then return \"origin\"; end\n    case 0, ~ then return \"y-axis\"; end\n    case ~, 0 then return \"x-axis\"; end\n    case ~ then return \"other\"; end\nend</code></pre>\n      <p><strong>Herausforderung:</strong> Schreibe eine Funktion <code>classifyPoint(x, y)</code> mit Mehrwert-<code>given x, y</code>, die Folgendes zurückgibt:</p>\n      <ul>\n        <li><code>\"origin\"</code>, wenn <code>x == 0</code> und <code>y == 0</code>,</li>\n        <li><code>\"y-axis\"</code>, wenn <code>x == 0</code> und <code>y</code> ein beliebiger anderer Wert ist,</li>\n        <li><code>\"x-axis\"</code>, wenn <code>y == 0</code> und <code>x</code> ein beliebiger anderer Wert ist,</li>\n        <li><code>\"field\"</code> für alle anderen Punkte über <code>case ~ then</code>.</li>\n      </ul>",
+      "hint": "Verwende given x, y then mit case 0, 0, case 0, ~, case ~, 0 und case ~ then.",
+      "checks": [
+        "Verwendet Mehrwert-given mit partiellen Platzhaltern ~",
+        "Klassifiziert (0,0), (0,5), (3,0) und (4,7) korrekt"
+      ]
+    },
+    "19": {
       "title": "Iterative Konvergenz (while & do ... while)",
       "summary": "Simuliere schrittweise Prozesse, deren Iterationsanzahl im Voraus nicht bekannt ist.",
       "body": "<p>Verwende <code>while (cond) then ... end</code>, wenn eine Schleife null- oder mehrmals laufen kann, und <code>do then ... while (cond);</code>, wenn der Rumpf mindestens einmal ausgeführt werden muss:</p>\n      <pre><code class=\"language-kuroba\">ivar n = 100;\nwhile (n &gt; 1) then\n    n /= 2;\nend</code></pre>\n      <p><strong>Aufgabe:</strong> Implementiere den Collatz-Schrittzähler <code>collatzSteps(ivar n)</code>: Solange <code>n &gt; 1</code> gilt, teile gerades <code>n</code> durch <code>2</code> oder ersetze ungerades <code>n</code> durch <code>n * 3 + 1</code>. Gib zurück, wie viele Schritte bis zum Erreichen von <code>1</code> benötigt wurden (<code>1</code> braucht <code>0</code> Schritte; <code>6</code> braucht <code>8</code> Schritte).</p>",
@@ -224,7 +234,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "collatzSteps(1) == 0, collatzSteps(6) == 8, collatzSteps(27) == 111"
       ]
     },
-    "19": {
+    "20": {
       "title": "Schleifensteuerung mit for, skip & break",
       "summary": "Filtere verrauschte Sequenzen sauber mit skip; und stoppe bei Notfall-Schwellenwerten mit break;.",
       "body": "<p>Innerhalb von <code>for</code>- und <code>while</code>-Schleifen springt <code>skip;</code> sofort zur nächsten Iteration, während <code>break;</code> die Schleife vollständig verlässt:</p>\n      <pre><code class=\"language-kuroba\">for (ivar i = 0; i &lt; 10; i++) then\n    if (i == 4) then skip; end\n    if (i == 8) then break; end\nend</code></pre>\n      <p><strong>Aufgabe:</strong> Schreibe <code>scanReactor(ivar limit)</code>, das Ganzzahlen <code>tick</code> von <code>1</code> bis <code>limit</code> (inklusive) in <code>energy = 0</code> aufsummiert:</p>\n      <ul>\n        <li>Überspringe Kalibrierungs-Ticks, die durch <code>4</code> teilbar sind, per <code>skip;</code>.</li>\n        <li>Addiere bei gültigen Ticks <code>tick * 5</code> zu <code>energy</code>.</li>\n        <li>Sobald <code>energy</code> strikt größer als <code>100</code> ist, brich sofort mit <code>break;</code> ab und gib <code>energy</code> zurück.</li>\n      </ul>",
@@ -234,7 +244,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "scanReactor(5) == 55 und scanReactor(20) stoppt vorzeitig bei 120"
       ]
     },
-    "20": {
+    "21": {
       "title": "Dungeon-Wellen-Punktezähler",
       "summary": "Boss-Aufgabe: Kombiniere Schleifen, Pattern Matching, skip und vorzeitigen Abbruch.",
       "body": "<p><strong>Boss-Szenario:</strong> Implementiere <code>scoreDungeon(ivar waves, ivar cursedWave)</code>, das die Wellen <code>1</code> bis <code>waves</code> simuliert:</p>\n      <ul>\n        <li>Starte mit <code>hp = 100</code> und <code>gold = 0</code>.</li>\n        <li>Wenn die aktuelle Wellennummer gleich <code>cursedWave</code> ist, überspringe diese Welle vollständig!</li>\n        <li>Klassifiziere die Welle anhand von <code>w % 4</code> mithilfe von <code>given</code>:\n          <ul>\n            <li><code>0</code> (Boss-Welle): kostet <code>35</code> HP und bringt <code>50</code> Gold.</li>\n            <li><code>2</code> (Fallen-Welle): kostet <code>20</code> HP und bringt <code>10</code> Gold.</li>\n            <li>Alle anderen Wellen: kosten <code>5</code> HP und bringen <code>15</code> Gold.</li>\n          </ul>\n        </li>\n        <li>Wenn <code>hp &lt;= 0</code> nach dem Wellenschaden gilt, verlasse die Schleife sofort, ohne das Gold dieser Welle gutzuschreiben, und gib das bisher verdiente <code>gold</code> zurück.</li>\n      </ul>",
@@ -245,7 +255,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "Stoppt vor der Goldgutschrift bei tödlicher Welle (12 Wellen, kein Skip -> 130 Gold)"
       ]
     },
-    "21": {
+    "22": {
       "title": "Dynamische Listen",
       "summary": "Bearbeite 0-indizierte Arrays mit .push(), .pop(), .peek() und .count().",
       "body": "<p>Listen wachsen und schrumpfen dynamisch:</p>\n      <pre><code class=\"language-kuroba\">ivar bag = [\"Torch\", \"Rope\"];\nbag.push(\"Key\");       ~~ Appends at end\nivar top = bag.peek(); ~~ Reads \"Key\" without removing\nivar out = bag.pop();  ~~ Removes and returns \"Key\"</code></pre>\n      <p><strong>Aufgabe:</strong> Schreibe <code>rotateLeft(ivar items)</code>: Wenn <code>items</code> 2 oder mehr Elemente enthält, entferne das erste Element (<code>items.pop(0)</code>), hänge es hinten an und gib <code>items</code> zurück. Erstelle anschließend <code>belt = [\"Sword\", \"Potion\", \"Bomb\", \"Map\"]</code> und rufe <code>rotateLeft(belt)</code> auf.</p>",
@@ -255,7 +265,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "Behandelt leere und einelementige Listen sicher ohne Absturz"
       ]
     },
-    "22": {
+    "23": {
       "title": "LIFO-Stacks vs. FIFO-Queues",
       "summary": "Wähle zwischen ~Stack- und ~Queue-Verträgen, um die Entnahmereihenfolge bei .pop() und .peek() zu steuern.",
       "body": "<p>Eine Sammlung, die als <code>ivar~Stack</code> deklariert wird, entnimmt vom <strong>Ende</strong> (Last-In, First-Out), während <code>ivar~Queue</code> vom <strong>Anfang</strong> entnimmt (First-In, First-Out):</p>\n      <pre><code class=\"language-kuroba\">ivar~Stack s = [1, 2, 3];\ns.pop(); ~~ 3\n\nivar~Queue q = [1, 2, 3];\nq.pop(); ~~ 1</code></pre>\n      <p><strong>Aufgabe:</strong> Erstelle eine Drucker-Warteschlange &amp; Undo-Historie:</p>\n      <ul>\n        <li>Deklariere einen FIFO-<code>spooler</code> mit <code>[\"Spec.pdf\", \"Diagram.png\", \"Invoice.txt\"]</code> und einen leeren LIFO-<code>undoStack</code>.</li>\n        <li>Entnimm den ersten Auftrag aus <code>spooler</code> in <code>firstPrinted</code> und lege ihn auf <code>undoStack</code>.</li>\n        <li>Entnimm den zweiten Auftrag aus <code>spooler</code> und lege ihn auf <code>undoStack</code>.</li>\n        <li>Mache den zuletzt abgeschlossenen Auftrag rückgängig, indem du ihn von <code>undoStack</code> in <code>lastUndone</code> entnimmst.</li>\n      </ul>",
@@ -265,7 +275,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "lastUndone == \"Diagram.png\" und undoStack enthält noch \"Spec.pdf\""
       ]
     },
-    "23": {
+    "24": {
       "title": "Assoziative Tabellen & Dynamische Schlüssel",
       "summary": "Zähle Häufigkeiten und baue Nachschlagetabellen mit Table-Literalen und eckiger [key]-Indizierung.",
       "body": "<p>Tabellen speichern Schlüssel-Wert-Paare. Verwende <code>tbl.field</code>, wenn der Schlüssel ein bekannter Bezeichner ist, und <code>tbl[keyExpr]</code>, wenn der Schlüssel aus einer Variable stammt! Das Lesen eines fehlenden Schlüssels liefert <code>NULL</code>:</p>\n      <pre><code class=\"language-kuroba\">ivar counts = {};\nivar word = \"oak\";\nif (counts[word] is NULL) then\n    counts[word] = 1;\nelse\n    counts[word] += 1;\nend</code></pre>\n      <p><strong>Aufgabe:</strong> Schreibe <code>tallyVotes(ivar ballots)</code>, das eine Häufigkeits-<code>Table</code> zurückgibt, die jeden Kandidatennamen auf seine Stimmenanzahl abbildet. Speichere danach <code>tallyVotes([\"Aoi\", \"Kenji\", \"Aoi\", \"Ren\", \"Aoi\", \"Kenji\"])</code> in <code>tally</code>.</p>",
@@ -275,7 +285,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "Funktioniert mit beliebigen Eingabelisten"
       ]
     },
-    "24": {
+    "25": {
       "title": "Einheitliche Iteration (for ... in)",
       "summary": "Durchlaufe indizierte Listen und Schlüssel-Wert-Tabellen sauber mit 1-Variablen- und 2-Variablen-for-in-Schleifen.",
       "body": "<p><code>for (... in ...)</code> funktioniert einheitlich für Listen und Tabellen:</p>\n      <pre><code class=\"language-kuroba\">for (ivar idx, val in myList) then ... end\nfor (ivar key, val in myTable) then ... end</code></pre>\n      <p><strong>Aufgabe:</strong> Deklariere <code>stock = { potion: 4, elixir: 0, arrow: 20, brokenShard: 3, map: 0 }</code> und <code>unitPrices = { potion: 25, elixir: 100, arrow: 2, map: 15 }</code>. Iteriere über <code>stock</code> mithilfe einer Schlüssel-Wert-<code>for ... in</code>-Schleife, um Folgendes zu berechnen:</p>\n      <ul>\n        <li><code>inventoryValue</code>: Gesamtwert in Gold (<code>qty * price</code>, wobei fehlende Preiseinträge als <code>0</code> behandelt werden).</li>\n        <li><code>outOfStockCount</code>: wie viele Einträge in <code>stock</code> die Menge <code>0</code> haben.</li>\n      </ul>",
@@ -285,7 +295,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "inventoryValue == 140 und outOfStockCount == 2"
       ]
     },
-    "25": {
+    "26": {
       "title": "Verschachtelte Strukturen & In-Place-Umkehrung",
       "summary": "Kehre eine Liste in-place mit <-> um und aktualisiere tief verschachtelte Matrix-/Tabellenzellen.",
       "body": "<p>Verkettete Indizierungen wie <code>grid[r][c]</code> oder <code>squad[i].stats.atk</code> können direkt gelesen und geändert werden. Wenn du indizierte Plätze mit <code>&lt;-&gt;</code> tauscht, verwende einfache Indexvariablen wie <code>arr[left] &lt;-&gt; arr[right];</code>:</p>\n      <pre><code class=\"language-kuroba\">ivar i = 0;\nivar j = 2;\nrow[i] &lt;-&gt; row[j];</code></pre>\n      <p><strong>Aufgabe:</strong></p>\n      <ul>\n        <li>Erstelle eine 3x3-Matrix <code>board = [[1, 0, 1], [0, 0, 0], [1, 0, 1]]</code> und ändere ihre mittlere Zelle auf <code>9</code>.</li>\n        <li>Schreibe <code>reverseInPlace(ivar list)</code>, das jede <code>List</code> in-place mithilfe von <code>&lt;-&gt;</code> umkehrt (und dieselbe Listeninstanz zurückgibt).</li>\n      </ul>",
@@ -296,7 +306,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "reverseInPlace mutiert dieselbe List-Instanz korrekt"
       ]
     },
-    "26": {
+    "27": {
       "title": "Matchmaking-Warteschlange & Team-Rangliste",
       "summary": "Boss-Herausforderung: Ziehe Spieler aus einer FIFO-Warteschlange, berechne Team-Wertungen und sortiere die Teams absteigend.",
       "body": "<p><strong>Boss-Szenario:</strong> Sechs Spieler warten in einer FIFO-Matchmaking-Warteschlange <code>lobby</code>: <code>Kenji (1200)</code>, <code>Aoi (1350)</code>, <code>Ren (1600)</code>, <code>Sora (1500)</code>, <code>Mika (1100)</code>, <code>Taro (1750)</code> (jeder Eintrag als <code>{ name, mmr }</code>):</p>\n      <ol>\n        <li>Leere <code>lobby</code> jeweils zwei Spieler auf einmal in <code>teams</code> und füge <code>{ label: ~\"{p1.name}&amp;{p2.name}\", rating: p1.mmr + p2.mmr }</code> hinzu.</li>\n        <li>Sortiere <code>teams</code> in <strong>absteigender</strong> Reihenfolge nach <code>rating</code> direkt im Speicher (in-place) mit <code>&lt;-&gt;</code> (denke daran, Indexvariablen wie <code>ivar next = j + 1;</code> vor der Indizierung in <code>&lt;-&gt;</code> zu speichern).</li>\n        <li>Gib das <code>label</code> des erstplatzierten Duos aus.</li>\n      </ol>",
@@ -307,7 +317,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "Gibt das erstplatzierte Duo \"Ren&Sora\" aus"
       ]
     },
-    "27": {
+    "28": {
       "title": "Fehlerbehandlung mit try / catch",
       "summary": "Halte Batch-Pipelines am Laufen, wenn einzelne Datensätze Laufzeitfehler auslösen.",
       "body": "<p>Laufzeitfehler in Kuroba lassen sich mit <code>try ... catch (ivar err) then ... end</code> abfangen, wobei <code>err</code> eine <code>Table</code> mit <code>eName</code> (Fehlerklasse) und <code>eContext</code> (Diagnosemeldung) ist:</p>\n      <pre><code class=\"language-kuroba\">try\n    ivar v = myList[999];\ncatch (ivar err) then\n    pasteLn(~\"Caught {err.eName}\"); ~~ Caught IndexError\nend</code></pre>\n      <p><strong>Herausforderung:</strong> Deklariere eine leere Liste <code>faultLog</code> und schreibe <code>batchAverage(ivar batches)</code>, wobei jedes Element die Form <code>{ sum, count }</code> hat. Summiere <code>b.sum / b.count</code> über alle gültigen Batches; sobald ein Batch durch Null teilt, fange den Fehler ab, füge <code>err.eName</code> an <code>faultLog</code> an und mache weiter! Führe die Funktion mit <code>[{ sum: 100, count: 4 }, { sum: 50, count: 0 }, { sum: 90, count: 3 }, { sum: 10, count: 0 }]</code> aus und speichere das Ergebnis in <code>totalAvg</code>.</p>",
@@ -317,7 +327,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "faultLog hat beide \"MathError\"-Fehler protokolliert"
       ]
     },
-    "28": {
+    "29": {
       "title": "Garantierte Bereinigung mit finally",
       "summary": "Stelle sicher, dass Mutexe und Zähler selbst bei einem Absturz zuverlässig zurückgesetzt werden.",
       "body": "<p>Ein <code>finally</code>-Block wird immer ausgeführt – unabhängig davon, ob der <code>try</code>-Block regulär endet oder eine Ausnahme auslöst:</p>\n      <pre><code class=\"language-kuroba\">try\n    riskyCall();\ncatch (ivar e) then\n    handle(e);\nfinally\n    cleanup(); ~~ Always runs\nend</code></pre>\n      <p><strong>Herausforderung:</strong> Deklariere die globalen Variablen <code>mutexHeld = FALSE</code> und <code>completedRuns = 0</code> und schreibe <code>withLock(ivar divisor)</code> mit <code>try / catch / finally</code>:</p>\n      <ul>\n        <li>Setze beim Eintritt <code>mutexHeld = TRUE</code> und berechne <code>120 / divisor</code> (gib <code>0</code> zurück, wenn ein Fehler abgefangen wird).</li>\n        <li>Setze in <code>finally</code> immer <code>mutexHeld = FALSE</code> zurück und erhöhe <code>completedRuns++</code>.</li>\n        <li>Rufe am Ende deines Skripts <code>withLock(4)</code> und <code>withLock(0)</code> auf.</li>\n      </ul>",
@@ -327,7 +337,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "withLock(4) == 30, withLock(0) == 0, und mutexHeld wird immer freigegeben"
       ]
     },
-    "29": {
+    "30": {
       "title": "Domänenvalidierung mit throw",
       "summary": "Weise ungültige Eingaben mit aussagekräftigen throw-Meldungen ab, bevor der Zustand beschädigt wird.",
       "body": "<p><code>throw &lt;expr&gt;;</code> löst eine benutzerdefinierte Ausnahme aus, deren Meldung in <code>err.eContext</code> landet:</p>\n      <pre><code class=\"language-kuroba\">if (port &lt; 1 || port &gt; 65535) then\n    throw \"Port out of range\";\nend</code></pre>\n      <p><strong>Herausforderung:</strong> Implementiere <code>registerUser(ivar username, ivar age)</code>:</p>\n      <ul>\n        <li>Wenn <code>username</code> gleich <code>NULL</code> oder <code>\"\"</code> ist, wirf <code>\"Missing username\"</code>.</li>\n        <li>Wenn <code>age &lt; 13</code> gilt, wirf <code>\"Underage\"</code>.</li>\n        <li>Gib andernfalls <code>{ user: username, age: age, verified: TRUE }</code> zurück.</li>\n      </ul>",
@@ -337,7 +347,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "Wirft die exakten Meldungen bei NULL/leerem Benutzernamen und age < 13"
       ]
     },
-    "30": {
+    "31": {
       "title": "Atomarer Treuhand-Tresor",
       "summary": "Boss-Herausforderung: Schütze ein versiegeltes Treuhandguthaben mit Rollback-Sicherheit und Audit-Protokoll.",
       "body": "<p><strong>Boss-Szenario:</strong> Deklariere die versiegelte Variable <code>escrowVault = 1000</code> sowie eine leere Liste <code>txHistory</code> und implementiere anschließend <code>settleEscrow(ivar amount, ivar feeDivisor)</code>:</p>\n      <ul>\n        <li>Innerhalb von <code>try</code>: Falls <code>amount &lt;= 0</code>, wirf <code>\"Invalid escrow\"</code>; berechne die ganzzahlige Gebühr <code>fee = amount / feeDivisor</code>; falls <code>amount + fee &gt; escrowVault</code>, wirf <code>\"Escrow depleted\"</code>.</li>\n        <li>Bei gültiger Transaktion entsperre <code>escrowVault</code>, ziehe <code>amount + fee</code> ab und füge <code>\"OK\"</code> zu <code>txHistory</code> hinzu; bei jedem Fehler im <code>catch</code>-Block füge <code>err.eName</code> zu <code>txHistory</code> hinzu, ohne <code>escrowVault</code> zu verändern.</li>\n        <li>Stelle in <code>finally</code> immer sicher, dass <code>escrowVault</code> gesperrt ist.</li>\n        <li>Führe vier Aufrufe aus: <code>(200, 10)</code>, <code>(100, 0)</code>, <code>(900, 10)</code> und <code>(-5, 2)</code>.</li>\n      </ul>",
@@ -347,7 +357,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "txHistory hat [\"OK\", \"MathError\", \"Exception\", \"Exception\"] protokolliert"
       ]
     },
-    "31": {
+    "32": {
       "title": "Typisierte Signaturen & Standardargumente",
       "summary": "Entwirf flexible Funktionen mit typkonvertierten Parametern und sinnvollen Standardwerten.",
       "body": "<p>Benannte Funktionen verwenden <code>function name(...) then ... end</code>. Parameter unterstützen Typverträge (<code>ivar~Int</code>) und optionale literale Standardwerte:</p>\n      <pre><code class=\"language-kuroba\">function padScore(ivar~String label, ivar~Int pts = 100) then\n    return ~\"{label}:{pts}\";\nend</code></pre>\n      <p><strong>Herausforderung:</strong> Schreibe <code>craftPotion(herb, potency, multiplier)</code>:</p>\n      <ul>\n        <li><code>herb</code> muss ein <strong>nicht-nullbarer</strong> <code>String</code> sein.</li>\n        <li><code>potency</code> und <code>multiplier</code> konvertieren Eingaben in <code>Int</code> und haben die Standardwerte <code>25</code> und <code>1</code>.</li>\n        <li>Gib <code>~\"{herb}+{potency * multiplier}\"</code> zurück.</li>\n      </ul>",
@@ -357,7 +367,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "Weist NULL für den nicht-nullbaren Parameter herb ab"
       ]
     },
-    "32": {
+    "33": {
       "title": "Tilde-Lambdas & lexikalische Closures",
       "summary": "Erstelle zustandsbehaftete Funktionsfabriken mit anonymen function ~(...)-Closures.",
       "body": "<p>Anonyme Lambdas verwenden <code>function ~(...) then ... end</code> und erfassen umgebende lokale Variablen in einer privaten Closure-Umgebung:</p>\n      <pre><code class=\"language-kuroba\">function makeScaler(ivar k) then\n    return function ~(ivar x) then return x * k; end;\nend</code></pre>\n      <p><strong>Herausforderung:</strong> Schreibe <code>makeRateLimiter(ivar maxCalls)</code>, die ein 0-Argument-Lambda zurückgibt, das bei den ersten <code>maxCalls</code> Aufrufen <code>TRUE</code> und danach <code>FALSE</code> liefert – mit isoliertem Zustand pro Limiter.</p>",
@@ -367,7 +377,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "Erzwingt unabhängige Aufrufkontingente pro Closure-Instanz"
       ]
     },
-    "33": {
+    "34": {
       "title": "Erstklassige Funktionskonvertierung",
       "summary": "Normalisiere gemischte statische Werte und dynamische Callbacks zu einheitlichen aufrufbaren 0-Argument-Providern.",
       "body": "<p>Wird ein Wert an <code>ivar~Function</code> zugewiesen (oder mit <code>[Function]expr</code> gecastet), bleiben bestehende Funktionen unverändert, während jeder Nicht-Funktionswert automatisch in eine <strong>0-Argument-Getter-Funktion</strong> verpackt wird, die diesen Wert zurückgibt!</p>\n      <pre><code class=\"language-kuroba\">ivar~Function src = 500; ~~ Becomes function ~() -> 500\npasteLn(src());          ~~ 500</code></pre>\n      <p><strong>Herausforderung:</strong> Schreibe <code>readConfig(source, fallback)</code>, wobei beide Parameter <em>entweder</em> eine 0-Argument-Funktion ODER einen Rohwert akzeptieren (mit <code>\"DEFAULT\"</code> als Standardwert für <code>fallback</code>). Rufe <code>source()</code> auf; falls das Ergebnis <code>NULL</code> ist, gib stattdessen <code>fallback()</code> zurück.</p>",
@@ -376,7 +386,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "Funktioniert nahtlos mit Roh-Literalen, Lambdas und NULL-Fallbacks"
       ]
     },
-    "34": {
+    "35": {
       "title": "Null-Funktions-Semantik",
       "summary": "Erkenne No-Op-Callbacks sauber anhand von Kurobas einheitlichen Null-Funktions-Regeln.",
       "body": "<p>Jede <strong>0-Argument-Funktion</strong>, die keinen Wert zurückgibt (leerer Rumpf, <code>return;</code>, <code>return NULL;</code> oder <code>ivar~Function cb = NULL;</code>), ergibt sowohl bei <code>cb is NULL</code> als auch bei <code>cb == NULL</code> den Wert <code>TRUE</code> und erfüllt gleichzeitig <code>cb is Function</code>!</p>\n      <pre><code class=\"language-kuroba\">function emptyHook() then end\npasteLn(emptyHook is Function); ~~ TRUE\npasteLn(emptyHook is NULL);     ~~ TRUE</code></pre>\n      <p><strong>Herausforderung:</strong> Schreibe <code>countActiveHooks(ivar hooks)</code>, die eine <code>List</code> mit gemischten Werten entgegennimmt und zurückgibt, wie viele Einträge <strong>aufrufbare Funktionen sind, die KEINE Null-Funktionen sind</strong>.</p>",
@@ -385,7 +395,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "Unterscheidet aktive Callbacks von NULL, No-Op-0-Argument-Funktionen und Nicht-Funktionen"
       ]
     },
-    "35": {
+    "36": {
       "title": "Lambdas mit iconst & isealed schützen",
       "summary": "Schütze kritische Funktionsreferenzen vor unbefugtem Überschreiben.",
       "body": "<p>Benannte Funktionen sind immer veränderlich (<code>function f()</code>). Wenn ein API-Callback manipulationssicher sein oder eine explizite Autorisierung für Änderungen erfordern soll, binde ein Tilde-Lambda an <code>iconst</code> oder <code>isealed</code>:</p>\n      <pre><code class=\"language-kuroba\">iconst~Function verifySig = function ~(ivar s) then return s != \"\"; end;\nisealed~Function router = function ~() then return \"v1\"; end;</code></pre>\n      <p><strong>Herausforderung:</strong> Deklariere zwei Lambda-Bindungen:</p>\n      <ul>\n        <li><code>coreChecksum</code>: ein <strong>unveränderliches</strong> Lambda, das <code>(a, b)</code> entgegennimmt und <code>a * 31 + b</code> zurückgibt.</li>\n        <li><code>pricingRule</code>: ein <strong>versiegeltes</strong> Lambda, das zunächst <code>p</code> unverändert zurückgibt, dann autorisiert und einmalig rotiert wird, sodass <code>pricingRule(p)</code> den Wert <code>p - 10</code> liefert (und am Ende wieder versiegelt ist!).</li>\n      </ul>",
@@ -395,7 +405,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "pricingRule(50) == 40 und ist wieder versiegelt"
       ]
     },
-    "36": {
+    "37": {
       "title": "Laufzeit-Abfangen (hook & orig)",
       "summary": "Umhülle eine bestehende Funktion nicht-invasiv, um Eingaben zu begrenzen und Ergebnisse über orig(...) zu prüfen.",
       "body": "<p><code>hook target(...) then ... end</code> fängt Aufrufe einer bestehenden Funktion ab, ohne deren Quellcode anzutasten. Innerhalb des Hook-Rumpfes ruft <code>orig(...)</code> die vorherige Implementierung auf:</p>\n      <pre><code class=\"language-kuroba\">hook sendPacket(ivar payload) then\n    if (payload == \"\") then return FALSE; end\n    return orig(payload);\nend</code></pre>\n      <p><strong>Herausforderung:</strong> Definiere zunächst eine einfache Funktion <code>computeBonus(ivar level)</code>, die <code>level * 10</code> zurückgibt. Hänge dann einen <code>hook</code> an <code>computeBonus</code>, der <code>level</code> auf <code>[0, 10]</code> begrenzt, bevor er an <code>orig(level)</code> delegiert, und pauschal <code>+5</code> auf das Ergebnis addiert!</p>",
@@ -405,7 +415,17 @@ window.__krbI18nRegister('de', 'lessons', {
         "Begrenzt Eingaben und addiert +5: (-3 -> 5, 4 -> 45, 99 -> 105)"
       ]
     },
-    "37": {
+    "38": {
+      "title": "Kooperative Nebenläufigkeit (async, await, yield)",
+      "summary": "Starte nebenläufige Fibers mit async function, verschachtle die Ausführung mit yield und warte per await.",
+      "body": "<p>Das Voranstellen von <code>async</code> bewirkt, dass der Funktionsaufruf eine <code>Task</code> zurückgibt, die in Kurobas kooperativer Event-Loop geplant wird:</p>\n      <ul>\n        <li><code>yield;</code> pausiert die aktuelle Fiber und gibt die Kontrolle an die nächste bereite Task ab.</li>\n        <li><code>await task</code> wartet auf den Abschluss einer <code>Task</code> und liefert ihren Wert — oder wirft ihren Fehler direkt in <code>try / catch</code>.</li>\n      </ul>\n      <pre><code class=\"language-kuroba\">async function compute(ivar n) then\n    yield;\n    return n * 2;\nend\nivar t = compute(21); ~~ t is Task\nivar res = await t;   ~~ 42</code></pre>\n      <p><strong>Herausforderung:</strong></p>\n      <ol>\n        <li>Deklariere eine globale Liste <code>ivar~List trace = [];</code>.</li>\n        <li>Schreibe eine <code>async function pulse(ivar tag)</code>, die <code>~\"{tag}1\"</code> in <code>trace</code> einfügt, <code>yield;</code> aufruft, <code>~\"{tag}2\"</code> in <code>trace</code> einfügt und <code>tag</code> zurückgibt.</li>\n        <li>Schreibe eine <code>async function runPair()</code>, die <code>pulse(\"A\")</code> und <code>pulse(\"B\")</code> gleichzeitig startet, beide mit <code>await</code> abwartet und <code>~\"{rA}+{rB}\"</code> zurückgibt.</li>\n      </ol>",
+      "hint": "Starte beide Tasks vor dem await: ivar tA = pulse(\"A\"); ivar tB = pulse(\"B\"); und dann ivar rA = await tA; ivar rB = await tB;.",
+      "checks": [
+        "Verwendet async function, yield und await",
+        "Verschachtelt A und B kooperativ in trace und gibt \"A+B\" zurück"
+      ]
+    },
+    "39": {
       "title": "Authentifiziertes Webhook-Gateway",
       "summary": "Boss-Herausforderung: Kombiniere ~Function-Konvertierung, versiegelte Lambdas und Laufzeit-Hooks.",
       "body": "<p><strong>Boss-Szenario:</strong> Baue eine API-Gateway-Pipeline:</p>\n      <ol>\n        <li>Deklariere <code>deniedCount = 0</code> sowie eine konvertierte <code>Function</code>-Variable <code>secretProvider</code>, initialisiert mit <code>\"KEY-9\"</code>.</li>\n        <li>Deklariere ein versiegeltes Lambda <code>handleRequest(token, amount)</code>, das <code>amount * 2</code> zurückgibt, wenn <code>token == secretProvider()</code> gilt, und sonst <code>-1</code>.</li>\n        <li>Entsperre <code>handleRequest</code> und hänge einen <code>hook</code> an, der an <code>orig(token, amount)</code> delegiert, <code>deniedCount</code> immer dann erhöht, wenn das Ergebnis <code>-1</code> ist, und das Ergebnis zurückgibt (wobei <code>handleRequest</code> danach wieder versiegelt ist!).</li>\n      </ol>",
@@ -416,7 +436,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "Verarbeitet gültige Tokens und erhöht deniedCount bei ungültigen Tokens"
       ]
     },
-    "38": {
+    "40": {
       "title": "Klassen & Konstruktoren im C#-Stil",
       "summary": "Modelliere zustandsbehaftete Objekte mit typisierten Feldern, this-Referenzen und Instanziierung ohne new.",
       "body": "<p>Ein Klassenkonstruktor trägt exakt denselben Namen wie seine Klasse und wird direkt ohne <code>new</code> aufgerufen:</p>\n      <pre><code class=\"language-kuroba\">class Timer then\n    public ivar~Int remaining = 0;\n    function Timer(ivar~Int sec) then\n        this.remaining = sec;\n    end\nend\nivar t = Timer(60);</code></pre>\n      <p><strong>Herausforderung:</strong> Implementiere <code>class Wallet</code>:</p>\n      <ul>\n        <li>Typisierte öffentliche Felder <code>owner</code> (<code>String</code>) und <code>credits</code> (<code>Int</code>), initialisiert durch den Konstruktor <code>Wallet(owner, credits)</code>.</li>\n        <li>Methode <code>transferTo(otherWallet, amount)</code>: Wenn <code>amount &gt; 0 &amp;&amp; this.credits &gt;= amount</code> gilt, übertrage <code>amount</code> auf <code>otherWallet.credits</code> und gib <code>TRUE</code> zurück; lasse die Kontostände andernfalls unverändert und gib <code>FALSE</code> zurück.</li>\n      </ul>",
@@ -425,7 +445,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "Überträgt gültige Beträge und lehnt Überziehungen oder nicht-positive Beträge ab"
       ]
     },
-    "39": {
+    "41": {
       "title": "Sichtbarkeit & Vererbungsgrenzen",
       "summary": "Wähle zwischen public, protected, private, isolated und exclusive, um exakte Zugriffsverträge durchzusetzen.",
       "body": "<p>Jeder Sichtbarkeitsmodifizierer steuert, <strong>wer lesen/schreiben darf</strong> UND <strong>ob Unterklassen das Feld erben</strong>:</p>\n      <ul>\n        <li><code>public</code>: Extern + Unterklassen.</li>\n        <li><code>protected</code>: Extern verborgen, vererbt &amp; in Unterklassen lesbar.</li>\n        <li><code>private</code>: Nur innerhalb der deklarierenden Klasse selbst lesbar.</li>\n        <li><code>isolated</code>: Privat UND in Kindinstanzen nicht vorhanden.</li>\n        <li><code>exclusive</code>: Öffentlich auf Instanzen der deklarierenden Klasse, aber in Kindinstanzen nicht vorhanden.</li>\n      </ul>\n      <p><strong>Herausforderung:</strong> Erstelle <code>class Account</code> und die Unterklasse <code>class VipAccount from Account</code>:</p>\n      <ul>\n        <li><code>Account</code> besitzt <code>id = \"ACC-1\"</code> (extern zugänglich), <code>tierMultiplier = 3</code> (extern verborgen, für Unterklassen lesbar), <code>_masterSalt = \"s3cr3t\"</code> (strikt privat für <code>Account</code>) sowie die Methode <code>checkSalt(s)</code>, die <code>s == this._masterSalt</code> zurückgibt.</li>\n        <li><code>VipAccount</code> ergänzt die Methode <code>calcBonus(pts)</code>, die <code>pts * this.tierMultiplier</code> zurückgibt.</li>\n      </ul>",
@@ -435,7 +455,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "Externer Zugriff auf tierMultiplier und _masterSalt wird abgewiesen"
       ]
     },
-    "40": {
+    "42": {
       "title": "Geteilter Klassenzustand & Fabriken",
       "summary": "Verwalte globale Instanzregister und statische Hilfsmethoden mit shared direkt auf der Klasse.",
       "body": "<p><code>shared</code>-Member liegen direkt auf dem Klassenobjekt (<code>ClassName.member</code>) statt in einzelnen Instanztabellen:</p>\n      <pre><code class=\"language-kuroba\">class Ticket then\n    shared ivar nextNum = 100;\nend</code></pre>\n      <p><strong>Herausforderung:</strong> Implementiere <code>class ConnectionPool</code>:</p>\n      <ul>\n        <li><code>shared ivar~Int activeCount = 0;</code> und <code>shared iconst~Int MAX_POOL = 2;</code>.</li>\n        <li>Konstruktor <code>ConnectionPool()</code>: Falls <code>activeCount &gt;= MAX_POOL</code>, wirf <code>\"Pool exhausted\"</code>; erhöhe andernfalls <code>activeCount</code> und setze <code>this.open = TRUE</code>.</li>\n        <li>Methode <code>close()</code>: Wenn <code>this.open</code> wahr ist, setze <code>this.open = FALSE</code> und dekrementiere <code>activeCount</code> (doppeltes Schließen muss ein sicherer No-Op sein!).</li>\n      </ul>",
@@ -444,7 +464,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "Erlaubt 2 aktive Verbindungen und wirft \"Pool exhausted\" bei einer 3."
       ]
     },
-    "41": {
+    "43": {
       "title": "Berechnete & validierte Eigenschaften (get / set)",
       "summary": "Biete eine saubere Eigenschaftssyntax mit privaten Invarianten und abgeleiteten Berechnungen.",
       "body": "<p><code>get name then ... end</code> und <code>set name(ivar v) then ... end</code> erlauben Aufrufern das Lesen/Schreiben von <code>obj.name</code>, während im Hintergrund eigene Logik ausgeführt wird:</p>\n      <pre><code class=\"language-kuroba\">class Circle then\n    public ivar r = 5;\n    get diameter then return this.r * 2; end\nend</code></pre>\n      <p><strong>Herausforderung:</strong> Implementiere <code>class HealthBar(maxHp)</code> mit privatem <code>_hp</code> und öffentlichem <code>maxHp</code> (beide auf <code>maxHp</code> initialisiert):</p>\n      <ul>\n        <li><code>get hp</code> gibt <code>this._hp</code> zurück; <code>set hp(v)</code> begrenzt <code>v</code> auf den Bereich <code>[0, this.maxHp]</code>.</li>\n        <li>Der schreibgeschützte berechnete Getter <code>isDead</code> liefert <code>TRUE</code>, wenn <code>this._hp == 0</code> gilt, sonst <code>FALSE</code>.</li>\n      </ul>",
@@ -453,7 +473,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "Begrenzt hp auf [0, maxHp] und aktualisiert den berechneten Getter isDead"
       ]
     },
-    "42": {
+    "44": {
       "title": "Vererbung & polymorpher Dispatch",
       "summary": "Verkette Oberklassen-Konstruktoren mit base(...) und überschreibe Methoden sauber in Unterklassen.",
       "body": "<p>Unterklassen deklarieren <code>class Sub from Super then</code>, initialisieren geerbten Zustand über <code>base(...)</code> und überschreiben Methoden, während <code>instance is Super</code> weiterhin zutrifft.</p>\n      <p><strong>Herausforderung:</strong> Definiere die Basisklasse <code>Employee(name, basePay)</code>, deren Methode <code>monthlyPay()</code> den Wert <code>this.basePay</code> zurückgibt, sowie die Unterklasse <code>Engineer from Employee</code>:</p>\n      <ul>\n        <li>Konstruktor <code>Engineer(name, basePay, commits)</code>, der <code>base(name, basePay)</code> verkettet und <code>this.commits = commits</code> speichert.</li>\n        <li>Überschreibe <code>monthlyPay()</code>, sodass <code>this.basePay + this.commits * 50</code> zurückgegeben wird.</li>\n      </ul>",
@@ -462,7 +482,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "Eine Engineer-Instanz erfüllt sowohl is Engineer als auch is Employee"
       ]
     },
-    "43": {
+    "45": {
       "title": "Schnittstellen & Zustands-Enums",
       "summary": "Kombiniere 0-indizierte Enum-Zustandsmaschinen mit polymorphen Schnittstellenverträgen.",
       "body": "<p><code>enum</code> erzeugt eine unveränderliche, 0-indizierte Menge benannter Zustände, und <code>interface</code> + <code>as</code> versieht Klassen mit überprüfbaren Verhaltensverträgen:</p>\n      <pre><code class=\"language-kuroba\">enum Phase then WARMUP, LIVE, ENDED end ~~ 0, 1, 2\ninterface IPlugin then function run(); end\nclass Logger as IPlugin then ... end</code></pre>\n      <p><strong>Herausforderung:</strong></p>\n      <ul>\n        <li>Deklariere <code>enum OrderState then PENDING, PAID, SHIPPED end</code>.</li>\n        <li>Deklariere <code>interface IBillable then function totalCents(); end</code>.</li>\n        <li>Implementiere <code>class Order as IBillable</code> mit Startzustand <code>OrderState.PENDING</code>, Konstruktor <code>Order(cents)</code>, <code>totalCents()</code> zur Rückgabe des Betrags und <code>advance()</code> für den Übergang <code>PENDING &rarr; PAID &rarr; SHIPPED</code> (bei <code>SHIPPED</code> gekappt).</li>\n      </ul>",
@@ -472,7 +492,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "Order erfüllt is IBillable und wechselt PENDING -> PAID -> SHIPPED -> SHIPPED"
       ]
     },
-    "44": {
+    "46": {
       "title": "toString() & Operatorüberladung",
       "summary": "Verleihe eigenen Wertobjekten native Semantik für Arithmetik, Vergleiche und Zeichenkettenformatierung.",
       "body": "<p>Klassen können <code>operator +</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code>, <code>==</code>, <code>&lt;</code>, <code>&gt;</code>, den unären <code>operator -()</code> sowie <code>function toString()</code> überladen:</p>\n      <pre><code class=\"language-kuroba\">class Meter then\n    public ivar~Int m = 0;\n    function Meter(ivar~Int m) then this.m = m; end\n    operator +(ivar o) then return Meter(this.m + o.m); end\n    operator &lt;(ivar o) then return this.m &lt; o.m; end\n    function toString() then return ~\"{this.m}m\"; end\nend</code></pre>\n      <p><strong>Herausforderung:</strong> Implementiere <code>class Money(cents)</code> zur Darstellung von Währungsbeträgen in ganzzahligen Cent:</p>\n      <ul>\n        <li>Überlade <code>+</code> und <code>-</code> (zwischen zwei <code>Money</code>-Objekten), <code>*</code> (Multiplikation von <code>Money * Int</code>), <code>==</code> und <code>&lt;</code>.</li>\n        <li>Implementiere <code>toString()</code>, sodass <code>250</code> als <code>\"$2.50\"</code> und <code>1005</code> als <code>\"$10.05\"</code> formatiert wird (einstellige Cent mit führender Null auffüllen!).</li>\n      </ul>",
@@ -482,7 +502,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "toString() füllt einstellige Cent mit Null auf ($10.05) und formatiert zweistellige Cent ($2.50)"
       ]
     },
-    "45": {
+    "47": {
       "title": "Kampfschild & Vektor-Telemetrie",
       "summary": "Boss-Herausforderung: Vereine Vererbung, Schnittstellen, Operatorüberladung, Accessoren und Klassenmethoden-Hooks.",
       "body": "<p><strong>Boss-Szenario:</strong> Entwickle ein Arena-Kampfeinheiten-System von Grund auf:</p>\n      <ol>\n        <li><code>class Vec2(x, y)</code> mit <code>operator +</code>, <code>operator ==</code> und <code>toString()</code>, das <code>~\"({this.x},{this.y})\"</code> zurückgibt.</li>\n        <li><code>interface ITargetable then function hit(ivar~Int dmg); end</code>.</li>\n        <li><code>class Unit as ITargetable</code> mit öffentlichem <code>pos</code>, geschütztem <code>_hp</code>, Getter <code>get hp</code>, <code>move(deltaVec)</code> zum Addieren von <code>deltaVec</code> auf <code>this.pos</code> sowie <code>hit(dmg)</code>, das <code>dmg</code> abzieht (bei <code>0</code> gekappt) und <code>this._hp</code> zurückgibt.</li>\n        <li>Unterklasse <code>Mech from Unit</code> mit Konstruktor <code>Mech(startPos, hp)</code> und <code>toString()</code>, das <code>~\"Mech@{this.pos}[{this.hp}]\"</code> zurückgibt.</li>\n        <li>Hänge <code>hook Mech.hit(dmg)</code> an, der pauschal <code>10</code> Rüstungsschaden absorbiert (Minimum <code>0</code>), bevor <code>orig(...)</code> aufgerufen wird.</li>\n      </ol>",
@@ -492,7 +512,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "Bewegung nutzt Vec2 operator+, der Rüstungs-Hook absorbiert 10 dmg und toString() formatiert den Zustand"
       ]
     },
-    "46": {
+    "48": {
       "title": "Namensräume & selektive Submodul-Importe (import)",
       "summary": "Definiere Namensräume mit Submodulen und importiere Stammcode sowie ausgewählte Submodule sauber in den Gültigkeitsbereich.",
       "body": "<p>Verwende <code>import Pkg;</code>, um die Stamm-Member eines Moduls und alle seine Submodule direkt in den Gültigkeitsbereich zu binden, oder <code>import Pkg ~Sub;</code> / <code>import Pkg ~(Sub1, Sub2);</code>, um nur die Stamm-Member plus die ausgewählten Submodule zu binden:</p>\n      <pre><code class=\"language-kuroba\">import Std ~Math;\nimport StdE ~(Path, Json);</code></pre>\n      <p><strong>Herausforderung:</strong> Importiere <code>Math</code> aus <code>Std</code> und <code>Path</code> aus <code>StdE</code>. Definiere einen <code>namespace BillingMod</code> mit <code>iconst tax = 15;</code> und <code>function roundCents(ivar v)</code>, die <code>Math.round(v)</code> zurückgibt, sowie ein Submodul <code>namespace BillingMod ~Check</code> mit <code>function isCsv(ivar f)</code>, die <code>Path.extname(f) == \".csv\"</code> zurückgibt. Führe <code>import BillingMod ~Check;</code> aus und berechne anschließend <code>finalBill = roundCents(Math.sqrt(200) * 10) + tax + [Int](Check.isCsv(\"report.csv\"))</code> (<code>157</code>).</p>",
@@ -502,7 +522,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "finalBill berechnet 141 + 15 + 1 = 157"
       ]
     },
-    "47": {
+    "49": {
       "title": "Numerische & Text-Pipelines (Std.Math, Std.String)",
       "summary": "Kombiniere Math-Geometrie und -Begrenzung mit String-Parsing und -Normalisierung.",
       "body": "<p><code>Std.Math</code> stellt <code>abs</code>, <code>min</code>, <code>max</code>, <code>clamp</code>, <code>floor</code>, <code>ceil</code>, <code>round</code>, <code>sqrt</code>, <code>lerp</code> und <code>dist</code> bereit. <code>Std.String</code> stellt <code>trim</code>, <code>upper</code>, <code>lower</code>, <code>split</code>, <code>join</code>, <code>replace</code>, <code>contains</code>, <code>startsWith</code>, <code>endsWith</code>, <code>count</code> und <code>slice</code> bereit.</p>\n      <p><strong>Herausforderung:</strong> Importiere <code>Math</code> und <code>String</code> aus <code>Std</code> und schreibe <code>normalizeSlug(ivar rawTitle, ivar~Int maxLen)</code>:</p>\n      <ol>\n        <li>Entferne führende und nachfolgende Leerzeichen, wandle in Kleinbuchstaben um und ersetze Leerzeichen durch Bindestriche <code>\"-\"</code>.</li>\n        <li>Begrenze <code>maxLen</code> über <code>Math.clamp</code> auf <code>[4, 32]</code>; falls der Slug länger als dieses Limit ist, kürze ihn mit <code>String.slice</code>.</li>\n      </ol>",
@@ -512,7 +532,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "Hebt zu kleine maxLen-Werte auf 4 an und lässt kurze Slugs unverändert"
       ]
     },
-    "48": {
+    "50": {
       "title": "Dateirotation & Zeitstempel (Std.IO, Std.Time)",
       "summary": "Speichere formatierte Protokolle im Dateisystem, lies sie wieder ein und bereinige leere Archive.",
       "body": "<p><code>Std.IO</code> bietet synchrone Dateipersistenz (<code>filePaste</code>, <code>filePasteLn</code>, <code>fileAppend</code>, <code>fileCopy</code>, <code>fileExists</code>, <code>fileKill</code>), und <code>Std.Time.format(ms)</code> formatiert Millisekunden als <code>\"MM:SS\"</code>.</p>\n      <p><strong>Herausforderung:</strong> Importiere <code>Time</code>, <code>IO</code> und <code>String</code> aus <code>Std</code> und schreibe <code>archiveEvents(ivar path, ivar events)</code>, wobei jedes Element in <code>events</code> die Form <code>{ ms, tag }</code> hat:</p>\n      <ul>\n        <li>Wenn <code>events.count() == 0</code> gilt, lösche <code>path</code> mit <code>IO.fileKill</code> und gib <code>\"\"</code> zurück.</li>\n        <li>Schreibe andernfalls die Einträge im Format <code>\"[MM:SS] TAG\"</code> (mit <code>tag</code> in Großbuchstaben), verbunden durch <code>\" | \"</code>, nach <code>path</code> und gib die über <code>IO.fileCopy(path)</code> wieder eingelesene Zeichenkette zurück.</li>\n      </ul>",
@@ -521,7 +541,7 @@ window.__krbI18nRegister('de', 'lessons', {
         "Schreibt formatierte Protokolleinträge auf die Festplatte und bereinigt bei leerer Ereignisliste"
       ]
     },
-    "49": {
+    "51": {
       "title": "Seeded ProcGen & JSON-Persistenz (Std / StdE)",
       "summary": "Erzeuge reproduzierbare Beutetabellen mit Random.seed und serialisiere Zustände mit Json.",
       "body": "<p><code>Std.Random</code> entkoppelt deterministischen Spielzufall von <code>Math</code>, während <code>StdE.Json</code> strukturierte Daten parst, validiert, formatiert und speichert:</p>\n      <pre><code class=\"language-kuroba\">import Std ~Random;\nimport StdE ~Json;\nRandom.seed(99);\nJson.isValid(\"{\"ok\":true}\"); ~~ TRUE</code></pre>\n      <p><strong>Herausforderung:</strong> Importiere <code>Random</code> aus <code>Std</code> und <code>Json</code> aus <code>StdE</code> und schreibe <code>loadOrGenerateLoot(ivar rawJson, ivar seedVal)</code>:</p>\n      <ul>\n        <li>Wenn <code>rawJson</code> nicht null und gültiges JSON ist (<code>Json.isValid</code>), gib <code>Json.parse(rawJson)</code> zurück.</li>\n        <li>Initialisiere andernfalls den PRNG mit <code>seedVal</code>, mische <code>[\"Ruby\", \"Sapphire\", \"Emerald\", \"Topaz\"]</code> direkt im Speicher (in-place), würfle <code>gold = Random.int(50, 150)</code> und gib <code>Json.stringify({ gold: gold, firstGem: deck[0] })</code> zurück.</li>\n      </ul>",
@@ -530,9 +550,9 @@ window.__krbI18nRegister('de', 'lessons', {
         "Parst gültiges JSON in eine Table und nutzt bei ungültigem/NULL-JSON den Fallback"
       ]
     },
-    "50": {
+    "52": {
       "title": "Großes Finale: Die Dungeon-Engine des Raben",
-      "summary": "Endboss (50/50): Entwirf eine vollständige, speicherbare RPG-Inventar-Engine nach Spezifikation!",
+      "summary": "Endboss (52/52): Entwirf eine vollständige, speicherbare RPG-Inventar-Engine nach Spezifikation!",
       "body": "<p><strong>Endboss-Spezifikation:</strong> Kombiniere OOP, Operatorüberladung, versiegelte Sicherheit, Ausnahmen und Standardbibliotheken zu einer funktionsfähigen Speicher-Engine:</p>\n      <ol>\n        <li>Deklariere die versiegelte globale Variable <code>lastVaultDigest = \"NONE\"</code> und importiere <code>Path</code> sowie <code>Json</code> aus <code>StdE</code>.</li>\n        <li><strong>Wertklasse <code>Shard(element, power)</code></strong>:\n          <ul>\n            <li>Typisierte Felder <code>element</code> (<code>String</code>) und <code>power</code> (<code>Int</code>).</li>\n            <li><code>operator +</code>: Eine Fusion gleicher Elemente gewährt einen <strong>+10 Synergie-Bonus</strong> (<code>Shard(this.element, this.power + other.power + 10)</code>); unterschiedliche Elemente kombinieren sich als <code>Shard(~\"{this.element}/{other.element}\", this.power + other.power)</code>.</li>\n            <li><code>operator ==</code> vergleicht beide Felder, und <code>toString()</code> gibt <code>~\"{this.element}:{this.power}\"</code> zurück.</li>\n          </ul>\n        </li>\n        <li><strong>Tresor-Export <code>exportVault(rawPath, shards, bonusFn = 0)</code></strong>:\n          <ul>\n            <li>Wenn <code>shards</code> leer ist, wirf <code>\"Empty vault\"</code>.</li>\n            <li>Verschmilz alle Shards von links nach rechts mit <code>+</code> und addiere anschließend <code>bonusFn()</code> (akzeptiert über <code>~Function</code> entweder eine Zahl oder eine 0-Argument-Funktion!) zu <code>fused.power</code>.</li>\n            <li>Extrahiere den Dateinamen über <code>Path.basename(rawPath)</code>, speichere <code>[String]fused</code> in <code>lastVaultDigest</code> (danach wieder versiegelt!), schreibe <code>{ core: lastVaultDigest, power: fused.power }</code> mit <code>Json.write</code> und gib <code>Json.read(fileName)</code> zurück.</li>\n          </ul>\n        </li>\n      </ol>",
       "hint": "Starte mit fused = shards[0] und durchlaufe 1..shards.count()-1 mit fused = fused + shards[i]. Annotiere bonusFn als ivar~Function bonusFn = 0, damit bonusFn() einheitlich funktioniert, und entsperre lastVaultDigest vor dem Schreiben.",
       "checks": [

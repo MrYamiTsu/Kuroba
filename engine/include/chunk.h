@@ -73,6 +73,8 @@ typedef enum {
     OP_ENTER_SUBNAMESPACE, // Push or create nested submodule table under parent namespace
     OP_EXIT_NAMESPACE,   // Pop active namespace from VM namespace stack
     OP_IMPORT_MODULE,    // Load module (from disk if needed) and bind root + selected submodules
+    OP_AWAIT,            // Suspend fiber or drain event loop until task settles
+    OP_YIELD,            // Cooperatively yield control to the next ready task
     OP_RETURN,           // Return from function or exit script
 } OpCode;
 

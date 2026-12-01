@@ -15,9 +15,6 @@ window.KUROBA_CHAPTERS = [
 ];
 
 window.KUROBA_LESSONS_PART1 = [
-  // ==========================================================================
-  // CHAPTER 1: Variables, Constants & Sealing (Lessons 1–7)
-  // ==========================================================================
   {
     id: 1,
     chapter: 1,
@@ -261,9 +258,6 @@ pasteLn(airlockLog);
     ]
   },
 
-  // ==========================================================================
-  // CHAPTER 2: Type System & Runtime Contracts (Lessons 8–13)
-  // ==========================================================================
   {
     id: 8,
     chapter: 2,
@@ -447,9 +441,6 @@ pasteLn(blackboxSeal);
     ]
   },
 
-  // ==========================================================================
-  // CHAPTER 3: Operators & Control Flow (Lessons 14–20)
-  // ==========================================================================
   {
     id: 14,
     chapter: 3,
@@ -598,6 +589,53 @@ end
     id: 18,
     chapter: 3,
     isBoss: false,
+    title: 'Multi-Value given & Partial Wildcards',
+    summary: 'Match multiple coordinates at once with given x, y, partial ~ wildcards, and universal case ~.',
+    body: `
+      <p>A single <code>given</code> block can match up to <strong>16 comma-separated values</strong> at once. Use <code>~</code> in any slot as a partial wildcard (don't care), and a standalone <code>case ~ then</code> as the universal fallback:</p>
+      <pre><code class="language-kuroba">given x, y then
+    case 0, 0 then return "origin"; end
+    case 0, ~ then return "y-axis"; end
+    case ~, 0 then return "x-axis"; end
+    case ~ then return "other"; end
+end</code></pre>
+      <p><strong>Challenge:</strong> Write a function <code>classifyPoint(x, y)</code> using multi-value <code>given x, y</code> that returns:</p>
+      <ul>
+        <li><code>"origin"</code> when <code>x == 0</code> and <code>y == 0</code>,</li>
+        <li><code>"y-axis"</code> when <code>x == 0</code> and <code>y</code> is anything else,</li>
+        <li><code>"x-axis"</code> when <code>y == 0</code> and <code>x</code> is anything else,</li>
+        <li><code>"field"</code> for all other points via <code>case ~ then</code>.</li>
+      </ul>
+    `,
+    starter: `~~ Implement classifyPoint(x, y) using multi-value given x, y\n`,
+    hint: 'Use given x, y then with case 0, 0, case 0, ~, case ~, 0, and case ~ then.',
+    solution: `function classifyPoint(ivar x, ivar y) then
+    given x, y then
+        case 0, 0 then
+            return "origin";
+        end
+        case 0, ~ then
+            return "y-axis";
+        end
+        case ~, 0 then
+            return "x-axis";
+        end
+        case ~ then
+            return "field";
+        end
+    end
+end
+`,
+    checks: [
+      { label: 'Uses multi-value given with partial ~ wildcards', type: 'code', pattern: /\bgiven\s+[^,]+,[\s\S]*\bcase\s+0\s*,\s*~|\bcase\s+~\s*,\s*0/ },
+      { label: 'Classifies (0,0), (0,5), (3,0), and (4,7) accurately', type: 'krb', expr: 'classifyPoint(0, 0) == "origin" && classifyPoint(0, 5) == "y-axis" && classifyPoint(3, 0) == "x-axis" && classifyPoint(4, 7) == "field"' }
+    ]
+  },
+
+  {
+    id: 19,
+    chapter: 3,
+    isBoss: false,
     title: 'Iterative Convergence (while & do ... while)',
     summary: 'Simulate step-by-step processes whose iteration count is unknown ahead of time.',
     body: `
@@ -629,7 +667,7 @@ end
   },
 
   {
-    id: 19,
+    id: 20,
     chapter: 3,
     isBoss: false,
     title: 'Loop Control with for, skip & break',
@@ -666,7 +704,7 @@ end
   },
 
   {
-    id: 20,
+    id: 21,
     chapter: 3,
     isBoss: true,
     title: 'Dungeon Wave Scorer',
@@ -714,11 +752,8 @@ end
     ]
   },
 
-  // ==========================================================================
-  // CHAPTER 4: Collections & Nested Mutations (Lessons 21–26)
-  // ==========================================================================
   {
-    id: 21,
+    id: 22,
     chapter: 4,
     isBoss: false,
     title: 'Dynamic Lists',
@@ -751,7 +786,7 @@ rotateLeft(belt);
   },
 
   {
-    id: 22,
+    id: 23,
     chapter: 4,
     isBoss: false,
     title: 'LIFO Stacks vs. FIFO Queues',
@@ -788,7 +823,7 @@ ivar lastUndone = undoStack.pop();
   },
 
   {
-    id: 23,
+    id: 24,
     chapter: 4,
     isBoss: false,
     title: 'Associative Tables & Dynamic Keys',
@@ -828,7 +863,7 @@ ivar tally = tallyVotes(["Aoi", "Kenji", "Aoi", "Ren", "Aoi", "Kenji"]);
   },
 
   {
-    id: 24,
+    id: 25,
     chapter: 4,
     isBoss: false,
     title: 'Unified Iteration (for ... in)',
@@ -867,7 +902,7 @@ end
   },
 
   {
-    id: 25,
+    id: 26,
     chapter: 4,
     isBoss: false,
     title: 'Nested Structures & In-Place Reversal',
@@ -911,7 +946,7 @@ end
   },
 
   {
-    id: 26,
+    id: 27,
     chapter: 4,
     isBoss: true,
     title: 'Matchmaking Queue & Squad Ranking',

@@ -906,6 +906,32 @@ hook processPayment(ivar amount, ivar fee) then
 end
 
 ivar invoice = processPayment(250, 15);</code></pre>
+
+        <h3 data-i18n-html="docs.async.h">Async Functions &amp; Cooperative Fibers (<code>async</code>, <code>await</code>, <code>yield</code>)</h3>
+        <p data-i18n-html="docs.async.p">Prefix any function, lambda (<code>async function ~(...)</code>), or class method with <code>async</code> to schedule it on Kuroba's built-in cooperative event loop. Calling an async function immediately returns a <code>Task</code> (<code>t is Task</code>, <code>type(t) == "Task"</code>). Use <code>yield;</code> to hand control to other ready tasks, and <code>await expr</code> (inside async functions or at top-level) to suspend until the task settles. Uncaught errors inside an async task propagate straight into the caller's <code>try / catch</code>:</p>
+        <pre><code class="language-kuroba">async function worker(ivar tag) then
+    pasteLn(~"{tag}: step 1");
+    yield; ~~ Hand control to other ready tasks
+    pasteLn(~"{tag}: step 2");
+    return ~"{tag} done";
+end
+
+ivar t1 = worker("A");
+ivar t2 = worker("B");
+pasteLn(await t1); ~~ "A done"
+pasteLn(await t2); ~~ "B done"
+
+~~ Async exceptions propagate into try / catch
+async function risky() then
+    yield;
+    throw "network down";
+end
+
+try
+    await risky();
+catch (ivar err) then
+    pasteLn(~"[{err.eName}] {err.eContext}");
+end</code></pre>
       </section>
 
       <!-- ====================================================================
@@ -2824,7 +2850,7 @@ Test.summary();</code></pre>
       const FLOW_KEYWORDS = new Set([
         'if', 'elif', 'else', 'then', 'end', 'given', 'case', 'break', 'skip',
         'for', 'in', 'while', 'do', 'try', 'catch', 'finally', 'throw',
-        'function', 'return', 'hook', 'this', 'import', 'namespace',
+        'function', 'return', 'async', 'await', 'yield', 'hook', 'this', 'import', 'namespace',
         'class', 'interface', 'enum', 'operator', 'as', 'public', 'protected', 'private', 'isolated', 'exclusive', 'from', 'base', 'orig', 'shared', 'get', 'set',
         'is', 'TRUE', 'FALSE', 'NULL', 'unlock', 'lock', 'kill'
       ]);

@@ -529,5 +529,7 @@ window.__krbI18nRegister('es', 'docs', {
   "docs.nav.practiceIde": "Practicar en el IDE interactivo →",
   "docs.nav.openPlayground": "Abrir Playground Web ▶",
   "docs.givenMulti.h": "Coincidencia multivalor y comodines parciales (<code>given x, y then</code>)",
-  "docs.givenMulti.p": "Puedes evaluar hasta 16 expresiones separadas por comas en un solo bloque <code>given</code>. Usa <code>~</code> en cualquier posición como comodín parcial (valor ignorado) y un <code>case ~ then</code> solo como respaldo universal. Las comparaciones se evalúan en cortocircuito de izquierda a derecha:"
+  "docs.givenMulti.p": "Puedes evaluar hasta 16 expresiones separadas por comas en un solo bloque <code>given</code>. Usa <code>~</code> en cualquier posición como comodín parcial (valor ignorado) y un <code>case ~ then</code> solo como respaldo universal. Las comparaciones se evalúan en cortocircuito de izquierda a derecha:",
+  "docs.async.h": "Funciones asíncronas y fibras cooperativas (<code>async</code>, <code>await</code>, <code>yield</code>)",
+  "docs.async.p": "Antepón <code>async</code> a cualquier función, lambda (<code>async function ~(...)</code>) o método de clase para programarla en el bucle de eventos cooperativo integrado de Kuroba. Llamar a una función async devuelve inmediatamente una <code>Task</code> (<code>t is Task</code>, <code>type(t) == \"Task\"</code>). Usa <code>yield;</code> para ceder el control a otras tareas listas y <code>await expr</code> (dentro de funciones async o en el nivel superior) para esperar su resultado. Los errores no capturados se propagan directamente al <code>try / catch</code> llamante:"
 });

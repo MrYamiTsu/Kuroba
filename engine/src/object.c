@@ -36,6 +36,7 @@ ObjFunction *krb_new_function(void)
     function->minArity = 0;
     function->upvalueCount = 0;
     function->hasValueReturn = false;
+    function->isAsync = false;
     for (int i = 0; i < 16; i++)
         function->defaultValues[i] = krb_null();
     function->name = NULL;
@@ -145,6 +146,22 @@ ObjInstance *krb_new_instance(ObjClass *klass)
     return instance;
 }
 
+ObjTask *krb_new_task(void)
+{
+    ObjTask *task = ALLOCATE_OBJ(ObjTask, OBJ_TASK);
+    task->state = TASK_READY;
+    task->result = krb_null();
+    task->waitingOn = NULL;
+    task->savedFrames = NULL;
+    task->savedSlotOffsets = NULL;
+    task->frameCount = 0;
+    task->savedStack = NULL;
+    task->stackCount = 0;
+    task->savedTryHandlers = NULL;
+    task->tryCount = 0;
+    return task;
+}
+
 void krb_print_object(KrbValue value)
 {
     switch (value.as.obj->type)
@@ -231,6 +248,15 @@ void krb_print_object(KrbValue value)
         printf("<instance of %s>", instance->klass->name ? instance->klass->name : "Object");
         break;
     }
+    case OBJ_TASK:
+    {
+        ObjTask *task = AS_TASK(value);
+        const char *st = "pending";
+        if (task->state == TASK_RESOLVED) st = "resolved";
+        else if (task->state == TASK_REJECTED) st = "rejected";
+        printf("<task %s>", st);
+        break;
+    }
     }
 }
 
@@ -299,6 +325,16 @@ void krb_free_object(Obj *object)
         ObjInstance *instance = (ObjInstance *)object;
         krb_free_table(&instance->fields);
         free(instance);
+        break;
+    }
+    case OBJ_TASK:
+    {
+        ObjTask *task = (ObjTask *)object;
+        if (task->savedFrames) free(task->savedFrames);
+        if (task->savedSlotOffsets) free(task->savedSlotOffsets);
+        if (task->savedStack) free(task->savedStack);
+        if (task->savedTryHandlers) free(task->savedTryHandlers);
+        free(task);
         break;
     }
     }

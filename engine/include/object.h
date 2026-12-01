@@ -17,6 +17,7 @@ typedef enum {
     OBJ_TABLE,
     OBJ_CLASS,
     OBJ_INSTANCE,
+    OBJ_TASK,
 } ObjType;
 
 typedef struct Obj Obj;
@@ -39,6 +40,7 @@ typedef struct {
     int minArity;
     int upvalueCount;
     bool hasValueReturn;
+    bool isAsync;
     KrbValue defaultValues[16];
     Chunk chunk;
     char* name;
@@ -99,6 +101,31 @@ typedef struct {
     Table fields;
 } ObjInstance;
 
+// 5. Cooperative Async Tasks / Fibers
+typedef enum {
+    TASK_READY,
+    TASK_SUSPENDED,
+    TASK_RESOLVED,
+    TASK_REJECTED
+} TaskState;
+
+typedef struct ObjTask {
+    Obj obj;
+    TaskState state;
+    KrbValue result;
+    struct ObjTask* waitingOn;
+
+    void* savedFrames;
+    int* savedSlotOffsets;
+    int frameCount;
+
+    KrbValue* savedStack;
+    int stackCount;
+
+    void* savedTryHandlers;
+    int tryCount;
+} ObjTask;
+
 // Type checking and casting macros
 static inline bool is_obj_type(KrbValue value, ObjType type) {
     return value.type == VAL_OBJ && value.as.obj->type == type;
@@ -112,6 +139,7 @@ static inline bool is_obj_type(KrbValue value, ObjType type) {
 #define IS_TABLE(v)    is_obj_type(v, OBJ_TABLE)
 #define IS_CLASS(v)    is_obj_type(v, OBJ_CLASS)
 #define IS_INSTANCE(v) is_obj_type(v, OBJ_INSTANCE)
+#define IS_TASK(v)     is_obj_type(v, OBJ_TASK)
 
 #define AS_FUNCTION(v) ((ObjFunction*)((v).as.obj))
 #define AS_CLOSURE(v)  ((ObjClosure*)((v).as.obj))
@@ -121,6 +149,7 @@ static inline bool is_obj_type(KrbValue value, ObjType type) {
 #define AS_TABLE(v)    ((ObjTable*)((v).as.obj))
 #define AS_CLASS(v)    ((ObjClass*)((v).as.obj))
 #define AS_INSTANCE(v) ((ObjInstance*)((v).as.obj))
+#define AS_TASK(v)     ((ObjTask*)((v).as.obj))
 
 // Object constructors
 ObjFunction* krb_new_function(void);
@@ -131,6 +160,7 @@ ObjList* krb_new_list(void);
 ObjTable* krb_new_obj_table(void);
 ObjClass* krb_new_class(const char* name);
 ObjInstance* krb_new_instance(ObjClass* klass);
+ObjTask* krb_new_task(void);
 
 KrbValue krb_obj_val(Obj* obj);
 void krb_print_object(KrbValue value);
