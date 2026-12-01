@@ -1292,21 +1292,21 @@ end</code></pre>
           <li><strong>Direct Namespaces:</strong> Declare a self-contained namespace using <code>namespace Utils then ... end</code> and access its exports directly via <code>Utils.helper()</code>.</li>
           <li><strong>Modular Slices:</strong> Split larger packages across multiple files or subfolders with <code>namespace Game ~Combat then ... end</code>, merging into <code>Game.Combat</code>.</li>
           <li><strong>Built-in Standard Libraries:</strong> Kuroba ships with two built-in native C packages: <code>Std</code> (Core modules: <code>Math</code>, <code>Time</code>, <code>String</code>, <code>IO</code>, <code>Random</code>) and <code>StdE</code> (Standard Extended modules: <code>Json</code>, <code>Path</code>, <code>Term</code>, <code>Process</code>, <code>Test</code>).</li>
-          <li><strong>Namespace Class Modules:</strong> Declare a class directly as a module of a namespace using <code>namespace Entities ~class Player [from SuperClass] then ... end</code>. When imported, the class is accessible as <code>Entities.Player()</code> or directly as <code>Player()</code> with <code>alias ~</code>.</li>
+          <li><strong>Namespace Class Modules:</strong> Declare a class directly as a module of a namespace using <code>namespace Entities ~class Player [from SuperClass] then ... end</code>. When imported with <code>import Entities ~Player;</code>, the class is accessible directly as <code>Player()</code> or <code>Entities.Player()</code>.</li>
           <li><strong>Qualified Paths &amp; Typing:</strong> Qualified dotted paths can be used in inheritance (<code>class Warrior from Entities.Player</code>), instance checks (<code>w is Entities.Player</code>), and type annotations (<code>ivar ~Entities.Player p = ...</code>).</li>
           <li><strong>Symbol Discovery &amp; Circular Guard:</strong> Kuroba indexes files by declared symbols (ignoring <code>node_modules</code>, <code>.git</code>, and the entry script) and raises an <code>[ImportError]</code> on circular dependencies.</li>
         </ul>
 
         <h3>Import Variations</h3>
-        <pre><code class="language-kuroba">~~ 1. Entire package
+        <pre><code class="language-kuroba">~~ 1. Entire package (exposes root members + all submodules directly into scope)
 import Std;
-pasteLn(Std.Math.PI);
+pasteLn(Math.PI);
 
-~~ 2. Single-module import (parentheses optional)
+~~ 2. Single submodule import (parentheses optional; also exposes root members of the package)
 import Std ~Math;
 pasteLn(Math.PI);
 
-~~ 3. Multiple selective module slices
+~~ 3. Multiple selective submodules (exposes root members + only the listed submodules)
 import Std ~(Math, Time, String, IO);
 pasteLn(Math.sqrt(16));
 
@@ -1317,20 +1317,20 @@ Random.seed(42);
 ivar roll = Random.int(1, 20);
 ivar json = Json.stringify({ level: 10, ready: TRUE });
 
-~~ 5. Importing your own project files (e.g. utils.krb &amp; sub/combat.krb)
-~~ utils.krb:      namespace Utils then function dbl(ivar n) then return n * 2; end end
-~~ sub/combat.krb: namespace Game ~Combat then import Utils; function crit(ivar d) then return Utils.dbl(d); end end
-import Utils;
-import Game;
-pasteLn(Game.Combat.crit(10)); ~~ 20
+~~ 5. Importing your own project files (e.g. game.krb &amp; sub/combat.krb)
+~~ game.krb:       namespace Game then iconst VERSION = "1.0"; function start() then return "GO"; end end
+~~ sub/combat.krb: namespace Game ~Combat then function crit(ivar d) then return d * 2; end end
+import Game ~Combat;        ~~ Exposes root VERSION, start() + submodule Combat
+pasteLn(start());           ~~ "GO"
+pasteLn(Combat.crit(10));   ~~ 20
 
-~~ 7. Namespace Class Modules &amp; Qualified Paths
+~~ 6. Namespace Class Modules &amp; Qualified Paths
 ~~ entities/player.krb:
 ~~   namespace Entities ~class Player then
 ~~       ivar name = "Hero";
 ~~   end
-import Entities ~(Player);
-ivar ~Entities.Player p = Entities.Player();
+import Entities ~Player;
+ivar ~Player p = Player();
 
 class Warrior from Entities.Player then
     ivar power = 100;

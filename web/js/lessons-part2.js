@@ -844,30 +844,38 @@ end
     id: 46,
     chapter: 8,
     isBoss: false,
-    title: 'Selective Module Unpacking (import)',
-    summary: 'Import specific submodules from Std, StdE, or custom package Tables cleanly into scope.',
+    title: 'Namespaces & Selective Submodule Imports (import)',
+    summary: 'Define namespaces with submodules and import root code plus selected submodules cleanly into scope.',
     body: `
-      <p>Rather than writing verbose prefixes like <code>StdE.Path.extname(...)</code> everywhere, <code>import Pkg ~Member;</code> (or <code>import Pkg ~(Member1, Member2);</code> for multiple members) binds them directly into scope — and works on custom module tables too:</p>
+      <p>Use <code>import Pkg;</code> to bind a module's root members and all its submodules directly into scope, or <code>import Pkg ~Sub;</code> / <code>import Pkg ~(Sub1, Sub2);</code> to bind root members plus only the selected submodules:</p>
       <pre><code class="language-kuroba">import Std ~Math;
 import StdE ~(Path, Json);</code></pre>
-      <p><strong>Challenge:</strong> Import <code>Math</code> from <code>Std</code> and <code>Path</code> from <code>StdE</code>. Define a constant module table <code>BillingMod</code> containing <code>tax: 15</code> and a lambda <code>roundCents(v)</code> returning <code>Math.round(v)</code>. Unpack both <code>tax</code> and <code>roundCents</code> from <code>BillingMod</code> via <code>import</code>, then compute <code>finalBill = roundCents(Math.sqrt(200) * 10) + tax + [Int](Path.extname("report.csv") == ".csv")</code> (<code>157</code>).</p>
+      <p><strong>Challenge:</strong> Import <code>Math</code> from <code>Std</code> and <code>Path</code> from <code>StdE</code>. Define a <code>namespace BillingMod</code> with <code>iconst tax = 15;</code> and <code>function roundCents(ivar v)</code> returning <code>Math.round(v)</code>, plus a submodule <code>namespace BillingMod ~Check</code> with <code>function isCsv(ivar f)</code> returning <code>Path.extname(f) == ".csv"</code>. Run <code>import BillingMod ~Check;</code>, then compute <code>finalBill = roundCents(Math.sqrt(200) * 10) + tax + [Int](Check.isCsv("report.csv"))</code> (<code>157</code>).</p>
     `,
-    starter: `~~ Import Math & Path\n\n~~ Define BillingMod & unpack its members\n\n~~ Compute finalBill\n`,
-    hint: 'Use import Std ~Math; and import StdE ~Path;, define iconst BillingMod = { ... };, then import BillingMod ~(tax, roundCents);.',
+    starter: `~~ Import Math & Path\n\n~~ Define namespace BillingMod and submodule BillingMod ~Check\n\n~~ Import BillingMod ~Check and compute finalBill\n`,
+    hint: 'Define namespace BillingMod then ... end and namespace BillingMod ~Check then ... end, then import BillingMod ~Check; (exposes root tax/roundCents + Check).',
     solution: `import Std ~Math;
 import StdE ~Path;
 
-iconst BillingMod = {
-    tax: 15,
-    roundCents: function ~(ivar v) then return Math.round(v); end
-};
+namespace BillingMod then
+    iconst tax = 15;
+    function roundCents(ivar v) then
+        return Math.round(v);
+    end
+end
 
-import BillingMod ~(tax, roundCents);
+namespace BillingMod ~Check then
+    function isCsv(ivar f) then
+        return Path.extname(f) == ".csv";
+    end
+end
 
-ivar finalBill = roundCents(Math.sqrt(200) * 10) + tax + [Int](Path.extname("report.csv") == ".csv");
+import BillingMod ~Check;
+
+ivar finalBill = roundCents(Math.sqrt(200) * 10) + tax + [Int](Check.isCsv("report.csv"));
 `,
     checks: [
-      { label: 'Uses selective import ~( ... ) statements on BillingMod', type: 'code', pattern: /\bimport\s+BillingMod\s*~\s*\(/ },
+      { label: 'Uses selective submodule import on BillingMod', type: 'code', pattern: /\bimport\s+BillingMod\s*~\s*(?:Check|\(\s*Check\s*\))/ },
       { label: 'finalBill computes 141 + 15 + 1 = 157', type: 'krb', expr: 'finalBill == 157' }
     ]
   },

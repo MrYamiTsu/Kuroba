@@ -2817,40 +2817,83 @@ static void import_statement(void)
     Token pkg = parser.previous;
     uint16_t pkgConst = identifier_constant(&pkg);
 
+    uint16_t subConsts[64];
+    uint8_t subCount = 0;
+
     if (match(TOKEN_TILDE))
     {
         if (match(TOKEN_LEFT_PAREN))
         {
             while (!check(TOKEN_RIGHT_PAREN) && !check(TOKEN_EOF))
             {
-                consume(TOKEN_IDENTIFIER, "Expected member name.");
-                Token mem = parser.previous;
-                uint16_t memConst = identifier_constant(&mem);
-
-                emit_op_16(OP_GET_GLOBAL, pkgConst);
-                emit_op_16(OP_GET_PROPERTY, memConst);
-                emit_op_16(OP_DEFINE_GLOBAL, memConst);
+                consume(TOKEN_IDENTIFIER, "Expected submodule name.");
+                Token sub = parser.previous;
+                if (subCount < 64)
+                    subConsts[subCount++] = identifier_constant(&sub);
 
                 if (!check(TOKEN_RIGHT_PAREN))
                 {
-                    consume(TOKEN_COMMA, "Expected ',' between members.");
+                    consume(TOKEN_COMMA, "Expected ',' between submodules.");
                 }
             }
             consume(TOKEN_RIGHT_PAREN, "Expected ')' to close import list.");
         }
         else
         {
-            consume(TOKEN_IDENTIFIER, "Expected member name or '(' after '~'.");
-            Token mem = parser.previous;
-            uint16_t memConst = identifier_constant(&mem);
-
-            emit_op_16(OP_GET_GLOBAL, pkgConst);
-            emit_op_16(OP_GET_PROPERTY, memConst);
-            emit_op_16(OP_DEFINE_GLOBAL, memConst);
+            consume(TOKEN_IDENTIFIER, "Expected submodule name or '(' after '~'.");
+            Token sub = parser.previous;
+            subConsts[subCount++] = identifier_constant(&sub);
         }
     }
 
     consume(TOKEN_SEMICOLON, "Expected ';' after 'import'.");
+
+    emit_op_16(OP_IMPORT_MODULE, pkgConst);
+    emit_byte(subCount);
+    for (uint8_t i = 0; i < subCount; i++)
+    {
+        emit_short(subConsts[i]);
+    }
+}
+
+static void namespace_declaration(void)
+{
+    consume(TOKEN_IDENTIFIER, "Expected namespace name after 'namespace'.");
+    Token nsTok = parser.previous;
+    uint16_t nsConst = identifier_constant(&nsTok);
+
+    if (match(TOKEN_TILDE))
+    {
+        if (match(TOKEN_CLASS))
+        {
+            emit_op_16(OP_ENTER_NAMESPACE, nsConst);
+            class_declaration();
+            emit_byte(OP_EXIT_NAMESPACE);
+            return;
+        }
+        consume(TOKEN_IDENTIFIER, "Expected submodule name or 'class' after '~'.");
+        Token subTok = parser.previous;
+        uint16_t subConst = identifier_constant(&subTok);
+        consume(TOKEN_THEN, "Expected 'then' after submodule name.");
+        emit_op_16(OP_ENTER_SUBNAMESPACE, nsConst);
+        emit_short(subConst);
+        while (!check(TOKEN_END) && !check(TOKEN_EOF))
+        {
+            declaration();
+        }
+        consume(TOKEN_END, "Expected 'end' to close namespace.");
+        emit_byte(OP_EXIT_NAMESPACE);
+        return;
+    }
+
+    consume(TOKEN_THEN, "Expected 'then' after namespace name.");
+    emit_op_16(OP_ENTER_NAMESPACE, nsConst);
+    while (!check(TOKEN_END) && !check(TOKEN_EOF))
+    {
+        declaration();
+    }
+    consume(TOKEN_END, "Expected 'end' to close namespace.");
+    emit_byte(OP_EXIT_NAMESPACE);
 }
 
 static void enum_declaration(void)
@@ -3121,6 +3164,10 @@ static void statement(void)
     {
         lock_or_unlock_statement(false);
     }
+    else if (match(TOKEN_NAMESPACE))
+    {
+        namespace_declaration();
+    }
     else if (match(TOKEN_IMPORT))
     {
         import_statement();
@@ -3187,6 +3234,10 @@ static void declaration(void)
     else if (match(TOKEN_HOOK))
     {
         hook_declaration();
+    }
+    else if (match(TOKEN_NAMESPACE))
+    {
+        namespace_declaration();
     }
     else if (match(TOKEN_IMPORT))
     {

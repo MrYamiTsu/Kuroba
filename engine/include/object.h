@@ -20,6 +20,7 @@ typedef enum {
 } ObjType;
 
 typedef struct Obj Obj;
+typedef struct ObjTable ObjTable;
 
 /**
  * Base object header for all heap-allocated entities.
@@ -41,6 +42,7 @@ typedef struct {
     KrbValue defaultValues[16];
     Chunk chunk;
     char* name;
+    ObjTable* homeNs;
 } ObjFunction;
 
 // 1b. Upvalues and Closures
@@ -74,10 +76,11 @@ typedef struct {
     bool isQueue;
 } ObjList;
 
-typedef struct {
+struct ObjTable {
     Obj obj;
     Table fields;
-} ObjTable;
+    bool isModule;
+};
 
 // 4. Object-Oriented Model (Classes & Instances)
 typedef struct ObjClass {

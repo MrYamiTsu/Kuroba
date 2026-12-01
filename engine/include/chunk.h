@@ -69,6 +69,10 @@ typedef enum {
     OP_UNLOCK_VAR,       // Unlock a sealed variable (unlock)
     OP_LOCK_VAR,         // Relock a sealed variable (lock)
     OP_CONSUME_UNLOCK,   // Verify and consume one-shot unlock on local sealed entity
+    OP_ENTER_NAMESPACE,  // Push or create top-level namespace table
+    OP_ENTER_SUBNAMESPACE, // Push or create nested submodule table under parent namespace
+    OP_EXIT_NAMESPACE,   // Pop active namespace from VM namespace stack
+    OP_IMPORT_MODULE,    // Load module (from disk if needed) and bind root + selected submodules
     OP_RETURN,           // Return from function or exit script
 } OpCode;
 

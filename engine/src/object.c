@@ -39,6 +39,7 @@ ObjFunction *krb_new_function(void)
     for (int i = 0; i < 16; i++)
         function->defaultValues[i] = krb_null();
     function->name = NULL;
+    function->homeNs = NULL;
     krb_init_chunk(&function->chunk);
     return function;
 }
@@ -92,6 +93,7 @@ ObjTable *krb_new_obj_table(void)
 {
     ObjTable *table = ALLOCATE_OBJ(ObjTable, OBJ_TABLE);
     krb_init_table(&table->fields);
+    table->isModule = false;
     return table;
 }
 

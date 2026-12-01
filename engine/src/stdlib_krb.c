@@ -1518,7 +1518,19 @@ void krb_init_stdlib(void)
     krb_table_set(&vm.globals, "copy", 4, krb_obj((Obj *)krb_new_native(native_copy, "copy")), false);
     krb_table_set(&vm.globals, "copyKey", 7, krb_obj((Obj *)krb_new_native(native_copy_key, "copyKey")), false);
 
+    mathTbl->isModule = true;
+    strTbl->isModule = true;
+    timeTbl->isModule = true;
+    ioTbl->isModule = true;
+    randTbl->isModule = true;
+    jsonTbl->isModule = true;
+    pathTbl->isModule = true;
+    procTbl->isModule = true;
+    termTbl->isModule = true;
+    testTbl->isModule = true;
+
     ObjTable *stdTbl = krb_new_table();
+    stdTbl->isModule = true;
     table_set_val(stdTbl, "Math", krb_obj((Obj *)mathTbl));
     table_set_val(stdTbl, "String", krb_obj((Obj *)strTbl));
     table_set_val(stdTbl, "Time", krb_obj((Obj *)timeTbl));
@@ -1527,6 +1539,7 @@ void krb_init_stdlib(void)
     krb_table_set(&vm.globals, "Std", 3, krb_obj((Obj *)stdTbl), false);
 
     ObjTable *stdeTbl = krb_new_table();
+    stdeTbl->isModule = true;
     table_set_val(stdeTbl, "Json", krb_obj((Obj *)jsonTbl));
     table_set_val(stdeTbl, "Path", krb_obj((Obj *)pathTbl));
     table_set_val(stdeTbl, "Process", krb_obj((Obj *)procTbl));

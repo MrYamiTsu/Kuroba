@@ -3,6 +3,13 @@
 #include <stdlib.h>
 #include <stdarg.h>
 #include <string.h>
+#include <ctype.h>
+#include <sys/stat.h>
+#ifdef _WIN32
+#include <io.h>
+#else
+#include <dirent.h>
+#endif
 #include "../include/vm.h"
 #include "../include/debug.h"
 #include "../include/compiler.h"
@@ -10,6 +17,21 @@
 
 VM vm;
 static bool trace_execution = false;
+static char vm_base_dir[1024] = ".";
+
+void krb_set_base_dir(const char *dir)
+{
+    if (dir && dir[0] != '\0')
+        snprintf(vm_base_dir, sizeof(vm_base_dir), "%s", dir);
+    else
+        snprintf(vm_base_dir, sizeof(vm_base_dir), ".");
+}
+
+void krb_mark_loaded_file(const char *path)
+{
+    if (path && path[0] != '\0')
+        krb_table_set(&vm.loadedModules, _strdup(path), (int)strlen(path), krb_bool(true), false);
+}
 
 static int protected_depth = 0;
 static int protected_try_floor = 0;
@@ -230,6 +252,7 @@ void krb_init_vm(void)
     vm.objects = NULL;
     vm.openUpvalues = NULL;
     vm.try_count = 0;
+    vm.nsDepth = 0;
     protected_depth = 0;
     protected_try_floor = 0;
     protected_caught = false;
@@ -239,6 +262,8 @@ void krb_init_vm(void)
     krb_init_table(&vm.sealedGlobals);
     krb_init_table(&vm.unlockedGlobals);
     krb_init_table(&vm.nonNullGlobals);
+    krb_init_table(&vm.loadedModules);
+    krb_init_table(&vm.loadingModules);
 
     krb_define_native("len", native_len);
     krb_define_native("type", native_type);
@@ -255,6 +280,8 @@ void krb_free_vm(void)
     krb_free_table(&vm.sealedGlobals);
     krb_free_table(&vm.unlockedGlobals);
     krb_free_table(&vm.nonNullGlobals);
+    krb_free_table(&vm.loadedModules);
+    krb_free_table(&vm.loadingModules);
 
     Obj *object = vm.objects;
     while (object != NULL)
@@ -872,6 +899,283 @@ static int check_lock_guard(const char *key, CallFrame **frameOut)
     return 1;
 }
 
+static ObjTable *ensure_namespace_table(Table *parent, const char *name)
+{
+    int len = (int)strlen(name);
+    KrbValue existing;
+    if (krb_table_get(parent, name, len, &existing) && IS_TABLE(existing))
+    {
+        ObjTable *t = AS_TABLE(existing);
+        t->isModule = true;
+        return t;
+    }
+    ObjTable *t = krb_new_obj_table();
+    t->isModule = true;
+    krb_table_set(parent, _strdup(name), len, krb_obj_val((Obj *)t), false);
+    return t;
+}
+
+static bool vm_should_skip_dir(const char *name)
+{
+    return strcmp(name, ".") == 0 || strcmp(name, "..") == 0 ||
+           strcmp(name, ".git") == 0 || strcmp(name, "node_modules") == 0 ||
+           strcmp(name, "engine") == 0 || strcmp(name, "web") == 0 ||
+           strcmp(name, "extension") == 0 || strcmp(name, ".vscode") == 0;
+}
+
+static char *vm_read_file(const char *path)
+{
+    FILE *f = fopen(path, "rb");
+    if (!f)
+        return NULL;
+    fseek(f, 0L, SEEK_END);
+    long sz = ftell(f);
+    rewind(f);
+    if (sz < 0)
+    {
+        fclose(f);
+        return NULL;
+    }
+    char *buf = (char *)malloc((size_t)sz + 1);
+    if (!buf)
+    {
+        fclose(f);
+        return NULL;
+    }
+    size_t n = fread(buf, 1, (size_t)sz, f);
+    buf[n] = '\0';
+    fclose(f);
+    return buf;
+}
+
+static bool file_matches_namespace(const char *src, const char *pkgName, const char **subs, int subCount)
+{
+    const char *p = src;
+    size_t pkgLen = strlen(pkgName);
+    while (*p)
+    {
+        while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')
+            p++;
+        if (p[0] == '~' && p[1] == '~')
+        {
+            while (*p && *p != '\n')
+                p++;
+            continue;
+        }
+        if (strncmp(p, "namespace", 9) == 0 && (p[9] == ' ' || p[9] == '\t'))
+        {
+            p += 9;
+            while (*p == ' ' || *p == '\t')
+                p++;
+            const char *idStart = p;
+            while (*p && (isalnum((unsigned char)*p) || *p == '_'))
+                p++;
+            size_t idLen = (size_t)(p - idStart);
+            if (idLen == pkgLen && strncmp(idStart, pkgName, pkgLen) == 0)
+            {
+                while (*p == ' ' || *p == '\t')
+                    p++;
+                if (*p == '~')
+                {
+                    p++;
+                    while (*p == ' ' || *p == '\t')
+                        p++;
+                    const char *subStart = p;
+                    while (*p && (isalnum((unsigned char)*p) || *p == '_'))
+                        p++;
+                    size_t subLen = (size_t)(p - subStart);
+                    if (subLen == 5 && strncmp(subStart, "class", 5) == 0)
+                    {
+                        while (*p == ' ' || *p == '\t')
+                            p++;
+                        subStart = p;
+                        while (*p && (isalnum((unsigned char)*p) || *p == '_'))
+                            p++;
+                        subLen = (size_t)(p - subStart);
+                    }
+                    if (subCount == 0)
+                        return true;
+                    for (int i = 0; i < subCount; i++)
+                    {
+                        if (strlen(subs[i]) == subLen && strncmp(subStart, subs[i], subLen) == 0)
+                            return true;
+                    }
+                }
+                else
+                {
+                    return true;
+                }
+            }
+        }
+        while (*p && *p != '\n')
+            p++;
+    }
+    return false;
+}
+
+typedef struct {
+    char **items;
+    int count;
+    int cap;
+} ModFileList;
+
+static void mfl_push(ModFileList *list, const char *path)
+{
+    if (list->count >= list->cap)
+    {
+        list->cap = list->cap ? list->cap * 2 : 8;
+        list->items = (char **)realloc(list->items, (size_t)list->cap * sizeof(char *));
+    }
+    list->items[list->count++] = _strdup(path);
+}
+
+static bool has_krb_ext(const char *name)
+{
+    size_t len = strlen(name);
+    return len > 4 && strcmp(name + len - 4, ".krb") == 0;
+}
+
+static void discover_namespace_files(const char *dir, const char *pkgName, const char **subs, int subCount, ModFileList *out)
+{
+#ifdef _WIN32
+    char pattern[1024];
+    snprintf(pattern, sizeof(pattern), "%s\\*", dir);
+    struct _finddata_t ffd;
+    intptr_t hFind = _findfirst(pattern, &ffd);
+    if (hFind == -1)
+        return;
+    do
+    {
+        const char *name = ffd.name;
+        if (ffd.attrib & _A_SUBDIR)
+        {
+            if (vm_should_skip_dir(name))
+                continue;
+            char sub[1024];
+            snprintf(sub, sizeof(sub), "%s\\%s", dir, name);
+            discover_namespace_files(sub, pkgName, subs, subCount, out);
+        }
+        else if (has_krb_ext(name))
+        {
+            char full[1024];
+            snprintf(full, sizeof(full), "%s\\%s", dir, name);
+            KrbValue dummy;
+            if (krb_table_get(&vm.loadedModules, full, (int)strlen(full), &dummy))
+                continue;
+            char *src = vm_read_file(full);
+            if (src)
+            {
+                if (file_matches_namespace(src, pkgName, subs, subCount))
+                    mfl_push(out, full);
+                free(src);
+            }
+        }
+    } while (_findnext(hFind, &ffd) == 0);
+    _findclose(hFind);
+#else
+    DIR *d = opendir(dir);
+    if (!d)
+        return;
+    struct dirent *ent;
+    while ((ent = readdir(d)) != NULL)
+    {
+        const char *name = ent->d_name;
+        char full[1024];
+        snprintf(full, sizeof(full), "%s/%s", dir, name);
+        struct stat st;
+        if (stat(full, &st) != 0)
+            continue;
+        if (S_ISDIR(st.st_mode))
+        {
+            if (!vm_should_skip_dir(name))
+                discover_namespace_files(full, pkgName, subs, subCount, out);
+        }
+        else if (has_krb_ext(name))
+        {
+            KrbValue dummy;
+            if (krb_table_get(&vm.loadedModules, full, (int)strlen(full), &dummy))
+                continue;
+            char *src = vm_read_file(full);
+            if (src)
+            {
+                if (file_matches_namespace(src, pkgName, subs, subCount))
+                    mfl_push(out, full);
+                free(src);
+            }
+        }
+    }
+    closedir(d);
+#endif
+}
+
+static bool load_namespace_files(const char *pkgName, const char **subs, int subCount)
+{
+    int pkgLen = (int)strlen(pkgName);
+    KrbValue dummy;
+    if (krb_table_get(&vm.loadingModules, pkgName, pkgLen, &dummy))
+    {
+        return trigger_runtime_error("ImportError", "Circular import detected for module '%s'.", pkgName);
+    }
+
+    ModFileList files = {NULL, 0, 0};
+    discover_namespace_files(vm_base_dir, pkgName, subs, subCount, &files);
+    if (files.count == 0)
+        return true;
+
+    krb_table_set(&vm.loadingModules, _strdup(pkgName), pkgLen, krb_bool(true), false);
+
+    bool ok = true;
+    for (int i = 0; i < files.count && ok; i++)
+    {
+        const char *path = files.items[i];
+        int plen = (int)strlen(path);
+        if (krb_table_get(&vm.loadedModules, path, plen, &dummy))
+            continue;
+        krb_table_set(&vm.loadedModules, _strdup(path), plen, krb_bool(true), false);
+
+        char *src = vm_read_file(path);
+        if (!src)
+            continue;
+
+        int baseFrames = vm.frameCount;
+        KrbValue *savedTop = vm.stackTop;
+        int savedNsDepth = vm.nsDepth;
+        vm.nsDepth = 0;
+
+        ObjFunction *fn = krb_compile(src);
+        free(src);
+        if (fn == NULL)
+        {
+            vm.nsDepth = savedNsDepth;
+            vm.stackTop = savedTop;
+            vm.frameCount = baseFrames;
+            ok = trigger_runtime_error("ImportError", "Failed to compile module file '%s'.", path);
+            break;
+        }
+
+        krb_push(krb_obj_val((Obj *)fn));
+        ObjClosure *cl = krb_new_closure(fn);
+        krb_pop();
+        krb_push(krb_obj_val((Obj *)cl));
+        call(cl, 0);
+        InterpretResult res = run(baseFrames);
+        vm.nsDepth = savedNsDepth;
+        vm.stackTop = savedTop;
+        vm.frameCount = baseFrames;
+        if (res != INTERPRET_OK)
+        {
+            ok = false;
+            break;
+        }
+    }
+
+    krb_table_delete(&vm.loadingModules, pkgName, pkgLen);
+    for (int i = 0; i < files.count; i++)
+        free(files.items[i]);
+    free(files.items);
+    return ok;
+}
+
 static InterpretResult run(int minFrameCount)
 {
     CallFrame *frame = &vm.frames[vm.frameCount - 1];
@@ -958,6 +1262,13 @@ static InterpretResult run(int minFrameCount)
                     krb_table_set(&vm.sealedGlobals, key, keyLen, krb_bool(true), false);
                 break;
             }
+            if (vm.nsDepth > 0)
+            {
+                ObjTable *ns = vm.nsStack[vm.nsDepth - 1];
+                bool isConst = (instruction == OP_DEFINE_CONST);
+                krb_table_set(&ns->fields, key, keyLen, val, isConst);
+                break;
+            }
             int guard = check_lock_guard(key, &frame);
             if (guard < 0)
                 return INTERPRET_RUNTIME_ERROR;
@@ -975,10 +1286,25 @@ static InterpretResult run(int minFrameCount)
         {
             uint16_t constIdx = READ_SHORT();
             KrbValue nameVal = CURRENT_CHUNK.constants.values[constIdx];
+            const char *gName = nameVal.as.string;
+            int gLen = (int)strlen(gName);
             KrbValue val;
-            if (!krb_table_get(&vm.globals, nameVal.as.string, (int)strlen(nameVal.as.string), &val))
+            bool found = false;
+            for (int d = vm.nsDepth - 1; d >= 0 && !found; d--)
             {
-                if (!trigger_runtime_error("ReferenceError", "Undefined variable '%s'.", nameVal.as.string))
+                if (krb_table_get(&vm.nsStack[d]->fields, gName, gLen, &val))
+                    found = true;
+            }
+            if (!found && frame->closure->function->homeNs != NULL)
+            {
+                if (krb_table_get(&frame->closure->function->homeNs->fields, gName, gLen, &val))
+                    found = true;
+            }
+            if (!found && krb_table_get(&vm.globals, gName, gLen, &val))
+                found = true;
+            if (!found)
+            {
+                if (!trigger_runtime_error("ReferenceError", "Undefined variable '%s'.", gName))
                     return INTERPRET_RUNTIME_ERROR;
                 frame = &vm.frames[vm.frameCount - 1];
                 break;
@@ -990,23 +1316,38 @@ static InterpretResult run(int minFrameCount)
         {
             uint16_t constIdx = READ_SHORT();
             KrbValue nameVal = CURRENT_CHUNK.constants.values[constIdx];
+            const char *gName = nameVal.as.string;
+            int gLen = (int)strlen(gName);
             KrbValue val = *(vm.stackTop - 1);
             KrbValue dummy;
-            if ((val.type == VAL_NULL || is_null_function(val)) && krb_table_get(&vm.nonNullGlobals, nameVal.as.string, (int)strlen(nameVal.as.string), &dummy))
+            if ((val.type == VAL_NULL || is_null_function(val)) && krb_table_get(&vm.nonNullGlobals, gName, gLen, &dummy))
             {
-                if (!trigger_runtime_error("TypeError", "Cannot assign NULL to non-nullable variable '%s'.", nameVal.as.string))
+                if (!trigger_runtime_error("TypeError", "Cannot assign NULL to non-nullable variable '%s'.", gName))
                     return INTERPRET_RUNTIME_ERROR;
                 frame = &vm.frames[vm.frameCount - 1];
                 break;
             }
-            int guard = check_lock_guard(nameVal.as.string, &frame);
+            int guard = check_lock_guard(gName, &frame);
             if (guard < 0)
                 return INTERPRET_RUNTIME_ERROR;
             if (guard == 0)
                 break;
-            if (!krb_table_assign(&vm.globals, nameVal.as.string, (int)strlen(nameVal.as.string), val))
+            bool assigned = false;
+            for (int d = vm.nsDepth - 1; d >= 0 && !assigned; d--)
             {
-                if (!trigger_runtime_error("ReferenceError", "Undefined variable '%s'.", nameVal.as.string))
+                if (krb_table_assign(&vm.nsStack[d]->fields, gName, gLen, val))
+                    assigned = true;
+            }
+            if (!assigned && frame->closure->function->homeNs != NULL)
+            {
+                if (krb_table_assign(&frame->closure->function->homeNs->fields, gName, gLen, val))
+                    assigned = true;
+            }
+            if (!assigned && krb_table_assign(&vm.globals, gName, gLen, val))
+                assigned = true;
+            if (!assigned)
+            {
+                if (!trigger_runtime_error("ReferenceError", "Undefined variable '%s'.", gName))
                     return INTERPRET_RUNTIME_ERROR;
                 frame = &vm.frames[vm.frameCount - 1];
                 break;
@@ -1679,6 +2020,8 @@ static InterpretResult run(int minFrameCount)
         {
             uint16_t fnConst = READ_SHORT();
             ObjFunction *function = AS_FUNCTION(CURRENT_CHUNK.constants.values[fnConst]);
+            if (vm.nsDepth > 0 && function->homeNs == NULL)
+                function->homeNs = vm.nsStack[vm.nsDepth - 1];
             ObjClosure *closure = krb_new_closure(function);
             krb_push(krb_obj_val((Obj *)closure));
             for (int i = 0; i < closure->upvalueCount; i++)
@@ -1987,6 +2330,133 @@ static InterpretResult run(int minFrameCount)
                 break;
             }
             krb_table_delete(&vm.unlockedGlobals, name.as.string, (int)strlen(name.as.string));
+            break;
+        }
+        case OP_ENTER_NAMESPACE:
+        {
+            uint16_t nameIdx = READ_SHORT();
+            const char *nsName = CURRENT_CHUNK.constants.values[nameIdx].as.string;
+            ObjTable *nsTbl = ensure_namespace_table(&vm.globals, nsName);
+            if (vm.nsDepth < 32)
+                vm.nsStack[vm.nsDepth++] = nsTbl;
+            break;
+        }
+        case OP_ENTER_SUBNAMESPACE:
+        {
+            uint16_t parentIdx = READ_SHORT();
+            uint16_t subIdx = READ_SHORT();
+            const char *parentName = CURRENT_CHUNK.constants.values[parentIdx].as.string;
+            const char *subName = CURRENT_CHUNK.constants.values[subIdx].as.string;
+            ObjTable *parentTbl = ensure_namespace_table(&vm.globals, parentName);
+            ObjTable *subTbl = ensure_namespace_table(&parentTbl->fields, subName);
+            if (vm.nsDepth < 32)
+                vm.nsStack[vm.nsDepth++] = subTbl;
+            break;
+        }
+        case OP_EXIT_NAMESPACE:
+        {
+            if (vm.nsDepth > 0)
+                vm.nsDepth--;
+            break;
+        }
+        case OP_IMPORT_MODULE:
+        {
+            uint16_t pkgIdx = READ_SHORT();
+            const char *pkgName = CURRENT_CHUNK.constants.values[pkgIdx].as.string;
+            uint8_t subCount = *frame->ip++;
+            const char *subNames[64];
+            for (uint8_t i = 0; i < subCount; i++)
+            {
+                uint16_t sIdx = READ_SHORT();
+                subNames[i] = CURRENT_CHUNK.constants.values[sIdx].as.string;
+            }
+
+            if (strcmp(pkgName, "Std") != 0 && strcmp(pkgName, "StdE") != 0)
+            {
+                bool alreadySatisfied = false;
+                KrbValue existingPkg;
+                if (subCount > 0 && krb_table_get(&vm.globals, pkgName, (int)strlen(pkgName), &existingPkg) && IS_TABLE(existingPkg))
+                {
+                    alreadySatisfied = true;
+                    ObjTable *et = AS_TABLE(existingPkg);
+                    for (uint8_t i = 0; i < subCount; i++)
+                    {
+                        KrbValue dummy;
+                        if (!krb_table_get(&et->fields, subNames[i], (int)strlen(subNames[i]), &dummy))
+                        {
+                            alreadySatisfied = false;
+                            break;
+                        }
+                    }
+                }
+                if (!alreadySatisfied)
+                {
+                    if (!load_namespace_files(pkgName, subNames, (int)subCount))
+                        return INTERPRET_RUNTIME_ERROR;
+                    frame = &vm.frames[vm.frameCount - 1];
+                }
+            }
+
+            KrbValue pkgVal;
+            if (!krb_table_get(&vm.globals, pkgName, (int)strlen(pkgName), &pkgVal) || !IS_TABLE(pkgVal))
+            {
+                if (!trigger_runtime_error("ImportError", "Module '%s' not found.", pkgName))
+                    return INTERPRET_RUNTIME_ERROR;
+                frame = &vm.frames[vm.frameCount - 1];
+                break;
+            }
+
+            ObjTable *pkgTbl = AS_TABLE(pkgVal);
+            Table *targetScope = (vm.nsDepth > 0) ? &vm.nsStack[vm.nsDepth - 1]->fields : &vm.globals;
+
+            if (subCount == 0)
+            {
+                for (int i = 0; i < pkgTbl->fields.capacity; i++)
+                {
+                    if (pkgTbl->fields.entries[i].key != NULL)
+                    {
+                        const char *k = pkgTbl->fields.entries[i].key;
+                        krb_table_set(targetScope, k, (int)strlen(k), pkgTbl->fields.entries[i].value, false);
+                    }
+                }
+            }
+            else
+            {
+                for (int i = 0; i < pkgTbl->fields.capacity; i++)
+                {
+                    if (pkgTbl->fields.entries[i].key != NULL)
+                    {
+                        KrbValue v = pkgTbl->fields.entries[i].value;
+                        bool isSub = (IS_TABLE(v) && AS_TABLE(v)->isModule) || IS_CLASS(v);
+                        if (!isSub)
+                        {
+                            const char *k = pkgTbl->fields.entries[i].key;
+                            krb_table_set(targetScope, k, (int)strlen(k), v, false);
+                        }
+                    }
+                }
+                for (uint8_t i = 0; i < subCount; i++)
+                {
+                    const char *sName = subNames[i];
+                    KrbValue subVal;
+                    if (!krb_table_get(&pkgTbl->fields, sName, (int)strlen(sName), &subVal))
+                    {
+                        if (!trigger_runtime_error("ImportError", "Submodule '%s' not found in module '%s'.", sName, pkgName))
+                            return INTERPRET_RUNTIME_ERROR;
+                        frame = &vm.frames[vm.frameCount - 1];
+                        break;
+                    }
+                    bool isSub = (IS_TABLE(subVal) && AS_TABLE(subVal)->isModule) || IS_CLASS(subVal);
+                    if (!isSub)
+                    {
+                        if (!trigger_runtime_error("ImportError", "'%s' in '%s' is not a submodule. Use 'import %s;' to import root members.", sName, pkgName, pkgName))
+                            return INTERPRET_RUNTIME_ERROR;
+                        frame = &vm.frames[vm.frameCount - 1];
+                        break;
+                    }
+                    krb_table_set(targetScope, sName, (int)strlen(sName), subVal, false);
+                }
+            }
             break;
         }
         case OP_RETURN:

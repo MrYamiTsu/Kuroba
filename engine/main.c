@@ -244,6 +244,22 @@ static void discover_test_files(const char *dir, TestFileList *out)
 #endif
 }
 
+static void set_base_dir_for_file(const char *filePath)
+{
+    char dir[1024];
+    snprintf(dir, sizeof(dir), "%s", filePath);
+    char *sep = strrchr(dir, '\\');
+    char *sep2 = strrchr(dir, '/');
+    if (sep2 && (!sep || sep2 > sep))
+        sep = sep2;
+    if (sep)
+        *sep = '\0';
+    else
+        snprintf(dir, sizeof(dir), ".");
+    krb_set_base_dir(dir);
+    krb_mark_loaded_file(filePath);
+}
+
 static int run_test_target(const char *target)
 {
     TestFileList files = {NULL, 0, 0};
@@ -281,6 +297,7 @@ static int run_test_target(const char *target)
             continue;
         }
         krb_init_vm();
+        set_base_dir_for_file(files.items[i]);
         InterpretResult res = krb_interpret_source(src);
         int passed = krb_test_get_passed();
         int failed = krb_test_get_failed();
@@ -344,6 +361,7 @@ int main(int argc, char *argv[])
         }
 
         krb_init_vm();
+        set_base_dir_for_file(argv[1]);
         char *source = read_file_from_disk(argv[1]);
         if (source != NULL)
         {

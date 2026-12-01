@@ -48,6 +48,11 @@ typedef struct {
 
     KrbTryHandler try_stack[256];
     int try_count;
+
+    ObjTable* nsStack[32];
+    int nsDepth;
+    Table loadedModules;
+    Table loadingModules;
 } VM;
 
 extern VM vm;
@@ -65,6 +70,8 @@ typedef enum {
 void krb_init_vm(void);
 void krb_free_vm(void);
 void krb_set_trace_execution(bool enable);
+void krb_set_base_dir(const char* dir);
+void krb_mark_loaded_file(const char* path);
 
 // Evaluation stack management
 void krb_push(KrbValue value);
