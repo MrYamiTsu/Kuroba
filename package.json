@@ -1,6 +1,6 @@
 {
   "name": "kuroba",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Kuroba (KRB) - A lightweight, zero-dependency interpreted programming language with Native C Engine and Web VM",
   "main": "engine/kuroba.exe",
   "bin": {

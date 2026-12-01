@@ -1,5 +1,5 @@
 /**
- * Kuroba (KRB) Native Engine — Phase 9 (v1.1.0)
+ * Kuroba (KRB) Native Engine — Phase 9 (v1.1.1)
  * ============================================
  * MOTEUR C NATIF COMPLET (FULL KUROBA VM)
  */
@@ -83,7 +83,7 @@ static void repl(void)
     printf("\x1b[36m  | |/ / | | |  _ \\ / _ \\| __ )  / \\   \x1b[0m\n");
     printf("\x1b[36m  | ' /| | | | |_) | | | |  _ \\ / _ \\  \x1b[0m\n");
     printf("\x1b[36m  | . \\| |_| |  _ <| |_| | |_) / ___ \\ \x1b[0m\n");
-    printf("\x1b[36m  |_|\\_\\\\___/|_| \\_\\\\___/|____/_/   \\_\\  \x1b[33mv1.1.0 Interactive Shell\x1b[0m\n");
+    printf("\x1b[36m  |_|\\_\\\\___/|_| \\_\\\\___/|____/_/   \\_\\  \x1b[33mv1.1.1 Interactive Shell\x1b[0m\n");
     printf("\x1b[90m  Type 'exit()' or press Ctrl+C to quit, 'clear()' to clear screen.\x1b[0m\n");
 
     krb_init_vm();

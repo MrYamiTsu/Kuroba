@@ -13,7 +13,7 @@ _Blending ideas from multiple modern languages into a clean C99 bytecode VM &amp
 
 <br/>
 
-[![Version](https://img.shields.io/badge/version-v1.1.0-blue.svg?style=for-the-badge&logo=semver)](package.json)
+[![Version](https://img.shields.io/badge/version-v1.1.1-blue.svg?style=for-the-badge&logo=semver)](package.json)
 [![Website](https://img.shields.io/badge/website-live-success.svg?style=for-the-badge&logo=githubpages)](https://mryamitsu.github.io/Kuroba/)
 [![Engine](https://img.shields.io/badge/engine-pure%20C99-00599C.svg?style=for-the-badge&logo=c)](engine/)
 [![Dependencies](<https://img.shields.io/badge/dependencies-0%20(standalone)-orange.svg?style=for-the-badge>)](package.json)
@@ -445,7 +445,7 @@ Kuroba/
   - [x] `StdE.Process` (child process execution, commands, environment variables, working directory, and system introspection)
   - [x] `StdE.Term` (ANSI colors, terminal styling, dimensions, and cursor control)
 
-### Phase 9: Pure C Native Engine Transformation `(v1.1.0)`
+### Phase 9: Pure C Native Engine Transformation `(Completed - v1.1.0)`
 
 - [x] Next-Gen Pure C High-Performance Engine Transformation (Lua-Inspired Architecture):
   - [x] Complete native rewrite in pure C (C99) (`engine/`) for maximal speed, sub-millisecond startup, and tiny binary footprint (< 250 KB)
@@ -456,7 +456,7 @@ Kuroba/
   - [x] Comprehensive 187/187 native crash test suite (`main.krb`) passing with 100% success rate
 - [x] Sealed variables (`isealed`) with explicit one-shot unlock mechanics (`unlock var;`), auto-reseal, and manual re-locking (`lock var;`)
 
-### Phase 10: Advanced OOP & Language Extensions `(v1.1.1)`
+### Phase 10: Advanced OOP & Language Extensions `(Completed - v1.1.1)`
 
 - [x] OOP Refinements & Language Ergonomics:
   - [x] Textual representation & string inspection protocol (`toString()` auto-invoked by `paste` and `~` string interpolation)
