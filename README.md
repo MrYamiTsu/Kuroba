@@ -233,7 +233,7 @@ Kuroba combines concepts from multiple language paradigms while introducing its 
 | **Collection Iteration**        | `for (ivar item in list)`<br/>`for (ivar i, item in list)`<br/>`for (ivar k, v in table)` | Unified indexed and key-value iteration across `List`, `Stack`, `Queue`, and `Table`.                                                                                     |
 | **Skip Statement**              | `skip;`                                                                                   | Replaces the traditional `continue;` inside loops for cleaner, more intentional iteration skipping.                                                                       |
 | **Inline Guards**               | `exit(cond);`<br/>`clear(cond);`                                                          | Evaluates a guard condition directly in the statement call without wrapping in an `if` block.                                                                             |
-| **Pattern Match Fallback**      | `case ~ then`                                                                             | Fallback default branch in `given / case ... then` blocks using the signature tilde symbol `~`.                                                                           |
+| **Pattern Match & Wildcards**   | `given x, y then`<br/>`case 0, ~ then`<br/>`case ~ then`                                   | Single or multi-value (up to 16) pattern matching with partial `~` wildcards, short-circuit evaluation, and universal `case ~ then` fallback.              |
 | **Exception Handling**          | `throw <expr>;`<br/>`try ... catch (ivar e) ... finally ... end`                          | Uncaught throws exit with vermilion diagnostic `#FF5500`. Try/catch safely traps user throws and native runtime errors.                                                   |
 | **Explicit Destruction**        | `kill variable;`                                                                          | Explicit variable destruction from active scope with strict declaration checks and constant protection.                                                                   |
 | **Classes & OOP**               | `class Hero from Entity`<br/>`operator +(other)`<br/>`function toString()`                | Ergonomic classes with C#-style constructors, encapsulation, `from` / `base` inheritance, `toString()` protocol, and operator overloading.                                |
@@ -481,17 +481,21 @@ Kuroba/
   - [ ] Native HTTP Server (`Web.serve`, `Web.listen`) with request routing (`req.method`, `req.url`, `req.headers`, `req.body`, `req.query`)
   - [ ] Server Response & Middleware Pipeline (`res.status`, `res.json`, `res.text`, `res.header`, `res.sendFile`, route dispatching)
   - [ ] Static asset serving for HTML/CSS/JS with sub-millisecond response times
-- [ ] Built-in `App` Package (Native 2D Game Engine):
-  - [ ] Native window creation with framerate and resolution control (`App.window`, `App.fps`)
-  - [ ] 2D Canvas & graphical rendering (shapes, colors, sprites, text rendering style Raylib / SDL)
-  - [ ] Game / application loop hooks (`App.onUpdate`, `App.onDraw`)
-  - [ ] Real-time input handling for games and desktop apps (`App.isKeyDown`, `App.mousePos`)
 - [ ] Universal Distribution, Tooling & Ecosystem:
   - [ ] Single self-contained native binary (`engine/kuroba.exe` on Windows, `kuroba` on macOS/Linux) with bundled `Std`/`StdE` (zero external dependencies)
   - [ ] One-liner installation scripts (`irm ... | iex` on Windows PowerShell, `curl ... | bash` on macOS/Linux)
   - [ ] Official npm global distribution (`npm install -g kuroba`)
   - [ ] Package Manager & Developer Tooling (`kpm` / `krb install`, `krb publish`, `krb fmt`, VS Code LSP)
-  - [ ] Website & Documentation Internationalization (`i18n`)
+  - [x] Website & Documentation Internationalization (`i18n`: EN, FR, ES, PT, DE)
+
+### Phase 12: Native 2D Engine & Beyond
+
+- [ ] Built-in `App` Package (Native 2D Game Engine):
+  - [ ] Native window creation with framerate and resolution control (`App.window`, `App.fps`)
+  - [ ] 2D Canvas & graphical rendering (shapes, colors, sprites, text rendering style Raylib / SDL)
+  - [ ] Game / application loop hooks (`App.onUpdate`, `App.onDraw`)
+  - [ ] Real-time input handling for games and desktop apps (`App.isKeyDown`, `App.mousePos`)
+- [ ] Additional features to be announced (more coming in Phase 12)
 
 ---
 

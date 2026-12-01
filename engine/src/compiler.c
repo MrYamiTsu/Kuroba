@@ -2613,73 +2613,108 @@ static void do_statement(void)
 
 static void given_statement(void)
 {
-    expression();
-    consume(TOKEN_THEN, "Expected 'then' after 'given' expression.");
-
     begin_scope();
-    Token targetTok;
-    targetTok.start = "$givenVal";
-    targetTok.length = 9;
-    add_local(targetTok, false);
-    current->locals[current->localCount - 1].depth = current->scopeDepth;
-    int targetLocal = current->localCount - 1;
+
+    int targetLocals[16];
+    int targetCount = 0;
+
+    do
+    {
+        if (targetCount >= 16)
+        {
+            error("Cannot match more than 16 values in a single 'given' statement.");
+            break;
+        }
+        expression();
+        Token targetTok;
+        targetTok.start = "$givenVal";
+        targetTok.length = 9;
+        add_local(targetTok, false);
+        current->locals[current->localCount - 1].depth = current->scopeDepth;
+        targetLocals[targetCount++] = current->localCount - 1;
+    } while (match(TOKEN_COMMA));
+
+    consume(TOKEN_THEN, "Expected 'then' after 'given' expression.");
 
     int exitJumps[64];
     int exitJumpCount = 0;
-    int nextCaseJump = -1;
+    int failJumps[16];
+    int failJumpCount = 0;
 
     while (match(TOKEN_CASE))
     {
-        if (nextCaseJump != -1)
+        for (int j = 0; j < failJumpCount; j++)
         {
-            patch_jump(nextCaseJump);
-            nextCaseJump = -1;
+            patch_jump(failJumps[j]);
         }
+        failJumpCount = 0;
 
+        bool universalDefault = false;
         if (match(TOKEN_TILDE))
         {
-            consume(TOKEN_THEN, "Expected 'then' after 'case ~'.");
-            while (!check(TOKEN_END) && !check(TOKEN_EOF))
+            if (check(TOKEN_THEN))
             {
-                if (match(TOKEN_BREAK))
+                universalDefault = true;
+            }
+            else if (targetCount > 1)
+            {
+                consume(TOKEN_COMMA, "Expected ',' or 'then' after '~' in 'case'.");
+                for (int i = 1; i < targetCount; i++)
                 {
-                    consume(TOKEN_SEMICOLON, "Expected ';' after 'break'.");
-                    exitJumps[exitJumpCount++] = emit_jump(OP_JUMP);
-                }
-                else
-                {
-                    declaration();
+                    if (!match(TOKEN_TILDE))
+                    {
+                        emit_bytes(OP_GET_LOCAL, (uint8_t)targetLocals[i]);
+                        expression();
+                        emit_byte(OP_EQUAL);
+                        failJumps[failJumpCount++] = emit_jump(OP_JUMP_IF_FALSE);
+                    }
+                    if (i < targetCount - 1)
+                    {
+                        consume(TOKEN_COMMA, "Expected ',' between 'case' patterns.");
+                    }
                 }
             }
-            consume(TOKEN_END, "Expected 'end' to close 'case ~'.");
         }
         else
         {
-            emit_bytes(OP_GET_LOCAL, (uint8_t)targetLocal);
-            expression();
-            emit_byte(OP_EQUAL);
-            nextCaseJump = emit_jump(OP_JUMP_IF_FALSE);
-
-            consume(TOKEN_THEN, "Expected 'then' after 'case' condition.");
-            while (!check(TOKEN_END) && !check(TOKEN_EOF))
+            for (int i = 0; i < targetCount; i++)
             {
-                if (match(TOKEN_BREAK))
+                if (!match(TOKEN_TILDE))
                 {
-                    consume(TOKEN_SEMICOLON, "Expected ';' after 'break'.");
-                    exitJumps[exitJumpCount++] = emit_jump(OP_JUMP);
+                    emit_bytes(OP_GET_LOCAL, (uint8_t)targetLocals[i]);
+                    expression();
+                    emit_byte(OP_EQUAL);
+                    failJumps[failJumpCount++] = emit_jump(OP_JUMP_IF_FALSE);
                 }
-                else
+                if (i < targetCount - 1)
                 {
-                    declaration();
+                    consume(TOKEN_COMMA, "Expected ',' between 'case' patterns.");
                 }
             }
-            consume(TOKEN_END, "Expected 'end' to close 'case'.");
         }
+
+        consume(TOKEN_THEN, universalDefault ? "Expected 'then' after 'case ~'." : "Expected 'then' after 'case' condition.");
+        while (!check(TOKEN_END) && !check(TOKEN_EOF))
+        {
+            if (match(TOKEN_BREAK))
+            {
+                consume(TOKEN_SEMICOLON, "Expected ';' after 'break'.");
+                if (exitJumpCount < 64)
+                {
+                    exitJumps[exitJumpCount++] = emit_jump(OP_JUMP);
+                }
+            }
+            else
+            {
+                declaration();
+            }
+        }
+        consume(TOKEN_END, universalDefault ? "Expected 'end' to close 'case ~'." : "Expected 'end' to close 'case'.");
     }
 
-    if (nextCaseJump != -1)
+    for (int j = 0; j < failJumpCount; j++)
     {
-        patch_jump(nextCaseJump);
+        patch_jump(failJumps[j]);
     }
 
     consume(TOKEN_END, "Expected 'end' to close 'given'.");
