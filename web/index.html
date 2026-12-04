@@ -162,9 +162,9 @@ end</code></pre>
       <div class="pillar-card">
         <span class="pillar-tag" data-i18n="index.t.40">LANGUAGE CORE</span>
         <h3 data-i18n="index.t.41">Enums &amp; Pattern Matching</h3>
-        <p data-i18n-html="index.t.42">Type-safe immutable enumerations with optional custom values, verified at runtime with the <code>is</code> operator and branched via concise <code>given ... case</code> statements.</p>
+        <p data-i18n-html="index.t.42">Type-safe immutable enumerations with optional custom values, verified at runtime with the <code>is</code> operator and branched via concise <code>switch ... case</code> statements.</p>
         <pre><code>enum Role then ADMIN, GUEST end
-given role then
+switch role then
   case Role.ADMIN then
     pasteLn("Admin access");
     break;
@@ -239,7 +239,7 @@ ivar save = Json.read("save.json");</code></pre>
           </tr>
           <tr data-category="basics">
             <td data-i18n-html="index.t.67"><strong>Control Flow &amp; Pattern Match</strong></td>
-            <td><code>given x then case 1 ... case ~ end</code><br/><code>for (item in list) ... if (c) skip; end</code></td>
+            <td><code>switch x then case 1 ... case ~ end</code><br/><code>for (item in list) ... if (c) skip; end</code></td>
             <td data-i18n-html="index.t.68">Pattern matching with fallback branch (<code>case ~</code>), conditionals, and collection loops with <code>skip</code> / <code>break;</code>.</td>
           </tr>
           <tr data-category="basics">
@@ -362,11 +362,11 @@ pasteLn(~"King: {👑}");`,
           output: 'King: Pendragon'
         },
         {
-          title: 'Pattern Matching (given)',
+          title: 'Pattern Matching (switch)',
           raw: `~~ Clean branching with tilde fallback
 ivar role = "admin";
 
-given role then
+switch role then
     case "admin" then
         pasteLn("Full access granted.");
         break;
@@ -465,7 +465,7 @@ end`,
       ];
 
       const FLOW_KEYWORDS = new Set([
-        'if', 'elif', 'else', 'then', 'end', 'given', 'case', 'break', 'skip',
+        'if', 'elif', 'else', 'then', 'end', 'switch', 'case', 'break', 'skip',
         'for', 'in', 'while', 'do', 'try', 'catch', 'finally', 'throw',
         'function', 'return', 'async', 'await', 'yield', 'hook', 'this', 'orig', 'import', 'namespace',
         'class', 'interface', 'operator', 'as', 'public', 'private', 'protected', 'isolated', 'exclusive',

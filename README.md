@@ -67,7 +67,7 @@ Atomic in-place variable swap (`a <-> b;`) enforcing type equality, immutability
 
 ### Expressive Control Flow
 
-Clean block boundaries (`end`), multi-branch pattern matching (`given / case ... then`), robust exception handling (`try / catch / finally`), and inline conditional guard clauses (`exit(cond);`).
+Clean block boundaries (`end`), multi-branch pattern matching (`switch / case ... then`), robust exception handling (`try / catch / finally`), and inline conditional guard clauses (`exit(cond);`).
 
 </td>
 </tr>
@@ -138,7 +138,7 @@ if (playerA > 50 && rank == 1) then
 end
 
 ~~ Pattern matching with automatic fallback redirection
-given username then
+switch username then
     case "admin" then
         paste("Access Granted");
         break;
@@ -233,7 +233,7 @@ Kuroba combines concepts from multiple language paradigms while introducing its 
 | **Collection Iteration**        | `for (ivar item in list)`<br/>`for (ivar i, item in list)`<br/>`for (ivar k, v in table)` | Unified indexed and key-value iteration across `List`, `Stack`, `Queue`, and `Table`.                                                                                     |
 | **Skip Statement**              | `skip;`                                                                                   | Replaces the traditional `continue;` inside loops for cleaner, more intentional iteration skipping.                                                                       |
 | **Inline Guards**               | `exit(cond);`<br/>`clear(cond);`                                                          | Evaluates a guard condition directly in the statement call without wrapping in an `if` block.                                                                             |
-| **Pattern Match & Wildcards**   | `given x, y then`<br/>`case 0, ~ then`<br/>`case ~ then`                                   | Single or multi-value (up to 16) pattern matching with partial `~` wildcards, short-circuit evaluation, and universal `case ~ then` fallback.              |
+| **Pattern Match & Wildcards**   | `switch x, y then`<br/>`case 0, ~ then`<br/>`case ~ then`                                   | Single or multi-value (up to 16) pattern matching with partial `~` wildcards, short-circuit evaluation, and universal `case ~ then` fallback.              |
 | **Exception Handling**          | `throw <expr>;`<br/>`try ... catch (ivar e) ... finally ... end`                          | Uncaught throws exit with vermilion diagnostic `#FF5500`. Try/catch safely traps user throws and native runtime errors.                                                   |
 | **Explicit Destruction**        | `kill variable;`                                                                          | Explicit variable destruction from active scope with strict declaration checks and constant protection.                                                                   |
 | **Classes & OOP**               | `class Hero from Entity`<br/>`operator +(other)`<br/>`function toString()`                | Ergonomic classes with C#-style constructors, encapsulation, `from` / `base` inheritance, `toString()` protocol, and operator overloading.                                |
@@ -326,7 +326,7 @@ Kuroba/
 - [x] Diagnostic error engine (`printErr`)
 - [x] Booleans (`TRUE`, `FALSE`), equality (`==`, `!=`) with `0 == FALSE` and `1 == TRUE`
 - [x] Conditional branches (`if / elif / else / end`)
-- [x] Pattern matching (`given / case ... then / break; / case ~ then`)
+- [x] Pattern matching (`switch / case ... then / break; / case ~ then`)
 - [x] Short-circuit logic (`&&`, `||`, `!`)
 
 ### Phase 1: Fundamental Operators & Types `(Completed - v1.0.1)`

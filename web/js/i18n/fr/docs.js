@@ -146,7 +146,7 @@ window.__krbI18nRegister('fr', 'docs', {
   "docs.t.144": "Flux de contrôle &amp; Filtrage par motif",
   "docs.t.145": "Les instructions de bloc se terminent explicitement par le mot-clé <code>end</code> et ne nécessitent pas de point-virgule final.",
   "docs.t.146": "Conditionnelles (<code>if / elif / else / end</code>)",
-  "docs.t.147": "Filtrage par motif &amp; Règle de redirection (<code>given / case ... then / end</code>)",
+  "docs.t.147": "Filtrage par motif &amp; Règle de redirection (<code>switch / case ... then / end</code>)",
   "docs.t.148": "Sélecteur de branche comparant une valeur cible aux options <code>case ... then</code>. Kuroba implémente une <strong>Règle de redirection</strong> unique : si <code>break;</code> est omis, l'exécution ne tombe pas dans les cas suivants — elle redirige directement vers la branche par défaut <code>case ~ then</code> :",
   "docs.t.149": "Boucles : <code>for</code>, <code>while</code>, <code>do-while</code>",
   "docs.t.150": "Itération sur les collections (<code>for ... in</code>)",
@@ -265,7 +265,7 @@ window.__krbI18nRegister('fr', 'docs', {
   "docs.t.263": "Les classes peuvent surcharger les opérateurs arithmétiques, unaires et de comparaison avec <code>operator &lt;op&gt;(...) then ... end</code> — idéal pour les vecteurs 2D/3D, matrices, devises et calculs mathématiques de jeu :",
   "docs.t.264": "<strong>Arithmétique binaire (1 paramètre) :</strong> <code>operator +</code>, <code>operator -</code>, <code>operator *</code>, <code>operator /</code>, <code>operator %</code> — débloque automatiquement les affectations composées (<code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>) !",
   "docs.t.265": "<strong>Négation unaire (0 paramètre) :</strong> <code>operator -()</code> — invoquée sur <code>-obj</code> (peut coexister avec l'opérateur binaire <code>operator -(ivar other)</code> dans la même classe).",
-  "docs.t.266": "<strong>Comparaisons (1 paramètre) :</strong> <code>operator ==</code> (débloque automatiquement <code>!=</code> et le filtrage <code>given / case</code>, tout en préservant l'évaluation sûre <code>obj == NULL</code> &rarr; <code>FALSE</code>), <code>operator &lt;</code> (débloque <code>&gt;=</code>) et <code>operator &gt;</code> (débloque <code>&lt;=</code>).",
+  "docs.t.266": "<strong>Comparaisons (1 paramètre) :</strong> <code>operator ==</code> (débloque automatiquement <code>!=</code> et le filtrage <code>switch / case</code>, tout en préservant l'évaluation sûre <code>obj == NULL</code> &rarr; <code>FALSE</code>), <code>operator &lt;</code> (débloque <code>&gt;=</code>) et <code>operator &gt;</code> (débloque <code>&lt;=</code>).",
   "docs.t.267": "Interfaces &amp; Contrats (<code>interface</code> &amp; <code>as</code>)",
   "docs.t.268": "Les interfaces dans Kuroba servent de contrats purs. Elles définissent les méthodes requises, les accesseurs de propriétés (<code>get</code> / <code>set</code>) et les champs qu'une classe d'implémentation doit fournir, sans contenir aucun détail d'implémentation :",
   "docs.t.269": "<strong>Contrats structurels purs :</strong> Les interfaces ne peuvent pas être instanciées directement (par ex., <code>IEntity()</code> lève <code>[TypeError]</code>) et leurs membres ne peuvent pas être accédés directement (<code>IEntity.member</code> lève <code>[TypeError]</code>).",
@@ -528,8 +528,8 @@ window.__krbI18nRegister('fr', 'docs', {
   "docs.nav.nextModule": "Module suivant →",
   "docs.nav.practiceIde": "Pratiquer dans l’IDE interactif →",
   "docs.nav.openPlayground": "Ouvrir le Playground Web ▶",
-  "docs.givenMulti.h": "Filtrage multi-valeurs &amp; Wildcards partiels (<code>given x, y then</code>)",
-  "docs.givenMulti.p": "Tu peux tester jusqu’à 16 expressions séparées par des virgules dans un même bloc <code>given</code>. Utilise <code>~</code> sur n’importe quelle position comme wildcard partiel (valeur ignorée), et un <code>case ~ then</code> seul comme défaut universel. Les comparaisons s’évaluent en court-circuit de gauche à droite :",
+  "docs.givenMulti.h": "Filtrage multi-valeurs &amp; Wildcards partiels (<code>switch x, y then</code>)",
+  "docs.givenMulti.p": "Tu peux tester jusqu’à 16 expressions séparées par des virgules dans un même bloc <code>switch</code>. Utilise <code>~</code> sur n’importe quelle position comme wildcard partiel (valeur ignorée), et un <code>case ~ then</code> seul comme défaut universel. Les comparaisons s’évaluent en court-circuit de gauche à droite :",
   "docs.async.h": "Fonctions asynchrones &amp; Fibres coopératives (<code>async</code>, <code>await</code>, <code>yield</code>)",
   "docs.async.p": "Préfixe n’importe quelle fonction, lambda (<code>async function ~(...)</code>) ou méthode de classe avec <code>async</code> pour la planifier sur l’event loop coopérative intégrée de Kuroba. Appeler une fonction async retourne immédiatement une <code>Task</code> (<code>t is Task</code>, <code>type(t) == \"Task\"</code>). Utilise <code>yield;</code> pour rendre la main aux autres tâches prêtes, et <code>await expr</code> (dans une fonction async ou au top-level) pour attendre le résultat. Les erreurs non capturées dans une tâche se propagent directement dans le <code>try / catch</code> appelant :"
 });

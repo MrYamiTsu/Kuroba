@@ -462,7 +462,7 @@ pasteLn(hero is Table);     ~~ TRUE</code></pre>
             <span class="log-tag feat" data-i18n="updates.t.117">try / catch / finally</span>
             <span class="log-tag feat" data-i18n="updates.t.118">throw</span>
             <span class="log-tag fix" data-i18n="updates.t.119">512 Recursion Guard</span>
-            <span class="log-tag syntax" data-i18n="updates.t.120">Unified given / case</span>
+            <span class="log-tag syntax" data-i18n="updates.t.120">Unified switch / case</span>
             <span class="log-tag feat" data-i18n="updates.t.121">Web IDE &amp; Playground</span>
           </div>
 
@@ -483,7 +483,7 @@ pasteLn(hero is Table);     ~~ TRUE</code></pre>
             </div>
             <div class="log-feature-item">
               <span class="log-feature-title" data-i18n="updates.t.127">Unified Pattern Matching</span>
-              <p data-i18n-html="updates.t.128"><code>given</code> statement supporting both <code>case &lt;val&gt; then</code> branches and wildcard fallback <code>case ~ then</code>.</p>
+              <p data-i18n-html="updates.t.128"><code>switch</code> statement supporting both <code>case &lt;val&gt; then</code> branches and wildcard fallback <code>case ~ then</code>.</p>
             </div>
             <div class="log-feature-item">
               <span class="log-feature-title" data-i18n="updates.t.129">Official Web IDE &amp; Playground</span>
@@ -836,7 +836,7 @@ pasteLn(~"Adventurer {hero} computed {root} at {Time.now()}!");</code></pre>
     document.addEventListener('DOMContentLoaded', () => {
       // 1. Unified Kuroba Syntax Highlighting
       const FLOW_KEYWORDS = new Set([
-        'if', 'elif', 'else', 'then', 'end', 'given', 'case', 'break', 'skip',
+        'if', 'elif', 'else', 'then', 'end', 'switch', 'case', 'break', 'skip',
         'for', 'in', 'while', 'do', 'try', 'catch', 'finally', 'throw',
         'function', 'return', 'async', 'await', 'yield', 'hook', 'this', 'orig', 'import', 'alias', 'namespace',
         'class', 'interface', 'as', 'public', 'protected', 'private', 'isolated', 'exclusive',

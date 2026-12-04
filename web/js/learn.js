@@ -112,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Syntax Highlighting for Lesson Guide Code Blocks
   // ==========================================================================
   const FLOW_KEYWORDS = new Set([
-    'if', 'elif', 'else', 'then', 'end', 'given', 'case', 'break', 'skip',
+    'if', 'elif', 'else', 'then', 'end', 'switch', 'case', 'break', 'skip',
     'for', 'in', 'while', 'do', 'try', 'catch', 'finally', 'throw',
     'function', 'operator', 'return', 'async', 'await', 'yield', 'hook', 'this', 'import', 'namespace',
     'class', 'interface', 'enum', 'as', 'public', 'protected', 'private', 'isolated', 'exclusive',

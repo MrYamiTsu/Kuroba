@@ -513,11 +513,11 @@ if running then ~~ Single variable checks do not require parentheses
     pasteLn("System operational.");
 end</code></pre>
 
-        <h3 data-i18n-html="docs.t.147">Pattern Matching &amp; Redirect Rule (<code>given / case ... then / end</code>)</h3>
+        <h3 data-i18n-html="docs.t.147">Pattern Matching &amp; Redirect Rule (<code>switch / case ... then / end</code>)</h3>
         <p data-i18n-html="docs.t.148">Branch selector matching a target value against <code>case ... then</code> options. Kuroba implements a unique <strong>Redirect Rule</strong>: if <code>break;</code> is omitted, execution does not bleed into subsequent cases — it redirects straight to the default <code>case ~ then</code> fallback branch:</p>
         <pre><code class="language-kuroba">ivar role = "admin";
 
-given role then
+switch role then
     case "user" then
         pasteLn("Standard user dashboard");
         break;
@@ -531,12 +531,12 @@ given role then
     end
 end</code></pre>
 
-        <h4 data-i18n-html="docs.givenMulti.h">Multi-Value Matching &amp; Partial Wildcards (<code>given x, y then</code>)</h4>
-        <p data-i18n-html="docs.givenMulti.p">You can match up to 16 comma-separated expressions in a single <code>given</code> block. Use <code>~</code> in any slot as a partial wildcard (ignored value), and a standalone <code>case ~ then</code> as the universal fallback. Slot comparisons short-circuit from left to right:</p>
+        <h4 data-i18n-html="docs.givenMulti.h">Multi-Value Matching &amp; Partial Wildcards (<code>switch x, y then</code>)</h4>
+        <p data-i18n-html="docs.givenMulti.p">You can match up to 16 comma-separated expressions in a single <code>switch</code> block. Use <code>~</code> in any slot as a partial wildcard (ignored value), and a standalone <code>case ~ then</code> as the universal fallback. Slot comparisons short-circuit from left to right:</p>
         <pre><code class="language-kuroba">ivar x = 0;
 ivar y = 42;
 
-given x, y then
+switch x, y then
     case 0, 0 then
         pasteLn("Origin");
         break;
@@ -1210,7 +1210,7 @@ pasteLn([String]potion);       ~~ Elixir x3</code></pre>
         <ul>
           <li data-i18n-html="docs.t.264"><strong>Binary Arithmetic (1 parameter):</strong> <code>operator +</code>, <code>operator -</code>, <code>operator *</code>, <code>operator /</code>, <code>operator %</code> — automatically unlocks compound assignments (<code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>)!</li>
           <li data-i18n-html="docs.t.265"><strong>Unary Negation (0 parameters):</strong> <code>operator -()</code> — invoked on <code>-obj</code> (can coexist alongside binary <code>operator -(ivar other)</code> in the same class).</li>
-          <li data-i18n-html="docs.t.266"><strong>Comparisons (1 parameter):</strong> <code>operator ==</code> (automatically unlocks <code>!=</code> and <code>given / case</code> matching, while preserving safe <code>obj == NULL</code> &rarr; <code>FALSE</code>), <code>operator &lt;</code> (unlocks <code>&gt;=</code>), and <code>operator &gt;</code> (unlocks <code>&lt;=</code>).</li>
+          <li data-i18n-html="docs.t.266"><strong>Comparisons (1 parameter):</strong> <code>operator ==</code> (automatically unlocks <code>!=</code> and <code>switch / case</code> matching, while preserving safe <code>obj == NULL</code> &rarr; <code>FALSE</code>), <code>operator &lt;</code> (unlocks <code>&gt;=</code>), and <code>operator &gt;</code> (unlocks <code>&lt;=</code>).</li>
         </ul>
         <pre><code class="language-kuroba">class Vec2 then
     ivar x = 0;
@@ -1999,7 +1999,7 @@ pasteLn(loaded.player); ~~ "Kenji"</code></pre>
             <tr>
               <td><code>Json.format(val, indent)</code></td>
               <td><code>(ivar val: Any, ivar indent: Int) -&gt; String</code></td>
-              <td data-i18n="docs.t.411">Formats value into pretty-printed JSON string with given indentation spaces.</td>
+              <td data-i18n="docs.t.411">Formats value into pretty-printed JSON string with switch indentation spaces.</td>
             </tr>
             <tr>
               <td><code>Json.minify(text)</code></td>
@@ -2848,7 +2848,7 @@ Test.summary();</code></pre>
       });
 
       const FLOW_KEYWORDS = new Set([
-        'if', 'elif', 'else', 'then', 'end', 'given', 'case', 'break', 'skip',
+        'if', 'elif', 'else', 'then', 'end', 'switch', 'case', 'break', 'skip',
         'for', 'in', 'while', 'do', 'try', 'catch', 'finally', 'throw',
         'function', 'return', 'async', 'await', 'yield', 'hook', 'this', 'import', 'namespace',
         'class', 'interface', 'enum', 'operator', 'as', 'public', 'protected', 'private', 'isolated', 'exclusive', 'from', 'base', 'orig', 'shared', 'get', 'set',

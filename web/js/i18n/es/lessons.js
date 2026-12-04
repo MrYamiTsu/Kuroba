@@ -206,22 +206,22 @@ window.__krbI18nRegister('es', 'lessons', {
       ]
     },
     "17": {
-      "title": "Coincidencia de Patrones con given / case",
-      "summary": "Despacha códigos de operación limpiamente con given y captura entradas desconocidas con el caso por defecto ~.",
-      "body": "<p><code>given</code> evalúa una expresión una sola vez y la compara contra bloques <code>case</code>, recurriendo a <code>case ~ then</code> cuando nada más coincide:</p>\n      <pre><code class=\"language-kuroba\">given grade then\n    case \"A\" then bonus = 100; break; end\n    case \"B\" then bonus = 50; break; end\n    case ~ then bonus = 0; end\nend</code></pre>\n      <p><strong>Desafío:</strong> Escribe una función <code>execOpcode(ivar op, ivar a, ivar b)</code> usando un bloque <code>given</code> sobre <code>op</code>:</p>\n      <ul>\n        <li><code>\"ADD\"</code> &rarr; <code>a + b</code></li>\n        <li><code>\"SUB\"</code> &rarr; <code>a - b</code></li>\n        <li><code>\"MUL\"</code> &rarr; <code>a * b</code></li>\n        <li>Cualquier otro código de operación &rarr; <code>-1</code></li>\n      </ul>",
-      "hint": "Compara cada cadena de código de operación dentro de given op then, y usa case ~ then para códigos desconocidos.",
+      "title": "Coincidencia de Patrones con switch / case",
+      "summary": "Despacha códigos de operación limpiamente con switch y captura entradas desconocidas con el caso por defecto ~.",
+      "body": "<p><code>switch</code> evalúa una expresión una sola vez y la compara contra bloques <code>case</code>, recurriendo a <code>case ~ then</code> cuando nada más coincide:</p>\n      <pre><code class=\"language-kuroba\">switch grade then\n    case \"A\" then bonus = 100; break; end\n    case \"B\" then bonus = 50; break; end\n    case ~ then bonus = 0; end\nend</code></pre>\n      <p><strong>Desafío:</strong> Escribe una función <code>execOpcode(ivar op, ivar a, ivar b)</code> usando un bloque <code>switch</code> sobre <code>op</code>:</p>\n      <ul>\n        <li><code>\"ADD\"</code> &rarr; <code>a + b</code></li>\n        <li><code>\"SUB\"</code> &rarr; <code>a - b</code></li>\n        <li><code>\"MUL\"</code> &rarr; <code>a * b</code></li>\n        <li>Cualquier otro código de operación &rarr; <code>-1</code></li>\n      </ul>",
+      "hint": "Compara cada cadena de código de operación dentro de switch op then, y usa case ~ then para códigos desconocidos.",
       "checks": [
-        "Usa given y el caso por defecto case ~",
+        "Usa switch y el caso por defecto case ~",
         "Evalúa ADD, SUB, MUL y códigos de operación desconocidos con precisión"
       ]
     },
     "18": {
-      "title": "given multivalor y comodines parciales",
-      "summary": "Compara múltiples coordenadas a la vez con given x, y, comodines parciales ~ y el respaldo universal case ~.",
-      "body": "<p>Un solo bloque <code>given</code> puede comparar hasta <strong>16 valores separados por comas</strong>. Usa <code>~</code> en cualquier posición como comodín parcial (valor ignorado) y un <code>case ~ then</code> solo como respaldo universal:</p>\n      <pre><code class=\"language-kuroba\">given x, y then\n    case 0, 0 then return \"origin\"; end\n    case 0, ~ then return \"y-axis\"; end\n    case ~, 0 then return \"x-axis\"; end\n    case ~ then return \"other\"; end\nend</code></pre>\n      <p><strong>Desafío:</strong> Escribe una función <code>classifyPoint(x, y)</code> usando <code>given x, y</code> que devuelva:</p>\n      <ul>\n        <li><code>\"origin\"</code> cuando <code>x == 0</code> y <code>y == 0</code>,</li>\n        <li><code>\"y-axis\"</code> cuando <code>x == 0</code> y <code>y</code> es cualquier otro valor,</li>\n        <li><code>\"x-axis\"</code> cuando <code>y == 0</code> y <code>x</code> es cualquier otro valor,</li>\n        <li><code>\"field\"</code> para todos los demás puntos mediante <code>case ~ then</code>.</li>\n      </ul>",
-      "hint": "Usa given x, y then con case 0, 0, case 0, ~, case ~, 0 y case ~ then.",
+      "title": "switch multivalor y comodines parciales",
+      "summary": "Compara múltiples coordenadas a la vez con switch x, y, comodines parciales ~ y el respaldo universal case ~.",
+      "body": "<p>Un solo bloque <code>switch</code> puede comparar hasta <strong>16 valores separados por comas</strong>. Usa <code>~</code> en cualquier posición como comodín parcial (valor ignorado) y un <code>case ~ then</code> solo como respaldo universal:</p>\n      <pre><code class=\"language-kuroba\">switch x, y then\n    case 0, 0 then return \"origin\"; end\n    case 0, ~ then return \"y-axis\"; end\n    case ~, 0 then return \"x-axis\"; end\n    case ~ then return \"other\"; end\nend</code></pre>\n      <p><strong>Desafío:</strong> Escribe una función <code>classifyPoint(x, y)</code> usando <code>switch x, y</code> que devuelva:</p>\n      <ul>\n        <li><code>\"origin\"</code> cuando <code>x == 0</code> y <code>y == 0</code>,</li>\n        <li><code>\"y-axis\"</code> cuando <code>x == 0</code> y <code>y</code> es cualquier otro valor,</li>\n        <li><code>\"x-axis\"</code> cuando <code>y == 0</code> y <code>x</code> es cualquier otro valor,</li>\n        <li><code>\"field\"</code> para todos los demás puntos mediante <code>case ~ then</code>.</li>\n      </ul>",
+      "hint": "Usa switch x, y then con case 0, 0, case 0, ~, case ~, 0 y case ~ then.",
       "checks": [
-        "Usa given multivalor con comodines parciales ~",
+        "Usa switch multivalor con comodines parciales ~",
         "Clasifica correctamente (0,0), (0,5), (3,0) y (4,7)"
       ]
     },
@@ -247,10 +247,10 @@ window.__krbI18nRegister('es', 'lessons', {
     "21": {
       "title": "Puntuador de Oleadas de Mazmorra",
       "summary": "Desafío Jefe: Combina bucles, coincidencia de patrones, skip y terminación temprana.",
-      "body": "<p><strong>Escenario Jefe:</strong> Implementa <code>scoreDungeon(ivar waves, ivar cursedWave)</code> simulando las oleadas desde <code>1</code> hasta <code>waves</code>:</p>\n      <ul>\n        <li>Comienza con <code>hp = 100</code> y <code>gold = 0</code>.</li>\n        <li>Si el número de oleada actual es igual a <code>cursedWave</code>, ¡omite esa oleada por completo!</li>\n        <li>Clasifica la oleada según <code>w % 4</code> usando <code>given</code>:\n          <ul>\n            <li><code>0</code> (Oleada jefe): cuesta <code>35</code> de HP y otorga <code>50</code> de oro.</li>\n            <li><code>2</code> (Oleada trampa): cuesta <code>20</code> de HP y otorga <code>10</code> de oro.</li>\n            <li>Todas las demás oleadas: cuestan <code>5</code> de HP y otorgan <code>15</code> de oro.</li>\n          </ul>\n        </li>\n        <li>Si <code>hp &lt;= 0</code> tras recibir el daño de la oleada, sal del bucle inmediatamente sin otorgar el oro de esa oleada y devuelve el <code>gold</code> ganado hasta entonces.</li>\n      </ul>",
+      "body": "<p><strong>Escenario Jefe:</strong> Implementa <code>scoreDungeon(ivar waves, ivar cursedWave)</code> simulando las oleadas desde <code>1</code> hasta <code>waves</code>:</p>\n      <ul>\n        <li>Comienza con <code>hp = 100</code> y <code>gold = 0</code>.</li>\n        <li>Si el número de oleada actual es igual a <code>cursedWave</code>, ¡omite esa oleada por completo!</li>\n        <li>Clasifica la oleada según <code>w % 4</code> usando <code>switch</code>:\n          <ul>\n            <li><code>0</code> (Oleada jefe): cuesta <code>35</code> de HP y otorga <code>50</code> de oro.</li>\n            <li><code>2</code> (Oleada trampa): cuesta <code>20</code> de HP y otorga <code>10</code> de oro.</li>\n            <li>Todas las demás oleadas: cuestan <code>5</code> de HP y otorgan <code>15</code> de oro.</li>\n          </ul>\n        </li>\n        <li>Si <code>hp &lt;= 0</code> tras recibir el daño de la oleada, sal del bucle inmediatamente sin otorgar el oro de esa oleada y devuelve el <code>gold</code> ganado hasta entonces.</li>\n      </ul>",
       "hint": "Resta el daño de la oleada a hp y comprueba hp <= 0 para hacer break ANTES de sumar la recompensa de oro de esa oleada.",
       "checks": [
-        "Usa given / case ~ y skip",
+        "Usa switch / case ~ y skip",
         "Sobrevive a 8 oleadas al omitir la oleada 4 -> 130 de oro",
         "Se detiene antes de otorgar oro en la oleada fatal (12 oleadas, sin omisión -> 130 de oro)"
       ]

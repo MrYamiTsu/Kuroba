@@ -335,17 +335,7 @@ static TokenType identifier_type(void)
         }
         break;
     case 'g':
-        if (scanner.current - scanner.start > 1)
-        {
-            switch (scanner.start[1])
-            {
-            case 'e':
-                return check_keyword(2, 1, "t", TOKEN_GET);
-            case 'i':
-                return check_keyword(2, 3, "ven", TOKEN_GIVEN);
-            }
-        }
-        break;
+        return check_keyword(1, 2, "et", TOKEN_GET);
     case 'h':
         return check_keyword(1, 3, "ook", TOKEN_HOOK);
     case 'i':
@@ -433,6 +423,8 @@ static TokenType identifier_type(void)
                 return check_keyword(2, 2, "ip", TOKEN_SKIP);
             case 'h':
                 return check_keyword(2, 4, "ared", TOKEN_SHARED);
+            case 'w':
+                return check_keyword(2, 4, "itch", TOKEN_SWITCH);
             }
         }
         break;

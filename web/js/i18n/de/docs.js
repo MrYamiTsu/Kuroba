@@ -146,7 +146,7 @@ window.__krbI18nRegister('de', 'docs', {
   "docs.t.144": "Kontrollfluss &amp; Pattern Matching",
   "docs.t.145": "Blockanweisungen schließen explizit mit dem Schlüsselwort <code>end</code> ab und erfordern kein abschließendes Semikolon.",
   "docs.t.146": "Bedingungen (<code>if / elif / else / end</code>)",
-  "docs.t.147": "Pattern Matching &amp; Umleitungsregel (<code>given / case ... then / end</code>)",
+  "docs.t.147": "Pattern Matching &amp; Umleitungsregel (<code>switch / case ... then / end</code>)",
   "docs.t.148": "Verzweigungsselektor, der einen Zielwert mit <code>case ... then</code>-Optionen abgleicht. Kuroba implementiert eine einzigartige <strong>Umleitungsregel</strong>: Wenn <code>break;</code> weggelassen wird, fällt die Ausführung nicht in nachfolgende Fälle durch — sie wird direkt an den standardmäßigen Fallback-Zweig <code>case ~ then</code> umgeleitet:",
   "docs.t.149": "Schleifen: <code>for</code>, <code>while</code>, <code>do-while</code>",
   "docs.t.150": "Sammlungsiteration (<code>for ... in</code>)",
@@ -265,7 +265,7 @@ window.__krbI18nRegister('de', 'docs', {
   "docs.t.263": "Klassen können arithmetische, unäre und Vergleichsoperatoren mit <code>operator &lt;op&gt;(...) then ... end</code> überladen — ideal für 2D/3D-Vektoren, Matrizen, Währungen und Spielemathematik:",
   "docs.t.264": "<strong>Binäre Arithmetik (1 Parameter):</strong> <code>operator +</code>, <code>operator -</code>, <code>operator *</code>, <code>operator /</code>, <code>operator %</code> — schaltet automatisch zusammengesetzte Zuweisungen (<code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>) frei!",
   "docs.t.265": "<strong>Unäre Negation (0 Parameter):</strong> <code>operator -()</code> — wird bei <code>-obj</code> aufgerufen (kann neben binärem <code>operator -(ivar other)</code> in derselben Klasse koexistieren).",
-  "docs.t.266": "<strong>Vergleiche (1 Parameter):</strong> <code>operator ==</code> (schaltet automatisch <code>!=</code> und <code>given / case</code>-Matching frei, wobei sicheres <code>obj == NULL</code> &rarr; <code>FALSE</code> erhalten bleibt), <code>operator &lt;</code> (schaltet <code>&gt;=</code> frei) und <code>operator &gt;</code> (schaltet <code>&lt;=</code> frei).",
+  "docs.t.266": "<strong>Vergleiche (1 Parameter):</strong> <code>operator ==</code> (schaltet automatisch <code>!=</code> und <code>switch / case</code>-Matching frei, wobei sicheres <code>obj == NULL</code> &rarr; <code>FALSE</code> erhalten bleibt), <code>operator &lt;</code> (schaltet <code>&gt;=</code> frei) und <code>operator &gt;</code> (schaltet <code>&lt;=</code> frei).",
   "docs.t.267": "Schnittstellen &amp; Verträge (<code>interface</code> &amp; <code>as</code>)",
   "docs.t.268": "Schnittstellen (Interfaces) in Kuroba dienen als reine Verträge. Sie definieren die erforderlichen Methoden, Property-Accessoren (<code>get</code> / <code>set</code>) und Felder, die eine implementierende Klasse bereitstellen muss, ohne Implementierungsdetails zu enthalten:",
   "docs.t.269": "<strong>Reine strukturelle Verträge:</strong> Schnittstellen können nicht direkt instanziiert werden (z. B. löst <code>IEntity()</code> einen <code>[TypeError]</code> aus) und auf ihre Mitglieder kann nicht direkt zugegriffen werden (<code>IEntity.member</code> löst einen <code>[TypeError]</code> aus).",
@@ -528,8 +528,8 @@ window.__krbI18nRegister('de', 'docs', {
   "docs.nav.nextModule": "Nächstes Modul →",
   "docs.nav.practiceIde": "In der interaktiven IDE üben →",
   "docs.nav.openPlayground": "Web-Playground öffnen ▶",
-  "docs.givenMulti.h": "Mehrwert-Matching &amp; partielle Platzhalter (<code>given x, y then</code>)",
-  "docs.givenMulti.p": "Du kannst bis zu 16 kommagetrennte Ausdrücke in einem einzigen <code>given</code>-Block prüfen. Verwende <code>~</code> an beliebiger Stelle als partiellen Platzhalter (ignorierter Wert) und ein alleinstehendes <code>case ~ then</code> als universellen Fallback. Vergleiche werden von links nach rechts per Kurzschluss ausgewertet:",
+  "docs.givenMulti.h": "Mehrwert-Matching &amp; partielle Platzhalter (<code>switch x, y then</code>)",
+  "docs.givenMulti.p": "Du kannst bis zu 16 kommagetrennte Ausdrücke in einem einzigen <code>switch</code>-Block prüfen. Verwende <code>~</code> an beliebiger Stelle als partiellen Platzhalter (ignorierter Wert) und ein alleinstehendes <code>case ~ then</code> als universellen Fallback. Vergleiche werden von links nach rechts per Kurzschluss ausgewertet:",
   "docs.async.h": "Asynchrone Funktionen &amp; kooperative Fibers (<code>async</code>, <code>await</code>, <code>yield</code>)",
   "docs.async.p": "Stelle <code>async</code> vor jede Funktion, Lambda (<code>async function ~(...)</code>) oder Klassenmethode, um sie in Kurobas eingebauter kooperativer Event-Loop zu planen. Der Aufruf gibt sofort eine <code>Task</code> zurück (<code>t is Task</code>, <code>type(t) == \"Task\"</code>). Nutze <code>yield;</code>, um die Kontrolle an andere bereite Tasks abzugeben, und <code>await expr</code> (in async-Funktionen oder auf Top-Level), um auf das Ergebnis zu warten. Unbehandelte Fehler werden direkt in das aufrufende <code>try / catch</code> weitergeleitet:"
 });

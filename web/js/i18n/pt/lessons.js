@@ -206,22 +206,22 @@ window.__krbI18nRegister('pt', 'lessons', {
       ]
     },
     "17": {
-      "title": "Correspondência de Padrões com given / case",
-      "summary": "Despache opcodes de forma limpa com given e capture entradas desconhecidas com o fallback ~.",
-      "body": "<p><code>given</code> avalia uma expressão uma única vez e a compara com blocos <code>case</code>, caindo em <code>case ~ then</code> quando nada mais corresponder:</p>\n      <pre><code class=\"language-kuroba\">given grade then\n    case \"A\" then bonus = 100; break; end\n    case \"B\" then bonus = 50; break; end\n    case ~ then bonus = 0; end\nend</code></pre>\n      <p><strong>Desafio:</strong> Escreva uma função <code>execOpcode(ivar op, ivar a, ivar b)</code> usando um bloco <code>given</code> sobre <code>op</code>:</p>\n      <ul>\n        <li><code>\"ADD\"</code> &rarr; <code>a + b</code></li>\n        <li><code>\"SUB\"</code> &rarr; <code>a - b</code></li>\n        <li><code>\"MUL\"</code> &rarr; <code>a * b</code></li>\n        <li>Qualquer outro opcode &rarr; <code>-1</code></li>\n      </ul>",
-      "hint": "Compare cada string de opcode dentro de given op then e use case ~ then para opcodes desconhecidos.",
+      "title": "Correspondência de Padrões com switch / case",
+      "summary": "Despache opcodes de forma limpa com switch e capture entradas desconhecidas com o fallback ~.",
+      "body": "<p><code>switch</code> avalia uma expressão uma única vez e a compara com blocos <code>case</code>, caindo em <code>case ~ then</code> quando nada mais corresponder:</p>\n      <pre><code class=\"language-kuroba\">switch grade then\n    case \"A\" then bonus = 100; break; end\n    case \"B\" then bonus = 50; break; end\n    case ~ then bonus = 0; end\nend</code></pre>\n      <p><strong>Desafio:</strong> Escreva uma função <code>execOpcode(ivar op, ivar a, ivar b)</code> usando um bloco <code>switch</code> sobre <code>op</code>:</p>\n      <ul>\n        <li><code>\"ADD\"</code> &rarr; <code>a + b</code></li>\n        <li><code>\"SUB\"</code> &rarr; <code>a - b</code></li>\n        <li><code>\"MUL\"</code> &rarr; <code>a * b</code></li>\n        <li>Qualquer outro opcode &rarr; <code>-1</code></li>\n      </ul>",
+      "hint": "Compare cada string de opcode dentro de switch op then e use case ~ then para opcodes desconhecidos.",
       "checks": [
-        "Usa given e o fallback case ~",
+        "Usa switch e o fallback case ~",
         "Avalia ADD, SUB, MUL e opcodes desconhecidos corretamente"
       ]
     },
     "18": {
-      "title": "given multivalor e curingas parciais",
-      "summary": "Combine múltiplas coordenadas de uma vez com given x, y, curingas parciais ~ e o fallback universal case ~.",
-      "body": "<p>Um único bloco <code>given</code> pode comparar até <strong>16 valores separados por vírgulas</strong>. Use <code>~</code> em qualquer posição como curinga parcial (valor ignorado) e um <code>case ~ then</code> isolado como fallback universal:</p>\n      <pre><code class=\"language-kuroba\">given x, y then\n    case 0, 0 then return \"origin\"; end\n    case 0, ~ then return \"y-axis\"; end\n    case ~, 0 then return \"x-axis\"; end\n    case ~ then return \"other\"; end\nend</code></pre>\n      <p><strong>Desafio:</strong> Escreva uma função <code>classifyPoint(x, y)</code> usando <code>given x, y</code> que retorne:</p>\n      <ul>\n        <li><code>\"origin\"</code> quando <code>x == 0</code> e <code>y == 0</code>,</li>\n        <li><code>\"y-axis\"</code> quando <code>x == 0</code> e <code>y</code> for qualquer outro valor,</li>\n        <li><code>\"x-axis\"</code> quando <code>y == 0</code> e <code>x</code> for qualquer outro valor,</li>\n        <li><code>\"field\"</code> para todos os outros pontos via <code>case ~ then</code>.</li>\n      </ul>",
-      "hint": "Use given x, y then com case 0, 0, case 0, ~, case ~, 0 e case ~ then.",
+      "title": "switch multivalor e curingas parciais",
+      "summary": "Combine múltiplas coordenadas de uma vez com switch x, y, curingas parciais ~ e o fallback universal case ~.",
+      "body": "<p>Um único bloco <code>switch</code> pode comparar até <strong>16 valores separados por vírgulas</strong>. Use <code>~</code> em qualquer posição como curinga parcial (valor ignorado) e um <code>case ~ then</code> isolado como fallback universal:</p>\n      <pre><code class=\"language-kuroba\">switch x, y then\n    case 0, 0 then return \"origin\"; end\n    case 0, ~ then return \"y-axis\"; end\n    case ~, 0 then return \"x-axis\"; end\n    case ~ then return \"other\"; end\nend</code></pre>\n      <p><strong>Desafio:</strong> Escreva uma função <code>classifyPoint(x, y)</code> usando <code>switch x, y</code> que retorne:</p>\n      <ul>\n        <li><code>\"origin\"</code> quando <code>x == 0</code> e <code>y == 0</code>,</li>\n        <li><code>\"y-axis\"</code> quando <code>x == 0</code> e <code>y</code> for qualquer outro valor,</li>\n        <li><code>\"x-axis\"</code> quando <code>y == 0</code> e <code>x</code> for qualquer outro valor,</li>\n        <li><code>\"field\"</code> para todos os outros pontos via <code>case ~ then</code>.</li>\n      </ul>",
+      "hint": "Use switch x, y then com case 0, 0, case 0, ~, case ~, 0 e case ~ then.",
       "checks": [
-        "Usa given multivalor com curingas parciais ~",
+        "Usa switch multivalor com curingas parciais ~",
         "Classifica corretamente (0,0), (0,5), (3,0) e (4,7)"
       ]
     },
@@ -247,10 +247,10 @@ window.__krbI18nRegister('pt', 'lessons', {
     "21": {
       "title": "Pontuador de Ondas da Masmorra",
       "summary": "Desafio Chefe: Combine laços, correspondência de padrões, skip e encerramento antecipado.",
-      "body": "<p><strong>Cenário Chefe:</strong> Implemente <code>scoreDungeon(ivar waves, ivar cursedWave)</code> simulando as ondas de <code>1</code> até <code>waves</code>:</p>\n      <ul>\n        <li>Comece com <code>hp = 100</code> e <code>gold = 0</code>.</li>\n        <li>Se o número da onda atual for igual a <code>cursedWave</code>, pule essa onda por completo!</li>\n        <li>Classifique a onda por <code>w % 4</code> usando <code>given</code>:\n          <ul>\n            <li><code>0</code> (Onda de chefe): custa <code>35</code> de HP e concede <code>50</code> de ouro.</li>\n            <li><code>2</code> (Onda de armadilha): custa <code>20</code> de HP e concede <code>10</code> de ouro.</li>\n            <li>Todas as outras ondas: custam <code>5</code> de HP e concedem <code>15</code> de ouro.</li>\n          </ul>\n        </li>\n        <li>Se <code>hp &lt;= 0</code> após receber o dano da onda, saia do laço imediatamente sem conceder o ouro dessa onda e retorne o <code>gold</code> ganho até então.</li>\n      </ul>",
+      "body": "<p><strong>Cenário Chefe:</strong> Implemente <code>scoreDungeon(ivar waves, ivar cursedWave)</code> simulando as ondas de <code>1</code> até <code>waves</code>:</p>\n      <ul>\n        <li>Comece com <code>hp = 100</code> e <code>gold = 0</code>.</li>\n        <li>Se o número da onda atual for igual a <code>cursedWave</code>, pule essa onda por completo!</li>\n        <li>Classifique a onda por <code>w % 4</code> usando <code>switch</code>:\n          <ul>\n            <li><code>0</code> (Onda de chefe): custa <code>35</code> de HP e concede <code>50</code> de ouro.</li>\n            <li><code>2</code> (Onda de armadilha): custa <code>20</code> de HP e concede <code>10</code> de ouro.</li>\n            <li>Todas as outras ondas: custam <code>5</code> de HP e concedem <code>15</code> de ouro.</li>\n          </ul>\n        </li>\n        <li>Se <code>hp &lt;= 0</code> após receber o dano da onda, saia do laço imediatamente sem conceder o ouro dessa onda e retorne o <code>gold</code> ganho até então.</li>\n      </ul>",
       "hint": "Subtraia o dano da onda de hp e verifique hp <= 0 para executar break ANTES de somar a recompensa de ouro daquela onda.",
       "checks": [
-        "Usa given / case ~ e skip",
+        "Usa switch / case ~ e skip",
         "Sobrevive a 8 ondas quando a onda 4 é pulada -> 130 de ouro",
         "Interrompe antes de conceder ouro em onda fatal (12 ondas, sem pular -> 130 de ouro)"
       ]

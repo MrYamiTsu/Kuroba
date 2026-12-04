@@ -1292,7 +1292,7 @@ ParseRule rules[] = {
     [TOKEN_ELSE] = {NULL, NULL, PREC_NONE},
     [TOKEN_THEN] = {NULL, NULL, PREC_NONE},
     [TOKEN_END] = {NULL, NULL, PREC_NONE},
-    [TOKEN_GIVEN] = {NULL, NULL, PREC_NONE},
+    [TOKEN_SWITCH] = {NULL, NULL, PREC_NONE},
     [TOKEN_CASE] = {NULL, NULL, PREC_NONE},
     [TOKEN_FOR] = {NULL, NULL, PREC_NONE},
     [TOKEN_IN] = {NULL, NULL, PREC_NONE},
@@ -2656,7 +2656,7 @@ static void do_statement(void)
     }
 }
 
-static void given_statement(void)
+static void switch_statement(void)
 {
     begin_scope();
 
@@ -2667,19 +2667,19 @@ static void given_statement(void)
     {
         if (targetCount >= 16)
         {
-            error("Cannot match more than 16 values in a single 'given' statement.");
+            error("Cannot match more than 16 values in a single 'switch' statement.");
             break;
         }
         expression();
         Token targetTok;
-        targetTok.start = "$givenVal";
-        targetTok.length = 9;
+        targetTok.start = "$switchVal";
+        targetTok.length = 10;
         add_local(targetTok, false);
         current->locals[current->localCount - 1].depth = current->scopeDepth;
         targetLocals[targetCount++] = current->localCount - 1;
     } while (match(TOKEN_COMMA));
 
-    consume(TOKEN_THEN, "Expected 'then' after 'given' expression.");
+    consume(TOKEN_THEN, "Expected 'then' after 'switch' expression.");
 
     int exitJumps[64];
     int exitJumpCount = 0;
@@ -2762,7 +2762,7 @@ static void given_statement(void)
         patch_jump(failJumps[j]);
     }
 
-    consume(TOKEN_END, "Expected 'end' to close 'given'.");
+    consume(TOKEN_END, "Expected 'end' to close 'switch'.");
 
     for (int i = 0; i < exitJumpCount; i++)
     {
@@ -3220,9 +3220,9 @@ static void statement(void)
     {
         for_statement();
     }
-    else if (match(TOKEN_GIVEN))
+    else if (match(TOKEN_SWITCH))
     {
-        given_statement();
+        switch_statement();
     }
     else if (match(TOKEN_TRY))
     {

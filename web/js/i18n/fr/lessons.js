@@ -206,22 +206,22 @@ window.__krbI18nRegister('fr', 'lessons', {
       ]
     },
     "17": {
-      "title": "Filtrage par motifs avec given / case",
-      "summary": "Aiguillez proprement des opcodes avec given et capturez les entrées inconnues avec la branche par défaut ~.",
-      "body": "<p><code>given</code> évalue une expression une seule fois et la compare aux blocs <code>case</code>, en se rabattant sur <code>case ~ then</code> lorsqu'aucun autre cas ne correspond :</p>\n      <pre><code class=\"language-kuroba\">given grade then\n    case \"A\" then bonus = 100; break; end\n    case \"B\" then bonus = 50; break; end\n    case ~ then bonus = 0; end\nend</code></pre>\n      <p><strong>Défi :</strong> Écrivez une fonction <code>execOpcode(ivar op, ivar a, ivar b)</code> utilisant un bloc <code>given</code> sur <code>op</code> :</p>\n      <ul>\n        <li><code>\"ADD\"</code> &rarr; <code>a + b</code></li>\n        <li><code>\"SUB\"</code> &rarr; <code>a - b</code></li>\n        <li><code>\"MUL\"</code> &rarr; <code>a * b</code></li>\n        <li>Tout autre opcode &rarr; <code>-1</code></li>\n      </ul>",
-      "hint": "Comparez chaque chaîne d'opcode dans given op then, et utilisez case ~ then pour les opcodes inconnus.",
+      "title": "Filtrage par motifs avec switch / case",
+      "summary": "Aiguillez proprement des opcodes avec switch et capturez les entrées inconnues avec la branche par défaut ~.",
+      "body": "<p><code>switch</code> évalue une expression une seule fois et la compare aux blocs <code>case</code>, en se rabattant sur <code>case ~ then</code> lorsqu'aucun autre cas ne correspond :</p>\n      <pre><code class=\"language-kuroba\">switch grade then\n    case \"A\" then bonus = 100; break; end\n    case \"B\" then bonus = 50; break; end\n    case ~ then bonus = 0; end\nend</code></pre>\n      <p><strong>Défi :</strong> Écrivez une fonction <code>execOpcode(ivar op, ivar a, ivar b)</code> utilisant un bloc <code>switch</code> sur <code>op</code> :</p>\n      <ul>\n        <li><code>\"ADD\"</code> &rarr; <code>a + b</code></li>\n        <li><code>\"SUB\"</code> &rarr; <code>a - b</code></li>\n        <li><code>\"MUL\"</code> &rarr; <code>a * b</code></li>\n        <li>Tout autre opcode &rarr; <code>-1</code></li>\n      </ul>",
+      "hint": "Comparez chaque chaîne d'opcode dans switch op then, et utilisez case ~ then pour les opcodes inconnus.",
       "checks": [
-        "Utilise given et la branche par défaut case ~",
+        "Utilise switch et la branche par défaut case ~",
         "Évalue correctement ADD, SUB, MUL et les opcodes inconnus"
       ]
     },
     "18": {
-      "title": "given multi-valeurs & Wildcards partiels",
-      "summary": "Teste plusieurs coordonnées d’un coup avec given x, y, les wildcards partiels ~ et le défaut universel case ~.",
-      "body": "<p>Un seul bloc <code>given</code> peut tester jusqu’à <strong>16 valeurs séparées par des virgules</strong>. Utilise <code>~</code> sur n’importe quelle position comme wildcard partiel (valeur ignorée), et <code>case ~ then</code> seul comme défaut universel :</p>\n      <pre><code class=\"language-kuroba\">given x, y then\n    case 0, 0 then return \"origin\"; end\n    case 0, ~ then return \"y-axis\"; end\n    case ~, 0 then return \"x-axis\"; end\n    case ~ then return \"other\"; end\nend</code></pre>\n      <p><strong>Défi :</strong> Écris une fonction <code>classifyPoint(x, y)</code> utilisant <code>given x, y</code> qui retourne :</p>\n      <ul>\n        <li><code>\"origin\"</code> quand <code>x == 0</code> et <code>y == 0</code>,</li>\n        <li><code>\"y-axis\"</code> quand <code>x == 0</code> et <code>y</code> vaut n’importe quoi d’autre,</li>\n        <li><code>\"x-axis\"</code> quand <code>y == 0</code> et <code>x</code> vaut n’importe quoi d’autre,</li>\n        <li><code>\"field\"</code> pour tous les autres points via <code>case ~ then</code>.</li>\n      </ul>",
-      "hint": "Utilise given x, y then avec case 0, 0, case 0, ~, case ~, 0 et case ~ then.",
+      "title": "switch multi-valeurs & Wildcards partiels",
+      "summary": "Teste plusieurs coordonnées d’un coup avec switch x, y, les wildcards partiels ~ et le défaut universel case ~.",
+      "body": "<p>Un seul bloc <code>switch</code> peut tester jusqu’à <strong>16 valeurs séparées par des virgules</strong>. Utilise <code>~</code> sur n’importe quelle position comme wildcard partiel (valeur ignorée), et <code>case ~ then</code> seul comme défaut universel :</p>\n      <pre><code class=\"language-kuroba\">switch x, y then\n    case 0, 0 then return \"origin\"; end\n    case 0, ~ then return \"y-axis\"; end\n    case ~, 0 then return \"x-axis\"; end\n    case ~ then return \"other\"; end\nend</code></pre>\n      <p><strong>Défi :</strong> Écris une fonction <code>classifyPoint(x, y)</code> utilisant <code>switch x, y</code> qui retourne :</p>\n      <ul>\n        <li><code>\"origin\"</code> quand <code>x == 0</code> et <code>y == 0</code>,</li>\n        <li><code>\"y-axis\"</code> quand <code>x == 0</code> et <code>y</code> vaut n’importe quoi d’autre,</li>\n        <li><code>\"x-axis\"</code> quand <code>y == 0</code> et <code>x</code> vaut n’importe quoi d’autre,</li>\n        <li><code>\"field\"</code> pour tous les autres points via <code>case ~ then</code>.</li>\n      </ul>",
+      "hint": "Utilise switch x, y then avec case 0, 0, case 0, ~, case ~, 0 et case ~ then.",
       "checks": [
-        "Utilise given multi-valeurs avec des wildcards partiels ~",
+        "Utilise switch multi-valeurs avec des wildcards partiels ~",
         "Classe correctement (0,0), (0,5), (3,0) et (4,7)"
       ]
     },
@@ -247,10 +247,10 @@ window.__krbI18nRegister('fr', 'lessons', {
     "21": {
       "title": "Calculateur de vagues de donjon",
       "summary": "Défi Boss : Combinez boucles, filtrage par motifs, skip et arrêt anticipé.",
-      "body": "<p><strong>Scénario Boss :</strong> Implémentez <code>scoreDungeon(ivar waves, ivar cursedWave)</code> simulant les vagues <code>1</code> à <code>waves</code> :</p>\n      <ul>\n        <li>Commencez avec <code>hp = 100</code> et <code>gold = 0</code>.</li>\n        <li>Si le numéro de la vague courante est égal à <code>cursedWave</code>, ignorez complètement cette vague !</li>\n        <li>Classez la vague selon <code>w % 4</code> à l'aide de <code>given</code> :\n          <ul>\n            <li><code>0</code> (Vague Boss) : coûte <code>35</code> HP et rapporte <code>50</code> pièces d'or.</li>\n            <li><code>2</code> (Vague Piège) : coûte <code>20</code> HP et rapporte <code>10</code> pièces d'or.</li>\n            <li>Toutes les autres vagues : coûtent <code>5</code> HP et rapportent <code>15</code> pièces d'or.</li>\n          </ul>\n        </li>\n        <li>Si <code>hp &lt;= 0</code> après avoir subi les dégâts de la vague, quittez immédiatement la boucle sans attribuer l'or de cette vague et renvoyez le total <code>gold</code> accumulé jusque-là.</li>\n      </ul>",
+      "body": "<p><strong>Scénario Boss :</strong> Implémentez <code>scoreDungeon(ivar waves, ivar cursedWave)</code> simulant les vagues <code>1</code> à <code>waves</code> :</p>\n      <ul>\n        <li>Commencez avec <code>hp = 100</code> et <code>gold = 0</code>.</li>\n        <li>Si le numéro de la vague courante est égal à <code>cursedWave</code>, ignorez complètement cette vague !</li>\n        <li>Classez la vague selon <code>w % 4</code> à l'aide de <code>switch</code> :\n          <ul>\n            <li><code>0</code> (Vague Boss) : coûte <code>35</code> HP et rapporte <code>50</code> pièces d'or.</li>\n            <li><code>2</code> (Vague Piège) : coûte <code>20</code> HP et rapporte <code>10</code> pièces d'or.</li>\n            <li>Toutes les autres vagues : coûtent <code>5</code> HP et rapportent <code>15</code> pièces d'or.</li>\n          </ul>\n        </li>\n        <li>Si <code>hp &lt;= 0</code> après avoir subi les dégâts de la vague, quittez immédiatement la boucle sans attribuer l'or de cette vague et renvoyez le total <code>gold</code> accumulé jusque-là.</li>\n      </ul>",
       "hint": "Soustrayez les dégâts de la vague à hp et vérifiez hp <= 0 pour faire break AVANT d'ajouter la récompense en or de cette vague.",
       "checks": [
-        "Utilise given / case ~ et skip",
+        "Utilise switch / case ~ et skip",
         "Survit à 8 vagues lorsque la vague 4 est ignorée -> 130 pièces d'or",
         "S'arrête avant d'attribuer l'or sur une vague fatale (12 vagues, aucun skip -> 130 pièces d'or)"
       ]

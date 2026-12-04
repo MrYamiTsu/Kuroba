@@ -206,22 +206,22 @@ window.__krbI18nRegister('de', 'lessons', {
       ]
     },
     "17": {
-      "title": "Pattern Matching mit given / case",
-      "summary": "Verteile Opcodes sauber mit given und fange unbekannte Eingaben mit dem ~-Fallback ab.",
-      "body": "<p><code>given</code> wertet einen Ausdruck einmal aus und gleicht ihn gegen <code>case</code>-Blöcke ab, wobei auf <code>case ~ then</code> zurückgegriffen wird, wenn nichts anderes passt:</p>\n      <pre><code class=\"language-kuroba\">given grade then\n    case \"A\" then bonus = 100; break; end\n    case \"B\" then bonus = 50; break; end\n    case ~ then bonus = 0; end\nend</code></pre>\n      <p><strong>Aufgabe:</strong> Schreibe eine Funktion <code>execOpcode(ivar op, ivar a, ivar b)</code> mit einem <code>given</code>-Block über <code>op</code>:</p>\n      <ul>\n        <li><code>\"ADD\"</code> &rarr; <code>a + b</code></li>\n        <li><code>\"SUB\"</code> &rarr; <code>a - b</code></li>\n        <li><code>\"MUL\"</code> &rarr; <code>a * b</code></li>\n        <li>Jeder andere Opcode &rarr; <code>-1</code></li>\n      </ul>",
-      "hint": "Gleiche jeden Opcode-String innerhalb von given op then ab und verwende case ~ then für unbekannte Opcodes.",
+      "title": "Pattern Matching mit switch / case",
+      "summary": "Verteile Opcodes sauber mit switch und fange unbekannte Eingaben mit dem ~-Fallback ab.",
+      "body": "<p><code>switch</code> wertet einen Ausdruck einmal aus und gleicht ihn gegen <code>case</code>-Blöcke ab, wobei auf <code>case ~ then</code> zurückgegriffen wird, wenn nichts anderes passt:</p>\n      <pre><code class=\"language-kuroba\">switch grade then\n    case \"A\" then bonus = 100; break; end\n    case \"B\" then bonus = 50; break; end\n    case ~ then bonus = 0; end\nend</code></pre>\n      <p><strong>Aufgabe:</strong> Schreibe eine Funktion <code>execOpcode(ivar op, ivar a, ivar b)</code> mit einem <code>switch</code>-Block über <code>op</code>:</p>\n      <ul>\n        <li><code>\"ADD\"</code> &rarr; <code>a + b</code></li>\n        <li><code>\"SUB\"</code> &rarr; <code>a - b</code></li>\n        <li><code>\"MUL\"</code> &rarr; <code>a * b</code></li>\n        <li>Jeder andere Opcode &rarr; <code>-1</code></li>\n      </ul>",
+      "hint": "Gleiche jeden Opcode-String innerhalb von switch op then ab und verwende case ~ then für unbekannte Opcodes.",
       "checks": [
         "Verwendet given und Fallback case ~",
         "Wertet ADD, SUB, MUL und unbekannte Opcodes korrekt aus"
       ]
     },
     "18": {
-      "title": "Mehrwert-given & partielle Platzhalter",
-      "summary": "Prüfe mehrere Koordinaten gleichzeitig mit given x, y, partiellen Platzhaltern ~ und universellem case ~.",
-      "body": "<p>Ein einziger <code>given</code>-Block kann bis zu <strong>16 kommagetrennte Werte</strong> gleichzeitig prüfen. Nutze <code>~</code> an beliebiger Stelle als partiellen Platzhalter (ignorierter Wert) und ein alleinstehendes <code>case ~ then</code> als universellen Fallback:</p>\n      <pre><code class=\"language-kuroba\">given x, y then\n    case 0, 0 then return \"origin\"; end\n    case 0, ~ then return \"y-axis\"; end\n    case ~, 0 then return \"x-axis\"; end\n    case ~ then return \"other\"; end\nend</code></pre>\n      <p><strong>Herausforderung:</strong> Schreibe eine Funktion <code>classifyPoint(x, y)</code> mit Mehrwert-<code>given x, y</code>, die Folgendes zurückgibt:</p>\n      <ul>\n        <li><code>\"origin\"</code>, wenn <code>x == 0</code> und <code>y == 0</code>,</li>\n        <li><code>\"y-axis\"</code>, wenn <code>x == 0</code> und <code>y</code> ein beliebiger anderer Wert ist,</li>\n        <li><code>\"x-axis\"</code>, wenn <code>y == 0</code> und <code>x</code> ein beliebiger anderer Wert ist,</li>\n        <li><code>\"field\"</code> für alle anderen Punkte über <code>case ~ then</code>.</li>\n      </ul>",
-      "hint": "Verwende given x, y then mit case 0, 0, case 0, ~, case ~, 0 und case ~ then.",
+      "title": "Mehrwert-switch & partielle Platzhalter",
+      "summary": "Prüfe mehrere Koordinaten gleichzeitig mit switch x, y, partiellen Platzhaltern ~ und universellem case ~.",
+      "body": "<p>Ein einziger <code>switch</code>-Block kann bis zu <strong>16 kommagetrennte Werte</strong> gleichzeitig prüfen. Nutze <code>~</code> an beliebiger Stelle als partiellen Platzhalter (ignorierter Wert) und ein alleinstehendes <code>case ~ then</code> als universellen Fallback:</p>\n      <pre><code class=\"language-kuroba\">switch x, y then\n    case 0, 0 then return \"origin\"; end\n    case 0, ~ then return \"y-axis\"; end\n    case ~, 0 then return \"x-axis\"; end\n    case ~ then return \"other\"; end\nend</code></pre>\n      <p><strong>Herausforderung:</strong> Schreibe eine Funktion <code>classifyPoint(x, y)</code> mit Mehrwert-<code>switch x, y</code>, die Folgendes zurückgibt:</p>\n      <ul>\n        <li><code>\"origin\"</code>, wenn <code>x == 0</code> und <code>y == 0</code>,</li>\n        <li><code>\"y-axis\"</code>, wenn <code>x == 0</code> und <code>y</code> ein beliebiger anderer Wert ist,</li>\n        <li><code>\"x-axis\"</code>, wenn <code>y == 0</code> und <code>x</code> ein beliebiger anderer Wert ist,</li>\n        <li><code>\"field\"</code> für alle anderen Punkte über <code>case ~ then</code>.</li>\n      </ul>",
+      "hint": "Verwende switch x, y then mit case 0, 0, case 0, ~, case ~, 0 und case ~ then.",
       "checks": [
-        "Verwendet Mehrwert-given mit partiellen Platzhaltern ~",
+        "Verwendet Mehrwert-switch mit partiellen Platzhaltern ~",
         "Klassifiziert (0,0), (0,5), (3,0) und (4,7) korrekt"
       ]
     },
@@ -247,10 +247,10 @@ window.__krbI18nRegister('de', 'lessons', {
     "21": {
       "title": "Dungeon-Wellen-Punktezähler",
       "summary": "Boss-Aufgabe: Kombiniere Schleifen, Pattern Matching, skip und vorzeitigen Abbruch.",
-      "body": "<p><strong>Boss-Szenario:</strong> Implementiere <code>scoreDungeon(ivar waves, ivar cursedWave)</code>, das die Wellen <code>1</code> bis <code>waves</code> simuliert:</p>\n      <ul>\n        <li>Starte mit <code>hp = 100</code> und <code>gold = 0</code>.</li>\n        <li>Wenn die aktuelle Wellennummer gleich <code>cursedWave</code> ist, überspringe diese Welle vollständig!</li>\n        <li>Klassifiziere die Welle anhand von <code>w % 4</code> mithilfe von <code>given</code>:\n          <ul>\n            <li><code>0</code> (Boss-Welle): kostet <code>35</code> HP und bringt <code>50</code> Gold.</li>\n            <li><code>2</code> (Fallen-Welle): kostet <code>20</code> HP und bringt <code>10</code> Gold.</li>\n            <li>Alle anderen Wellen: kosten <code>5</code> HP und bringen <code>15</code> Gold.</li>\n          </ul>\n        </li>\n        <li>Wenn <code>hp &lt;= 0</code> nach dem Wellenschaden gilt, verlasse die Schleife sofort, ohne das Gold dieser Welle gutzuschreiben, und gib das bisher verdiente <code>gold</code> zurück.</li>\n      </ul>",
+      "body": "<p><strong>Boss-Szenario:</strong> Implementiere <code>scoreDungeon(ivar waves, ivar cursedWave)</code>, das die Wellen <code>1</code> bis <code>waves</code> simuliert:</p>\n      <ul>\n        <li>Starte mit <code>hp = 100</code> und <code>gold = 0</code>.</li>\n        <li>Wenn die aktuelle Wellennummer gleich <code>cursedWave</code> ist, überspringe diese Welle vollständig!</li>\n        <li>Klassifiziere die Welle anhand von <code>w % 4</code> mithilfe von <code>switch</code>:\n          <ul>\n            <li><code>0</code> (Boss-Welle): kostet <code>35</code> HP und bringt <code>50</code> Gold.</li>\n            <li><code>2</code> (Fallen-Welle): kostet <code>20</code> HP und bringt <code>10</code> Gold.</li>\n            <li>Alle anderen Wellen: kosten <code>5</code> HP und bringen <code>15</code> Gold.</li>\n          </ul>\n        </li>\n        <li>Wenn <code>hp &lt;= 0</code> nach dem Wellenschaden gilt, verlasse die Schleife sofort, ohne das Gold dieser Welle gutzuschreiben, und gib das bisher verdiente <code>gold</code> zurück.</li>\n      </ul>",
       "hint": "Ziehe den Wellenschaden von hp ab und prüfe hp <= 0 für break, BEVOR du die Goldbelohnung dieser Welle addierst.",
       "checks": [
-        "Verwendet given / case ~ und skip",
+        "Verwendet switch / case ~ und skip",
         "Überlebt 8 Wellen, wenn Welle 4 übersprungen wird -> 130 Gold",
         "Stoppt vor der Goldgutschrift bei tödlicher Welle (12 Wellen, kein Skip -> 130 Gold)"
       ]

@@ -146,7 +146,7 @@ window.__krbI18nRegister('es', 'docs', {
   "docs.t.144": "Flujo de control y coincidencia de patrones",
   "docs.t.145": "Las sentencias de bloque concluyen explícitamente con la palabra clave <code>end</code> y no requieren punto y coma final.",
   "docs.t.146": "Condicionales (<code>if / elif / else / end</code>)",
-  "docs.t.147": "Coincidencia de patrones y regla de redirección (<code>given / case ... then / end</code>)",
+  "docs.t.147": "Coincidencia de patrones y regla de redirección (<code>switch / case ... then / end</code>)",
   "docs.t.148": "Selector de ramas que compara un valor objetivo con opciones <code>case ... then</code>. Kuroba implementa una <strong>regla de redirección</strong> única: si se omite <code>break;</code>, la ejecución no continúa hacia los casos siguientes, sino que redirige directamente a la rama predeterminada <code>case ~ then</code>:",
   "docs.t.149": "Bucles: <code>for</code>, <code>while</code>, <code>do-while</code>",
   "docs.t.150": "Iteración sobre colecciones (<code>for ... in</code>)",
@@ -265,7 +265,7 @@ window.__krbI18nRegister('es', 'docs', {
   "docs.t.263": "Las clases pueden sobrecargar operadores aritméticos, unarios y de comparación usando <code>operator &lt;op&gt;(...) then ... end</code> — ideal para vectores 2D/3D, matrices, divisas y matemáticas de videojuegos:",
   "docs.t.264": "<strong>Aritmética binaria (1 parámetro):</strong> <code>operator +</code>, <code>operator -</code>, <code>operator *</code>, <code>operator /</code>, <code>operator %</code> — ¡desbloquea automáticamente las asignaciones compuestas (<code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>)!",
   "docs.t.265": "<strong>Negación unaria (0 parámetros):</strong> <code>operator -()</code> — se invoca con <code>-obj</code> (puede coexistir junto al binario <code>operator -(ivar other)</code> en la misma clase).",
-  "docs.t.266": "<strong>Comparaciones (1 parámetro):</strong> <code>operator ==</code> (desbloquea automáticamente <code>!=</code> y la coincidencia en <code>given / case</code>, manteniendo seguro <code>obj == NULL</code> &rarr; <code>FALSE</code>), <code>operator &lt;</code> (desbloquea <code>&gt;=</code>) y <code>operator &gt;</code> (desbloquea <code>&lt;=</code>).",
+  "docs.t.266": "<strong>Comparaciones (1 parámetro):</strong> <code>operator ==</code> (desbloquea automáticamente <code>!=</code> y la coincidencia en <code>switch / case</code>, manteniendo seguro <code>obj == NULL</code> &rarr; <code>FALSE</code>), <code>operator &lt;</code> (desbloquea <code>&gt;=</code>) y <code>operator &gt;</code> (desbloquea <code>&lt;=</code>).",
   "docs.t.267": "Interfaces y contratos (<code>interface</code> y <code>as</code>)",
   "docs.t.268": "Las interfaces en Kuroba actúan como contratos puros. Definen los métodos, accesores de propiedades (<code>get</code> / <code>set</code>) y campos requeridos que una clase implementadora debe proporcionar, sin contener detalles de implementación:",
   "docs.t.269": "<strong>Contratos estructurales puros:</strong> Las interfaces no se pueden instanciar directamente (p. ej., <code>IEntity()</code> lanza <code>[TypeError]</code>) ni se puede acceder directamente a sus miembros (<code>IEntity.member</code> lanza <code>[TypeError]</code>).",
@@ -528,8 +528,8 @@ window.__krbI18nRegister('es', 'docs', {
   "docs.nav.nextModule": "Siguiente módulo →",
   "docs.nav.practiceIde": "Practicar en el IDE interactivo →",
   "docs.nav.openPlayground": "Abrir Playground Web ▶",
-  "docs.givenMulti.h": "Coincidencia multivalor y comodines parciales (<code>given x, y then</code>)",
-  "docs.givenMulti.p": "Puedes evaluar hasta 16 expresiones separadas por comas en un solo bloque <code>given</code>. Usa <code>~</code> en cualquier posición como comodín parcial (valor ignorado) y un <code>case ~ then</code> solo como respaldo universal. Las comparaciones se evalúan en cortocircuito de izquierda a derecha:",
+  "docs.givenMulti.h": "Coincidencia multivalor y comodines parciales (<code>switch x, y then</code>)",
+  "docs.givenMulti.p": "Puedes evaluar hasta 16 expresiones separadas por comas en un solo bloque <code>switch</code>. Usa <code>~</code> en cualquier posición como comodín parcial (valor ignorado) y un <code>case ~ then</code> solo como respaldo universal. Las comparaciones se evalúan en cortocircuito de izquierda a derecha:",
   "docs.async.h": "Funciones asíncronas y fibras cooperativas (<code>async</code>, <code>await</code>, <code>yield</code>)",
   "docs.async.p": "Antepón <code>async</code> a cualquier función, lambda (<code>async function ~(...)</code>) o método de clase para programarla en el bucle de eventos cooperativo integrado de Kuroba. Llamar a una función async devuelve inmediatamente una <code>Task</code> (<code>t is Task</code>, <code>type(t) == \"Task\"</code>). Usa <code>yield;</code> para ceder el control a otras tareas listas y <code>await expr</code> (dentro de funciones async o en el nivel superior) para esperar su resultado. Los errores no capturados se propagan directamente al <code>try / catch</code> llamante:"
 });

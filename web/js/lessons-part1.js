@@ -549,16 +549,16 @@ end
     id: 17,
     chapter: 3,
     isBoss: false,
-    title: 'Pattern Matching with given / case',
-    summary: 'Dispatch opcodes cleanly with given and catch unknown inputs with the ~ fallback.',
+    title: 'Pattern Matching with switch / case',
+    summary: 'Dispatch opcodes cleanly with switch and catch unknown inputs with the ~ fallback.',
     body: `
-      <p><code>given</code> evaluates an expression once and matches it against <code>case</code> blocks, falling back to <code>case ~ then</code> when nothing else matches:</p>
-      <pre><code class="language-kuroba">given grade then
+      <p><code>switch</code> evaluates an expression once and matches it against <code>case</code> blocks, falling back to <code>case ~ then</code> when nothing else matches:</p>
+      <pre><code class="language-kuroba">switch grade then
     case "A" then bonus = 100; break; end
     case "B" then bonus = 50; break; end
     case ~ then bonus = 0; end
 end</code></pre>
-      <p><strong>Challenge:</strong> Write a function <code>execOpcode(ivar op, ivar a, ivar b)</code> using a <code>given</code> block on <code>op</code>:</p>
+      <p><strong>Challenge:</strong> Write a function <code>execOpcode(ivar op, ivar a, ivar b)</code> using a <code>switch</code> block on <code>op</code>:</p>
       <ul>
         <li><code>"ADD"</code> &rarr; <code>a + b</code></li>
         <li><code>"SUB"</code> &rarr; <code>a - b</code></li>
@@ -566,11 +566,11 @@ end</code></pre>
         <li>Any other opcode &rarr; <code>-1</code></li>
       </ul>
     `,
-    starter: `~~ Implement execOpcode(op, a, b) using given / case / ~\n`,
-    hint: 'Match each opcode string inside given op then, and use case ~ then for unknown opcodes.',
+    starter: `~~ Implement execOpcode(op, a, b) using switch / case / ~\n`,
+    hint: 'Match each opcode string inside switch op then, and use case ~ then for unknown opcodes.',
     solution: `function execOpcode(ivar op, ivar a, ivar b) then
     ivar out = 0;
-    given op then
+    switch op then
         case "ADD" then out = a + b; break; end
         case "SUB" then out = a - b; break; end
         case "MUL" then out = a * b; break; end
@@ -580,7 +580,7 @@ end</code></pre>
 end
 `,
     checks: [
-      { label: 'Uses given and fallback case ~', type: 'code', pattern: /\bgiven\b[\s\S]*\bcase\s+~/ },
+      { label: 'Uses given and fallback case ~', type: 'code', pattern: /\bswitch\b[\s\S]*\bcase\s+~/ },
       { label: 'Evaluates ADD, SUB, MUL, and unknown opcodes accurately', type: 'krb', expr: 'execOpcode("ADD", 7, 5) == 12 && execOpcode("SUB", 7, 5) == 2 && execOpcode("MUL", 7, 5) == 35 && execOpcode("NOP", 7, 5) == -1' }
     ]
   },
@@ -589,17 +589,17 @@ end
     id: 18,
     chapter: 3,
     isBoss: false,
-    title: 'Multi-Value given & Partial Wildcards',
-    summary: 'Match multiple coordinates at once with given x, y, partial ~ wildcards, and universal case ~.',
+    title: 'Multi-Value switch & Partial Wildcards',
+    summary: 'Match multiple coordinates at once with switch x, y, partial ~ wildcards, and universal case ~.',
     body: `
-      <p>A single <code>given</code> block can match up to <strong>16 comma-separated values</strong> at once. Use <code>~</code> in any slot as a partial wildcard (don't care), and a standalone <code>case ~ then</code> as the universal fallback:</p>
-      <pre><code class="language-kuroba">given x, y then
+      <p>A single <code>switch</code> block can match up to <strong>16 comma-separated values</strong> at once. Use <code>~</code> in any slot as a partial wildcard (don't care), and a standalone <code>case ~ then</code> as the universal fallback:</p>
+      <pre><code class="language-kuroba">switch x, y then
     case 0, 0 then return "origin"; end
     case 0, ~ then return "y-axis"; end
     case ~, 0 then return "x-axis"; end
     case ~ then return "other"; end
 end</code></pre>
-      <p><strong>Challenge:</strong> Write a function <code>classifyPoint(x, y)</code> using multi-value <code>given x, y</code> that returns:</p>
+      <p><strong>Challenge:</strong> Write a function <code>classifyPoint(x, y)</code> using multi-value <code>switch x, y</code> that returns:</p>
       <ul>
         <li><code>"origin"</code> when <code>x == 0</code> and <code>y == 0</code>,</li>
         <li><code>"y-axis"</code> when <code>x == 0</code> and <code>y</code> is anything else,</li>
@@ -608,9 +608,9 @@ end</code></pre>
       </ul>
     `,
     starter: `~~ Implement classifyPoint(x, y) using multi-value given x, y\n`,
-    hint: 'Use given x, y then with case 0, 0, case 0, ~, case ~, 0, and case ~ then.',
+    hint: 'Use switch x, y then with case 0, 0, case 0, ~, case ~, 0, and case ~ then.',
     solution: `function classifyPoint(ivar x, ivar y) then
-    given x, y then
+    switch x, y then
         case 0, 0 then
             return "origin";
         end
@@ -627,7 +627,7 @@ end</code></pre>
 end
 `,
     checks: [
-      { label: 'Uses multi-value given with partial ~ wildcards', type: 'code', pattern: /\bgiven\s+[^,]+,[\s\S]*\bcase\s+0\s*,\s*~|\bcase\s+~\s*,\s*0/ },
+      { label: 'Uses multi-value given with partial ~ wildcards', type: 'code', pattern: /\bswitch\s+[^,]+,[\s\S]*\bcase\s+0\s*,\s*~|\bcase\s+~\s*,\s*0/ },
       { label: 'Classifies (0,0), (0,5), (3,0), and (4,7) accurately', type: 'krb', expr: 'classifyPoint(0, 0) == "origin" && classifyPoint(0, 5) == "y-axis" && classifyPoint(3, 0) == "x-axis" && classifyPoint(4, 7) == "field"' }
     ]
   },
@@ -714,7 +714,7 @@ end
       <ul>
         <li>Start with <code>hp = 100</code> and <code>gold = 0</code>.</li>
         <li>If the current wave number equals <code>cursedWave</code>, skip that wave completely!</li>
-        <li>Classify the wave by <code>w % 4</code> using <code>given</code>:
+        <li>Classify the wave by <code>w % 4</code> using <code>switch</code>:
           <ul>
             <li><code>0</code> (Boss wave): costs <code>35</code> HP and awards <code>50</code> gold.</li>
             <li><code>2</code> (Trap wave): costs <code>20</code> HP and awards <code>10</code> gold.</li>
@@ -746,7 +746,7 @@ end
 end
 `,
     checks: [
-      { label: 'Uses given / case ~ and skip', type: 'code', pattern: /\bskip\b[\s\S]*\bgiven\b|\bgiven\b[\s\S]*\bskip\b/ },
+      { label: 'Uses switch / case ~ and skip', type: 'code', pattern: /\bskip\b[\s\S]*\bswitch\b|\bswitch\b[\s\S]*\bskip\b/ },
       { label: 'Survives 8 waves when wave 4 is skipped -> 130 gold', type: 'krb', expr: 'scoreDungeon(8, 4) == 130' },
       { label: 'Halts before awarding gold on fatal wave (12 waves, no skip -> 130 gold)', type: 'krb', expr: 'scoreDungeon(12, 99) == 130' }
     ]
