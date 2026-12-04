@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const I18N_DIR = path.join(__dirname, '..', 'web', 'js', 'i18n');
+const I18N_DIR = path.join(__dirname, '..', 'web', 'public', 'js', 'i18n');
 const LANGS = ['fr', 'es', 'pt', 'de'];
 const BUNDLES = ['common', 'index', 'about', 'playground', 'learn', 'updates', 'docs', 'lessons'];
 const JP_RE = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uff66-\uff9f]/;

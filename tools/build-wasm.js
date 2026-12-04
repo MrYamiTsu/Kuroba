@@ -5,7 +5,7 @@ const path = require('path');
 const rootDir = path.resolve(__dirname, '..');
 const engineSrcDir = path.join(rootDir, 'engine', 'src');
 const webDir = path.join(rootDir, 'web');
-const outDir = path.join(webDir, 'js');
+const outDir = path.join(webDir, 'public', 'js');
 
 if (!fs.existsSync(outDir)) {
     fs.mkdirSync(outDir, { recursive: true });

@@ -52,6 +52,12 @@ function replaceAllInFile(relPath, replacements) {
 
 syncJsonVersion('config.json');
 syncJsonVersion('extension/kuroba-support/package.json');
+syncJsonVersion('web/package.json');
+
+replaceAllInFile('web/src/utils/version.js', [
+    [/KUROBA_VERSION = '[0-9.]+'/g, `KUROBA_VERSION = '${version}'`],
+    [/KUROBA_V_VERSION = 'v[0-9.]+'/g, `KUROBA_V_VERSION = '${vVersion}'`]
+]);
 
 replaceAllInFile('README.md', [
     [/https:\/\/img\.shields\.io\/badge\/version-v[0-9.]+-blue\.svg/g, `https://img.shields.io/badge/version-${vVersion}-blue.svg`]

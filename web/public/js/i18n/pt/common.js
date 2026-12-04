@@ -1,0 +1,23 @@
+window.__krbI18nRegister('pt', 'common', {
+  "nav.home": "Início",
+  "nav.docs": "Documentação",
+  "nav.learn": "Aprender",
+  "nav.playground": "Playground ▶",
+  "nav.about": "Sobre",
+  "nav.updates": "Registro de Atualizações",
+  "btn.copy": "Copiar",
+  "btn.copied": "✓ Copiado",
+  "btn.run": "Executar ▶",
+  "btn.runPlayground": "Executar no Playground ▶",
+  "footer.desc": "Uma linguagem interpretada leve e sem dependências com um motor C nativo de alto desempenho e uma VM Web.",
+  "footer.lang": "Linguagem",
+  "footer.project": "Projeto",
+  "footer.community": "Comunidade",
+  "footer.errors": "Diagnóstico de erros",
+  "footer.github": "Repositório GitHub ↗",
+  "footer.issues": "Relatar um problema ↗",
+  "footer.releases": "Lançamentos ↗",
+  "footer.license": "Licença MIT ↗",
+  "footer.copy": "Kuroba (KRB) • Criado por MrYamiTsu • Licença MIT",
+  "footer.meta": "Motor C nativo e VM Web • Zero dependências externas"
+});
