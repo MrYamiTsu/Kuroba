@@ -586,6 +586,20 @@ for (ivar key, val in hero) then
     pasteLn(key + " =&gt; " + val);
 end</code></pre>
 
+        <h3 data-i18n-html="docs.loopElse.h">Loop <code>else</code> Clauses (<code>for ... else</code> / <code>while ... else</code>)</h3>
+        <p data-i18n-html="docs.loopElse.p">Any <code>for</code>, <code>for ... in</code>, or <code>while</code> loop accepts an optional <code>else</code> block that runs <strong>only if the loop finished normally</strong> without hitting a <code>break;</code> — ideal for search algorithms without boolean flags:</p>
+        <pre><code class="language-kuroba">ivar items = ["sword", "shield", "potion"];
+ivar target = "key";
+
+for (ivar item in items) then
+    if (item == target) then
+        pasteLn("Found!");
+        break;
+    end
+else
+    pasteLn("Not found."); ~~ Runs because no break; occurred
+end</code></pre>
+
         <h3 data-i18n-html="docs.t.151">Inline Guards &amp; Termination (<code>exit</code>)</h3>
         <pre><code class="language-kuroba">exit();          ~~ Exits immediately with code 0
 exit(score &lt; 0); ~~ Inline guard clause: exits only if condition evaluates to true</code></pre>

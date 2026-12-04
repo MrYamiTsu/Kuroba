@@ -1677,7 +1677,7 @@ static void while_statement(void)
     int exitJump = emit_jump(OP_JUMP_IF_FALSE);
 
     begin_scope();
-    while (!check(TOKEN_END) && !check(TOKEN_EOF))
+    while (!check(TOKEN_ELSE) && !check(TOKEN_END) && !check(TOKEN_EOF))
     {
         declaration();
     }
@@ -1691,13 +1691,24 @@ static void while_statement(void)
     emit_loop(loop.start);
     patch_jump(exitJump);
 
+    currentLoop = loop.enclosing;
+    if (match(TOKEN_ELSE))
+    {
+        match(TOKEN_THEN);
+        begin_scope();
+        while (!check(TOKEN_END) && !check(TOKEN_EOF))
+        {
+            declaration();
+        }
+        end_scope();
+    }
+
     for (int i = 0; i < loop.breakJumpCount; i++)
     {
         patch_jump(loop.breakJumps[i]);
     }
 
     consume(TOKEN_END, "Expected 'end' to close 'while' block.");
-    currentLoop = loop.enclosing;
 }
 
 static void for_statement(void)
@@ -1825,7 +1836,7 @@ static void for_statement(void)
         }
 
         begin_scope();
-        while (!check(TOKEN_END) && !check(TOKEN_EOF))
+        while (!check(TOKEN_ELSE) && !check(TOKEN_END) && !check(TOKEN_EOF))
         {
             declaration();
         }
@@ -1845,6 +1856,18 @@ static void for_statement(void)
         emit_loop(loop.start);
         patch_jump(exitJump);
 
+        currentLoop = loop.enclosing;
+        if (match(TOKEN_ELSE))
+        {
+            match(TOKEN_THEN);
+            begin_scope();
+            while (!check(TOKEN_END) && !check(TOKEN_EOF))
+            {
+                declaration();
+            }
+            end_scope();
+        }
+
         for (int i = 0; i < loop.breakJumpCount; i++)
         {
             patch_jump(loop.breakJumps[i]);
@@ -1852,7 +1875,6 @@ static void for_statement(void)
 
         consume(TOKEN_END, "Expected 'end' to close 'for' block.");
         end_scope();
-        currentLoop = loop.enclosing;
         return;
     }
 
@@ -1889,7 +1911,7 @@ static void for_statement(void)
     consume(TOKEN_THEN, "Expected 'then' after 'for' header.");
 
     begin_scope();
-    while (!check(TOKEN_END) && !check(TOKEN_EOF))
+    while (!check(TOKEN_ELSE) && !check(TOKEN_END) && !check(TOKEN_EOF))
     {
         declaration();
     }
@@ -1907,6 +1929,18 @@ static void for_statement(void)
         patch_jump(exitJump);
     }
 
+    currentLoop = loop.enclosing;
+    if (match(TOKEN_ELSE))
+    {
+        match(TOKEN_THEN);
+        begin_scope();
+        while (!check(TOKEN_END) && !check(TOKEN_EOF))
+        {
+            declaration();
+        }
+        end_scope();
+    }
+
     for (int i = 0; i < loop.breakJumpCount; i++)
     {
         patch_jump(loop.breakJumps[i]);
@@ -1914,7 +1948,6 @@ static void for_statement(void)
 
     consume(TOKEN_END, "Expected 'end' to close 'for' block.");
     end_scope();
-    currentLoop = loop.enclosing;
 }
 
 static void break_statement(void)
