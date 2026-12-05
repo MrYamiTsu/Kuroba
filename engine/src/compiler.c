@@ -1671,6 +1671,7 @@ static void var_declaration(int kind)
         }
         else if (kind == VAR_SEALED)
         {
+            emit_constant(krb_int(1));
             emit_op_16(OP_LOCK_VAR, identifier_constant(&names[i]));
         }
         define_variable(global, kind);
@@ -2982,6 +2983,28 @@ static void kill_statement(void)
 
 static void lock_or_unlock_statement(bool isUnlock)
 {
+    if (match(TOKEN_LEFT_PAREN))
+    {
+        if (match(TOKEN_RIGHT_PAREN))
+        {
+            emit_constant(krb_int(isUnlock ? 1 : 0));
+        }
+        else if (match(TOKEN_TILDE))
+        {
+            consume(TOKEN_RIGHT_PAREN, "Expected ')' after '~'.");
+            emit_constant(krb_null());
+        }
+        else
+        {
+            expression();
+            consume(TOKEN_RIGHT_PAREN, "Expected ')' after count expression.");
+        }
+    }
+    else
+    {
+        emit_constant(krb_int(isUnlock ? 1 : 0));
+    }
+
     consume(TOKEN_IDENTIFIER, "Expected variable name after 'unlock' / 'lock'.");
     Token name = parser.previous;
     char full[128];

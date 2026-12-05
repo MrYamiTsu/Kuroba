@@ -409,6 +409,102 @@ static bool values_equal(KrbValue a, KrbValue b)
     return false;
 }
 
+#define SEAL_UNLOCK_INF INT64_MAX
+#define SEAL_LOCK_INF   INT64_MIN
+
+static int64_t get_seal_state(const char *name, int len)
+{
+    KrbValue v;
+    if (!krb_table_get(&vm.unlockedGlobals, name, len, &v))
+        return -1;
+    if (v.type == VAL_INT)
+        return v.as.integer;
+    if (v.type == VAL_BOOL)
+        return v.as.boolean ? 1 : -1;
+    return -1;
+}
+
+static bool is_seal_unlocked(const char *name, int len)
+{
+    return get_seal_state(name, len) > 0;
+}
+
+static bool consume_seal_write(const char *name, int len)
+{
+    int64_t st = get_seal_state(name, len);
+    if (st <= 0)
+        return false;
+    if (st == SEAL_UNLOCK_INF)
+        return true;
+    if (st > 1)
+    {
+        krb_table_set(&vm.unlockedGlobals, name, len, krb_int(st - 1), false);
+    }
+    else
+    {
+        krb_table_delete(&vm.unlockedGlobals, name, len);
+    }
+    return true;
+}
+
+static void apply_unlock(const char *name, int len, KrbValue countVal)
+{
+    if (countVal.type == VAL_NULL)
+    {
+        krb_table_set(&vm.unlockedGlobals, name, len, krb_int(SEAL_UNLOCK_INF), false);
+        return;
+    }
+    int64_t n = (countVal.type == VAL_INT) ? countVal.as.integer
+              : (countVal.type == VAL_FLOAT ? (int64_t)countVal.as.number : 1);
+    if (n <= 0)
+        return;
+    int64_t st = get_seal_state(name, len);
+    if (st == SEAL_LOCK_INF)
+        return;
+    if (st > 0)
+    {
+        krb_table_set(&vm.unlockedGlobals, name, len, krb_int(n), false);
+        return;
+    }
+    int64_t depth = -st;
+    if (depth == 1)
+    {
+        krb_table_set(&vm.unlockedGlobals, name, len, krb_int(n), false);
+    }
+    else if (n < depth)
+    {
+        krb_table_set(&vm.unlockedGlobals, name, len, krb_int(-(depth - n)), false);
+    }
+    else
+    {
+        int64_t rem = n - depth;
+        krb_table_set(&vm.unlockedGlobals, name, len, krb_int(rem > 0 ? rem : 1), false);
+    }
+}
+
+static void apply_lock(const char *name, int len, KrbValue countVal)
+{
+    if (countVal.type == VAL_NULL)
+    {
+        krb_table_set(&vm.unlockedGlobals, name, len, krb_int(SEAL_LOCK_INF), false);
+        return;
+    }
+    int64_t n = (countVal.type == VAL_INT) ? countVal.as.integer
+              : (countVal.type == VAL_FLOAT ? (int64_t)countVal.as.number : 0);
+    int64_t st = get_seal_state(name, len);
+    if (n <= 0)
+    {
+        if (st <= -1)
+            return;
+        krb_table_delete(&vm.unlockedGlobals, name, len);
+        return;
+    }
+    if (n == 1)
+        krb_table_delete(&vm.unlockedGlobals, name, len);
+    else
+        krb_table_set(&vm.unlockedGlobals, name, len, krb_int(-n), false);
+}
+
 static bool eval_is_check(KrbValue val, const char *spec)
 {
     const char *lockSpec = (spec[0] == ':') ? (spec + 1) : spec;
@@ -426,7 +522,7 @@ static bool eval_is_check(KrbValue val, const char *spec)
         if (strncmp(s, "$sealed:", 8) == 0)
         {
             const char *vname = s + 8;
-            bool isUnl = krb_table_get(&vm.unlockedGlobals, vname, (int)strlen(vname), &dummy);
+            bool isUnl = is_seal_unlocked(vname, (int)strlen(vname));
             return wantLock ? !isUnl : isUnl;
         }
         if (strncmp(s, "$global:", 8) == 0)
@@ -437,7 +533,7 @@ static bool eval_is_check(KrbValue val, const char *spec)
                 return wantLock;
             if (krb_table_get(&vm.sealedGlobals, vname, vlen, &dummy))
             {
-                bool isUnl = krb_table_get(&vm.unlockedGlobals, vname, vlen, &dummy);
+                bool isUnl = is_seal_unlocked(vname, vlen);
                 return wantLock ? !isUnl : isUnl;
             }
             if (krb_table_get(&vm.globals, vname, vlen, &dummy))
@@ -1197,14 +1293,13 @@ static int check_lock_guard(const char *key, CallFrame **frameOut)
     }
     if (krb_table_get(&vm.sealedGlobals, key, len, &dummy))
     {
-        if (!krb_table_get(&vm.unlockedGlobals, key, len, &dummy))
+        if (!consume_seal_write(key, len))
         {
             if (!trigger_runtime_error("TypeError", "Cannot modify or hook sealed target '%s'. Use unlock first.", key))
                 return -1;
             *frameOut = &vm.frames[vm.frameCount - 1];
             return 0;
         }
-        krb_table_delete(&vm.unlockedGlobals, key, len);
     }
     return 1;
 }
@@ -2631,30 +2726,30 @@ static InterpretResult run(int minFrameCount)
         case OP_UNLOCK_VAR:
         {
             uint16_t constIdx = READ_SHORT();
+            KrbValue countVal = krb_pop();
             KrbValue name = CURRENT_CHUNK.constants.values[constIdx];
-            krb_table_set(&vm.unlockedGlobals, name.as.string, (int)strlen(name.as.string), krb_bool(true), false);
+            apply_unlock(name.as.string, (int)strlen(name.as.string), countVal);
             break;
         }
         case OP_LOCK_VAR:
         {
             uint16_t constIdx = READ_SHORT();
+            KrbValue countVal = krb_pop();
             KrbValue name = CURRENT_CHUNK.constants.values[constIdx];
-            krb_table_delete(&vm.unlockedGlobals, name.as.string, (int)strlen(name.as.string));
+            apply_lock(name.as.string, (int)strlen(name.as.string), countVal);
             break;
         }
         case OP_CONSUME_UNLOCK:
         {
             uint16_t constIdx = READ_SHORT();
             KrbValue name = CURRENT_CHUNK.constants.values[constIdx];
-            KrbValue dummy;
-            if (!krb_table_get(&vm.unlockedGlobals, name.as.string, (int)strlen(name.as.string), &dummy))
+            if (!consume_seal_write(name.as.string, (int)strlen(name.as.string)))
             {
                 if (!trigger_runtime_error("TypeError", "Cannot modify or hook sealed target '%s'. Use unlock first.", name.as.string))
                     return INTERPRET_RUNTIME_ERROR;
                 frame = &vm.frames[vm.frameCount - 1];
                 break;
             }
-            krb_table_delete(&vm.unlockedGlobals, name.as.string, (int)strlen(name.as.string));
             break;
         }
         case OP_ENTER_NAMESPACE:
