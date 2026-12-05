@@ -150,6 +150,8 @@ int krb_disassemble_instruction(Chunk *chunk, int offset)
         return simple_instruction("OP_DUP", offset);
     case OP_DUP2:
         return simple_instruction("OP_DUP2", offset);
+    case OP_ROT3:
+        return simple_instruction("OP_ROT3", offset);
     case OP_TRY:
         return byte_instruction("OP_TRY", chunk, offset);
     case OP_TRY_END:

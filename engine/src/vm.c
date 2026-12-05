@@ -2255,6 +2255,14 @@ static InterpretResult run(int minFrameCount)
             krb_push(top);
             break;
         }
+        case OP_ROT3:
+        {
+            KrbValue c = vm.stackTop[-1];
+            vm.stackTop[-1] = vm.stackTop[-2];
+            vm.stackTop[-2] = vm.stackTop[-3];
+            vm.stackTop[-3] = c;
+            break;
+        }
         case OP_TRY:
         {
             uint16_t catchOff = (uint16_t)(frame->ip[0] << 8 | frame->ip[1]);

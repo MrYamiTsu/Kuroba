@@ -45,6 +45,7 @@ typedef enum {
     OP_INVOKE,           // Optimized method invocation: instance.method(...) (2 operands: name index, argCount)
     OP_DUP,              // Duplicate the top stack value
     OP_DUP2,             // Duplicate the top two stack values
+    OP_ROT3,             // Rotate top 3 stack values: [a, b, c] -> [c, a, b]
     OP_TRY,              // Enter try block (catch_offset: 2 bytes, finally_offset: 2 bytes)
     OP_TRY_END,          // Normal exit of a try block (pops try handler)
     OP_THROW,            // Throw a runtime exception

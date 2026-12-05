@@ -771,6 +771,86 @@ static void unary(bool canAssign)
     }
 }
 
+static bool is_chainable_op(TokenType op, bool isEqGroup)
+{
+    if (isEqGroup)
+        return op == TOKEN_EQUAL_EQUAL || op == TOKEN_BANG_EQUAL;
+    return op == TOKEN_LESS || op == TOKEN_LESS_EQUAL ||
+           op == TOKEN_GREATER || op == TOKEN_GREATER_EQUAL;
+}
+
+static void emit_comparison_op(TokenType op)
+{
+    switch (op)
+    {
+    case TOKEN_BANG_EQUAL:
+        emit_bytes(OP_EQUAL, OP_NOT);
+        break;
+    case TOKEN_EQUAL_EQUAL:
+        emit_byte(OP_EQUAL);
+        break;
+    case TOKEN_GREATER:
+        emit_byte(OP_GREATER);
+        break;
+    case TOKEN_GREATER_EQUAL:
+        emit_bytes(OP_LESS, OP_NOT);
+        break;
+    case TOKEN_LESS:
+        emit_byte(OP_LESS);
+        break;
+    case TOKEN_LESS_EQUAL:
+        emit_bytes(OP_GREATER, OP_NOT);
+        break;
+    default:
+        break;
+    }
+}
+
+static void comparison_chain(bool canAssign)
+{
+    (void)canAssign;
+    TokenType op = parser.previous.type;
+    bool isEqGroup = (op == TOKEN_EQUAL_EQUAL || op == TOKEN_BANG_EQUAL);
+    Precedence rhsPrec = (Precedence)(get_rule(op)->precedence + 1);
+
+    parse_precedence(rhsPrec);
+
+    if (!is_chainable_op(parser.current.type, isEqGroup))
+    {
+        emit_comparison_op(op);
+        return;
+    }
+
+    int failJumps[32];
+    int failCount = 0;
+
+    for (;;)
+    {
+        emit_byte(OP_DUP);
+        emit_byte(OP_ROT3);
+        emit_comparison_op(op);
+        if (failCount < 32)
+            failJumps[failCount++] = emit_jump(OP_JUMP_IF_FALSE);
+
+        advance();
+        op = parser.previous.type;
+        parse_precedence(rhsPrec);
+
+        if (!is_chainable_op(parser.current.type, isEqGroup))
+        {
+            emit_comparison_op(op);
+            break;
+        }
+    }
+
+    int endJump = emit_jump(OP_JUMP);
+    for (int i = 0; i < failCount; i++)
+        patch_jump(failJumps[i]);
+    emit_byte(OP_POP);
+    emit_constant(krb_bool(false));
+    patch_jump(endJump);
+}
+
 static void binary(bool canAssign)
 {
     (void)canAssign;
@@ -1273,13 +1353,13 @@ ParseRule rules[] = {
     [TOKEN_AND_AND] = {NULL, and_, PREC_AND},
     [TOKEN_OR_OR] = {NULL, or_, PREC_OR},
     [TOKEN_BANG] = {unary, NULL, PREC_NONE},
-    [TOKEN_BANG_EQUAL] = {NULL, binary, PREC_EQUALITY},
+    [TOKEN_BANG_EQUAL] = {NULL, comparison_chain, PREC_EQUALITY},
     [TOKEN_EQUAL] = {NULL, NULL, PREC_NONE},
-    [TOKEN_EQUAL_EQUAL] = {NULL, binary, PREC_EQUALITY},
-    [TOKEN_GREATER] = {NULL, binary, PREC_COMPARISON},
-    [TOKEN_GREATER_EQUAL] = {NULL, binary, PREC_COMPARISON},
-    [TOKEN_LESS] = {NULL, binary, PREC_COMPARISON},
-    [TOKEN_LESS_EQUAL] = {NULL, binary, PREC_COMPARISON},
+    [TOKEN_EQUAL_EQUAL] = {NULL, comparison_chain, PREC_EQUALITY},
+    [TOKEN_GREATER] = {NULL, comparison_chain, PREC_COMPARISON},
+    [TOKEN_GREATER_EQUAL] = {NULL, comparison_chain, PREC_COMPARISON},
+    [TOKEN_LESS] = {NULL, comparison_chain, PREC_COMPARISON},
+    [TOKEN_LESS_EQUAL] = {NULL, comparison_chain, PREC_COMPARISON},
     [TOKEN_SWAP] = {NULL, NULL, PREC_NONE},
     [TOKEN_IDENTIFIER] = {variable, NULL, PREC_NONE},
     [TOKEN_STRING] = {string, NULL, PREC_NONE},
