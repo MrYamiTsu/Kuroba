@@ -470,31 +470,44 @@ Kuroba/
   - [x] Progressive step-by-step interactive lessons from basic syntax to OOP and packages
   - [x] In-browser code challenges with instant automated grading test suites
 
-### Phase 11: Native Asynchronism, Full-Stack Web & Universal Tooling `(v1.1.2)`
+### Phase 11: Native Asynchronism, Expressive Syntax & Full-Stack Web `(v1.1.2)`
 
 - [ ] Native Concurrency & Asynchronous Programming:
   - [x] Event loop integration & cooperative coroutines / fibers in C (`async function`, `await expr`, `yield`)
   - [ ] Non-blocking native I/O (epoll / IOCP / kqueue) replacing synchronous blocking primitives
   - [ ] Asynchronous exception handling and timeout cancellation within `try / catch`
+- [ ] Expressive Syntax & Value Constraints:
+  - [x] Multi-value `switch` with partial `~` wildcards & `for ... else` / `while ... else` loop clauses
+  - [ ] Ternary conditional operator (`cond ? exprTrue : exprFalse`)
+  - [ ] Chained comparisons (`1 <= x < 10`, `a == b == c` with single evaluation)
+  - [ ] Range literals & conditions (`0..100`, open bounds `~..100` / `0..~`, `x in 0..100`, `for (ivar i in 0..10)`, `switch` range cases `case ~..0`, `case 1..25`, `case 26..~`)
+  - [ ] Range-constrained numeric variables (`ivar~Int[0..100]`, `ivar~Int[~..100]`, `ivar~Int[0..~]`, constraint dropped on type cast / core change)
+  - [ ] Null-coalescing (`??`, `??=`) & Optional Chaining (`?.`) integrated with `~(Type)` non-nullability
+  - [ ] `switch` as an expression (`ivar label = switch x then case 1 then "A" case ~ then "B" end;`)
+  - [ ] Destructuring assignment for Lists & Tables (`ivar [x, y] = pos;`, `ivar { name, hp } = player;`)
+  - [ ] Pipe operator for chaining transformations (`~>` / `->` syntax TBD)
+  - [ ] Lua-style variadic functions (`function x(...)` / `function x(ivar head, ...args)` accepting any count and mix of argument types)
+  - [ ] Multi-return functions (`return x, y;` with `ivar a, b = getPos();`)
 - [ ] Full-Stack `Web` Package (Native HTTP & Networking):
   - [ ] High-performance HTTP Client (`Web.fetch`, `Web.get`, `Web.post` with query params, headers, JSON conversion)
   - [ ] Native HTTP Server (`Web.serve`, `Web.listen`) with request routing (`req.method`, `req.url`, `req.headers`, `req.body`, `req.query`)
   - [ ] Server Response & Middleware Pipeline (`res.status`, `res.json`, `res.text`, `res.header`, `res.sendFile`, route dispatching)
   - [ ] Static asset serving for HTML/CSS/JS with sub-millisecond response times
-- [ ] Universal Distribution, Tooling & Ecosystem:
-  - [ ] Single self-contained native binary (`engine/kuroba.exe` on Windows, `kuroba` on macOS/Linux) with bundled `Std`/`StdE` (zero external dependencies)
-  - [ ] One-liner installation scripts (`irm ... | iex` on Windows PowerShell, `curl ... | bash` on macOS/Linux)
-  - [ ] Official npm global distribution (`npm install -g kuroba`)
-  - [ ] Package Manager & Developer Tooling (`kpm` / `krb install`, `krb publish`, `krb fmt`, VS Code LSP)
-  - [x] Website & Documentation Internationalization (`i18n`: EN, FR, ES, PT, DE)
+- [x] Website Modernization & Internationalization:
+  - [x] Vue 3 + Vite + Vue Router website migration & 5-language `i18n` (`EN`, `FR`, `ES`, `PT`, `DE`)
 
-### Phase 12: Native 2D Engine & Beyond
+### Phase 12: Native 2D Engine, Universal Distribution & Beyond
 
 - [ ] Built-in `App` Package (Native 2D Game Engine):
   - [ ] Native window creation with framerate and resolution control (`App.window`, `App.fps`)
   - [ ] 2D Canvas & graphical rendering (shapes, colors, sprites, text rendering style Raylib / SDL)
   - [ ] Game / application loop hooks (`App.onUpdate`, `App.onDraw`)
   - [ ] Real-time input handling for games and desktop apps (`App.isKeyDown`, `App.mousePos`)
+- [ ] Universal Distribution, Tooling & Ecosystem:
+  - [ ] Single self-contained native binary (`engine/kuroba.exe` on Windows, `kuroba` on macOS/Linux) with bundled `Std`/`StdE` (zero external dependencies)
+  - [ ] One-liner installation scripts (`irm ... | iex` on Windows PowerShell, `curl ... | bash` on macOS/Linux)
+  - [ ] Official npm global distribution (`npm install -g kuroba`)
+  - [ ] Package Manager & Developer Tooling (`kpm` / `krb install`, `krb publish`, `krb fmt`, VS Code LSP)
 - [ ] Additional features to be announced (more coming in Phase 12)
 
 ---
