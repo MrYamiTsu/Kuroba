@@ -12,7 +12,7 @@ typedef enum {
     TOKEN_LEFT_BRACE, TOKEN_RIGHT_BRACE,     // { }
     TOKEN_LEFT_BRACKET, TOKEN_RIGHT_BRACKET, // [ ]
     TOKEN_COMMA, TOKEN_DOT, TOKEN_SEMICOLON, // , . ;
-    TOKEN_COLON,                             // :
+    TOKEN_COLON, TOKEN_QUESTION,             // : ?
     TOKEN_TILDE,                             // ~
 
     // Operators

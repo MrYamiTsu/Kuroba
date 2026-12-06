@@ -509,6 +509,8 @@ Token krb_scan_token(void)
         return make_token(TOKEN_SEMICOLON);
     case ':':
         return make_token(TOKEN_COLON);
+    case '?':
+        return make_token(TOKEN_QUESTION);
     case ',':
         return make_token(TOKEN_COMMA);
     case '.':

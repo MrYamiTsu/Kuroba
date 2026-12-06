@@ -17,6 +17,7 @@ typedef enum
 {
     PREC_NONE,
     PREC_ASSIGNMENT,
+    PREC_TERNARY,
     PREC_OR,
     PREC_AND,
     PREC_EQUALITY,
@@ -1167,6 +1168,18 @@ static void or_(bool canAssign)
     patch_jump(endJump);
 }
 
+static void ternary(bool canAssign)
+{
+    (void)canAssign;
+    int elseJump = emit_jump(OP_JUMP_IF_FALSE);
+    expression();
+    int endJump = emit_jump(OP_JUMP);
+    consume(TOKEN_COLON, "Expected ':' in ternary expression.");
+    patch_jump(elseJump);
+    parse_precedence(PREC_TERNARY);
+    patch_jump(endJump);
+}
+
 static void literal(bool canAssign)
 {
     (void)canAssign;
@@ -1337,6 +1350,7 @@ ParseRule rules[] = {
     [TOKEN_DOT] = {NULL, dot, PREC_CALL},
     [TOKEN_SEMICOLON] = {NULL, NULL, PREC_NONE},
     [TOKEN_COLON] = {NULL, NULL, PREC_NONE},
+    [TOKEN_QUESTION] = {NULL, ternary, PREC_TERNARY},
     [TOKEN_TILDE] = {NULL, NULL, PREC_NONE},
     [TOKEN_MINUS] = {unary, binary, PREC_TERM},
     [TOKEN_PLUS] = {NULL, binary, PREC_TERM},

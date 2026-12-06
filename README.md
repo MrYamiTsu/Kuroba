@@ -233,7 +233,7 @@ Kuroba combines concepts from multiple language paradigms while introducing its 
 | **Collection Iteration**        | `for (ivar item in list)`<br/>`for (ivar i, item in list)`<br/>`for (ivar k, v in table)` | Unified indexed and key-value iteration across `List`, `Stack`, `Queue`, and `Table`.                                                                                     |
 | **Skip Statement**              | `skip;`                                                                                   | Replaces the traditional `continue;` inside loops for cleaner, more intentional iteration skipping.                                                                       |
 | **Inline Guards**               | `exit(cond);`<br/>`clear(cond);`                                                          | Evaluates a guard condition directly in the statement call without wrapping in an `if` block.                                                                             |
-| **Pattern Match & Wildcards**   | `switch x, y then`<br/>`case 0, ~ then`<br/>`case ~ then`                                   | Single or multi-value (up to 16) pattern matching with partial `~` wildcards, short-circuit evaluation, and universal `case ~ then` fallback.              |
+| **Pattern Match & Wildcards**   | `switch x, y then`<br/>`case 0, ~ then`<br/>`case ~ then`                                 | Single or multi-value (up to 16) pattern matching with partial `~` wildcards, short-circuit evaluation, and universal `case ~ then` fallback.                             |
 | **Exception Handling**          | `throw <expr>;`<br/>`try ... catch (ivar e) ... finally ... end`                          | Uncaught throws exit with vermilion diagnostic `#FF5500`. Try/catch safely traps user throws and native runtime errors.                                                   |
 | **Explicit Destruction**        | `kill variable;`                                                                          | Explicit variable destruction from active scope with strict declaration checks and constant protection.                                                                   |
 | **Classes & OOP**               | `class Hero from Entity`<br/>`operator +(other)`<br/>`function toString()`                | Ergonomic classes with C#-style constructors, encapsulation, `from` / `base` inheritance, `toString()` protocol, and operator overloading.                                |
@@ -478,7 +478,8 @@ Kuroba/
   - [ ] Asynchronous exception handling and timeout cancellation within `try / catch`
 - [ ] Expressive Syntax & Value Constraints:
   - [x] Multi-value `switch` with partial `~` wildcards & `for ... else` / `while ... else` loop clauses
-  - [ ] Ternary conditional operator (`cond ? exprTrue : exprFalse`)
+  - [x] Counted & infinite `lock` / `unlock` modifiers (`unlock(n)`, `lock(n)`, `unlock(~)`, `lock(~)`)
+  - [x] Ternary conditional operator (`cond ? exprTrue : exprFalse`)
   - [x] Chained comparisons (`1 <= x < 10`, `a == b == c` with single evaluation)
   - [ ] Range literals & conditions (`0..100`, open bounds `~..100` / `0..~`, `x in 0..100`, `for (ivar i in 0..10)`, `switch` range cases `case ~..0`, `case 1..25`, `case 26..~`)
   - [ ] Range-constrained numeric variables (`ivar~Int[0..100]`, `ivar~Int[~..100]`, `ivar~Int[0..~]`, constraint dropped on type cast / core change)
