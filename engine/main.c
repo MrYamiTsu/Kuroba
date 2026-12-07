@@ -12,6 +12,8 @@
 #include <sys/stat.h>
 #ifdef _WIN32
 #include <io.h>
+__declspec(dllimport) int __stdcall SetConsoleOutputCP(unsigned int wCodePageID);
+__declspec(dllimport) int __stdcall SetConsoleCP(unsigned int wCodePageID);
 #else
 #include <dirent.h>
 #include <sys/time.h>
@@ -334,6 +336,10 @@ static int run_test_target(const char *target)
 
 int main(int argc, char *argv[])
 {
+#ifdef _WIN32
+    SetConsoleOutputCP(65001);
+    SetConsoleCP(65001);
+#endif
     if (argc >= 2)
     {
         if (strcmp(argv[1], "-v") == 0 || strcmp(argv[1], "--version") == 0)

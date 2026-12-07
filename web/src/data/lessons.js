@@ -580,7 +580,7 @@ end</code></pre>
 end
 `,
     checks: [
-      { label: 'Uses given and fallback case ~', type: 'code', pattern: /\bswitch\b[\s\S]*\bcase\s+~/ },
+      { label: 'Uses switch and fallback case ~', type: 'code', pattern: /\bswitch\b[\s\S]*\bcase\s+~/ },
       { label: 'Evaluates ADD, SUB, MUL, and unknown opcodes accurately', type: 'krb', expr: 'execOpcode("ADD", 7, 5) == 12 && execOpcode("SUB", 7, 5) == 2 && execOpcode("MUL", 7, 5) == 35 && execOpcode("NOP", 7, 5) == -1' }
     ]
   },
@@ -607,7 +607,7 @@ end</code></pre>
         <li><code>"field"</code> for all other points via <code>case ~ then</code>.</li>
       </ul>
     `,
-    starter: `~~ Implement classifyPoint(x, y) using multi-value given x, y\n`,
+    starter: `~~ Implement classifyPoint(x, y) using multi-value switch x, y\n`,
     hint: 'Use switch x, y then with case 0, 0, case 0, ~, case ~, 0, and case ~ then.',
     solution: `function classifyPoint(ivar x, ivar y) then
     switch x, y then
@@ -627,7 +627,7 @@ end</code></pre>
 end
 `,
     checks: [
-      { label: 'Uses multi-value given with partial ~ wildcards', type: 'code', pattern: /\bswitch\s+[^,]+,[\s\S]*\bcase\s+0\s*,\s*~|\bcase\s+~\s*,\s*0/ },
+      { label: 'Uses multi-value switch with partial ~ wildcards', type: 'code', pattern: /\bswitch\s+[^,]+,[\s\S]*\bcase\s+0\s*,\s*~|\bcase\s+~\s*,\s*0/ },
       { label: 'Classifies (0,0), (0,5), (3,0), and (4,7) accurately', type: 'krb', expr: 'classifyPoint(0, 0) == "origin" && classifyPoint(0, 5) == "y-axis" && classifyPoint(3, 0) == "x-axis" && classifyPoint(4, 7) == "field"' }
     ]
   },
@@ -733,7 +733,7 @@ end
         if (w == cursedWave) then skip; end
         ivar cost = 0;
         ivar reward = 0;
-        given (w % 4) then
+        switch (w % 4) then
             case 0 then cost = 35; reward = 50; break; end
             case 2 then cost = 20; reward = 10; break; end
             case ~ then cost = 5; reward = 15; end
