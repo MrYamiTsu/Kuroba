@@ -514,7 +514,7 @@ Token krb_scan_token(void)
     case ',':
         return make_token(TOKEN_COMMA);
     case '.':
-        return make_token(TOKEN_DOT);
+        return make_token(match('.') ? TOKEN_DOT_DOT : TOKEN_DOT);
     case '~':
         if (peek() == '"')
         {

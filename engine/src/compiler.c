@@ -57,13 +57,13 @@ typedef struct
     bool isCaptured;
     bool isSealed;
     bool isUnlocked;
-    char typeName[32];
+    char typeName[64];
 } Local;
 
 static struct
 {
     char name[64];
-    char typeName[32];
+    char typeName[64];
 } globalVarTypes[256];
 static int globalVarTypeCount = 0;
 
@@ -595,6 +595,34 @@ static void named_variable(Token name, bool canAssign)
         {
             uint16_t tc = (uint16_t)krb_add_constant(current_chunk(), krb_string(_strdup(current->locals[arg].typeName)));
             emit_op_16(OP_COERCE, tc);
+        }
+        else if (getOp == OP_GET_UPVALUE)
+        {
+            Compiler *enc = current;
+            int uIdx = arg;
+            Local *origLoc = NULL;
+            while (enc != NULL && enc->enclosing != NULL && uIdx >= 0 && uIdx < enc->function->upvalueCount)
+            {
+                bool isL = enc->upvalues[uIdx].isLocal;
+                int nextIdx = enc->upvalues[uIdx].index;
+                enc = enc->enclosing;
+                if (isL)
+                {
+                    origLoc = &enc->locals[nextIdx];
+                    break;
+                }
+                uIdx = nextIdx;
+            }
+            if (origLoc != NULL)
+            {
+                if (origLoc->isNonNull)
+                    emit_byte(OP_CHECK_NON_NULL);
+                if (origLoc->typeName[0] != '\0')
+                {
+                    uint16_t tc = (uint16_t)krb_add_constant(current_chunk(), krb_string(_strdup(origLoc->typeName)));
+                    emit_op_16(OP_COERCE, tc);
+                }
+            }
         }
         else if (getOp == OP_SET_GLOBAL || setOp == OP_SET_GLOBAL)
         {
@@ -1348,6 +1376,7 @@ ParseRule rules[] = {
     [TOKEN_RIGHT_BRACKET] = {NULL, NULL, PREC_NONE},
     [TOKEN_COMMA] = {NULL, NULL, PREC_NONE},
     [TOKEN_DOT] = {NULL, dot, PREC_CALL},
+    [TOKEN_DOT_DOT] = {NULL, NULL, PREC_NONE},
     [TOKEN_SEMICOLON] = {NULL, NULL, PREC_NONE},
     [TOKEN_COLON] = {NULL, NULL, PREC_NONE},
     [TOKEN_QUESTION] = {NULL, ternary, PREC_TERNARY},
@@ -1589,6 +1618,45 @@ static void block(void)
     consume(TOKEN_END, "Expected 'end' after block.");
 }
 
+static bool parse_range_bound(char *out, size_t cap)
+{
+    if (match(TOKEN_TILDE))
+    {
+        snprintf(out, cap, "~");
+        return true;
+    }
+    bool neg = match(TOKEN_MINUS);
+    if (!match(TOKEN_NUMBER))
+    {
+        error("Expected number or '~' in range bound.");
+        return false;
+    }
+    snprintf(out, cap, "%s%.*s", neg ? "-" : "", parser.previous.length, parser.previous.start);
+    return true;
+}
+
+static void parse_optional_range_suffix(char *typeBuf, size_t bufSize)
+{
+    if (!match(TOKEN_LEFT_BRACKET))
+        return;
+    char lo[24] = "~";
+    char hi[24] = "~";
+    parse_range_bound(lo, sizeof(lo));
+    consume(TOKEN_DOT_DOT, "Expected '..' in numeric range constraint.");
+    parse_range_bound(hi, sizeof(hi));
+    consume(TOKEN_RIGHT_BRACKET, "Expected ']' after numeric range constraint.");
+    if (typeBuf && bufSize > 0)
+    {
+        if (strcmp(typeBuf, "Int") != 0 && strcmp(typeBuf, "Float") != 0)
+        {
+            error("Range constraints '[min..max]' are only supported on Int and Float.");
+            return;
+        }
+        size_t curLen = strlen(typeBuf);
+        snprintf(typeBuf + curLen, bufSize - curLen, "[%s..%s]", lo, hi);
+    }
+}
+
 static bool parse_type_annotation(bool *outNonNull, char *typeBuf, size_t bufSize)
 {
     if (outNonNull)
@@ -1612,8 +1680,12 @@ static bool parse_type_annotation(bool *outNonNull, char *typeBuf, size_t bufSiz
             advance();
         consume(TOKEN_GREATER, "Expected '>'.");
     }
+    parse_optional_range_suffix(typeBuf, bufSize);
     if (nonNull)
+    {
         consume(TOKEN_RIGHT_PAREN, "Expected ')' after type.");
+        parse_optional_range_suffix(typeBuf, bufSize);
+    }
     return true;
 }
 
@@ -1633,7 +1705,7 @@ static void emit_type_check_and_coerce(bool isQueueType, const char *typeName, b
 static void var_declaration(int kind)
 {
     bool isNonNull = false;
-    char typeName[32] = "";
+    char typeName[64] = "";
     bool hasType = parse_type_annotation(&isNonNull, typeName, sizeof(typeName));
     bool isQueueType = (hasType && !isNonNull && strcmp(typeName, "Queue") == 0);
 
@@ -1649,7 +1721,7 @@ static void var_declaration(int kind)
             if (isNonNull)
                 current->locals[current->localCount - 1].isNonNull = true;
             if (typeName[0] != '\0')
-                snprintf(current->locals[current->localCount - 1].typeName, 32, "%s", typeName);
+                snprintf(current->locals[current->localCount - 1].typeName, 64, "%s", typeName);
         }
         else
         {
@@ -2108,7 +2180,7 @@ static void function_body_ex(FunctionType type, bool isAsync)
     struct
     {
         bool isNonNull;
-        char typeName[32];
+        char typeName[64];
         int slot;
     } paramTypes[32];
     int paramTypeCount = 0;
@@ -2119,7 +2191,7 @@ static void function_body_ex(FunctionType type, bool isAsync)
         {
             match(TOKEN_IVAR);
             bool isNonNull = false;
-            char typeName[32] = "";
+            char typeName[64] = "";
             parse_type_annotation(&isNonNull, typeName, sizeof(typeName));
 
             consume(TOKEN_IDENTIFIER, "Expected parameter name.");
@@ -3269,7 +3341,7 @@ static void cast_assignment_statement(void)
     if (arg != -1)
     {
         setOp = OP_SET_LOCAL;
-        snprintf(current->locals[arg].typeName, 32, "%s", typeName);
+        snprintf(current->locals[arg].typeName, 64, "%s", typeName);
         if (current->locals[arg].isConst)
             blockedConst = true;
         if (current->locals[arg].isSealed)

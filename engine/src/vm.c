@@ -2489,9 +2489,20 @@ static InterpretResult run(int minFrameCount)
                     *(vm.stackTop - 1) = wrap_value_as_function(top);
                 break;
             }
+            const char *bracket = strchr(targetType, '[');
+            char baseTypeBuf[16];
+            const char *baseType = targetType;
+            if (bracket != NULL)
+            {
+                size_t blen = (size_t)(bracket - targetType);
+                if (blen >= sizeof(baseTypeBuf)) blen = sizeof(baseTypeBuf) - 1;
+                memcpy(baseTypeBuf, targetType, blen);
+                baseTypeBuf[blen] = '\0';
+                baseType = baseTypeBuf;
+            }
             if (top.type != VAL_NULL)
             {
-                if (strcmp(targetType, "Int") == 0)
+                if (strcmp(baseType, "Int") == 0)
                 {
                     if (top.type == VAL_STRING)
                     {
@@ -2507,7 +2518,7 @@ static InterpretResult run(int minFrameCount)
                         *(vm.stackTop - 1) = krb_int(top.as.boolean ? 1 : 0);
                     }
                 }
-                else if (strcmp(targetType, "Float") == 0)
+                else if (strcmp(baseType, "Float") == 0)
                 {
                     if (top.type == VAL_STRING)
                     {
@@ -2522,7 +2533,7 @@ static InterpretResult run(int minFrameCount)
                         *(vm.stackTop - 1) = krb_float(top.as.boolean ? 1.0 : 0.0);
                     }
                 }
-                else if (strcmp(targetType, "String") == 0)
+                else if (strcmp(baseType, "String") == 0)
                 {
                     if (IS_INSTANCE(top))
                     {
@@ -2563,6 +2574,43 @@ static InterpretResult run(int minFrameCount)
                     else if (top.type == VAL_STRING)
                     {
                         *(vm.stackTop - 1) = krb_bool(strcmp(top.as.string, "TRUE") == 0 || strcmp(top.as.string, "1") == 0);
+                    }
+                }
+                if (bracket != NULL)
+                {
+                    KrbValue cur = krb_peek(0);
+                    if (cur.type == VAL_INT || cur.type == VAL_FLOAT)
+                    {
+                        const char *dots = strstr(bracket + 1, "..");
+                        const char *closeB = strchr(bracket + 1, ']');
+                        if (dots != NULL && closeB != NULL && dots < closeB)
+                        {
+                            char loBuf[32], hiBuf[32];
+                            size_t loLen = (size_t)(dots - (bracket + 1));
+                            size_t hiLen = (size_t)(closeB - (dots + 2));
+                            if (loLen >= sizeof(loBuf)) loLen = sizeof(loBuf) - 1;
+                            if (hiLen >= sizeof(hiBuf)) hiLen = sizeof(hiBuf) - 1;
+                            memcpy(loBuf, bracket + 1, loLen);
+                            loBuf[loLen] = '\0';
+                            memcpy(hiBuf, dots + 2, hiLen);
+                            hiBuf[hiLen] = '\0';
+
+                            double valNum = (cur.type == VAL_INT) ? (double)cur.as.integer : cur.as.number;
+                            if (strcmp(loBuf, "~") != 0 && valNum < strtod(loBuf, NULL))
+                            {
+                                if (!trigger_runtime_error("RangeError", "Value %g is below minimum bound %s (range %s).", valNum, loBuf, bracket))
+                                    return INTERPRET_RUNTIME_ERROR;
+                                frame = &vm.frames[vm.frameCount - 1];
+                                break;
+                            }
+                            if (strcmp(hiBuf, "~") != 0 && valNum > strtod(hiBuf, NULL))
+                            {
+                                if (!trigger_runtime_error("RangeError", "Value %g exceeds maximum bound %s (range %s).", valNum, hiBuf, bracket))
+                                    return INTERPRET_RUNTIME_ERROR;
+                                frame = &vm.frames[vm.frameCount - 1];
+                                break;
+                            }
+                        }
                     }
                 }
             }
