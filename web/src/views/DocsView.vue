@@ -149,7 +149,7 @@ onBeforeUnmount(() => {
           :class="{ collapsed: collapsedGroups[group.id] }"
         >
           <div class="docs-group-label" @click="collapsedGroups[group.id] = !collapsedGroups[group.id]">
-            <span>{{ group.i18n ? t(group.i18n, group.label, null, 'docs') : group.label }}</span>
+            <span v-html="group.i18n ? tHtml(group.i18n, group.label, 'docs') : group.label"></span>
             <span class="docs-group-toggle">▾</span>
           </div>
           <a

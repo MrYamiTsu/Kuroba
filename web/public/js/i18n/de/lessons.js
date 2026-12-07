@@ -211,7 +211,7 @@ window.__krbI18nRegister('de', 'lessons', {
       "body": "<p><code>switch</code> wertet einen Ausdruck einmal aus und gleicht ihn gegen <code>case</code>-Blöcke ab, wobei auf <code>case ~ then</code> zurückgegriffen wird, wenn nichts anderes passt:</p>\n      <pre><code class=\"language-kuroba\">switch grade then\n    case \"A\" then bonus = 100; break; end\n    case \"B\" then bonus = 50; break; end\n    case ~ then bonus = 0; end\nend</code></pre>\n      <p><strong>Aufgabe:</strong> Schreibe eine Funktion <code>execOpcode(ivar op, ivar a, ivar b)</code> mit einem <code>switch</code>-Block über <code>op</code>:</p>\n      <ul>\n        <li><code>\"ADD\"</code> &rarr; <code>a + b</code></li>\n        <li><code>\"SUB\"</code> &rarr; <code>a - b</code></li>\n        <li><code>\"MUL\"</code> &rarr; <code>a * b</code></li>\n        <li>Jeder andere Opcode &rarr; <code>-1</code></li>\n      </ul>",
       "hint": "Gleiche jeden Opcode-String innerhalb von switch op then ab und verwende case ~ then für unbekannte Opcodes.",
       "checks": [
-        "Verwendet given und Fallback case ~",
+        "Verwendet switch und Fallback case ~",
         "Wertet ADD, SUB, MUL und unbekannte Opcodes korrekt aus"
       ]
     },
