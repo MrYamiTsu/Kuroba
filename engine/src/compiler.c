@@ -22,6 +22,7 @@ typedef enum
     PREC_AND,
     PREC_EQUALITY,
     PREC_COMPARISON,
+    PREC_RANGE,
     PREC_TERM,
     PREC_FACTOR,
     PREC_UNARY,
@@ -57,6 +58,7 @@ typedef struct
     bool isCaptured;
     bool isSealed;
     bool isUnlocked;
+    int rangeSlot;
     char typeName[64];
 } Local;
 
@@ -357,6 +359,7 @@ static void init_compiler(Compiler *compiler, FunctionType type)
     local->isCaptured = false;
     local->isSealed = false;
     local->isUnlocked = false;
+    local->rangeSlot = -1;
     local->typeName[0] = '\0';
     if (type == TYPE_INITIALIZER)
         current->function->hasValueReturn = true;
@@ -532,6 +535,17 @@ static void emit_compound_op(TokenType assignType)
     }
 }
 
+static int resolve_upvalue_slot(Compiler *compiler, int targetDepthCompilerSteps, int localIndex)
+{
+    if (targetDepthCompilerSteps <= 1)
+    {
+        compiler->enclosing->locals[localIndex].isCaptured = true;
+        return add_upvalue(compiler, (uint16_t)localIndex, true);
+    }
+    int up = resolve_upvalue_slot(compiler->enclosing, targetDepthCompilerSteps - 1, localIndex);
+    return add_upvalue(compiler, (uint16_t)up, false);
+}
+
 static void named_variable(Token name, bool canAssign)
 {
     uint8_t getOp, setOp;
@@ -596,16 +610,23 @@ static void named_variable(Token name, bool canAssign)
             uint16_t tc = (uint16_t)krb_add_constant(current_chunk(), krb_string(_strdup(current->locals[arg].typeName)));
             emit_op_16(OP_COERCE, tc);
         }
+        if (getOp == OP_GET_LOCAL && current->locals[arg].rangeSlot != -1)
+        {
+            emit_bytes(OP_GET_LOCAL, (uint8_t)current->locals[arg].rangeSlot);
+            emit_byte(OP_CHECK_RANGE);
+        }
         else if (getOp == OP_GET_UPVALUE)
         {
             Compiler *enc = current;
             int uIdx = arg;
+            int steps = 0;
             Local *origLoc = NULL;
             while (enc != NULL && enc->enclosing != NULL && uIdx >= 0 && uIdx < enc->function->upvalueCount)
             {
                 bool isL = enc->upvalues[uIdx].isLocal;
                 int nextIdx = enc->upvalues[uIdx].index;
                 enc = enc->enclosing;
+                steps++;
                 if (isL)
                 {
                     origLoc = &enc->locals[nextIdx];
@@ -622,6 +643,12 @@ static void named_variable(Token name, bool canAssign)
                     uint16_t tc = (uint16_t)krb_add_constant(current_chunk(), krb_string(_strdup(origLoc->typeName)));
                     emit_op_16(OP_COERCE, tc);
                 }
+                if (origLoc->rangeSlot != -1)
+                {
+                    int rUp = resolve_upvalue_slot(current, steps, origLoc->rangeSlot);
+                    emit_op_16(OP_GET_UPVALUE, (uint16_t)rUp);
+                    emit_byte(OP_CHECK_RANGE);
+                }
             }
         }
         else if (getOp == OP_SET_GLOBAL || setOp == OP_SET_GLOBAL)
@@ -632,6 +659,7 @@ static void named_variable(Token name, bool canAssign)
                 uint16_t tc = (uint16_t)krb_add_constant(current_chunk(), krb_string(_strdup(gt)));
                 emit_op_16(OP_COERCE, tc);
             }
+            emit_op_16(OP_CHECK_GLOBAL_RANGE, (uint16_t)arg);
         }
         emit_var_op(setOp, arg);
     }
@@ -878,6 +906,43 @@ static void comparison_chain(bool canAssign)
     emit_byte(OP_POP);
     emit_constant(krb_bool(false));
     patch_jump(endJump);
+}
+
+static void range_expr(bool canAssign)
+{
+    (void)canAssign;
+    if (match(TOKEN_TILDE))
+    {
+        emit_constant(krb_null());
+    }
+    else
+    {
+        parse_precedence((Precedence)(PREC_RANGE + 1));
+    }
+    emit_byte(OP_BUILD_RANGE);
+}
+
+static void tilde_prefix(bool canAssign)
+{
+    (void)canAssign;
+    consume(TOKEN_DOT_DOT, "Expected '..' after '~' in range literal.");
+    emit_constant(krb_null());
+    if (match(TOKEN_TILDE))
+    {
+        emit_constant(krb_null());
+    }
+    else
+    {
+        parse_precedence((Precedence)(PREC_RANGE + 1));
+    }
+    emit_byte(OP_BUILD_RANGE);
+}
+
+static void in_expr(bool canAssign)
+{
+    (void)canAssign;
+    parse_precedence((Precedence)(PREC_COMPARISON + 1));
+    emit_byte(OP_IN);
 }
 
 static void binary(bool canAssign)
@@ -1376,11 +1441,11 @@ ParseRule rules[] = {
     [TOKEN_RIGHT_BRACKET] = {NULL, NULL, PREC_NONE},
     [TOKEN_COMMA] = {NULL, NULL, PREC_NONE},
     [TOKEN_DOT] = {NULL, dot, PREC_CALL},
-    [TOKEN_DOT_DOT] = {NULL, NULL, PREC_NONE},
+    [TOKEN_DOT_DOT] = {NULL, range_expr, PREC_RANGE},
     [TOKEN_SEMICOLON] = {NULL, NULL, PREC_NONE},
     [TOKEN_COLON] = {NULL, NULL, PREC_NONE},
     [TOKEN_QUESTION] = {NULL, ternary, PREC_TERNARY},
-    [TOKEN_TILDE] = {NULL, NULL, PREC_NONE},
+    [TOKEN_TILDE] = {tilde_prefix, NULL, PREC_NONE},
     [TOKEN_MINUS] = {unary, binary, PREC_TERM},
     [TOKEN_PLUS] = {NULL, binary, PREC_TERM},
     [TOKEN_STAR] = {NULL, binary, PREC_FACTOR},
@@ -1418,7 +1483,7 @@ ParseRule rules[] = {
     [TOKEN_SWITCH] = {NULL, NULL, PREC_NONE},
     [TOKEN_CASE] = {NULL, NULL, PREC_NONE},
     [TOKEN_FOR] = {NULL, NULL, PREC_NONE},
-    [TOKEN_IN] = {NULL, NULL, PREC_NONE},
+    [TOKEN_IN] = {NULL, in_expr, PREC_COMPARISON},
     [TOKEN_WHILE] = {NULL, NULL, PREC_NONE},
     [TOKEN_DO] = {NULL, NULL, PREC_NONE},
     [TOKEN_BREAK] = {NULL, NULL, PREC_NONE},
@@ -1540,6 +1605,7 @@ static void add_local(Token name, int kind)
     local->isUnlocked = false;
     local->isNonNull = false;
     local->isCaptured = false;
+    local->rangeSlot = -1;
     local->typeName[0] = '\0';
 }
 
@@ -1635,10 +1701,21 @@ static bool parse_range_bound(char *out, size_t cap)
     return true;
 }
 
-static void parse_optional_range_suffix(char *typeBuf, size_t bufSize)
+static void parse_optional_range_suffix(char *typeBuf, size_t bufSize, bool *outHasDynRange)
 {
     if (!match(TOKEN_LEFT_BRACKET))
         return;
+    if (outHasDynRange != NULL)
+    {
+        if (typeBuf && strcmp(typeBuf, "Int") != 0 && strcmp(typeBuf, "Float") != 0)
+        {
+            error("Range constraints '[...]' are only supported on Int and Float.");
+        }
+        expression();
+        consume(TOKEN_RIGHT_BRACKET, "Expected ']' after numeric range constraint.");
+        *outHasDynRange = true;
+        return;
+    }
     char lo[24] = "~";
     char hi[24] = "~";
     parse_range_bound(lo, sizeof(lo));
@@ -1657,10 +1734,12 @@ static void parse_optional_range_suffix(char *typeBuf, size_t bufSize)
     }
 }
 
-static bool parse_type_annotation(bool *outNonNull, char *typeBuf, size_t bufSize)
+static bool parse_type_annotation_ex(bool *outNonNull, char *typeBuf, size_t bufSize, bool *outHasDynRange)
 {
     if (outNonNull)
         *outNonNull = false;
+    if (outHasDynRange)
+        *outHasDynRange = false;
     if (typeBuf && bufSize > 0)
         typeBuf[0] = '\0';
     if (!match(TOKEN_TILDE))
@@ -1680,13 +1759,19 @@ static bool parse_type_annotation(bool *outNonNull, char *typeBuf, size_t bufSiz
             advance();
         consume(TOKEN_GREATER, "Expected '>'.");
     }
-    parse_optional_range_suffix(typeBuf, bufSize);
+    parse_optional_range_suffix(typeBuf, bufSize, outHasDynRange);
     if (nonNull)
     {
         consume(TOKEN_RIGHT_PAREN, "Expected ')' after type.");
-        parse_optional_range_suffix(typeBuf, bufSize);
+        if (!outHasDynRange || !(*outHasDynRange))
+            parse_optional_range_suffix(typeBuf, bufSize, outHasDynRange);
     }
     return true;
+}
+
+static bool parse_type_annotation(bool *outNonNull, char *typeBuf, size_t bufSize)
+{
+    return parse_type_annotation_ex(outNonNull, typeBuf, bufSize, NULL);
 }
 
 static void emit_type_check_and_coerce(bool isQueueType, const char *typeName, bool isNonNull)
@@ -1705,9 +1790,21 @@ static void emit_type_check_and_coerce(bool isQueueType, const char *typeName, b
 static void var_declaration(int kind)
 {
     bool isNonNull = false;
+    bool hasDynRange = false;
     char typeName[64] = "";
-    bool hasType = parse_type_annotation(&isNonNull, typeName, sizeof(typeName));
+    bool hasType = parse_type_annotation_ex(&isNonNull, typeName, sizeof(typeName), &hasDynRange);
     bool isQueueType = (hasType && !isNonNull && strcmp(typeName, "Queue") == 0);
+
+    int dynRangeLocalSlot = -1;
+    if (hasDynRange && current->scopeDepth > 0)
+    {
+        Token rTok;
+        rTok.start = "$range";
+        rTok.length = 6;
+        add_local(rTok, false);
+        current->locals[current->localCount - 1].depth = current->scopeDepth;
+        dynRangeLocalSlot = current->localCount - 1;
+    }
 
     Token names[32];
     int nameCount = 0;
@@ -1720,6 +1817,8 @@ static void var_declaration(int kind)
         {
             if (isNonNull)
                 current->locals[current->localCount - 1].isNonNull = true;
+            if (dynRangeLocalSlot != -1)
+                current->locals[current->localCount - 1].rangeSlot = dynRangeLocalSlot;
             if (typeName[0] != '\0')
                 snprintf(current->locals[current->localCount - 1].typeName, 64, "%s", typeName);
         }
@@ -1729,15 +1828,49 @@ static void var_declaration(int kind)
         }
     } while (match(TOKEN_COMMA) && nameCount < 32);
 
+    if (hasDynRange && current->scopeDepth == 0)
+    {
+        for (int i = 0; i < nameCount; i++)
+        {
+            if (i < nameCount - 1)
+                emit_byte(OP_DUP);
+            emit_op_16(OP_DEF_GLOBAL_RANGE, identifier_constant(&names[i]));
+        }
+    }
+
     consume(TOKEN_EQUAL, "Expected '=' after variable identifier(s).");
     expression();
     emit_type_check_and_coerce(isQueueType, typeName, isNonNull);
+    if (hasDynRange)
+    {
+        if (dynRangeLocalSlot != -1)
+        {
+            emit_bytes(OP_GET_LOCAL, (uint8_t)dynRangeLocalSlot);
+            emit_byte(OP_CHECK_RANGE);
+        }
+        else
+        {
+            emit_op_16(OP_CHECK_GLOBAL_RANGE, identifier_constant(&names[0]));
+        }
+    }
 
     int valCount = 1;
     while (match(TOKEN_COMMA))
     {
         expression();
         emit_type_check_and_coerce(isQueueType, typeName, isNonNull);
+        if (hasDynRange)
+        {
+            if (dynRangeLocalSlot != -1)
+            {
+                emit_bytes(OP_GET_LOCAL, (uint8_t)dynRangeLocalSlot);
+                emit_byte(OP_CHECK_RANGE);
+            }
+            else if (valCount < nameCount)
+            {
+                emit_op_16(OP_CHECK_GLOBAL_RANGE, identifier_constant(&names[valCount]));
+            }
+        }
         valCount++;
     }
 
@@ -2895,46 +3028,34 @@ static void switch_statement(void)
         failJumpCount = 0;
 
         bool universalDefault = false;
-        if (match(TOKEN_TILDE))
+        for (int i = 0; i < targetCount; i++)
         {
-            if (check(TOKEN_THEN))
+            if (match(TOKEN_TILDE))
             {
-                universalDefault = true;
-            }
-            else if (targetCount > 1)
-            {
-                consume(TOKEN_COMMA, "Expected ',' or 'then' after '~' in 'case'.");
-                for (int i = 1; i < targetCount; i++)
+                if (i == 0 && check(TOKEN_THEN))
                 {
-                    if (!match(TOKEN_TILDE))
-                    {
-                        emit_bytes(OP_GET_LOCAL, (uint8_t)targetLocals[i]);
-                        expression();
-                        emit_byte(OP_EQUAL);
-                        failJumps[failJumpCount++] = emit_jump(OP_JUMP_IF_FALSE);
-                    }
-                    if (i < targetCount - 1)
-                    {
-                        consume(TOKEN_COMMA, "Expected ',' between 'case' patterns.");
-                    }
+                    universalDefault = true;
+                    break;
                 }
-            }
-        }
-        else
-        {
-            for (int i = 0; i < targetCount; i++)
-            {
-                if (!match(TOKEN_TILDE))
+                if (check(TOKEN_DOT_DOT))
                 {
                     emit_bytes(OP_GET_LOCAL, (uint8_t)targetLocals[i]);
-                    expression();
-                    emit_byte(OP_EQUAL);
+                    tilde_prefix(false);
+                    emit_byte(OP_MATCH);
                     failJumps[failJumpCount++] = emit_jump(OP_JUMP_IF_FALSE);
                 }
-                if (i < targetCount - 1)
-                {
-                    consume(TOKEN_COMMA, "Expected ',' between 'case' patterns.");
-                }
+                /* else: partial wildcard '~' for slot i */
+            }
+            else
+            {
+                emit_bytes(OP_GET_LOCAL, (uint8_t)targetLocals[i]);
+                expression();
+                emit_byte(OP_MATCH);
+                failJumps[failJumpCount++] = emit_jump(OP_JUMP_IF_FALSE);
+            }
+            if (i < targetCount - 1)
+            {
+                consume(TOKEN_COMMA, "Expected ',' between 'case' patterns.");
             }
         }
 
@@ -3342,6 +3463,7 @@ static void cast_assignment_statement(void)
     {
         setOp = OP_SET_LOCAL;
         snprintf(current->locals[arg].typeName, 64, "%s", typeName);
+        current->locals[arg].rangeSlot = -1;
         if (current->locals[arg].isConst)
             blockedConst = true;
         if (current->locals[arg].isSealed)
@@ -3355,6 +3477,7 @@ static void cast_assignment_statement(void)
         arg = identifier_constant(&varName);
         setOp = OP_SET_GLOBAL;
         set_global_var_type(&varName, typeName);
+        emit_op_16(OP_CLEAR_GLOBAL_RANGE, identifier_constant(&varName));
     }
 
     consume(TOKEN_EQUAL, "Expected '=' for cast assignment.");

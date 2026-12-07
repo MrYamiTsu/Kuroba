@@ -162,6 +162,17 @@ ObjTask *krb_new_task(void)
     return task;
 }
 
+ObjRange *krb_new_range(bool hasMin, double minVal, bool hasMax, double maxVal, bool isFloat)
+{
+    ObjRange *r = ALLOCATE_OBJ(ObjRange, OBJ_RANGE);
+    r->hasMin = hasMin;
+    r->hasMax = hasMax;
+    r->minVal = minVal;
+    r->maxVal = maxVal;
+    r->isFloat = isFloat;
+    return r;
+}
+
 void krb_print_object(KrbValue value)
 {
     switch (value.as.obj->type)
@@ -257,6 +268,18 @@ void krb_print_object(KrbValue value)
         printf("<task %s>", st);
         break;
     }
+    case OBJ_RANGE:
+    {
+        ObjRange *r = AS_RANGE(value);
+        if (!r->hasMin) printf("~");
+        else if (r->isFloat) printf("%g", r->minVal);
+        else printf("%lld", (long long)r->minVal);
+        printf("..");
+        if (!r->hasMax) printf("~");
+        else if (r->isFloat) printf("%g", r->maxVal);
+        else printf("%lld", (long long)r->maxVal);
+        break;
+    }
     }
 }
 
@@ -335,6 +358,11 @@ void krb_free_object(Obj *object)
         if (task->savedStack) free(task->savedStack);
         if (task->savedTryHandlers) free(task->savedTryHandlers);
         free(task);
+        break;
+    }
+    case OBJ_RANGE:
+    {
+        free(object);
         break;
     }
     }

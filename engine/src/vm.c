@@ -216,6 +216,8 @@ static KrbValue native_type(int argCount, KrbValue *args)
             return krb_string("Function");
         case OBJ_TASK:
             return krb_string("Task");
+        case OBJ_RANGE:
+            return krb_string("Range");
         case OBJ_UPVALUE:
             return krb_string("Upvalue");
         case OBJ_NATIVE:
@@ -284,6 +286,7 @@ void krb_init_vm(void)
     krb_init_table(&vm.sealedGlobals);
     krb_init_table(&vm.unlockedGlobals);
     krb_init_table(&vm.nonNullGlobals);
+    krb_init_table(&vm.varRanges);
     krb_init_table(&vm.loadedModules);
     krb_init_table(&vm.loadingModules);
 
@@ -302,6 +305,7 @@ void krb_free_vm(void)
     krb_free_table(&vm.sealedGlobals);
     krb_free_table(&vm.unlockedGlobals);
     krb_free_table(&vm.nonNullGlobals);
+    krb_free_table(&vm.varRanges);
     krb_free_table(&vm.loadedModules);
     krb_free_table(&vm.loadingModules);
 
@@ -396,6 +400,14 @@ static bool values_equal(KrbValue a, KrbValue b)
 {
     if ((a.type == VAL_NULL && is_null_function(b)) || (b.type == VAL_NULL && is_null_function(a)))
         return true;
+    if (IS_RANGE(a) && IS_RANGE(b))
+    {
+        ObjRange *ra = AS_RANGE(a);
+        ObjRange *rb = AS_RANGE(b);
+        return ra->hasMin == rb->hasMin && ra->hasMax == rb->hasMax &&
+               (!ra->hasMin || ra->minVal == rb->minVal) &&
+               (!ra->hasMax || ra->maxVal == rb->maxVal);
+    }
     if (a.type == b.type)
         return krb_values_equal(a, b);
     if (a.type == VAL_INT && b.type == VAL_BOOL)
@@ -505,6 +517,30 @@ static void apply_lock(const char *name, int len, KrbValue countVal)
         krb_table_set(&vm.unlockedGlobals, name, len, krb_int(-n), false);
 }
 
+static bool range_contains_val(ObjRange *r, KrbValue val)
+{
+    if (val.type != VAL_INT && val.type != VAL_FLOAT)
+        return false;
+    double n = (val.type == VAL_INT) ? (double)val.as.integer : val.as.number;
+    if (r->hasMin && n < r->minVal)
+        return false;
+    if (r->hasMax && n > r->maxVal)
+        return false;
+    return true;
+}
+
+static void format_range_str(ObjRange *r, char *buf, size_t cap)
+{
+    char lo[32], hi[32];
+    if (!r->hasMin) snprintf(lo, sizeof(lo), "~");
+    else if (r->isFloat) snprintf(lo, sizeof(lo), "%g", r->minVal);
+    else snprintf(lo, sizeof(lo), "%lld", (long long)r->minVal);
+    if (!r->hasMax) snprintf(hi, sizeof(hi), "~");
+    else if (r->isFloat) snprintf(hi, sizeof(hi), "%g", r->maxVal);
+    else snprintf(hi, sizeof(hi), "%lld", (long long)r->maxVal);
+    snprintf(buf, cap, "%s..%s", lo, hi);
+}
+
 static bool eval_is_check(KrbValue val, const char *spec)
 {
     const char *lockSpec = (spec[0] == ':') ? (spec + 1) : spec;
@@ -564,6 +600,8 @@ static bool eval_is_check(KrbValue val, const char *spec)
         return IS_CLOSURE(val) || IS_FUNCTION(val) || IS_NATIVE(val);
     if (strcmp(spec, "Task") == 0)
         return IS_TASK(val);
+    if (strcmp(spec, "Range") == 0)
+        return IS_RANGE(val);
 
     if (IS_INSTANCE(val))
     {
@@ -2037,6 +2075,24 @@ static InterpretResult run(int minFrameCount)
             uint16_t constIdx = READ_SHORT();
             KrbValue propName = CURRENT_CHUNK.constants.values[constIdx];
             KrbValue target = krb_pop();
+            if (IS_RANGE(target))
+            {
+                ObjRange *r = AS_RANGE(target);
+                if (strcmp(propName.as.string, "min") == 0)
+                {
+                    if (!r->hasMin) krb_push(krb_null());
+                    else if (r->isFloat) krb_push(krb_float(r->minVal));
+                    else krb_push(krb_int((int64_t)r->minVal));
+                    break;
+                }
+                if (strcmp(propName.as.string, "max") == 0)
+                {
+                    if (!r->hasMax) krb_push(krb_null());
+                    else if (r->isFloat) krb_push(krb_float(r->maxVal));
+                    else krb_push(krb_int((int64_t)r->maxVal));
+                    break;
+                }
+            }
 
             if (IS_INSTANCE(target))
             {
@@ -2173,6 +2229,34 @@ static InterpretResult run(int minFrameCount)
             uint16_t constIdx = READ_SHORT();
             KrbValue name = CURRENT_CHUNK.constants.values[constIdx];
             uint8_t argCount = *frame->ip++;
+            KrbValue recvCheck = krb_peek(argCount);
+            if (IS_RANGE(recvCheck))
+            {
+                ObjRange *r = AS_RANGE(recvCheck);
+                if (strcmp(name.as.string, "count") == 0 && argCount == 0)
+                {
+                    if (!r->hasMin || !r->hasMax)
+                    {
+                        if (!trigger_runtime_error("RangeError", "Cannot count or iterate an open-ended Range."))
+                            return INTERPRET_RUNTIME_ERROR;
+                        frame = &vm.frames[vm.frameCount - 1];
+                        break;
+                    }
+                    int64_t a = (int64_t)r->minVal;
+                    int64_t b = (int64_t)r->maxVal;
+                    int64_t diff = (b >= a) ? (b - a) : (a - b);
+                    vm.stackTop -= 1;
+                    krb_push(krb_int(diff + 1));
+                    break;
+                }
+                if (strcmp(name.as.string, "contains") == 0 && argCount == 1)
+                {
+                    KrbValue needle = krb_pop();
+                    vm.stackTop -= 1;
+                    krb_push(krb_bool(range_contains_val(r, needle)));
+                    break;
+                }
+            }
 
             KrbValue receiver = krb_peek(argCount);
 
@@ -2433,6 +2517,7 @@ static InterpretResult run(int minFrameCount)
             }
             krb_table_delete(&vm.sealedGlobals, nameVal.as.string, (int)strlen(nameVal.as.string));
             krb_table_delete(&vm.unlockedGlobals, nameVal.as.string, (int)strlen(nameVal.as.string));
+            krb_table_delete(&vm.varRanges, nameVal.as.string, (int)strlen(nameVal.as.string));
             krb_table_delete(&vm.globals, nameVal.as.string, (int)strlen(nameVal.as.string));
             break;
         }
@@ -2708,6 +2793,22 @@ static InterpretResult run(int minFrameCount)
             bool wantKey = (instruction == OP_ITER_KEY);
             int64_t idx = krb_pop().as.integer;
             KrbValue coll = krb_pop();
+            if (IS_RANGE(coll))
+            {
+                ObjRange *r = AS_RANGE(coll);
+                if (wantKey)
+                {
+                    krb_push(krb_int(idx));
+                }
+                else
+                {
+                    int64_t a = (int64_t)r->minVal;
+                    int64_t b = (int64_t)r->maxVal;
+                    int64_t v = (b >= a) ? (a + idx) : (a - idx);
+                    krb_push(krb_int(v));
+                }
+                break;
+            }
             if (IS_LIST(coll))
             {
                 ObjList *list = AS_LIST(coll);
@@ -3063,6 +3164,160 @@ static InterpretResult run(int minFrameCount)
             if (!trigger_runtime_error("RuntimeError", "Deadlock: awaited task never settled."))
                 return INTERPRET_RUNTIME_ERROR;
             frame = &vm.frames[vm.frameCount - 1];
+            break;
+        }
+        case OP_BUILD_RANGE:
+        {
+            KrbValue hi = krb_pop();
+            KrbValue lo = krb_pop();
+            bool hasMin = (lo.type != VAL_NULL);
+            bool hasMax = (hi.type != VAL_NULL);
+            if ((hasMin && lo.type != VAL_INT && lo.type != VAL_FLOAT) ||
+                (hasMax && hi.type != VAL_INT && hi.type != VAL_FLOAT))
+            {
+                if (!trigger_runtime_error("TypeError", "Range bounds must be Int, Float, or '~'."))
+                    return INTERPRET_RUNTIME_ERROR;
+                frame = &vm.frames[vm.frameCount - 1];
+                break;
+            }
+            bool isFloat = (lo.type == VAL_FLOAT || hi.type == VAL_FLOAT);
+            double minV = !hasMin ? 0.0 : (lo.type == VAL_INT ? (double)lo.as.integer : lo.as.number);
+            double maxV = !hasMax ? 0.0 : (hi.type == VAL_INT ? (double)hi.as.integer : hi.as.number);
+            krb_push(krb_obj_val((Obj *)krb_new_range(hasMin, minV, hasMax, maxV, isFloat)));
+            break;
+        }
+        case OP_IN:
+        {
+            KrbValue container = krb_pop();
+            KrbValue needle = krb_pop();
+            if (IS_RANGE(container))
+            {
+                krb_push(krb_bool(range_contains_val(AS_RANGE(container), needle)));
+                break;
+            }
+            if (IS_LIST(container))
+            {
+                ObjList *l = AS_LIST(container);
+                bool found = false;
+                for (int i = 0; i < l->elements.count; i++)
+                {
+                    if (values_equal(l->elements.values[i], needle))
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+                krb_push(krb_bool(found));
+                break;
+            }
+            if (IS_TABLE(container))
+            {
+                bool found = false;
+                if (needle.type == VAL_STRING)
+                {
+                    KrbValue dummy;
+                    found = krb_table_get(&AS_TABLE(container)->fields, needle.as.string, (int)strlen(needle.as.string), &dummy);
+                }
+                krb_push(krb_bool(found));
+                break;
+            }
+            if (container.type == VAL_STRING)
+            {
+                bool found = (needle.type == VAL_STRING && strstr(container.as.string, needle.as.string) != NULL);
+                krb_push(krb_bool(found));
+                break;
+            }
+            if (!trigger_runtime_error("TypeError", "Right operand of 'in' must be a Range, List, Table, or String."))
+                return INTERPRET_RUNTIME_ERROR;
+            frame = &vm.frames[vm.frameCount - 1];
+            break;
+        }
+        case OP_MATCH:
+        {
+            KrbValue pat = krb_pop();
+            KrbValue target = krb_pop();
+            if (IS_RANGE(pat) && !IS_RANGE(target))
+            {
+                krb_push(krb_bool(range_contains_val(AS_RANGE(pat), target)));
+            }
+            else
+            {
+                krb_push(krb_bool(values_equal(target, pat)));
+            }
+            break;
+        }
+        case OP_CHECK_RANGE:
+        {
+            KrbValue rVal = krb_pop();
+            if (!IS_RANGE(rVal))
+            {
+                if (!trigger_runtime_error("TypeError", "Expected a Range in '[...]' variable constraint."))
+                    return INTERPRET_RUNTIME_ERROR;
+                frame = &vm.frames[vm.frameCount - 1];
+                break;
+            }
+            KrbValue cur = krb_peek(0);
+            if (cur.type == VAL_INT || cur.type == VAL_FLOAT)
+            {
+                ObjRange *r = AS_RANGE(rVal);
+                if (!range_contains_val(r, cur))
+                {
+                    char rbuf[64];
+                    format_range_str(r, rbuf, sizeof(rbuf));
+                    double v = (cur.type == VAL_INT) ? (double)cur.as.integer : cur.as.number;
+                    if (!trigger_runtime_error("RangeError", "Value %g is out of range [%s].", v, rbuf))
+                        return INTERPRET_RUNTIME_ERROR;
+                    frame = &vm.frames[vm.frameCount - 1];
+                    break;
+                }
+            }
+            break;
+        }
+        case OP_DEF_GLOBAL_RANGE:
+        {
+            uint16_t nameIdx = READ_SHORT();
+            KrbValue rVal = krb_pop();
+            if (!IS_RANGE(rVal))
+            {
+                if (!trigger_runtime_error("TypeError", "Expected a Range in '[...]' variable constraint."))
+                    return INTERPRET_RUNTIME_ERROR;
+                frame = &vm.frames[vm.frameCount - 1];
+                break;
+            }
+            const char *gname = CURRENT_CHUNK.constants.values[nameIdx].as.string;
+            krb_table_set(&vm.varRanges, gname, (int)strlen(gname), rVal, false);
+            break;
+        }
+        case OP_CHECK_GLOBAL_RANGE:
+        {
+            uint16_t nameIdx = READ_SHORT();
+            const char *gname = CURRENT_CHUNK.constants.values[nameIdx].as.string;
+            KrbValue rVal;
+            if (krb_table_get(&vm.varRanges, gname, (int)strlen(gname), &rVal) && IS_RANGE(rVal))
+            {
+                KrbValue cur = krb_peek(0);
+                if (cur.type == VAL_INT || cur.type == VAL_FLOAT)
+                {
+                    ObjRange *r = AS_RANGE(rVal);
+                    if (!range_contains_val(r, cur))
+                    {
+                        char rbuf[64];
+                        format_range_str(r, rbuf, sizeof(rbuf));
+                        double v = (cur.type == VAL_INT) ? (double)cur.as.integer : cur.as.number;
+                        if (!trigger_runtime_error("RangeError", "Value %g is out of range [%s].", v, rbuf))
+                            return INTERPRET_RUNTIME_ERROR;
+                        frame = &vm.frames[vm.frameCount - 1];
+                        break;
+                    }
+                }
+            }
+            break;
+        }
+        case OP_CLEAR_GLOBAL_RANGE:
+        {
+            uint16_t nameIdx = READ_SHORT();
+            const char *gname = CURRENT_CHUNK.constants.values[nameIdx].as.string;
+            krb_table_delete(&vm.varRanges, gname, (int)strlen(gname));
             break;
         }
         case OP_RETURN:

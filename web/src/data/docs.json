@@ -1,0 +1,1872 @@
+{
+  "guideGroups": [
+    {
+      "id": "setup",
+      "label": "Architecture &amp; Setup",
+      "i18n": "docs.t.6",
+      "items": [
+        {
+          "id": "quickstart",
+          "label": "Quickstart &amp; Installation",
+          "i18n": "docs.t.7"
+        },
+        {
+          "id": "cli",
+          "label": "CLI &amp; Arguments (<code>args</code>)",
+          "i18n": "docs.t.8"
+        },
+        {
+          "id": "repl",
+          "label": "Interactive REPL Shell (<code>krb</code>)",
+          "i18n": "docs.t.9"
+        }
+      ]
+    },
+    {
+      "id": "core",
+      "label": "Language Core &amp; Primitives",
+      "i18n": "docs.t.10",
+      "items": [
+        {
+          "id": "variables",
+          "label": "Variables, Constants, <code>isealed</code> &amp; <code>kill</code>",
+          "i18n": "docs.t.11"
+        },
+        {
+          "id": "types",
+          "label": "Type System &amp; Non-Nullability",
+          "i18n": "docs.t.12"
+        },
+        {
+          "id": "operators",
+          "label": "Operators &amp; Precedence Table",
+          "i18n": "docs.t.13"
+        },
+        {
+          "id": "control",
+          "label": "Control Flow &amp; Pattern Match",
+          "i18n": "docs.t.14"
+        },
+        {
+          "id": "exceptions",
+          "label": "Exceptions (<code>throw</code>, <code>try / catch</code>)",
+          "i18n": "docs.t.15"
+        },
+        {
+          "id": "io-primitives",
+          "label": "Console I/O (<code>paste</code>, <code>copyKey</code>)",
+          "i18n": "docs.t.16"
+        },
+        {
+          "id": "collections",
+          "label": "Typed Collections (List, Stack, Queue, Table)",
+          "i18n": "docs.t.17"
+        }
+      ]
+    },
+    {
+      "id": "oop",
+      "label": "OOP &amp; Modularity",
+      "i18n": "docs.t.18",
+      "items": [
+        {
+          "id": "functions",
+          "label": "Functions &amp; Native Hooks",
+          "i18n": "docs.t.19"
+        },
+        {
+          "id": "classes",
+          "label": "Classes &amp; OOP Foundations",
+          "i18n": "docs.t.20"
+        },
+        {
+          "id": "interfaces",
+          "label": "Interfaces &amp; Contracts (<code>as</code>)",
+          "i18n": "docs.t.21"
+        },
+        {
+          "id": "enums",
+          "label": "Native Enumerations (<code>enum</code>)",
+          "i18n": "docs.t.22"
+        },
+        {
+          "id": "namespaces",
+          "label": "Namespaces &amp; Symbol Discovery",
+          "i18n": "docs.t.23"
+        }
+      ]
+    },
+    {
+      "id": "errors",
+      "label": "Diagnostics &amp; Conventions",
+      "i18n": "docs.t.24",
+      "items": [
+        {
+          "id": "errors",
+          "label": "Error Diagnostics (All 8 Classes)",
+          "i18n": "docs.t.25"
+        }
+      ]
+    },
+    {
+      "id": "std-core",
+      "label": "Core Standard Library (<code>Std</code>)",
+      "i18n": "docs.t.26",
+      "items": [
+        {
+          "id": "std-math",
+          "label": "Std.Math (Algorithms &amp; Constants)",
+          "i18n": "docs.t.27"
+        },
+        {
+          "id": "std-time",
+          "label": "Std.Time (Timers &amp; Benchmarking)",
+          "i18n": "docs.t.28"
+        },
+        {
+          "id": "std-string",
+          "label": "Std.String (Text Processing)",
+          "i18n": "docs.t.29"
+        },
+        {
+          "id": "std-io",
+          "label": "Std.IO (Filesystem Persistence)",
+          "i18n": "docs.t.30"
+        },
+        {
+          "id": "std-random",
+          "label": "Std.Random (PRNG &amp; Gaming)",
+          "i18n": "docs.t.31"
+        }
+      ]
+    },
+    {
+      "id": "stde-ext",
+      "label": "Extended Library (<code>StdE</code>)",
+      "i18n": "docs.t.32",
+      "items": [
+        {
+          "id": "stde-json",
+          "label": "StdE.Json (Serialization)",
+          "i18n": "docs.t.33"
+        },
+        {
+          "id": "stde-path",
+          "label": "StdE.Path (Filesystem Paths)",
+          "i18n": "docs.t.34"
+        },
+        {
+          "id": "stde-term",
+          "label": "StdE.Term (Terminal &amp; Colors)",
+          "i18n": "docs.t.35"
+        },
+        {
+          "id": "stde-process",
+          "label": "StdE.Process (System &amp; Env)",
+          "i18n": "docs.t.36"
+        },
+        {
+          "id": "stde-test",
+          "label": "StdE.Test (Unit Testing)",
+          "i18n": "docs.t.37"
+        }
+      ]
+    }
+  ],
+  "libraryGroups": [
+    {
+      "id": "std-core",
+      "label": "Core Standard Library (<code>Std</code>)",
+      "i18n": "docs.t.26",
+      "items": [
+        {
+          "id": "std-math",
+          "label": "Std.Math (Algorithms &amp; Constants)",
+          "i18n": "docs.t.27"
+        },
+        {
+          "id": "std-time",
+          "label": "Std.Time (Timers &amp; Benchmarking)",
+          "i18n": "docs.t.28"
+        },
+        {
+          "id": "std-string",
+          "label": "Std.String (Text Processing)",
+          "i18n": "docs.t.29"
+        },
+        {
+          "id": "std-io",
+          "label": "Std.IO (Filesystem Persistence)",
+          "i18n": "docs.t.30"
+        },
+        {
+          "id": "std-random",
+          "label": "Std.Random (PRNG &amp; Gaming)",
+          "i18n": "docs.t.31"
+        }
+      ]
+    },
+    {
+      "id": "stde-ext",
+      "label": "Extended Library (<code>StdE</code>)",
+      "i18n": "docs.t.32",
+      "items": [
+        {
+          "id": "stde-json",
+          "label": "StdE.Json (Serialization)",
+          "i18n": "docs.t.33"
+        },
+        {
+          "id": "stde-path",
+          "label": "StdE.Path (Filesystem Paths)",
+          "i18n": "docs.t.34"
+        },
+        {
+          "id": "stde-term",
+          "label": "StdE.Term (Terminal &amp; Colors)",
+          "i18n": "docs.t.35"
+        },
+        {
+          "id": "stde-process",
+          "label": "StdE.Process (System &amp; Env)",
+          "i18n": "docs.t.36"
+        },
+        {
+          "id": "stde-test",
+          "label": "StdE.Test (Unit Testing)",
+          "i18n": "docs.t.37"
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "quickstart",
+      "scope": "guide",
+      "title": "quickstart",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<h1 data-i18n=\"docs.t.42\">Quickstart &amp; Installation</h1>"
+        },
+        {
+          "type": "p",
+          "html": "Kuroba is fully self-contained with <strong>zero external dependencies</strong>. The standalone <strong>Native C99 Bytecode Engine</strong> executes scripts natively or in the interactive REPL shell on Windows, Linux, and macOS, while the exact same C engine compiled to <strong>WebAssembly (WASM)</strong> powers the in-browser Playground.",
+          "i18n": "docs.t.43"
+        },
+        {
+          "type": "h3",
+          "html": "Local Installation via Git",
+          "i18n": "docs.t.44"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "git clone https://github.com/MrYamiTsu/Kuroba.git\ncd Kuroba"
+        },
+        {
+          "type": "p",
+          "html": "Kuroba source files use the conventional <code>.krb</code> extension. On Windows, execute scripts directly with <code>.\\kuroba.cmd main.krb</code> (or <code>.\\engine\\kuroba.exe main.krb</code>). To launch the interactive REPL, simply run <code>.\\krb.cmd</code>.",
+          "i18n": "docs.t.45"
+        }
+      ]
+    },
+    {
+      "id": "cli",
+      "scope": "guide",
+      "title": "CLI &amp; Command-Line Arguments",
+      "titleI18n": "docs.t.46",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "Kuroba automatically parses and injects all trailing parameters into the global scope as an immutable <code>List&lt;String&gt;</code> accessible through <code>args</code>:",
+          "i18n": "docs.t.47"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": ".\\kuroba.cmd script.krb --host 127.0.0.1 --port 8080 --verbose\n# Linux / macOS:\n./engine/kuroba script.krb --host 127.0.0.1 --port 8080 --verbose"
+        },
+        {
+          "type": "h3",
+          "html": "Processing Arguments in Kuroba",
+          "i18n": "docs.t.48"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "pasteLn(\"Arguments received: \" + args.count());\n\nfor (ivar i, param in args) then\n    pasteLn(\"Arg #\" + i + \": \" + param);\nend\n\nif (args.count() > 0) then\n    if (args[0] == \"--help\" || args[0] == \"-h\") then\n        pasteLn(\"Displaying script manual...\");\n    end\nend"
+        }
+      ]
+    },
+    {
+      "id": "repl",
+      "scope": "guide",
+      "title": "Interactive REPL Shell (<code>krb</code>)",
+      "titleI18n": "docs.t.49",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "Invoking <code>kuroba</code> without arguments or running the launcher shortcut <code>.\\krb.cmd</code> starts an interactive read-eval-print loop shell:",
+          "i18n": "docs.t.50"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": ".\\krb.cmd\n# Or directly via native binary:\n.\\engine\\kuroba.exe"
+        },
+        {
+          "type": "h3",
+          "html": "Shell Features",
+          "i18n": "docs.t.51"
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "html": "<strong>Instant Expression Evaluation:</strong> Values like <code>42</code>, <code>\"Kuroba\"</code>, <code>TRUE</code>, and math expressions evaluate and display immediately.",
+              "i18n": "docs.t.52"
+            },
+            {
+              "html": "<strong>Stateful Scope:</strong> Declared variables (<code>ivar</code>, <code>iconst</code>) and functions persist throughout the entire session.",
+              "i18n": "docs.t.53"
+            },
+            {
+              "html": "<strong>Smart Multi-line Buffering:</strong> Writing open blocks (<code>if ... then</code>, <code>function ... then</code>, <code>for ... then</code>) switches the prompt to <code>... </code> until closed by <code>end</code>.",
+              "i18n": "docs.t.54"
+            },
+            {
+              "html": "<strong>Built-in Commands:</strong> <code>help()</code> for usage tips, <code>clear()</code> to clear the screen, and <code>exit()</code> (or <code>Ctrl+C</code>) to terminate cleanly.",
+              "i18n": "docs.t.55"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "variables",
+      "scope": "guide",
+      "title": "Variables, Constants &amp; Lifecycle",
+      "titleI18n": "docs.t.56",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "Kuroba enforces clear boundaries between mutable variables and immutable constants declared at initialization:",
+          "i18n": "docs.t.57"
+        },
+        {
+          "type": "h3",
+          "html": "Variable Declaration (<code>ivar</code>)",
+          "i18n": "docs.t.58"
+        },
+        {
+          "type": "p",
+          "html": "Declares a variable whose initial type is inferred from the assigned expression. Variable names also natively support UTF-8 characters and emojis (e.g. <code>ivar 🚀 = 100;</code>):",
+          "i18n": "docs.t.59"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar score = 100;       ~~ Inferred as Int\nivar hero = \"Shinobi\";  ~~ Inferred as String\nivar 🚀 = 50;           ~~ Emojis supported in identifiers\nivar ratio = 3.14;      ~~ Inferred as Float\nivar active = TRUE;     ~~ Inferred as Bool\nscore += 25;            ~~ Reassignment allowed"
+        },
+        {
+          "type": "h3",
+          "html": "Multi-Variable Declarations &amp; Propagation",
+          "i18n": "docs.t.60"
+        },
+        {
+          "type": "p",
+          "html": "Declare multiple variables on a single line. If fewer values than variables are provided, the trailing expression is re-evaluated cleanly for every remaining variable (and any global <code>~Type</code> applies to all of them):",
+          "i18n": "docs.t.61"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar a, b = 1, 2;          ~~ a = 1, b = 2\nivar c, d = 4;             ~~ c = 4, d = 4\nivar e, f, g = 2, 5;       ~~ e = 2, f = 5, g = 5\nivar~Int x, y = \"10\", 20;  ~~ x = 10, y = 20 (both cast to Int)"
+        },
+        {
+          "type": "h3",
+          "html": "Constant Declaration (<code>iconst</code>)",
+          "i18n": "docs.t.62"
+        },
+        {
+          "type": "p",
+          "html": "Declares an immutable constant. Any attempt to reassign, retype, or destroy a constant triggers an immediate runtime <code>[TypeError]</code>:",
+          "i18n": "docs.t.63"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "iconst PI = 3.141592653589793;\niconst PORT = 8080;\nPORT = 3000; ~~ [TypeError] Cannot reassign constant 'PORT'."
+        },
+        {
+          "type": "h3",
+          "html": "Sealed Variables (<code>isealed</code>), <code>unlock / lock</code> &amp; State Inspection",
+          "i18n": "docs.t.64"
+        },
+        {
+          "type": "p",
+          "html": "A sealed variable sits between a mutable variable (<code>ivar</code>) and an immutable constant (<code>iconst</code>). It is locked by default: direct reassignment is rejected with a runtime <code>[TypeError]</code> unless explicitly unlocked beforehand, and automatically re-seals right after one mutation:",
+          "i18n": "docs.t.65"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "isealed secret = 100;\n~~ secret = 200;            ~~ [TypeError] Cannot modify or hook sealed target 'secret'. Use unlock first.\n\n~~ 1. Inspect lock state at runtime with 'is lock' / 'is unlock':\npasteLn(secret is lock);    ~~ TRUE  (locked by default)\npasteLn(secret is unlock);  ~~ FALSE\n\n~~ 2. Temporarily unlock to mutate once:\nunlock secret;\npasteLn(secret is unlock);  ~~ TRUE\nsecret = 200;               ~~ Mutation succeeds and immediately auto-reseals!\npasteLn(secret is lock);    ~~ TRUE\n\n~~ 3. Manual re-lock without mutation:\nunlock secret;\nlock secret;                ~~ Re-locks immediately\n\n~~ Note: 'ivar' always evaluates TRUE on 'is unlock', and 'iconst' always evaluates TRUE on 'is lock'."
+        },
+        {
+          "type": "h3",
+          "html": "Variable Destruction (<code>kill</code>)",
+          "i18n": "docs.t.66"
+        },
+        {
+          "type": "p",
+          "html": "The <code>kill</code> statement explicitly purges a variable from memory and active scope. Constants cannot be killed. If an inner shadowed variable is killed, the outer variable becomes visible again:",
+          "i18n": "docs.t.67"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar buffer = [1, 2, 3, 4, 5];\npasteLn(buffer.count()); ~~ 5\n\nkill buffer;             ~~ Releases variable and frees its scope entry\npasteLn(buffer);         ~~ [ReferenceError] Variable 'buffer' is not defined."
+        },
+        {
+          "type": "h4",
+          "html": "Counted &amp; Infinite <code>unlock</code> / <code>lock</code> Modifiers",
+          "i18n": "docs.sealCounts.h"
+        },
+        {
+          "type": "p",
+          "html": "Pass an optional count in parentheses after <code>unlock</code> or <code>lock</code>: <code>unlock()</code> behaves like a standard 1-shot unlock, <code>unlock(n)</code> grants <code>n</code> writes (overwriting any existing unlock count), <code>lock(n)</code> stacks <code>n</code> lock layers requiring <code>n</code> unlocks, and <code>~</code> grants reversible infinite writes (<code>unlock(~)</code>) or an infinite lock (<code>lock(~)</code>):",
+          "i18n": "docs.sealCounts.p"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "isealed score = 0;\n\nunlock(3) score;     ~~ Allows 3 writes before auto-relock\nscore = 10; score = 20; score = 30;\n\nlock(3) score;       ~~ Requires 3 unlocks (or unlock(3))\nunlock(3) score;\nscore = 40;\n\nunlock(~) score;     ~~ Infinite writes (behaves like ivar until manual lock)\nscore = 50; score = 60;\nlock score;          ~~ Re-locks back to 1 layer\n\nlock(~) score;       ~~ Infinite lock (only unlock(~) can lift it)"
+        }
+      ]
+    },
+    {
+      "id": "types",
+      "scope": "guide",
+      "title": "Type System &amp; Non-Nullability",
+      "titleI18n": "docs.t.68",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "Kuroba balances dynamic ergonomics with static-grade runtime safety contracts.",
+          "i18n": "docs.t.69"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.70\">Type</th>\n              <th data-i18n=\"docs.t.71\">Kind</th>\n              <th data-i18n=\"docs.t.72\">Example Literal</th>\n              <th data-i18n=\"docs.t.73\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Int</code></td>\n              <td data-i18n=\"docs.t.74\">Primitive</td>\n              <td><code>42</code>, <code>-10</code></td>\n              <td data-i18n=\"docs.t.75\">64-bit integer numbers</td>\n            </tr>\n            <tr>\n              <td><code>Float</code></td>\n              <td data-i18n=\"docs.t.76\">Primitive</td>\n              <td><code>3.14159</code>, <code>-0.05</code></td>\n              <td data-i18n=\"docs.t.77\">Floating-point numbers</td>\n            </tr>\n            <tr>\n              <td><code>String</code></td>\n              <td data-i18n=\"docs.t.78\">Primitive</td>\n              <td><code>\"Kuroba\"</code>, <code>\"\"</code></td>\n              <td data-i18n=\"docs.t.79\">UTF-8 text strings</td>\n            </tr>\n            <tr>\n              <td><code>Bool</code></td>\n              <td data-i18n=\"docs.t.80\">Primitive</td>\n              <td><code>TRUE</code>, <code>FALSE</code></td>\n              <td data-i18n-html=\"docs.t.81\">Boolean truth values (<code>1 == TRUE</code>, <code>0 == FALSE</code>)</td>\n            </tr>\n            <tr>\n              <td><code>NULL</code></td>\n              <td data-i18n=\"docs.t.82\">Primitive</td>\n              <td><code>NULL</code></td>\n              <td data-i18n=\"docs.t.83\">Intentional absence of a value</td>\n            </tr>\n            <tr>\n              <td><code>List&lt;T&gt;</code></td>\n              <td data-i18n=\"docs.t.84\">Compound</td>\n              <td><code>[1, 2, 3]</code></td>\n              <td data-i18n=\"docs.t.85\">Dynamic, 0-indexed ordered array</td>\n            </tr>\n            <tr>\n              <td><code>Stack&lt;T&gt;</code></td>\n              <td data-i18n=\"docs.t.86\">Compound</td>\n              <td><code>[10, 20]</code></td>\n              <td data-i18n=\"docs.t.87\">LIFO (Last In, First Out) stack</td>\n            </tr>\n            <tr>\n              <td><code>Queue&lt;T&gt;</code></td>\n              <td data-i18n=\"docs.t.88\">Compound</td>\n              <td><code>[\"A\", \"B\"]</code></td>\n              <td data-i18n=\"docs.t.89\">FIFO (First In, First Out) queue</td>\n            </tr>\n            <tr>\n              <td><code>Table</code></td>\n              <td data-i18n=\"docs.t.90\">Compound</td>\n              <td><code>{ name: \"Kuroba\", hp: 100 }</code></td>\n              <td data-i18n=\"docs.t.91\">Key-value associative dictionary with typed fields</td>\n            </tr>\n            <tr>\n              <td><code>Function</code></td>\n              <td data-i18n=\"docs.t.92\">First-Class</td>\n              <td><code>function f(...) then ... end</code></td>\n              <td data-i18n=\"docs.t.93\">Named or anonymous callable closure</td>\n            </tr>\n          </tbody>\n        </table>"
+        },
+        {
+          "type": "h3",
+          "html": "Explicit Type Coercion &amp; Enforcement (<code>~Type</code>)",
+          "i18n": "docs.t.94"
+        },
+        {
+          "type": "p",
+          "html": "Appending <code>~Type</code> to <code>ivar</code>, <code>iconst</code>, or <code>isealed</code> converts/validates the initial value and enforces that type across future reassignments (unless explicitly retyped with <code>[NewType]var = ...</code>):",
+          "i18n": "docs.t.95"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar~Int counter = \"42\";   ~~ Coerced to Int 42\nivar~String port = 8080;   ~~ Coerced to String \"8080\"\nivar~Bool active = 1;      ~~ Coerced to TRUE (0 becomes FALSE)\nivar~Float ratio = \"3.14\"; ~~ Coerced to Float 3.14\n\n~~ Coercing values into 0-argument getter Functions:\nivar~Function cb = 123;      ~~ Becomes function ~() then return 123; end (cb() -> 123)\nivar~Function fnNull = NULL; ~~ Becomes 0-arg function returning NULL (fnNull is Function && fnNull is NULL)"
+        },
+        {
+          "type": "h3",
+          "html": "Strict Non-Nullable Contract (<code>~(Type)</code>)",
+          "i18n": "docs.t.96"
+        },
+        {
+          "type": "p",
+          "html": "Guarantees that a variable, parameter, or field can <strong>never</strong> receive <code>NULL</code>, raising an immediate <code>[TypeError]</code> upon violation:",
+          "i18n": "docs.t.97"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar~(String) user = \"Admin\";\nuser = NULL; ~~ [TypeError] Cannot assign NULL to non-nullable variable 'user'."
+        },
+        {
+          "type": "h3",
+          "html": "Prefix Type Casting &amp; Dynamic Retyping (<code>[Type]</code>)",
+          "i18n": "docs.t.98"
+        },
+        {
+          "type": "p",
+          "html": "Values, expressions, class instances (invoking <code>toString()</code> when cast to <code>[String]</code>), and properties can be explicitly cast using <code>[Type]operand</code> (or <code>[(Type)]operand</code> for non-nullable contracts):",
+          "i18n": "docs.t.99"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar b = \"20\";\nivar c = \"30\";\nivar sum = [Int]b + [Int]c;          ~~ Explicit cast in expression (50)\nivar hp = [Float]player.health / 2;  ~~ Cast on object/table properties\nivar tag = [String](10 + 5);         ~~ Cast on grouped expression (\"15\")"
+        },
+        {
+          "type": "p",
+          "html": "An existing variable can also change its enforced type dynamically during assignment using <code>[Type]var = val;</code>:",
+          "i18n": "docs.t.100"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar score = 100;              ~~ Inferred as Int\n[String]score = \"Top Score\";   ~~ Retyped to String in-place\n[Float]score = 99.5;           ~~ Retyped to Float in-place\n[(Int)]score = 250;            ~~ Retyped with strict non-nullable contract"
+        },
+        {
+          "type": "h3",
+          "html": "Runtime Type &amp; State Inspection (<code>is</code>)",
+          "i18n": "docs.t.101"
+        },
+        {
+          "type": "p",
+          "html": "The <code>is</code> operator evaluates to a strict boolean verifying whether a value matches a native type (<code>Int</code>, <code>Float</code>, <code>String</code>, <code>Bool</code>, <code>List</code>, <code>Stack</code>, <code>Queue</code>, <code>Table</code>, <code>Function</code>), a class or interface in its inheritance chain, an <code>enum</code>, <code>NULL</code>, or variable lock state (<code>is lock</code> / <code>is unlock</code>):",
+          "i18n": "docs.t.102"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar items = [10, 20, 30];\npasteLn(items is List);      ~~ TRUE\npasteLn(items is List<Int>); ~~ TRUE\npasteLn(!(5 is String));     ~~ TRUE\n\nivar~Function noop = function ~() then end;\npasteLn(noop is Function);   ~~ TRUE\npasteLn(noop is NULL);       ~~ TRUE (0-arg function with no value return)\npasteLn(noop == NULL);       ~~ TRUE"
+        },
+        {
+          "type": "h3",
+          "html": "First-Class <code>Range</code> Type &amp; Bounded Variables (<code>0..100</code>, <code>~..max</code>, <code>min..~</code>)",
+          "i18n": "docs.ranges.h"
+        },
+        {
+          "type": "p",
+          "html": "<code>Range</code> is a native first-class type representing inclusive numeric intervals (with <code>~</code> for open bounds). Ranges work with <code>in</code> (also supported on <code>List</code>, <code>Table</code>, and <code>String</code>), <code>for ... in</code> loops (ascending or descending), <code>switch</code> cases, and bounded numeric variables (static or dynamic, throwing <code>RangeError</code> out of bounds and dropped when retyped):",
+          "i18n": "docs.ranges.p"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar~Range zone = 0..100;\nivar~Range hot = 26..~;\n\nif (42 in zone) then pasteLn(\"In range!\"); end\n\nfor (ivar i in 1..5) then pasteLn(i); end\n\nswitch temp then\n    case ~..0  then pasteLn(\"Freezing\"); break; end\n    case 1..25 then pasteLn(\"Mild\"); break; end\n    case hot   then pasteLn(\"Hot\"); break; end\nend\n\n~~ Bounded numeric variables (static or dynamic)\nivar max = 12;\nivar~(Int[0..max]) nb = 5;\nivar~Int[zone] hp = 100; ~~ Throws RangeError if out of bounds"
+        }
+      ]
+    },
+    {
+      "id": "operators",
+      "scope": "guide",
+      "title": "Operators &amp; Precedence Table",
+      "titleI18n": "docs.t.103",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "Kuroba evaluates expressions following standard mathematical precedence rules:",
+          "i18n": "docs.t.104"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.105\">Level</th>\n              <th data-i18n=\"docs.t.106\">Category</th>\n              <th data-i18n=\"docs.t.107\">Operator</th>\n              <th data-i18n=\"docs.t.108\">Description</th>\n              <th data-i18n=\"docs.t.109\">Associativity</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><strong>1</strong></td>\n              <td data-i18n=\"docs.t.110\">Primary</td>\n              <td><code>(...)</code>, <code>[]</code>, <code>.</code>, <code>()</code></td>\n              <td data-i18n=\"docs.t.111\">Grouping, indexing, member access, function calls</td>\n              <td data-i18n=\"docs.t.112\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>2</strong></td>\n              <td data-i18n=\"docs.t.113\">Unary</td>\n              <td><code>!</code>, <code>++</code>, <code>--</code>, <code>-</code>, <code>[Type]</code></td>\n              <td data-i18n=\"docs.t.114\">Logical NOT, postfix step increment/decrement, negation, prefix type cast</td>\n              <td data-i18n=\"docs.t.115\">Right-to-left</td>\n            </tr>\n            <tr>\n              <td><strong>3</strong></td>\n              <td data-i18n=\"docs.t.116\">Multiplicative</td>\n              <td><code>*</code>, <code>/</code>, <code>%</code></td>\n              <td data-i18n=\"docs.t.117\">Multiplication, division, modulo (0-check enforced)</td>\n              <td data-i18n=\"docs.t.118\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>4</strong></td>\n              <td data-i18n=\"docs.t.119\">Additive</td>\n              <td><code>+</code>, <code>-</code></td>\n              <td data-i18n=\"docs.t.120\">Addition, string concatenation, subtraction</td>\n              <td data-i18n=\"docs.t.121\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>5</strong></td>\n              <td data-i18n=\"docs.t.122\">Relational</td>\n              <td><code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>, <code>is</code></td>\n              <td data-i18n=\"docs.t.123\">Numeric/comparative order and runtime type checks</td>\n              <td data-i18n=\"docs.t.124\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>6</strong></td>\n              <td data-i18n=\"docs.t.125\">Equality</td>\n              <td><code>==</code>, <code>!=</code></td>\n              <td data-i18n=\"docs.t.126\">Strict equality with boolean/NULL coercion</td>\n              <td data-i18n=\"docs.t.127\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>7</strong></td>\n              <td data-i18n=\"docs.t.128\">Logical AND</td>\n              <td><code>&amp;&amp;</code></td>\n              <td data-i18n=\"docs.t.129\">Short-circuit boolean AND</td>\n              <td data-i18n=\"docs.t.130\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>8</strong></td>\n              <td data-i18n=\"docs.t.131\">Logical OR</td>\n              <td><code>||</code></td>\n              <td data-i18n=\"docs.t.132\">Short-circuit boolean OR</td>\n              <td data-i18n=\"docs.t.133\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>9</strong></td>\n              <td data-i18n=\"docs.t.134\">Native Swap</td>\n              <td><code>&lt;-&gt;</code></td>\n              <td data-i18n=\"docs.t.135\">Atomic in-place variable swap</td>\n              <td data-i18n=\"docs.t.136\">Non-associative</td>\n            </tr>\n            <tr>\n              <td><strong>10</strong></td>\n              <td data-i18n=\"docs.t.137\">Assignment</td>\n              <td><code>=</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code></td>\n              <td data-i18n=\"docs.t.138\">Variable assignment and compound updates</td>\n              <td data-i18n=\"docs.t.139\">Right-to-left</td>\n            </tr>\n          </tbody>\n        </table>"
+        },
+        {
+          "type": "h3",
+          "html": "Native Atomic Swap (<code>&lt;-&gt;</code>)",
+          "i18n": "docs.t.140"
+        },
+        {
+          "type": "p",
+          "html": "Exchanges the values of two variables, list elements, or table fields in-place without a temporary holder. It validates type compatibility, guards constants, and prevents transferring <code>NULL</code> into a non-nullable variable:",
+          "i18n": "docs.t.141"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar a = 10;\nivar b = 99;\na <-> b;\npasteLn(a); ~~ 99\npasteLn(b); ~~ 10\n\n~~ In-place list elements swap (ideal for shuffle / sorting)\nivar deck = [1, 2, 3];\ndeck[0] <-> deck[2];\npasteLn(deck); ~~ [3, 2, 1]\n\n~~ Table properties swap\nivar hero = { main: \"Sword\", stash: \"Bow\" };\nhero.main <-> hero.stash;\npasteLn(hero.main); ~~ \"Bow\""
+        },
+        {
+          "type": "h3",
+          "html": "String Interpolation (<code>~\"...\"</code>)",
+          "i18n": "docs.t.142"
+        },
+        {
+          "type": "p",
+          "html": "The tilde prefix allows embedded Kuroba expressions between curly braces:",
+          "i18n": "docs.t.143"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar hero = \"Kenji\";\nivar hp = 85;\npasteLn(~\"Hero: {hero} | Health: {hp}/100 | Boosted: {hp + 15}\");"
+        },
+        {
+          "type": "h3",
+          "html": "Chained Comparisons (<code>1 &lt;= x &lt; 10</code>)",
+          "i18n": "docs.chainedCmp.h"
+        },
+        {
+          "type": "p",
+          "html": "Ordering (<code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>) and equality (<code>==</code>, <code>!=</code>) operators can be chained Python-style. Middle operands are evaluated <strong>strictly once</strong> and evaluation short-circuits on the first false check:",
+          "i18n": "docs.chainedCmp.p"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar x = 5;\npasteLn(1 <= x < 10);       ~~ TRUE\npasteLn(10 > x >= 2);       ~~ TRUE\npasteLn(5 == x == 5);       ~~ TRUE"
+        },
+        {
+          "type": "h3",
+          "html": "Ternary Conditional Operator (<code>cond ? a : b</code>)",
+          "i18n": "docs.ternary.h"
+        },
+        {
+          "type": "p",
+          "html": "Inline short-circuit conditional expression (right-associative, evaluates only the selected branch):",
+          "i18n": "docs.ternary.p"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar isAdmin = TRUE;\nivar count = 10;\nivar next = isAdmin ? count + 1 : count - 1; ~~ 11\n\n~~ Right-associative chaining\nivar grade = score >= 90 ? \"A\" : score >= 80 ? \"B\" : \"C\";"
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "scope": "guide",
+      "title": "Control Flow &amp; Pattern Matching",
+      "titleI18n": "docs.t.144",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "Block statements conclude explicitly with the <code>end</code> keyword and do not require a trailing semicolon.",
+          "i18n": "docs.t.145"
+        },
+        {
+          "type": "h3",
+          "html": "Conditionals (<code>if / elif / else / end</code>)",
+          "i18n": "docs.t.146"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar score = 75;\n\nif (score == 100) then\n    pasteLn(\"Perfect score!\");\nelif (score >= 75) then\n    pasteLn(\"Good job!\");\nelse\n    pasteLn(\"Try again.\");\nend\n\nivar running = TRUE;\nif running then ~~ Single variable checks do not require parentheses\n    pasteLn(\"System operational.\");\nend"
+        },
+        {
+          "type": "h3",
+          "html": "Pattern Matching &amp; Redirect Rule (<code>switch / case ... then / end</code>)",
+          "i18n": "docs.t.147"
+        },
+        {
+          "type": "p",
+          "html": "Branch selector matching a target value against <code>case ... then</code> options. Kuroba implements a unique <strong>Redirect Rule</strong>: if <code>break;</code> is omitted, execution does not bleed into subsequent cases — it redirects straight to the default <code>case ~ then</code> fallback branch:",
+          "i18n": "docs.t.148"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar role = \"admin\";\n\nswitch role then\n    case \"user\" then\n        pasteLn(\"Standard user dashboard\");\n        break;\n    end\n    case \"admin\" then\n        pasteLn(\"Full administrative privileges\");\n        break;\n    end\n    case ~ then\n        pasteLn(\"Unknown role; access restricted.\");\n    end\nend"
+        },
+        {
+          "type": "h4",
+          "html": "Multi-Value Matching &amp; Partial Wildcards (<code>switch x, y then</code>)",
+          "i18n": "docs.givenMulti.h"
+        },
+        {
+          "type": "p",
+          "html": "You can match up to 16 comma-separated expressions in a single <code>switch</code> block. Use <code>~</code> in any slot as a partial wildcard (ignored value), and a standalone <code>case ~ then</code> as the universal fallback. Slot comparisons short-circuit from left to right:",
+          "i18n": "docs.givenMulti.p"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar x = 0;\nivar y = 42;\n\nswitch x, y then\n    case 0, 0 then\n        pasteLn(\"Origin\");\n        break;\n    end\n    case 0, ~ then\n        pasteLn(\"On Y axis\");\n        break;\n    end\n    case ~, 0 then\n        pasteLn(\"On X axis\");\n        break;\n    end\n    case ~ then\n        pasteLn(\"Elsewhere\");\n    end\nend"
+        },
+        {
+          "type": "h3",
+          "html": "Loops: <code>for</code>, <code>while</code>, <code>do-while</code>",
+          "i18n": "docs.t.149"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "~~ 1. Standard 3-clause for loop (break; and skip; supported)\nfor (ivar i = 0; i < 5; i++) then\n    if (i == 2) then skip; end\n    pasteLn(i);\nend\n\n~~ 2. While loop\nivar count = 0;\nwhile (count < 3) then\n    pasteLn(count);\n    count++;\nend\n\n~~ 3. Do-While loop (guaranteed at least one execution, optional 'then')\nivar n = 0;\ndo then\n    pasteLn(n);\n    n++;\nwhile (n < 3);"
+        },
+        {
+          "type": "h3",
+          "html": "Collection Iteration (<code>for ... in</code>)",
+          "i18n": "docs.t.150"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar~List<String> fruits = [\"apple\", \"banana\", \"cherry\"];\nfor (ivar fruit in fruits) then\n    pasteLn(fruit);\nend\n\nivar~Table hero = { name: \"Kenji\", class: \"Shinobi\" };\nfor (ivar key, val in hero) then\n    pasteLn(key + \" => \" + val);\nend"
+        },
+        {
+          "type": "h3",
+          "html": "Loop <code>else</code> Clauses (<code>for ... else</code> / <code>while ... else</code>)",
+          "i18n": "docs.loopElse.h"
+        },
+        {
+          "type": "p",
+          "html": "Any <code>for</code>, <code>for ... in</code>, or <code>while</code> loop accepts an optional <code>else</code> block that runs <strong>only if the loop finished normally</strong> without hitting a <code>break;</code> — ideal for search algorithms without boolean flags:",
+          "i18n": "docs.loopElse.p"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar items = [\"sword\", \"shield\", \"potion\"];\nivar target = \"key\";\n\nfor (ivar item in items) then\n    if (item == target) then\n        pasteLn(\"Found!\");\n        break;\n    end\nelse\n    pasteLn(\"Not found.\"); ~~ Runs because no break; occurred\nend"
+        },
+        {
+          "type": "h3",
+          "html": "Inline Guards &amp; Termination (<code>exit</code>)",
+          "i18n": "docs.t.151"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "exit();          ~~ Exits immediately with code 0\nexit(score < 0); ~~ Inline guard clause: exits only if condition evaluates to true"
+        }
+      ]
+    },
+    {
+      "id": "exceptions",
+      "scope": "guide",
+      "title": "Exceptions &amp; Error Handling (<code>throw</code>, <code>try / catch</code>)",
+      "titleI18n": "docs.t.152",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "The <code>throw &lt;expression&gt;;</code> statement halts execution immediately, displays a distinct vermilion / orange-red diagnostic (ANSI <code>\\x1b[38;2;255;85;0m</code> / <code>#FF5500</code>), and exits the process with status code <code>1</code> when uncaught. To safely intercept errors at runtime, Kuroba provides the <code>try ... catch (ivar e) ... finally ... end</code> construct.",
+          "i18n": "docs.t.153"
+        },
+        {
+          "type": "h3",
+          "html": "1. Throwing Primitives &amp; Values",
+          "i18n": "docs.t.154"
+        },
+        {
+          "type": "p",
+          "html": "Any Kuroba expression can be thrown directly:",
+          "i18n": "docs.t.155"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "~~ Throwing a String\nthrow \"Invalid user credentials\";\n~~ Output: [Exception: Line 2, Col 1] Invalid user credentials\n\n~~ Throwing an HTTP status code\nthrow 404;\n~~ Output: [Exception: Line 6, Col 1] 404"
+        },
+        {
+          "type": "h3",
+          "html": "2. Structured Exception Tables",
+          "i18n": "docs.t.156"
+        },
+        {
+          "type": "p",
+          "html": "When throwing a <code>Table</code>, Kuroba recognizes special metadata fields to format the diagnostic output with precision:",
+          "i18n": "docs.t.157"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.158\">Field</th>\n              <th data-i18n=\"docs.t.159\">Type</th>\n              <th data-i18n=\"docs.t.160\">Default</th>\n              <th data-i18n=\"docs.t.161\">Behavior</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>eName</code></td>\n              <td><code>String</code></td>\n              <td><code>\"Exception\"</code></td>\n              <td data-i18n-html=\"docs.t.162\">Replaces the bracketed header name (e.g. <code>[AuthError]</code> instead of <code>[Exception]</code>).</td>\n            </tr>\n            <tr>\n              <td><code>eLines</code></td>\n              <td><code>Bool</code></td>\n              <td><code>TRUE</code></td>\n              <td data-i18n-html=\"docs.t.163\">When <code>FALSE</code>, suppresses line and column numbers from the header.</td>\n            </tr>\n            <tr>\n              <td><code>eCode</code></td>\n              <td><code>Int / String</code></td>\n              <td><code>NULL</code></td>\n              <td data-i18n-html=\"docs.t.164\">Prefixes the diagnostic message with <code>Error &lt;eCode&gt;: </code>.</td>\n            </tr>\n            <tr>\n              <td><code>eContext</code></td>\n              <td><code>String</code></td>\n              <td><code>NULL</code></td>\n              <td data-i18n=\"docs.t.165\">Sets the error description body, replacing default table serialization.</td>\n            </tr>\n            <tr>\n              <td><code>eTime</code></td>\n              <td><code>Bool</code></td>\n              <td><code>FALSE</code></td>\n              <td data-i18n-html=\"docs.t.166\">When <code>TRUE</code>, prepends the local timestamp (<code>[YYYY-MM-DD HH:MM:SS]</code>) at the start of the error line.</td>\n            </tr>\n            <tr>\n              <td><code>eLine</code> / <code>eCol</code></td>\n              <td><code>Int</code></td>\n              <td><code>NULL</code></td>\n              <td data-i18n=\"docs.t.167\">Line and column metadata attached when intercepting errors or inspecting diagnostics.</td>\n            </tr>\n          </tbody>\n        </table>"
+        },
+        {
+          "type": "h3",
+          "html": "Examples of Structured Exceptions",
+          "i18n": "docs.t.168"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "~~ Custom name, HTTP code, description, and timestamp\nthrow {\n    eName: \"AccessDenied\",\n    eCode: 403,\n    eTime: TRUE,\n    eContext: \"Root privileges required for this operation\"\n};\n~~ Output: [2026-11-10 13:22:09] [AccessDenied: Line 2, Col 1] Error 403: Root privileges required for this operation\n\n~~ Suppressing line tracking for clean CLI alerts\nthrow {\n    eName: \"SecurityPanic\",\n    eLines: FALSE,\n    eContext: \"Immediate intrusion alert detected\"\n};\n~~ Output: [SecurityPanic] Immediate intrusion alert detected\n\n~~ Code without context (formats the table data)\nthrow { eCode: 404, route: \"/api/v1/users\" };\n~~ Output: [Exception: Line 13, Col 1] Error 404: { route: \"/api/v1/users\", eCode: 404 }"
+        },
+        {
+          "type": "h3",
+          "html": "3. Exception Handling (<code>try ... catch (ivar e) ... finally ... end</code>)",
+          "i18n": "docs.t.169"
+        },
+        {
+          "type": "p",
+          "html": "The <code>try</code> block wraps guarded operations. The trailing <code>then</code> keyword is optional across all clauses (<code>try</code> or <code>try then</code>, <code>catch (ivar e)</code> or <code>catch (ivar e) then</code>, <code>finally</code> or <code>finally then</code>):",
+          "i18n": "docs.t.170"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "try\n    pasteLn(\"1. Attempting secure transaction...\");\n    throw {\n        eName: \"PaymentError\",\n        eContext: \"Insufficient account balance\"\n    };\ncatch (ivar err) then\n    pasteLn(\"2. Caught exception: \" + err.eName);\n    pasteLn(\"   Reason: \" + err.eContext);\nfinally\n    pasteLn(\"3. Transaction session closed.\");\nend"
+        },
+        {
+          "type": "h3",
+          "html": "4. Intercepting Native Runtime Errors",
+          "i18n": "docs.t.171"
+        },
+        {
+          "type": "p",
+          "html": "Kuroba's <code>try / catch</code> seamlessly captures built-in runtime failures (such as division by zero, missing files, or out-of-bounds indexing) and transforms them into structured tables with <code>eName</code>, <code>eContext</code>, and <code>eLine</code> fields:",
+          "i18n": "docs.t.172"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "try\n    ~~ Trigger a division by zero error\n    ivar result = 100 / 0;\ncatch (ivar e) then\n    pasteLn(\"Error intercepted: \" + e.eName);\n    pasteLn(\"Details: \" + e.eContext);\nend\n~~ Output:\n~~ Error intercepted: MathError\n~~ Details: Division by zero is undefined."
+        }
+      ]
+    },
+    {
+      "id": "io-primitives",
+      "scope": "guide",
+      "title": "Console I/O &amp; Interactive Input",
+      "titleI18n": "docs.t.173",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "Kuroba provides synchronous primitives for building responsive terminal applications and CLI tools.",
+          "i18n": "docs.t.174"
+        },
+        {
+          "type": "h3",
+          "html": "Output: <code>paste</code> &amp; <code>pasteLn</code>",
+          "i18n": "docs.t.175"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "paste(\"Loading: \");\npaste(\"50%...\");\npasteLn(\" Done!\");\npasteLn(); ~~ Prints an empty line"
+        },
+        {
+          "type": "h3",
+          "html": "Line Input: <code>copy(...)</code>",
+          "i18n": "docs.t.176"
+        },
+        {
+          "type": "p",
+          "html": "Blocks execution synchronously and reads an entire line of text until the user presses Enter:",
+          "i18n": "docs.t.177"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar username = copy(\"Enter your name: \");\npasteLn(\"Greetings, \" + username);\n\nivar~Int age = copy(\"Your age: \");\npasteLn(\"Next year: \" + (age + 1));"
+        },
+        {
+          "type": "h3",
+          "html": "Single Keypress: <code>copyKey()</code>",
+          "i18n": "docs.t.178"
+        },
+        {
+          "type": "p",
+          "html": "Captures a single keypress immediately in raw terminal mode without waiting for the Enter key. Pressing <code>Ctrl+C</code> cleanly exits:",
+          "i18n": "docs.t.179"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "paste(\"Proceed with update? (y/n): \");\nivar key = copyKey();\npasteLn(\"\");\n\nif (key == \"y\" || key == \"Y\") then\n    pasteLn(\"Update starting...\");\nend"
+        },
+        {
+          "type": "h3",
+          "html": "Screen Management: <code>clear</code>",
+          "i18n": "docs.t.180"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "clear();            ~~ Clears the terminal screen immediately\nclear(round > 1);   ~~ Clears screen only if condition is true"
+        }
+      ]
+    },
+    {
+      "id": "collections",
+      "scope": "guide",
+      "title": "Typed Collections (List, Stack, Queue, Table)",
+      "titleI18n": "docs.t.181",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "Kuroba offers four built-in high-performance data structures:",
+          "i18n": "docs.t.182"
+        },
+        {
+          "type": "h3",
+          "html": "1. Lists (<code>List&lt;T&gt;</code>)",
+          "i18n": "docs.t.183"
+        },
+        {
+          "type": "p",
+          "html": "Dynamic 0-indexed arrays supporting generic typing, nullability contracts, and methods:",
+          "i18n": "docs.t.184"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar~List<Int> numbers = [10, 30];\nnumbers.push(20, 1);      ~~ Inserts 20 at index 1 -> [10, 20, 30]\npasteLn(numbers.peek(1)); ~~ 20 (inspects element at index 1)\npasteLn(numbers.pop(0));  ~~ 10 (removes and returns element at index 0)\npasteLn(numbers.count()); ~~ 2"
+        },
+        {
+          "type": "h3",
+          "html": "Generic Typing &amp; Nullability Matrix",
+          "i18n": "docs.t.185"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.186\">Syntax</th>\n              <th data-i18n=\"docs.t.187\">List Nullable?</th>\n              <th data-i18n=\"docs.t.188\">Elements Nullable?</th>\n              <th data-i18n=\"docs.t.189\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>ivar~List&lt;Type&gt;</code></td>\n              <td data-i18n-html=\"docs.t.190\"><strong>Yes</strong></td>\n              <td data-i18n-html=\"docs.t.191\"><strong>Yes</strong></td>\n              <td data-i18n-html=\"docs.t.192\">Nullable list; elements can be <code>Type</code> or <code>NULL</code>.</td>\n            </tr>\n            <tr>\n              <td><code>ivar~List&lt;(Type)&gt;</code></td>\n              <td data-i18n-html=\"docs.t.193\"><strong>Yes</strong></td>\n              <td data-i18n-html=\"docs.t.194\"><strong>No</strong></td>\n              <td data-i18n-html=\"docs.t.195\">Nullable list; elements must strictly be non-null <code>Type</code>.</td>\n            </tr>\n            <tr>\n              <td><code>ivar~(List&lt;Type&gt;)</code></td>\n              <td data-i18n-html=\"docs.t.196\"><strong>No</strong></td>\n              <td data-i18n-html=\"docs.t.197\"><strong>No</strong></td>\n              <td data-i18n=\"docs.t.198\">Non-nullable list and non-nullable elements.</td>\n            </tr>\n          </tbody>\n        </table>"
+        },
+        {
+          "type": "h3",
+          "html": "2. Stacks (<code>Stack&lt;T&gt;</code> — LIFO)",
+          "i18n": "docs.t.199"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar~Stack<Int> stack = [10, 20];\nstack.push(30);         ~~ Pushes to top: [10, 20, 30]\npasteLn(stack.peek());  ~~ 30 (inspects top without removing)\npasteLn(stack.pop());   ~~ 30 (removes and returns top)\npasteLn(stack.count()); ~~ 2"
+        },
+        {
+          "type": "h3",
+          "html": "3. Queues (<code>Queue&lt;T&gt;</code> — FIFO)",
+          "i18n": "docs.t.200"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar~Queue<String> clients = [\"Alice\", \"Bob\"];\nclients.push(\"Charlie\");   ~~ Adds to back\npasteLn(clients.peek());   ~~ \"Alice\" (inspects front without removing)\npasteLn(clients.pop());    ~~ \"Alice\" (removes and returns front)\npasteLn(clients.count());  ~~ 2"
+        },
+        {
+          "type": "h3",
+          "html": "4. Tables (<code>Table</code>)",
+          "i18n": "docs.t.201"
+        },
+        {
+          "type": "p",
+          "html": "Key-value associative maps accessed via dot notation (<code>table.field</code>) or string-key subscripting (<code>table[\"field\"]</code>). Reading an undefined key safely returns <code>NULL</code>:",
+          "i18n": "docs.t.202"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar~Table hero = {\n    name: \"Kuroba\",\n    hp: 100,\n    role: \"Shinobi\"\n};\n\nhero.hp -= 15;                 ~~ In-place update\nhero[\"level\"] = 5;             ~~ Dynamic key creation via bracket or dot syntax\npasteLn(hero.count());         ~~ 4\npasteLn(hero.missingProp);     ~~ NULL (safe access)"
+        },
+        {
+          "type": "h3",
+          "html": "5. Nested Member &amp; Index Mutations",
+          "i18n": "docs.t.203"
+        },
+        {
+          "type": "p",
+          "html": "Lists and Tables can be arbitrarily nested and mutated in place across mixed <code>[index]</code> and <code>.property</code> chains, including compound operators and increment/decrement:",
+          "i18n": "docs.t.204"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar grid = [[\".\", \".\"], [\".\", \".\"]];\ngrid[1][0] = \"#\";              ~~ Matrix 2D cell assignment\n\nivar enemies = [{ hp: 30 }, { hp: 50 }];\nenemies[1].hp -= 10;           ~~ Mutate Table inside List -> 40\nenemies[0].hp++;               ~~ Increment nested property -> 31\n\nivar player = { bag: [\"Sword\", \"Potion\"] };\nplayer.bag[0] = \"Bow\";         ~~ Mutate List inside Table"
+        }
+      ]
+    },
+    {
+      "id": "functions",
+      "scope": "guide",
+      "title": "Functions &amp; Native Hooks",
+      "titleI18n": "docs.t.205",
+      "blocks": [
+        {
+          "type": "h3",
+          "html": "Named Functions, Typed Signatures &amp; Default Parameters",
+          "i18n": "docs.t.206"
+        },
+        {
+          "type": "p",
+          "html": "Named functions declare parameters with optional type coercion/enforcement (<code>ivar~Int x</code>, <code>ivar~Function cb</code>), non-nullability contracts (<code>ivar~(String) name</code>), and default values (<code>= literal</code>):",
+          "i18n": "docs.t.207"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "function calculateDamage(ivar base, ivar~Int multiplier = 1) then\n    return base * multiplier;\nend\n\npasteLn(calculateDamage(25));    ~~ 25 (uses default multiplier = 1)\npasteLn(calculateDamage(25, 2)); ~~ 50"
+        },
+        {
+          "type": "h3",
+          "html": "Anonymous Lambdas (<code>function ~</code>), <code>Function</code> Coercion &amp; Null Functions",
+          "i18n": "docs.t.208"
+        },
+        {
+          "type": "p",
+          "html": "Functions are first-class values that can be typed or cast with <code>ivar~Function</code> and <code>[Function]val</code>. Coercing or casting any non-function value (including <code>NULL</code>) into <code>Function</code> wraps it into a <strong>0-argument</strong> function returning that value. Any 0-argument function that returns nothing, uses a bare <code>return;</code>, or returns <code>NULL</code> is treated as a <strong>null function</strong> (evaluating to <code>TRUE</code> on both <code>fn is NULL</code> and <code>fn == NULL</code> while remaining <code>fn is Function</code>):",
+          "i18n": "docs.t.209"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "function createMultiplier(ivar factor) then\n    return function ~(ivar n) then\n        return n * factor;\n    end;\nend\n\nivar~Function triple = createMultiplier(3);\npasteLn(triple(10));         ~~ 30\n\nivar~Function constGetter = 123; ~~ Coerced into 0-arg function returning 123\npasteLn(constGetter());          ~~ 123\n\nivar~Function noop = NULL;   ~~ Coerced into 0-arg function returning NULL\npasteLn(noop is Function);   ~~ TRUE\npasteLn(noop is NULL);       ~~ TRUE (0 parameters & returns NULL)\npasteLn(noop == NULL);       ~~ TRUE"
+        },
+        {
+          "type": "h3",
+          "html": "Constant &amp; Sealed Lambda Functions (<code>iconst~Function</code> / <code>isealed~Function</code>)",
+          "i18n": "docs.t.210"
+        },
+        {
+          "type": "p",
+          "html": "While named declarations always use <code>function name(...) then ... end</code>, lambda functions assigned to <code>iconst</code> or <code>isealed</code> variables are locked against reassignment, overwriting, and <code>hook</code> interception:",
+          "i18n": "docs.t.211"
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "html": "<strong><code>iconst~Function f = function ~(...)</code>:</strong> Permanently immutable (<code>f is lock == TRUE</code>). Reassigning, overwriting, <code>kill</code>, and <code>hook f(...)</code> raise a <code>[TypeError]</code>.",
+              "i18n": "docs.t.212"
+            },
+            {
+              "html": "<strong><code>isealed~Function f = function ~(...)</code>:</strong> Protected by default (<code>f is lock == TRUE</code>). Calling <code>unlock f;</code> permits exactly <strong>one</strong> reassignment or <strong>one</strong> <code>hook f(...)</code> before automatically re-sealing.",
+              "i18n": "docs.t.213"
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "iconst~Function coreHash = function ~(ivar x) then\n    return x * 31;\nend;\n~~ hook coreHash(ivar x) ... ~~ [TypeError] Cannot modify or hook constant 'coreHash'.\n\nisealed~Function calcTax = function ~(ivar price) then\n    return price * 2;\nend;\n\nunlock calcTax; ~~ Authorize one modification or hook\nhook calcTax(ivar price) then\n    return orig(price) + 5;\nend\npasteLn(calcTax(10));      ~~ 25\npasteLn(calcTax is lock);  ~~ TRUE (automatically re-sealed!)"
+        },
+        {
+          "type": "h3",
+          "html": "Native Function Interception (Hooks)",
+          "i18n": "docs.t.214"
+        },
+        {
+          "type": "p",
+          "html": "The <code>hook</code> statement intercepts existing functions or class methods to inject telemetry, caching, or validation without altering caller code. Inside the hook body, <strong><code>orig(...)</code></strong> invokes the previous implementation:",
+          "i18n": "docs.t.215"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "function processPayment(ivar amount, ivar fee) then\n    return amount + fee;\nend\n\nhook processPayment(ivar amount, ivar fee) then\n    pasteLn(~\"[AUDIT] Processing payment: {amount}$ (Fee: {fee}$)\");\n    ivar total = orig(amount, fee);\n    pasteLn(~\"[AUDIT] Approved: Total = {total}$\");\n    return total;\nend\n\nivar invoice = processPayment(250, 15);"
+        },
+        {
+          "type": "h3",
+          "html": "Async Functions &amp; Cooperative Fibers (<code>async</code>, <code>await</code>, <code>yield</code>)",
+          "i18n": "docs.async.h"
+        },
+        {
+          "type": "p",
+          "html": "Prefix any function, lambda (<code>async function ~(...)</code>), or class method with <code>async</code> to schedule it on Kuroba's built-in cooperative event loop. Calling an async function immediately returns a <code>Task</code> (<code>t is Task</code>, <code>type(t) == \"Task\"</code>). Use <code>yield;</code> to hand control to other ready tasks, and <code>await expr</code> (inside async functions or at top-level) to suspend until the task settles. Uncaught errors inside an async task propagate straight into the caller's <code>try / catch</code>:",
+          "i18n": "docs.async.p"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "async function worker(ivar tag) then\n    pasteLn(~\"{tag}: step 1\");\n    yield; ~~ Hand control to other ready tasks\n    pasteLn(~\"{tag}: step 2\");\n    return ~\"{tag} done\";\nend\n\nivar t1 = worker(\"A\");\nivar t2 = worker(\"B\");\npasteLn(await t1); ~~ \"A done\"\npasteLn(await t2); ~~ \"B done\"\n\n~~ Async exceptions propagate into try / catch\nasync function risky() then\n    yield;\n    throw \"network down\";\nend\n\ntry\n    await risky();\ncatch (ivar err) then\n    pasteLn(~\"[{err.eName}] {err.eContext}\");\nend"
+        }
+      ]
+    },
+    {
+      "id": "classes",
+      "scope": "guide",
+      "title": "Classes &amp; Object-Oriented Programming",
+      "titleI18n": "docs.t.216",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "Kuroba provides declarative, ergonomic Object-Oriented Programming (OOP) structured cleanly over its underlying <code>Table</code> collection model. Classes support C#-style constructors, auto-bound instance methods via <code>this</code>, field declarations with visibility access modifiers (<code>public</code>, <code>private</code>), automatic parameterless default constructors, and runtime type checking using <code>is</code>.",
+          "i18n": "docs.t.217"
+        },
+        {
+          "type": "h3",
+          "html": "1. Class Declaration &amp; Typed Fields",
+          "i18n": "docs.t.218"
+        },
+        {
+          "type": "p",
+          "html": "A class is declared with <code>class Name then ... end</code>. Inside the class body, declare instance or <code>shared</code> fields using <code>ivar</code>, <code>iconst</code>, or <code>isealed</code> with optional type coercion/non-nullability (e.g. <code>ivar~Int hp = 100;</code>, <code>shared ivar~Int count = 0;</code>, <code>ivar~(String) tag = \"ok\";</code>) and an access modifier:",
+          "i18n": "docs.t.219"
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "html": "<strong><code>public</code> (Default):</strong> Accessible and mutable from both inside and outside the instance, fully inherited across subclasses. If no access modifier is specified, fields and methods are automatically public.",
+              "i18n": "docs.t.220"
+            },
+            {
+              "html": "<strong><code>protected</code>:</strong> Hidden from external consumers, but fully inherited and directly accessible within subclasses (via <code>this.member</code>).",
+              "i18n": "docs.t.221"
+            },
+            {
+              "html": "<strong><code>private</code>:</strong> Encapsulated member strictly restricted to the declaring class's own methods. Subclasses inherit the state in memory, but direct access in subclass methods raises a <code>[TypeError]</code>.",
+              "i18n": "docs.t.222"
+            },
+            {
+              "html": "<strong><code>isolated</code>:</strong> Strictly exclusive and private to the declaring class. Subclasses do not inherit it at all (uninherited and absent from child instances).",
+              "i18n": "docs.t.223"
+            },
+            {
+              "html": "<strong><code>exclusive</code>:</strong> Publicly accessible on instances of the declaring class, but strictly uninherited by child classes (absent from child instances).",
+              "i18n": "docs.t.224"
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "html": "2. Constructors &amp; Direct Instantiation",
+          "i18n": "docs.t.225"
+        },
+        {
+          "type": "p",
+          "html": "Constructors adopt a familiar C#-style syntax: a function whose identifier exactly matches the class name:",
+          "i18n": "docs.t.226"
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "html": "<strong>C#-Style Constructor:</strong> <code>function Player(ivar name, ivar hp) then ... end</code>. Invoked directly as a callable: <code>ivar hero = Player(\"Kenji\", 100);</code> (no <code>new</code> keyword required).",
+              "i18n": "docs.t.227"
+            },
+            {
+              "html": "<strong>Automatic Default Constructor:</strong> If no explicit constructor function is defined, Kuroba provides an automatic parameterless constructor (e.g. <code>ivar pt = Point();</code>) initializing all fields to their declared initial values.",
+              "i18n": "docs.t.228"
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "html": "3. Instance Methods &amp; The <code>this</code> Reference",
+          "i18n": "docs.t.229"
+        },
+        {
+          "type": "p",
+          "html": "Methods declared within a class body automatically receive a reference to the active instance via <code>this</code>. You can inspect and mutate instance fields through <code>this.fieldName</code> or call internal methods with <code>this.methodName()</code>.",
+          "i18n": "docs.t.230"
+        },
+        {
+          "type": "p",
+          "html": "<em>Safety note:</em> While instance properties are fully mutable via <code>this.x = val;</code>, reassigning the root reference itself (<code>this = other;</code>) is strictly forbidden and guarded as an immutable binding.",
+          "i18n": "docs.t.231"
+        },
+        {
+          "type": "h3",
+          "html": "4. Complete Example: Encapsulated Hero Class",
+          "i18n": "docs.t.232"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "class Hero then\n    ~~ Public fields (default visibility)\n    ivar name = \"Hero\";\n    ivar maxHp = 100;\n    ivar hp = 100;\n\n    ~~ Private fields (accessible only inside Hero methods)\n    private ivar _energy = 50;\n\n    ~~ C#-style constructor\n    function Hero(ivar heroName, ivar heroHp) then\n        this.name = heroName;\n        this.maxHp = heroHp;\n        this.hp = heroHp;\n    end\n\n    ~~ Public method\n    function attack(ivar targetName, ivar damage) then\n        if (this._energy < 10) then\n            pasteLn(~\"[{this.name}] Not enough energy to attack!\");\n            return FALSE;\n        end\n        this._energy -= 10;\n        pasteLn(~\"[{this.name}] Attacks {targetName} for {damage} dmg! (Energy left: {this._energy})\");\n        return TRUE;\n    end\n\n    ~~ Public getter for private state\n    function getEnergy() then\n        return this._energy;\n    end\nend\n\n~~ Instantiation without 'new'\nivar hero = Hero(\"Kenji\", 120);\nhero.attack(\"Goblin\", 25);\npasteLn(~\"Hero energy: {hero.getEnergy()}\");\n\n~~ Private access guard check\ntry\n    paste(hero._energy); ~~ Throws [TypeError] Cannot access private member\ncatch (ivar err) then\n    pasteLn(~\"Intercepted private violation: {err.eName}\");\nend"
+        },
+        {
+          "type": "h3",
+          "html": "5. Type Checking with the <code>is</code> Operator",
+          "i18n": "docs.t.233"
+        },
+        {
+          "type": "p",
+          "html": "Kuroba's <code>is</code> operator seamlessly validates class instances at runtime:",
+          "i18n": "docs.t.234"
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "html": "<code>hero is Hero</code> &rarr; <code>TRUE</code>",
+              "i18n": "docs.t.235"
+            },
+            {
+              "html": "<code>hero is Table</code> &rarr; <code>TRUE</code> (every class instance is fundamentally a structured Table)",
+              "i18n": "docs.t.236"
+            },
+            {
+              "html": "<code>hero is String</code> &rarr; <code>FALSE</code>",
+              "i18n": "docs.t.237"
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "class Point then\n    ivar x = 0;\n    ivar y = 0;\nend\n\nivar p = Point();\npasteLn(p is Point); ~~ TRUE\npasteLn(p is Table); ~~ TRUE\npasteLn(p is List);  ~~ FALSE"
+        },
+        {
+          "type": "h3",
+          "html": "6. Single Inheritance (<code>from</code>) &amp; <code>base</code> Delegation",
+          "i18n": "docs.t.238"
+        },
+        {
+          "type": "p",
+          "html": "Classes can inherit from a parent class using the intuitive <code>from</code> keyword. Child classes automatically inherit all public fields and methods from the ancestor chain, while keeping their own specialized behavior:",
+          "i18n": "docs.t.239"
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "html": "<strong>Inheritance Syntax:</strong> <code>class Child from Parent then ... end</code> establishes an object-oriented subtyping hierarchy.",
+              "i18n": "docs.t.240"
+            },
+            {
+              "html": "<strong>Parent Constructor Invocation (<code>base(...)</code>):</strong> Child constructors invoke the parent constructor using <code>base(args...)</code>, initializing inherited fields with the provided values.",
+              "i18n": "docs.t.241"
+            },
+            {
+              "html": "<strong>Method Overriding &amp; Delegation (<code>base.method(...)</code>):</strong> A child class can override any inherited method. To invoke the parent class's original implementation, call <code>base.methodName(...)</code>.",
+              "i18n": "docs.t.242"
+            },
+            {
+              "html": "<strong>Polymorphic Type Checking:</strong> The <code>is</code> operator traverses the entire ancestor hierarchy: an instance evaluates to <code>TRUE</code> for its own class, any parent class in the chain, and <code>Table</code>.",
+              "i18n": "docs.t.243"
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "class Entity then\n    ivar name = \"Entity\";\n    ivar hp = 100;\n\n    function Entity(ivar n, ivar h) then\n        this.name = n;\n        this.hp = h;\n    end\n\n    function takeDamage(ivar dmg) then\n        this.hp -= dmg;\n        pasteLn(~\"[{this.name}] took {dmg} damage. HP left: {this.hp}\");\n    end\nend\n\nclass Player from Entity then\n    ivar mana = 50;\n\n    function Player(ivar n, ivar h, ivar m) then\n        base(n, h); ~~ Invoke parent Entity constructor\n        this.mana = m;\n    end\n\n    function takeDamage(ivar dmg) then\n        base.takeDamage(dmg); ~~ Delegate to parent Entity implementation\n        pasteLn(\"Shield absorbed the impact shockwave!\");\n    end\nend\n\nivar hero = Player(\"Kenji\", 200, 75);\nhero.takeDamage(40);\n\npasteLn(hero is Player); ~~ TRUE\npasteLn(hero is Entity); ~~ TRUE (polymorphism with parent class)\npasteLn(hero is Table);  ~~ TRUE"
+        },
+        {
+          "type": "h3",
+          "html": "7. Class Method Interception (<code>hook ClassName.method</code>)",
+          "i18n": "docs.t.244"
+        },
+        {
+          "type": "p",
+          "html": "Kuroba extends its metaprogramming system to classes: you can intercept any public method directly at the class level via <code>hook ClassName.methodName(args...)</code>. Inside the hook body:",
+          "i18n": "docs.t.245"
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "html": "<strong><code>this</code>:</strong> Always refers to the target class instance being invoked (e.g. <code>this.name</code>, <code>this.hp</code>).",
+              "i18n": "docs.t.246"
+            },
+            {
+              "html": "<strong><code>orig(...)</code>:</strong> Exclusively invokes the original, non-intercepted method implementation on that instance.",
+              "i18n": "docs.t.247"
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "class Fighter then\n    ivar name = \"Kenji\";\n    ivar hp = 100;\n\n    function Fighter(ivar n, ivar h) then\n        this.name = n;\n        this.hp = h;\n    end\n\n    function takeDamage(ivar dmg) then\n        this.hp -= dmg;\n        return this.hp;\n    end\nend\n\n~~ Intercept Fighter.takeDamage for telemetry & shielding\nhook Fighter.takeDamage(ivar dmg) then\n    pasteLn(~\"[SHIELD] {this.name} intercepts {dmg} incoming damage!\");\n    ivar remaining = orig(dmg); ~~ Run original method on this instance\n    pasteLn(~\"[STATUS] Remaining HP: {remaining}\");\n    return remaining;\nend\n\nivar f = Fighter(\"Kenji\", 150);\nf.takeDamage(45);"
+        },
+        {
+          "type": "h3",
+          "html": "8. Shared Class Members (<code>shared</code>)",
+          "i18n": "docs.t.248"
+        },
+        {
+          "type": "p",
+          "html": "In Kuroba, static variables, constants, and utility methods belong to the class definition itself rather than individual instances, declared via the ergonomic <code>shared</code> keyword:",
+          "i18n": "docs.t.249"
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "html": "<strong>Grouped Block Form (<code>shared then ... end</code>):</strong> Group multiple static members cleanly without repeating keywords on every line. The <code>then</code> keyword distinguishes the block container from inline modifiers.",
+              "i18n": "docs.t.250"
+            },
+            {
+              "html": "<strong>Inline Modifier Form (<code>shared [visibility] ivar/iconst/function</code>):</strong> Declare individual static variables, constants, or methods.",
+              "i18n": "docs.t.251"
+            },
+            {
+              "html": "<strong>Strict Modifier Ordering:</strong> The <code>shared</code> modifier must always precede visibility (e.g. <code>shared private ivar ...</code>). Inverting the order (e.g. <code>private shared</code>) raises an intentional <code>[SyntaxError]</code>.",
+              "i18n": "docs.t.252"
+            },
+            {
+              "html": "<strong>Direct Class Access &amp; Inheritance:</strong> Accessed directly via <code>ClassName.member</code> without instantiation; child classes automatically inherit parent shared members.",
+              "i18n": "docs.t.253"
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "class Player then\n    ivar hp = 100;\n    ivar name = \"Unknown\";\n\n    ~~ Grouped static members block\n    shared then\n        ivar totalCount = 0;\n        iconst MAX_PARTY = 4;\n        private ivar _serverSecret = 9876;\n\n        function getCount() then\n            return Player.totalCount;\n        end\n    end\n\n    ~~ Inline static utility function\n    shared function defaultName() then\n        return \"Novice\";\n    end\n\n    function Player(ivar n) then\n        this.name = n;\n        Player.totalCount += 1; ~~ Mutating shared state\n    end\nend\n\n~~ Direct static access without instantiation\npasteLn(Player.MAX_PARTY);     ~~ 4\npasteLn(Player.defaultName());   ~~ \"Novice\"\n\nivar p1 = Player(\"Kenji\");\nivar p2 = Player(\"Aoi\");\npasteLn(Player.getCount());     ~~ 2"
+        },
+        {
+          "type": "h3",
+          "html": "9. Custom Property Accessors (<code>get</code> / <code>set</code>)",
+          "i18n": "docs.t.254"
+        },
+        {
+          "type": "p",
+          "html": "Kuroba supports custom property interceptors on class members using declarative <code>get</code> and <code>set</code> blocks:",
+          "i18n": "docs.t.255"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "class Character then\n    private ivar _hp = 100;\n    iconst maxHp = 100;\n\n    get hp then\n        return this._hp;\n    end\n\n    set hp(ivar~Int newVal) then\n        if (newVal < 0) then\n            this._hp = 0;\n        elif (newVal > this.maxHp) then\n            this._hp = this.maxHp;\n        else\n            this._hp = newVal;\n        end\n    end\n\n    function Character(ivar initialHp) then\n        this.hp = initialHp; ~~ Runs through the setter!\n    end\nend\n\nivar hero = Character(150);\npasteLn(hero.hp); ~~ 100 (clamped by setter)\n\nhero.hp -= 200;\npasteLn(hero.hp); ~~ 0 (clamped to zero)"
+        },
+        {
+          "type": "h3",
+          "html": "10. Textual Representation Protocol (<code>toString()</code>)",
+          "i18n": "docs.t.256"
+        },
+        {
+          "type": "p",
+          "html": "Defining a zero-argument <code>toString()</code> method on a class customizes how its instances are displayed and converted to text across the entire runtime (inherited automatically by subclasses):",
+          "i18n": "docs.t.257"
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "html": "Automatically invoked by <code>paste(obj)</code> and <code>pasteLn(obj)</code>.",
+              "i18n": "docs.t.258"
+            },
+            {
+              "html": "Automatically invoked inside tilde string interpolation <code>~\"... {obj} ...\"</code> and string concatenation (<code>\"Label: \" + obj</code> or <code>obj + \"!\"</code>).",
+              "i18n": "docs.t.259"
+            },
+            {
+              "html": "Automatically invoked by explicit string casts <code>[String]obj</code> and typed declarations <code>ivar~String s = obj;</code>.",
+              "i18n": "docs.t.260"
+            },
+            {
+              "html": "Falls back to <code>&lt;instance of ClassName&gt;</code> when <code>toString()</code> is not defined.",
+              "i18n": "docs.t.261"
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "class Item then\n    ivar name = \"Potion\";\n    ivar~Int qty = 1;\n\n    function Item(ivar n, ivar~Int q) then\n        this.name = n;\n        this.qty = q;\n    end\n\n    function toString() then\n        return ~\"{this.name} x{this.qty}\";\n    end\nend\n\nivar potion = Item(\"Elixir\", 3);\npasteLn(potion);               ~~ Elixir x3\npasteLn(~\"Bag: [{potion}]\");   ~~ Bag: [Elixir x3]\npasteLn([String]potion);       ~~ Elixir x3"
+        },
+        {
+          "type": "h3",
+          "html": "11. Operator Overloading (<code>operator</code>)",
+          "i18n": "docs.t.262"
+        },
+        {
+          "type": "p",
+          "html": "Classes can overload arithmetic, unary, and comparison operators using <code>operator &lt;op&gt;(...) then ... end</code> — ideal for 2D/3D vectors, matrices, currencies, and game math:",
+          "i18n": "docs.t.263"
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "html": "<strong>Binary Arithmetic (1 parameter):</strong> <code>operator +</code>, <code>operator -</code>, <code>operator *</code>, <code>operator /</code>, <code>operator %</code> — automatically unlocks compound assignments (<code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>)!",
+              "i18n": "docs.t.264"
+            },
+            {
+              "html": "<strong>Unary Negation (0 parameters):</strong> <code>operator -()</code> — invoked on <code>-obj</code> (can coexist alongside binary <code>operator -(ivar other)</code> in the same class).",
+              "i18n": "docs.t.265"
+            },
+            {
+              "html": "<strong>Comparisons (1 parameter):</strong> <code>operator ==</code> (automatically unlocks <code>!=</code> and <code>switch / case</code> matching, while preserving safe <code>obj == NULL</code> &rarr; <code>FALSE</code>), <code>operator &lt;</code> (unlocks <code>&gt;=</code>), and <code>operator &gt;</code> (unlocks <code>&lt;=</code>).",
+              "i18n": "docs.t.266"
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "class Vec2 then\n    ivar x = 0;\n    ivar y = 0;\n\n    function Vec2(ivar x, ivar y) then\n        this.x = x;\n        this.y = y;\n    end\n\n    function toString() then\n        return ~\"({this.x}, {this.y})\";\n    end\n\n    operator +(ivar other) then\n        return Vec2(this.x + other.x, this.y + other.y);\n    end\n\n    operator -(ivar other) then\n        return Vec2(this.x - other.x, this.y - other.y);\n    end\n\n    operator -() then\n        return Vec2(-this.x, -this.y);\n    end\n\n    operator *(ivar factor) then\n        if (factor is Vec2) then\n            return Vec2(this.x * factor.x, this.y * factor.y);\n        end\n        return Vec2(this.x * factor, this.y * factor);\n    end\n\n    operator ==(ivar other) then\n        if (!(other is Vec2)) then return FALSE; end\n        return this.x == other.x && this.y == other.y;\n    end\nend\n\nivar a = Vec2(3, 4);\nivar b = Vec2(1, 2);\na += b * 2;\npasteLn(a);            ~~ (5, 8)\npasteLn(-b);           ~~ (-1, -2)\npasteLn(a == Vec2(5, 8)); ~~ TRUE"
+        }
+      ]
+    },
+    {
+      "id": "interfaces",
+      "scope": "guide",
+      "title": "Interfaces &amp; Contracts (<code>interface</code> &amp; <code>as</code>)",
+      "titleI18n": "docs.t.267",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "Interfaces in Kuroba serve as pure contracts. They define the required methods, property accessors (<code>get</code> / <code>set</code>), and fields that an implementing class must provide, without containing any implementation details:",
+          "i18n": "docs.t.268"
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "html": "<strong>Pure Structural Contracts:</strong> Interfaces cannot be instantiated directly (e.g., <code>IEntity()</code> raises <code>[TypeError]</code>) and cannot have their members accessed directly (<code>IEntity.member</code> raises <code>[TypeError]</code>).",
+              "i18n": "docs.t.269"
+            },
+            {
+              "html": "<strong>Implementation Syntax:</strong> Classes implement interfaces using the <code>as</code> keyword: <code>class Name [from SuperClass] [as Interface1, Interface2] then ... end</code>.",
+              "i18n": "docs.t.270"
+            },
+            {
+              "html": "<strong>Strict Ordering:</strong> When both inheritance and interfaces are used, <code>from</code> must always precede <code>as</code> (e.g. <code>class Dog from Animal as Canine</code>). Writing <code>class Dog as Canine from Animal</code> triggers a strict <code>[SyntaxError]</code>.",
+              "i18n": "docs.t.271"
+            },
+            {
+              "html": "<strong>Visibility Freedom:</strong> The interface guarantees that the member exists with the expected signature. However, the implementing class has complete freedom to define the member's visibility modifier (<code>public</code>, <code>protected</code>, etc.).",
+              "i18n": "docs.t.272"
+            },
+            {
+              "html": "<strong>Interface Inheritance:</strong> Interfaces can extend other interfaces using <code>interface Canine from Mammal then ... end</code>.",
+              "i18n": "docs.t.273"
+            },
+            {
+              "html": "<strong>Runtime Conformance (<code>is</code>):</strong> The <code>is</code> operator evaluates whether an instance conforms to an interface, inspecting direct implementations, superclass implementations, and inherited interfaces: <code>dog is Canine</code>.",
+              "i18n": "docs.t.274"
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "~~ Define pure interface contracts\ninterface IMammal then\n    function breathe();\n    get warmBlooded;\nend\n\ninterface ICanine from IMammal then\n    function bark();\nend\n\n~~ Implement interface with freedom of member visibility\nclass Wolf as ICanine then\n    iconst warmBlooded = TRUE;\n\n    function breathe() then\n        return \"inhale / exhale\";\n    end\n\n    ~~ Class chooses public or protected visibility\n    function bark() then\n        return \"Howl!\";\n    end\nend\n\nivar w = Wolf();\npasteLn(w.bark());           ~~ \"Howl!\"\npasteLn(w is Wolf);          ~~ TRUE\npasteLn(w is ICanine);       ~~ TRUE\npasteLn(w is IMammal);       ~~ TRUE (inherited interface)"
+        }
+      ]
+    },
+    {
+      "id": "enums",
+      "scope": "guide",
+      "title": "Native Enumerations (<code>enum</code>)",
+      "titleI18n": "docs.t.275",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "Kuroba provides native, immutable enumerations for declaring fixed sets of 0-indexed integer constants with runtime membership verification via <code>is</code>:",
+          "i18n": "docs.t.276"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "enum State then\n    IDLE,\n    RUNNING,\n    PAUSED\nend\n\npasteLn(State.IDLE);    ~~ 0\npasteLn(State.RUNNING); ~~ 1\npasteLn(State.PAUSED);  ~~ 2\n\n~~ Runtime verification with 'is'\nivar cur = State.IDLE;\nif (cur is State) then\n    pasteLn(\"Valid state!\");\nend"
+        }
+      ]
+    },
+    {
+      "id": "namespaces",
+      "scope": "guide",
+      "title": "Namespaces &amp; Module Discovery",
+      "titleI18n": "docs.t.277",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "Kuroba resolves modules purely from declared symbols across your project, recursively scanning <code>.krb</code> subdirectories from the script directory in CLI (or virtual workspace tabs in the Web Playground), independent of physical file names on disk:",
+          "i18n": "docs.t.278"
+        },
+        {
+          "type": "h3",
+          "html": "Hierarchy: <code>Namespace &rarr; Module Slice (~Module) &rarr; Members</code>",
+          "i18n": "docs.t.279"
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "html": "<strong><code>Main</code> Namespace:</strong> Single entry point for applications. Strictly indivisible (cannot have <code>~Module</code>) and cannot be imported by other files.",
+              "i18n": "docs.t.280"
+            },
+            {
+              "html": "<strong>Direct Namespaces:</strong> Declare a self-contained namespace using <code>namespace Utils then ... end</code> and access its exports directly via <code>Utils.helper()</code>.",
+              "i18n": "docs.t.281"
+            },
+            {
+              "html": "<strong>Modular Slices:</strong> Split larger packages across multiple files or subfolders with <code>namespace Game ~Combat then ... end</code>, merging into <code>Game.Combat</code>.",
+              "i18n": "docs.t.282"
+            },
+            {
+              "html": "<strong>Built-in Standard Libraries:</strong> Kuroba ships with two built-in native C packages: <code>Std</code> (Core modules: <code>Math</code>, <code>Time</code>, <code>String</code>, <code>IO</code>, <code>Random</code>) and <code>StdE</code> (Standard Extended modules: <code>Json</code>, <code>Path</code>, <code>Term</code>, <code>Process</code>, <code>Test</code>).",
+              "i18n": "docs.t.283"
+            },
+            {
+              "html": "<strong>Namespace Class Modules:</strong> Declare a class directly as a module of a namespace using <code>namespace Entities ~class Player [from SuperClass] then ... end</code>. When imported with <code>import Entities ~Player;</code>, the class is accessible directly as <code>Player()</code> or <code>Entities.Player()</code>.",
+              "i18n": "docs.t.284"
+            },
+            {
+              "html": "<strong>Qualified Paths &amp; Typing:</strong> Qualified dotted paths can be used in inheritance (<code>class Warrior from Entities.Player</code>), instance checks (<code>w is Entities.Player</code>), and type annotations (<code>ivar ~Entities.Player p = ...</code>).",
+              "i18n": "docs.t.285"
+            },
+            {
+              "html": "<strong>Symbol Discovery &amp; Circular Guard:</strong> Kuroba indexes files by declared symbols (ignoring <code>node_modules</code>, <code>.git</code>, and the entry script) and raises an <code>[ImportError]</code> on circular dependencies.",
+              "i18n": "docs.t.286"
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "html": "Import Variations",
+          "i18n": "docs.t.287"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "~~ 1. Entire package (exposes root members + all submodules directly into scope)\nimport Std;\npasteLn(Math.PI);\n\n~~ 2. Single submodule import (parentheses optional; also exposes root members of the package)\nimport Std ~Math;\npasteLn(Math.PI);\n\n~~ 3. Multiple selective submodules (exposes root members + only the listed submodules)\nimport Std ~(Math, Time, String, IO);\npasteLn(Math.sqrt(16));\n\n~~ 4. Standard & Extended Libraries (Std / StdE)\nimport Std ~Random;\nimport StdE ~(Json, Test);\nRandom.seed(42);\nivar roll = Random.int(1, 20);\nivar json = Json.stringify({ level: 10, ready: TRUE });\n\n~~ 5. Importing your own project files (e.g. game.krb & sub/combat.krb)\n~~ game.krb:       namespace Game then iconst VERSION = \"1.0\"; function start() then return \"GO\"; end end\n~~ sub/combat.krb: namespace Game ~Combat then function crit(ivar d) then return d * 2; end end\nimport Game ~Combat;        ~~ Exposes root VERSION, start() + submodule Combat\npasteLn(start());           ~~ \"GO\"\npasteLn(Combat.crit(10));   ~~ 20\n\n~~ 6. Namespace Class Modules & Qualified Paths\n~~ entities/player.krb:\n~~   namespace Entities ~class Player then\n~~       ivar name = \"Hero\";\n~~   end\nimport Entities ~Player;\nivar ~Player p = Player();\n\nclass Warrior from Entities.Player then\n    ivar power = 100;\nend\nivar w = Warrior();\npasteLn(w is Entities.Player); ~~ TRUE"
+        },
+        {
+          "type": "h3",
+          "html": "Documentation Comments (<code>~~~</code> &amp; <code>~~!</code>)",
+          "i18n": "docs.t.288"
+        },
+        {
+          "type": "p",
+          "html": "Kuroba defines a lightweight documentation comment convention (ignored at runtime with zero overhead) for annotating functions, variables, classes, modules, and namespaces:",
+          "i18n": "docs.t.289"
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "html": "<code>~~~</code> — documents the item directly below it (<code>function</code>, <code>ivar</code>/<code>iconst</code>/<code>isealed</code>, <code>class</code>, <code>interface</code>, <code>enum</code>, <code>namespace</code>, or class member).",
+              "i18n": "docs.t.290"
+            },
+            {
+              "html": "<code>~~!</code> — documents the enclosing module file, <code>namespace</code>, or <code>class</code>.",
+              "i18n": "docs.t.291"
+            },
+            {
+              "html": "Supported tags: <code>@param name description</code>, <code>@return description</code>, <code>@example code</code>, <code>@deprecated [reason]</code>.",
+              "i18n": "docs.t.292"
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "~~! Combat utility module for damage calculations.\n~~! @example import Combat ~calcDamage;\n\n~~~ Default critical hit multiplier.\niconst CRIT_MULT = 1.5;\n\n~~~ Computes final attack damage.\n~~~ @param dmg Raw weapon damage\n~~~ @param mult Critical multiplier (default: 1.5)\n~~~ @return Rounded integer damage\nfunction calcDamage(ivar dmg, ivar mult = 1.5) then\n    return [Int](dmg * mult);\nend"
+        }
+      ]
+    },
+    {
+      "id": "std-math",
+      "scope": "libraries",
+      "title": "std-math",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge std\" data-i18n=\"docs.t.293\">Std Core Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.294\">import Std ~Math;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.295\">Std.Math</h2>\n          <p class=\"doc-module-desc\" data-i18n=\"docs.t.296\">Hardware-accelerated mathematical calculations, trigonometry, and gamedev numerical algorithms.</p>\n        </div>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Std ~Math;\n\npasteLn(Math.PI);               ~~ 3.141592653589793\npasteLn(Math.sqrt(144));        ~~ 12\npasteLn(Math.clamp(45, 0, 10)); ~~ 10\npasteLn(Math.degToRad(180));    ~~ 3.141592653589793"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.297\">Member / Signature</th>\n              <th data-i18n=\"docs.t.298\">Type &amp; Arguments</th>\n              <th data-i18n=\"docs.t.299\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Math.PI</code></td>\n              <td data-i18n-html=\"docs.t.300\"><code>Float</code> (3.14159...)</td>\n              <td data-i18n=\"docs.t.301\">Archimedes' constant &pi;</td>\n            </tr>\n            <tr>\n              <td><code>Math.TAU</code></td>\n              <td data-i18n-html=\"docs.t.302\"><code>Float</code> (6.28318...)</td>\n              <td data-i18n=\"docs.t.303\">Circle constant &tau; = 2&pi;</td>\n            </tr>\n            <tr>\n              <td><code>Math.E</code></td>\n              <td data-i18n-html=\"docs.t.304\"><code>Float</code> (2.71828...)</td>\n              <td data-i18n=\"docs.t.305\">Euler's number e</td>\n            </tr>\n            <tr>\n              <td><code>Math.floor(x)</code></td>\n              <td><code>(x) -&gt; Int</code></td>\n              <td data-i18n=\"docs.t.306\">Largest integer less than or equal to x</td>\n            </tr>\n            <tr>\n              <td><code>Math.ceil(x)</code></td>\n              <td><code>(x) -&gt; Int</code></td>\n              <td data-i18n=\"docs.t.307\">Smallest integer greater than or equal to x</td>\n            </tr>\n            <tr>\n              <td><code>Math.round(x)</code></td>\n              <td><code>(x) -&gt; Int</code></td>\n              <td data-i18n=\"docs.t.308\">Rounds x to nearest integer</td>\n            </tr>\n            <tr>\n              <td><code>Math.trunc(x)</code></td>\n              <td><code>(x) -&gt; Int</code></td>\n              <td data-i18n=\"docs.t.309\">Discards fractional digits, truncating towards zero</td>\n            </tr>\n            <tr>\n              <td><code>Math.abs(x)</code></td>\n              <td><code>(x) -&gt; Number</code></td>\n              <td data-i18n=\"docs.t.310\">Absolute value of x</td>\n            </tr>\n            <tr>\n              <td><code>Math.min(a, b)</code></td>\n              <td><code>(a, b) -&gt; Number</code></td>\n              <td data-i18n=\"docs.t.311\">Returns the smaller of two numbers</td>\n            </tr>\n            <tr>\n              <td><code>Math.max(a, b)</code></td>\n              <td><code>(a, b) -&gt; Number</code></td>\n              <td data-i18n=\"docs.t.312\">Returns the larger of two numbers</td>\n            </tr>\n            <tr>\n              <td><code>Math.clamp(v, min, max)</code></td>\n              <td><code>(v, min, max) -&gt; Number</code></td>\n              <td data-i18n=\"docs.t.313\">Clamps value within [min, max] range</td>\n            </tr>\n            <tr>\n              <td><code>Math.sign(x)</code></td>\n              <td><code>(x) -&gt; Int</code></td>\n              <td data-i18n=\"docs.t.314\">Returns 1 if x &gt; 0, -1 if x &lt; 0, or 0</td>\n            </tr>\n            <tr>\n              <td><code>Math.sqrt(x)</code></td>\n              <td><code>(x) -&gt; Float</code></td>\n              <td data-i18n=\"docs.t.315\">Square root of x</td>\n            </tr>\n            <tr>\n              <td><code>Math.pow(base, exp)</code></td>\n              <td><code>(b, e) -&gt; Number</code></td>\n              <td data-i18n=\"docs.t.316\">Base raised to power exp</td>\n            </tr>\n            <tr>\n              <td><code>Math.log(x)</code></td>\n              <td><code>(x) -&gt; Float</code></td>\n              <td data-i18n=\"docs.t.317\">Natural logarithm (ln)</td>\n            </tr>\n            <tr>\n              <td><code>Math.log10(x)</code></td>\n              <td><code>(x) -&gt; Float</code></td>\n              <td data-i18n=\"docs.t.318\">Base-10 logarithm</td>\n            </tr>\n            <tr>\n              <td><code>Math.exp(x)</code></td>\n              <td><code>(x) -&gt; Float</code></td>\n              <td data-i18n=\"docs.t.319\">Euler's number e raised to power x</td>\n            </tr>\n            <tr>\n              <td><code>Math.sin(rad)</code></td>\n              <td><code>(rad) -&gt; Float</code></td>\n              <td data-i18n=\"docs.t.320\">Sine in radians</td>\n            </tr>\n            <tr>\n              <td><code>Math.cos(rad)</code></td>\n              <td><code>(rad) -&gt; Float</code></td>\n              <td data-i18n=\"docs.t.321\">Cosine in radians</td>\n            </tr>\n            <tr>\n              <td><code>Math.tan(rad)</code></td>\n              <td><code>(rad) -&gt; Float</code></td>\n              <td data-i18n=\"docs.t.322\">Tangent in radians</td>\n            </tr>\n            <tr>\n              <td><code>Math.asin(x)</code></td>\n              <td><code>(x) -&gt; Float</code></td>\n              <td data-i18n=\"docs.t.323\">Arcsine in radians</td>\n            </tr>\n            <tr>\n              <td><code>Math.acos(x)</code></td>\n              <td><code>(x) -&gt; Float</code></td>\n              <td data-i18n=\"docs.t.324\">Arccosine in radians</td>\n            </tr>\n            <tr>\n              <td><code>Math.atan(x)</code></td>\n              <td><code>(x) -&gt; Float</code></td>\n              <td data-i18n=\"docs.t.325\">Arctangent in radians</td>\n            </tr>\n            <tr>\n              <td><code>Math.atan2(y, x)</code></td>\n              <td><code>(y, x) -&gt; Float</code></td>\n              <td data-i18n=\"docs.t.326\">Angle in radians between x-axis and point (x, y)</td>\n            </tr>\n            <tr>\n              <td><code>Math.degToRad(deg)</code></td>\n              <td><code>(deg) -&gt; Float</code></td>\n              <td data-i18n=\"docs.t.327\">Converts degrees to radians</td>\n            </tr>\n            <tr>\n              <td><code>Math.radToDeg(rad)</code></td>\n              <td><code>(rad) -&gt; Float</code></td>\n              <td data-i18n=\"docs.t.328\">Converts radians to degrees</td>\n            </tr>\n            <tr>\n              <td><code>Math.dist(x1, y1, x2, y2)</code></td>\n              <td><code>(...) -&gt; Float</code></td>\n              <td data-i18n=\"docs.t.329\">2D Euclidean distance between two points</td>\n            </tr>\n            <tr>\n              <td><code>Math.lerp(a, b, t)</code></td>\n              <td><code>(a, b, t) -&gt; Float</code></td>\n              <td data-i18n=\"docs.t.330\">Linear interpolation between a and b with factor t</td>\n            </tr>\n          </tbody>\n        </table>"
+        }
+      ]
+    },
+    {
+      "id": "std-time",
+      "scope": "libraries",
+      "title": "std-time",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge std\" data-i18n=\"docs.t.331\">Std Core Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.332\">import Std ~Time;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.333\">Std.Time</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.t.334\">Synchronous timing and sleep operations with <strong>0% CPU burn</strong> (powered by native OS sleep primitives) and stateful benchmarking stopwatches.</p>\n        </div>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Std ~Time;\n\nivar t0 = Time.now();\nTime.sleep(50); ~~ Suspend execution without CPU busy-wait\npasteLn(~\"Elapsed: {Time.since(t0)} ms\");\n\nivar sw = Time.stopwatch();\nsw.reset();\npasteLn(~\"ISO date: {Time.iso()}\");"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.335\">Member / Signature</th>\n              <th data-i18n=\"docs.t.336\">Type &amp; Arguments</th>\n              <th data-i18n=\"docs.t.337\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Time.sleep(ms)</code></td>\n              <td><code>(ivar ms)</code></td>\n              <td data-i18n-html=\"docs.t.338\">Synchronously suspends execution for <code>ms</code> milliseconds (0% CPU burn)</td>\n            </tr>\n            <tr>\n              <td><code>Time.sleepSec(sec)</code></td>\n              <td><code>(ivar sec)</code></td>\n              <td data-i18n-html=\"docs.t.339\">Synchronously suspends execution for <code>sec</code> seconds (<code>sec * 1000</code>)</td>\n            </tr>\n            <tr>\n              <td><code>Time.now()</code></td>\n              <td><code>() -&gt; Int</code></td>\n              <td data-i18n=\"docs.t.340\">Current Unix epoch timestamp in milliseconds</td>\n            </tr>\n            <tr>\n              <td><code>Time.unix()</code></td>\n              <td><code>() -&gt; Int</code></td>\n              <td data-i18n=\"docs.t.341\">Current Unix timestamp in seconds</td>\n            </tr>\n            <tr>\n              <td><code>Time.perf()</code></td>\n              <td><code>() -&gt; Float</code></td>\n              <td data-i18n=\"docs.t.342\">High-resolution performance timestamp in milliseconds</td>\n            </tr>\n            <tr>\n              <td><code>Time.hires()</code></td>\n              <td><code>() -&gt; Float</code></td>\n              <td data-i18n-html=\"docs.t.343\">Alias for <code>Time.perf()</code></td>\n            </tr>\n            <tr>\n              <td><code>Time.clock()</code></td>\n              <td><code>() -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.t.344\">Returns Table: <code>{ year, month, day, hours, minutes, seconds, ms }</code></td>\n            </tr>\n            <tr>\n              <td><code>Time.iso()</code></td>\n              <td><code>() -&gt; String</code></td>\n              <td data-i18n-html=\"docs.t.345\">ISO date string representation (<code>\"YYYY-MM-DDTHH:mm:ss\"</code>)</td>\n            </tr>\n            <tr>\n              <td><code>Time.since(t0)</code></td>\n              <td><code>(ivar t0) -&gt; Int</code></td>\n              <td data-i18n-html=\"docs.t.346\">Calculates elapsed milliseconds since timestamp <code>t0</code></td>\n            </tr>\n            <tr>\n              <td><code>Time.format(ms)</code></td>\n              <td><code>(ivar ms) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.t.347\">Formats milliseconds into human-readable chronometer string (<code>\"MM:SS\"</code>)</td>\n            </tr>\n            <tr>\n              <td><code>Time.stopwatch()</code></td>\n              <td><code>() -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.t.348\">Returns a stateful stopwatch Table with <code>.elapsed()</code> and <code>.reset()</code></td>\n            </tr>\n          </tbody>\n        </table>"
+        }
+      ]
+    },
+    {
+      "id": "std-string",
+      "scope": "libraries",
+      "title": "std-string",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge std\" data-i18n=\"docs.t.349\">Std Core Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.350\">import Std ~String;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.351\">Std.String</h2>\n          <p class=\"doc-module-desc\" data-i18n=\"docs.t.352\">Text manipulation, string transformations, splitting, formatting, and character analysis.</p>\n        </div>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Std ~String;\n\nivar words = String.split(\"warrior,mage,rogue\", \",\");\nivar joined = String.join(words, \" | \");\npasteLn(String.upper(joined)); ~~ \"WARRIOR | MAGE | ROGUE\"\npasteLn(String.repeat(\"=\", 10)); ~~ \"==========\""
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.353\">Member / Signature</th>\n              <th data-i18n=\"docs.t.354\">Type &amp; Arguments</th>\n              <th data-i18n=\"docs.t.355\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>String.DIGITS</code></td>\n              <td><code>String</code></td>\n              <td data-i18n-html=\"docs.t.356\">Numeric characters (<code>\"0123456789\"</code>)</td>\n            </tr>\n            <tr>\n              <td><code>String.ASCII_LOWER</code></td>\n              <td><code>String</code></td>\n              <td data-i18n=\"docs.t.357\">Lowercase ASCII characters</td>\n            </tr>\n            <tr>\n              <td><code>String.ASCII_UPPER</code></td>\n              <td><code>String</code></td>\n              <td data-i18n=\"docs.t.358\">Uppercase ASCII characters</td>\n            </tr>\n            <tr>\n              <td><code>String.count(str)</code></td>\n              <td><code>(str) -&gt; Int</code></td>\n              <td data-i18n-html=\"docs.t.359\">Total character length of <code>str</code></td>\n            </tr>\n            <tr>\n              <td><code>String.upper(str)</code></td>\n              <td><code>(str) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.t.360\">Converts <code>str</code> to uppercase</td>\n            </tr>\n            <tr>\n              <td><code>String.lower(str)</code></td>\n              <td><code>(str) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.t.361\">Converts <code>str</code> to lowercase</td>\n            </tr>\n            <tr>\n              <td><code>String.trim(str)</code></td>\n              <td><code>(str) -&gt; String</code></td>\n              <td data-i18n=\"docs.t.362\">Strips leading and trailing whitespace</td>\n            </tr>\n            <tr>\n              <td><code>String.split(str, sep)</code></td>\n              <td><code>(str, sep) -&gt; List&lt;String&gt;</code></td>\n              <td data-i18n-html=\"docs.t.363\">Splits <code>str</code> by delimiter into a Kuroba <code>List</code></td>\n            </tr>\n            <tr>\n              <td><code>String.join(list, sep)</code></td>\n              <td><code>(list, sep) -&gt; String</code></td>\n              <td data-i18n=\"docs.t.364\">Concatenates list elements with delimiter</td>\n            </tr>\n            <tr>\n              <td><code>String.replace(s, target, repl)</code></td>\n              <td><code>(...) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.t.365\">Replaces all occurrences of <code>target</code> with <code>repl</code></td>\n            </tr>\n            <tr>\n              <td><code>String.contains(s, sub)</code></td>\n              <td><code>(s, sub) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.366\">Returns <code>TRUE</code> if <code>sub</code> is in <code>s</code>, else <code>FALSE</code></td>\n            </tr>\n            <tr>\n              <td><code>String.startsWith(s, prefix)</code></td>\n              <td><code>(s, p) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.367\">Returns <code>TRUE</code> if string starts with prefix</td>\n            </tr>\n            <tr>\n              <td><code>String.endsWith(s, suffix)</code></td>\n              <td><code>(s, suf) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.368\">Returns <code>TRUE</code> if string ends with suffix</td>\n            </tr>\n            <tr>\n              <td><code>String.indexOf(s, sub)</code></td>\n              <td><code>(s, sub) -&gt; Int</code></td>\n              <td data-i18n-html=\"docs.t.369\">0-based index of first occurrence, or <code>-1</code> if not found</td>\n            </tr>\n            <tr>\n              <td><code>String.slice(s, start, end)</code></td>\n              <td><code>(...) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.t.370\">Extracts substring from <code>start</code> up to <code>end</code></td>\n            </tr>\n            <tr>\n              <td><code>String.repeat(s, n)</code></td>\n              <td><code>(s, n) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.t.371\">Repeats string <code>n</code> times</td>\n            </tr>\n            <tr>\n              <td><code>String.reverse(s)</code></td>\n              <td><code>(s) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.t.372\">Reverses all characters of <code>s</code></td>\n            </tr>\n          </tbody>\n        </table>"
+        }
+      ]
+    },
+    {
+      "id": "std-io",
+      "scope": "libraries",
+      "title": "std-io",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge std\" data-i18n=\"docs.t.373\">Std Core Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.374\">import Std ~IO;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.375\">Std.IO</h2>\n          <p class=\"doc-module-desc\" data-i18n=\"docs.t.376\">Synchronous disk file operations with zero third-party dependencies (works in CLI and browser virtualFS).</p>\n        </div>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Std ~IO;\n\nIO.filePaste(\"save.txt\", \"PlayerLevel=10\");\nif (IO.fileExists(\"save.txt\")) then\n    ivar content = IO.fileCopy(\"save.txt\");\n    pasteLn(~\"Loaded save: {content}\");\nend"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.377\">Member / Signature</th>\n              <th data-i18n=\"docs.t.378\">Type &amp; Arguments</th>\n              <th data-i18n=\"docs.t.379\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>IO.fileCopy(path)</code></td>\n              <td><code>(ivar path) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.t.380\">Reads entire file contents as a String. Raises <code>[IOError]</code> if missing.</td>\n            </tr>\n            <tr>\n              <td><code>IO.filePaste(path, content)</code></td>\n              <td><code>(path, content) -&gt; Bool</code></td>\n              <td data-i18n=\"docs.t.381\">Writes or overwrites content to file at path.</td>\n            </tr>\n            <tr>\n              <td><code>IO.filePasteLn(path, content)</code></td>\n              <td><code>(path, content) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.382\">Appends content followed by a newline character (<code>\\n</code>) to file.</td>\n            </tr>\n            <tr>\n              <td><code>IO.fileAppend(path, content)</code></td>\n              <td><code>(path, content) -&gt; Bool</code></td>\n              <td data-i18n=\"docs.t.383\">Appends raw content to file without appending a trailing newline.</td>\n            </tr>\n            <tr>\n              <td><code>IO.fileExists(path)</code></td>\n              <td><code>(ivar path) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.384\">Returns <code>TRUE</code> if file exists on disk, otherwise <code>FALSE</code>.</td>\n            </tr>\n            <tr>\n              <td><code>IO.fileKill(path)</code></td>\n              <td><code>(ivar path) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.385\">Deletes the file from disk. Returns <code>TRUE</code> if deleted, <code>FALSE</code> if not found.</td>\n            </tr>\n          </tbody>\n        </table>"
+        }
+      ]
+    },
+    {
+      "id": "std-random",
+      "scope": "libraries",
+      "title": "std-random",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge std\" data-i18n=\"docs.t.386\">Std Core Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.387\">import Std ~Random;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.388\">Std.Random</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.t.389\">A high-performance stochastic module decoupled from <code>Std.Math</code>, powered by a 32-bit Mulberry32 pseudo-random number generator with full seed reproducibility.</p>\n        </div>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Std ~Random;\n\n~~ Seedable PRNG for procedural generation\nRandom.seed(42);\nivar roll = Random.int(1, 20);\nivar odds = Random.float();\n\n~~ Collection utilities (in-place shuffle via native swap <->)\nivar deck = [\"Fire\", \"Ice\", \"Lightning\", \"Earth\"];\nivar card = Random.item(deck);\nRandom.shuffle(deck);\n\n~~ Unique IDs & cryptographic tokens\nivar id = Random.uuid();\nivar key = Random.token(16);"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.390\">Member / Signature</th>\n              <th data-i18n=\"docs.t.391\">Type &amp; Arguments</th>\n              <th data-i18n=\"docs.t.392\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Random.seed(s)</code></td>\n              <td><code>(ivar s: Int) -&gt; Null</code></td>\n              <td data-i18n=\"docs.t.393\">Initializes the Mulberry32 PRNG with a deterministic seed integer.</td>\n            </tr>\n            <tr>\n              <td><code>Random.float()</code></td>\n              <td><code>() -&gt; Float</code></td>\n              <td data-i18n-html=\"docs.t.394\">Returns a pseudo-random floating point number in <code>[0.0, 1.0)</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Random.int(min, max)</code></td>\n              <td><code>(ivar min: Int, ivar max: Int) -&gt; Int</code></td>\n              <td data-i18n-html=\"docs.t.395\">Returns a random integer inclusive between <code>min</code> and <code>max</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Random.chance(p)</code></td>\n              <td><code>(ivar p: Float) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.396\">Returns <code>TRUE</code> with probability <code>p</code> (between <code>0.0</code> and <code>1.0</code>).</td>\n            </tr>\n            <tr>\n              <td><code>Random.item(list)</code></td>\n              <td><code>(ivar list: List) -&gt; Any</code></td>\n              <td data-i18n-html=\"docs.t.397\">Returns a random element from <code>list</code> (or <code>NULL</code> if empty).</td>\n            </tr>\n            <tr>\n              <td><code>Random.shuffle(list)</code></td>\n              <td><code>(ivar list: List) -&gt; List</code></td>\n              <td data-i18n-html=\"docs.t.398\">Fisher-Yates in-place shuffle of <code>list</code> using native <code>&lt;-&gt;</code> swap.</td>\n            </tr>\n            <tr>\n              <td><code>Random.uuid()</code></td>\n              <td><code>() -&gt; String</code></td>\n              <td data-i18n=\"docs.t.399\">Generates a standardized RFC4122 v4 UUID string.</td>\n            </tr>\n            <tr>\n              <td><code>Random.token(len)</code></td>\n              <td><code>(ivar len: Int) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.t.400\">Generates a secure random alphanumeric token string of length <code>len</code>.</td>\n            </tr>\n          </tbody>\n        </table>"
+        }
+      ]
+    },
+    {
+      "id": "stde-json",
+      "scope": "libraries",
+      "title": "stde-json",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge stde\" data-i18n=\"docs.t.401\">StdE Extended Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.402\">import StdE ~Json;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.403\">StdE.Json</h2>\n          <p class=\"doc-module-desc\" data-i18n=\"docs.t.404\">Comprehensive JSON parser and serializer with seamless bidirectional translation between Kuroba Tables/Lists and JSON data.</p>\n        </div>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import StdE ~Json;\n\nivar data = {\n    player: \"Kenji\",\n    level: 42,\n    inventory: [\"Blade\", \"Potion\"]\n};\n\n~~ Serialize to JSON string\nivar raw = Json.stringify(data);\npasteLn(Json.isValid(raw)); ~~ TRUE\n\n~~ Format (pretty-print) & Minify\nivar formatted = Json.format(data, 2);\nivar minified = Json.minify(formatted);\n\n~~ Filesystem JSON read / write (CLI & Web virtualFS)\nJson.write(\"save.json\", data, 2);\nivar loaded = Json.read(\"save.json\");\npasteLn(loaded.player); ~~ \"Kenji\""
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.405\">Member / Signature</th>\n              <th data-i18n=\"docs.t.406\">Type &amp; Arguments</th>\n              <th data-i18n=\"docs.t.407\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Json.parse(text)</code></td>\n              <td><code>(ivar text: String) -&gt; Any</code></td>\n              <td data-i18n=\"docs.t.408\">Parses a JSON string into a Kuroba Table, List, or primitive value.</td>\n            </tr>\n            <tr>\n              <td><code>Json.stringify(val)</code></td>\n              <td><code>(ivar val: Any) -&gt; String</code></td>\n              <td data-i18n=\"docs.t.409\">Serializes a Kuroba Table, List, or primitive into a compact JSON string.</td>\n            </tr>\n            <tr>\n              <td><code>Json.isValid(text)</code></td>\n              <td><code>(ivar text: String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.410\">Validates whether <code>text</code> is valid JSON without throwing errors.</td>\n            </tr>\n            <tr>\n              <td><code>Json.format(val, indent)</code></td>\n              <td><code>(ivar val: Any, ivar indent: Int) -&gt; String</code></td>\n              <td data-i18n=\"docs.t.411\">Formats value into pretty-printed JSON string with switch indentation spaces.</td>\n            </tr>\n            <tr>\n              <td><code>Json.minify(text)</code></td>\n              <td><code>(ivar text: String) -&gt; String</code></td>\n              <td data-i18n=\"docs.t.412\">Minifies a formatted JSON string by stripping whitespace and newlines.</td>\n            </tr>\n            <tr>\n              <td><code>Json.read(path)</code></td>\n              <td><code>(ivar path: String) -&gt; Any</code></td>\n              <td data-i18n=\"docs.t.413\">Reads a file from disk and parses its contents as JSON.</td>\n            </tr>\n            <tr>\n              <td><code>Json.write(path, val, indent)</code></td>\n              <td><code>(ivar path, ivar val, ivar indent) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.414\">Serializes and writes JSON value to <code>path</code> with optional indentation.</td>\n            </tr>\n          </tbody>\n        </table>"
+        }
+      ]
+    },
+    {
+      "id": "stde-path",
+      "scope": "libraries",
+      "title": "stde-path",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge stde\" data-i18n=\"docs.t.415\">StdE Extended Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.416\">import StdE ~Path;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.417\">StdE.Path</h2>\n          <p class=\"doc-module-desc\" data-i18n=\"docs.t.418\">Cross-platform path resolution, directory traversal, extension extraction, and structured path table serialization for CLI and native workflows.</p>\n        </div>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import StdE ~Path;\n\n~~ 1. Joining & Resolving Paths\nivar savePath = Path.join(\"saves\", \"slot1\", \"hero.dat\");\nivar absPath  = Path.resolve(\"saves\", \"slot1.dat\");\n\n~~ 2. Inspecting Segments\nivar dir  = Path.dirname(\"saves/slot1/hero.dat\");      ~~ \"saves/slot1\"\nivar file = Path.basename(\"saves/slot1/hero.dat\");     ~~ \"hero.dat\"\nivar name = Path.basename(\"saves/slot1/hero.dat\", \".dat\"); ~~ \"hero\"\nivar ext  = Path.extname(\"saves/slot1/hero.dat\");      ~~ \".dat\"\n\n~~ 3. Normalization & Relative Paths\nivar clean = Path.normalize(\"saves/../saves/slot1/./hero.dat\");\nivar rel   = Path.relative(\"/game/saves\", \"/game/saves/slot1/hero.dat\");\n\n~~ 4. Parsing into Structured Tables\nivar info = Path.parse(\"saves/slot1/hero.dat\");\npasteLn(info.name); ~~ \"hero\"\npasteLn(info.ext);  ~~ \".dat\"\npasteLn(info.dir);  ~~ \"saves/slot1\"\n\n~~ 5. Platform Constants\npasteLn(Path.sep);       ~~ \"\\\" on Windows, \"/\" on POSIX/Web\npasteLn(Path.delimiter); ~~ \";\" on Windows, \":\" on POSIX/Web"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.419\">Member / Signature</th>\n              <th data-i18n=\"docs.t.420\">Type &amp; Arguments</th>\n              <th data-i18n=\"docs.t.421\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Path.sep</code></td>\n              <td><code>String</code></td>\n              <td data-i18n-html=\"docs.t.422\">Platform-specific path segment separator (<code>\\</code> on Windows, <code>/</code> on POSIX/Web).</td>\n            </tr>\n            <tr>\n              <td><code>Path.delimiter</code></td>\n              <td><code>String</code></td>\n              <td data-i18n-html=\"docs.t.423\">Platform-specific path list delimiter (<code>;</code> on Windows, <code>:</code> on POSIX/Web).</td>\n            </tr>\n            <tr>\n              <td><code>Path.join(...segments)</code></td>\n              <td><code>(ivar ...parts: String) -&gt; String</code></td>\n              <td data-i18n=\"docs.t.424\">Joins all given path segments together using the platform-specific separator.</td>\n            </tr>\n            <tr>\n              <td><code>Path.resolve(...segments)</code></td>\n              <td><code>(ivar ...parts: String) -&gt; String</code></td>\n              <td data-i18n=\"docs.t.425\">Resolves a sequence of paths or path segments into an absolute path.</td>\n            </tr>\n            <tr>\n              <td><code>Path.normalize(path)</code></td>\n              <td><code>(ivar path: String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.t.426\">Normalizes the given path, resolving <code>..</code> and <code>.</code> segments.</td>\n            </tr>\n            <tr>\n              <td><code>Path.dirname(path)</code></td>\n              <td><code>(ivar path: String) -&gt; String</code></td>\n              <td data-i18n=\"docs.t.427\">Returns the directory name of a path.</td>\n            </tr>\n            <tr>\n              <td><code>Path.basename(path, [ext])</code></td>\n              <td><code>(ivar path: String, ivar ext?: String) -&gt; String</code></td>\n              <td data-i18n=\"docs.t.428\">Returns the last portion of a path, optionally stripping trailing extension.</td>\n            </tr>\n            <tr>\n              <td><code>Path.extname(path)</code></td>\n              <td><code>(ivar path: String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.t.429\">Returns the extension of the path (from the last <code>.</code> to end of string).</td>\n            </tr>\n            <tr>\n              <td><code>Path.isAbsolute(path)</code></td>\n              <td><code>(ivar path: String) -&gt; Bool</code></td>\n              <td data-i18n=\"docs.t.430\">Determines if path is an absolute path.</td>\n            </tr>\n            <tr>\n              <td><code>Path.relative(from, to)</code></td>\n              <td><code>(ivar from: String, ivar to: String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.t.431\">Returns the relative path from <code>from</code> to <code>to</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Path.parse(path)</code></td>\n              <td><code>(ivar path: String) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.t.432\">Returns a Table containing <code>{ root, dir, base, ext, name }</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Path.format(table)</code></td>\n              <td><code>(ivar table: Table) -&gt; String</code></td>\n              <td data-i18n=\"docs.t.433\">Returns a path string reconstructed from a path Table object.</td>\n            </tr>\n          </tbody>\n        </table>"
+        }
+      ]
+    },
+    {
+      "id": "stde-term",
+      "scope": "libraries",
+      "title": "stde-term",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge stde\" data-i18n=\"docs.t.434\">StdE Extended Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.435\">import StdE ~Term;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.436\">StdE.Term</h2>\n          <p class=\"doc-module-desc\" data-i18n=\"docs.t.437\">Rich terminal text formatting, foreground &amp; background ANSI colors, cursor positioning, screen clearing, and terminal dimensions.</p>\n        </div>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import StdE ~Term;\n\n~~ 1. Text Colors & Styles\npasteLn(Term.green(\"Operational Status: OK\"));\npasteLn(Term.bold(Term.red(\"CRITICAL ERROR DETECTED\")));\npasteLn(Term.cyan(\"Connecting to host...\"));\npasteLn(Term.underline(Term.yellow(\"Warning: High CPU Usage\")));\n\n~~ 2. Background Colors\npasteLn(Term.bgRed(Term.white(\" ALERT \")));\npasteLn(Term.bgGreen(Term.black(\" SUCCESS \")));\n\n~~ 3. Cursor & Screen Controls\nTerm.clearScreen();      ~~ Clears screen (alias: Term.cls())\nTerm.cursorTo(10, 5);    ~~ Move to col 10, row 5\nTerm.cursorHide();        ~~ Hide cursor\nTerm.cursorShow();        ~~ Show cursor\n\n~~ 4. Terminal Metadata\npasteLn(\"Columns: \" + Term.width());\npasteLn(\"Rows:    \" + Term.height());\npasteLn(\"Is TTY:  \" + Term.isTTY());"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.438\">Member / Signature</th>\n              <th data-i18n=\"docs.t.439\">Type &amp; Arguments</th>\n              <th data-i18n=\"docs.t.440\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Term.red(s)</code>, <code>Term.green(s)</code>, <code>Term.yellow(s)</code>, <code>Term.blue(s)</code>, <code>Term.magenta(s)</code>, <code>Term.cyan(s)</code>, <code>Term.white(s)</code>, <code>Term.gray(s)</code></td>\n              <td><code>(ivar s: String) -&gt; String</code></td>\n              <td data-i18n=\"docs.t.441\">Wraps string in ANSI foreground color escape codes.</td>\n            </tr>\n            <tr>\n              <td><code>Term.bold(s)</code>, <code>Term.dim(s)</code>, <code>Term.italic(s)</code>, <code>Term.underline(s)</code>, <code>Term.inverse(s)</code></td>\n              <td><code>(ivar s: String) -&gt; String</code></td>\n              <td data-i18n=\"docs.t.442\">Applies ANSI typographic style to string.</td>\n            </tr>\n            <tr>\n              <td><code>Term.bgRed(s)</code>, <code>Term.bgGreen(s)</code>, <code>Term.bgYellow(s)</code>, <code>Term.bgBlue(s)</code>, <code>Term.bgMagenta(s)</code>, <code>Term.bgCyan(s)</code>, <code>Term.bgWhite(s)</code></td>\n              <td><code>(ivar s: String) -&gt; String</code></td>\n              <td data-i18n=\"docs.t.443\">Wraps string in ANSI background color escape codes.</td>\n            </tr>\n            <tr>\n              <td><code>Term.clearScreen()</code> / <code>Term.cls()</code></td>\n              <td><code>() -&gt; Bool</code></td>\n              <td data-i18n=\"docs.t.444\">Clears terminal buffer and resets cursor to top-left.</td>\n            </tr>\n            <tr>\n              <td><code>Term.cursorTo(x, y)</code></td>\n              <td><code>(ivar x: Int, ivar y: Int) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.445\">Positions terminal cursor at column <code>x</code> and line <code>y</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Term.cursorUp(n)</code>, <code>Term.cursorDown(n)</code>, <code>Term.cursorLeft(n)</code>, <code>Term.cursorRight(n)</code></td>\n              <td><code>(ivar n?: Int) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.446\">Moves cursor in specified direction by <code>n</code> cells (default: 1).</td>\n            </tr>\n            <tr>\n              <td><code>Term.width()</code>, <code>Term.height()</code></td>\n              <td><code>() -&gt; Int</code></td>\n              <td data-i18n=\"docs.t.447\">Returns active terminal column width and row height.</td>\n            </tr>\n            <tr>\n              <td><code>Term.isTTY()</code></td>\n              <td><code>() -&gt; Bool</code></td>\n              <td data-i18n=\"docs.t.448\">Returns whether process is running in an interactive TTY stream.</td>\n            </tr>\n          </tbody>\n        </table>"
+        }
+      ]
+    },
+    {
+      "id": "stde-process",
+      "scope": "libraries",
+      "title": "stde-process",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge stde\" data-i18n=\"docs.t.449\">StdE Extended Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.450\">import StdE ~Process;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.451\">StdE.Process</h2>\n          <p class=\"doc-module-desc\" data-i18n=\"docs.t.452\">Synchronous command execution, child process spawning, environment variables, working directory management, and process lifecycle control.</p>\n        </div>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import StdE ~Process;\n\n~~ 1. System Introspection\npasteLn(\"Platform: \" + Process.platform); ~~ \"win32\", \"linux\", \"darwin\", \"web\"\npasteLn(\"Arch:     \" + Process.arch);     ~~ \"x64\", \"arm64\", \"wasm\"\npasteLn(\"PID:      \" + Process.pid());    ~~ Process ID\npasteLn(\"Uptime:   \" + Process.uptime()); ~~ Elapsed seconds\n\n~~ 2. Working Directory\npasteLn(\"Current directory: \" + Process.cwd());\nProcess.chdir(\"..\");\n\n~~ 3. Synchronous Command Execution\nivar res = Process.exec(\"git --version\");\nif (res.ok) then\n    pasteLn(\"Git found: \" + res.stdout);\nelse\n    pasteLn(\"Git failed: \" + res.stderr);\nend\n\n~~ 4. Spawning Executable with Arguments List\nivar runRes = Process.run(\"node\", [\"-v\"]);\npasteLn(\"Node version: \" + runRes.stdout);\n\n~~ 5. Environment Variables\nProcess.setEnv(\"GAME_DIFFICULTY\", \"HARD\");\npasteLn(\"Difficulty: \" + Process.getEnv(\"GAME_DIFFICULTY\", \"NORMAL\"));\n\n~~ Access full environment Table\nivar envTable = Process.env();\npasteLn(\"User: \" + envTable.USERNAME);\n\n~~ 6. Process Termination\n~~ Process.quit(0);      ~~ Terminate with exit code 0 (alias: Process.terminate)"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.453\">Member / Signature</th>\n              <th data-i18n=\"docs.t.454\">Type &amp; Arguments</th>\n              <th data-i18n=\"docs.t.455\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Process.platform</code></td>\n              <td><code>String</code></td>\n              <td data-i18n-html=\"docs.t.456\">Operating system platform identifier (<code>\"win32\"</code>, <code>\"linux\"</code>, <code>\"darwin\"</code>, <code>\"web\"</code>).</td>\n            </tr>\n            <tr>\n              <td><code>Process.arch</code></td>\n              <td><code>String</code></td>\n              <td data-i18n-html=\"docs.t.457\">Operating system CPU architecture (<code>\"x64\"</code>, <code>\"arm64\"</code>, <code>\"wasm\"</code>).</td>\n            </tr>\n            <tr>\n              <td><code>Process.pid()</code></td>\n              <td><code>() -&gt; Int</code></td>\n              <td data-i18n=\"docs.t.458\">Returns current OS process ID.</td>\n            </tr>\n            <tr>\n              <td><code>Process.uptime()</code></td>\n              <td><code>() -&gt; Float</code></td>\n              <td data-i18n=\"docs.t.459\">Returns process execution uptime in seconds.</td>\n            </tr>\n            <tr>\n              <td><code>Process.cwd()</code></td>\n              <td><code>() -&gt; String</code></td>\n              <td data-i18n=\"docs.t.460\">Returns active working directory path.</td>\n            </tr>\n            <tr>\n              <td><code>Process.chdir(dir)</code></td>\n              <td><code>(ivar dir: String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.461\">Changes working directory to <code>dir</code>. Raises <code>[IOError]</code> on failure.</td>\n            </tr>\n            <tr>\n              <td><code>Process.exec(command)</code></td>\n              <td><code>(ivar command: String) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.t.462\">Executes shell command synchronously. Returns <code>{ code, stdout, stderr, ok }</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Process.run(binary, [args])</code></td>\n              <td><code>(ivar binary: String, ivar args?: List) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.t.463\">Spawns binary with arguments list. Returns <code>{ code, stdout, stderr, ok }</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Process.getEnv(key, [default])</code></td>\n              <td><code>(ivar key: String, ivar default?: Any) -&gt; Any</code></td>\n              <td data-i18n=\"docs.t.464\">Retrieves environment variable value or default if undefined.</td>\n            </tr>\n            <tr>\n              <td><code>Process.setEnv(key, val)</code></td>\n              <td><code>(ivar key: String, ivar val: String) -&gt; Bool</code></td>\n              <td data-i18n=\"docs.t.465\">Sets or updates an environment variable for current process and children.</td>\n            </tr>\n            <tr>\n              <td><code>Process.env()</code></td>\n              <td><code>() -&gt; Table</code></td>\n              <td data-i18n=\"docs.t.466\">Returns snapshot Table of all active environment variables.</td>\n            </tr>\n            <tr>\n              <td><code>Process.quit(code)</code> / <code>Process.terminate(code)</code></td>\n              <td><code>(ivar code?: Int) -&gt; Void</code></td>\n              <td data-i18n=\"docs.t.467\">Terminates current process immediately with specified status code (default: 0).</td>\n            </tr>\n          </tbody>\n        </table>"
+        }
+      ]
+    },
+    {
+      "id": "stde-test",
+      "scope": "libraries",
+      "title": "stde-test",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge stde\" data-i18n=\"docs.t.468\">StdE Extended Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.469\">import StdE ~Test;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.470\">StdE.Test</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.t.471\">Native unit testing framework with isolated protected execution, structured assertions, custom <code>operator ==</code> support, millisecond timing, and automatic CLI detection on <code>*.test.krb</code> files and folders.</p>\n        </div>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import StdE ~Test;\n\nTest.run(\"addition works\", function~() then\n    Test.assertEq(2 + 2, 4);\n    Test.assertNotEq(2 + 2, 5);\nend);\n\nTest.run(\"division by zero throws\", function~() then\n    Test.assertThrows(function~() then\n        ivar x = 10 / 0;\n    end, \"Division by zero\");\nend);\n\nTest.summary();"
+        },
+        {
+          "type": "h3",
+          "html": "CLI Test Runner",
+          "i18n": "docs.t.472"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": ".\\krb.cmd math.test.krb         # Auto-detects .test.krb and runs in test mode\n.\\krb.cmd tests/                # Discovers and runs all *.test.krb files in a folder\n.\\krb.cmd .                     # Discovers and runs all *.test.krb files in the project"
+        },
+        {
+          "type": "h3",
+          "html": "API Reference",
+          "i18n": "docs.t.473"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"doc-table\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Test.run(name, fn)</code></td>\n              <td><code>(ivar name: String, ivar fn: Function) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.477\">Runs <code>fn()</code> in protected mode, times execution in ms, prints colored <code>[PASS]</code> / <code>[FAIL]</code> + error diff, and updates test counters.</td>\n            </tr>\n            <tr>\n              <td><code>Test.assert(cond, [msg])</code></td>\n              <td><code>(ivar cond: Any, ivar msg?: String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.478\">Raises <code>AssertionError</code> if <code>cond</code> is falsey (<code>FALSE</code>, <code>0</code>, or <code>NULL</code>).</td>\n            </tr>\n            <tr>\n              <td><code>Test.assertEq(actual, expected, [msg])</code> / <code>Test.assertEqual(...)</code></td>\n              <td><code>(ivar actual: Any, ivar expected: Any, ivar msg?: String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.479\">Checks deep equality (including Lists and class <code>operator ==</code>). Prints <code>Expected: ... | Got: ...</code> diff on mismatch.</td>\n            </tr>\n            <tr>\n              <td><code>Test.assertNotEq(actual, unexpected, [msg])</code></td>\n              <td><code>(ivar actual: Any, ivar unexpected: Any, ivar msg?: String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.480\">Fails with <code>AssertionError</code> if <code>actual</code> equals <code>unexpected</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Test.assertThrows(fn, [substr])</code></td>\n              <td><code>(ivar fn: Function, ivar substr?: String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.481\">Runs <code>fn()</code> safely; fails if no error is thrown or if <code>substr</code> is not found in the error name/message.</td>\n            </tr>\n            <tr>\n              <td><code>Test.summary()</code></td>\n              <td><code>() -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.482\">Prints total passed/failed test counts and returns <code>TRUE</code> when zero tests failed.</td>\n            </tr>\n          </tbody>\n        </table>"
+        }
+      ]
+    },
+    {
+      "id": "errors",
+      "scope": "guide",
+      "title": "Error Diagnostics (All 8 Classes)",
+      "titleI18n": "docs.t.483",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "Kuroba provides exact line, column, and contextual diagnostics for rapid debugging:",
+          "i18n": "docs.t.484"
+        },
+        {
+          "type": "h3",
+          "html": "1. SyntaxError",
+          "i18n": "docs.t.485"
+        },
+        {
+          "type": "p",
+          "html": "Grammar violations during tokenization or bytecode compilation:",
+          "i18n": "docs.t.486"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "[SyntaxError: Line 2, Col 1] at end of file : Expected ';' after expression.\n[SyntaxError: Line 4, Col 12] at '}' : Expected ')' after expression.\n[SyntaxError: Line 10, Col 5] at 'return' : Cannot use 'return' at top-level script scope."
+        },
+        {
+          "type": "h3",
+          "html": "2. TypeError",
+          "i18n": "docs.t.487"
+        },
+        {
+          "type": "p",
+          "html": "Violations of runtime type contracts, non-nullability, encapsulation, or constant/sealed locks:",
+          "i18n": "docs.t.488"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "[TypeError: Line 3, Col 1] Cannot assign NULL to non-nullable variable.\n[TypeError: Line 5, Col 1] Cannot modify or hook constant 'PORT'.\n[TypeError: Line 7, Col 1] Cannot modify or hook sealed target 'secret'. Use unlock first.\n[TypeError: Line 9, Col 1] Cannot assign NULL to non-nullable variable 'user'.\n[TypeError: Line 12, Col 1] External access to private field '_energy' rejected."
+        },
+        {
+          "type": "h3",
+          "html": "3. ReferenceError",
+          "i18n": "docs.t.489"
+        },
+        {
+          "type": "p",
+          "html": "Referencing undeclared variables in global or local scopes:",
+          "i18n": "docs.t.490"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "[ReferenceError: Line 4, Col 1] Undefined variable 'unknown'."
+        },
+        {
+          "type": "h3",
+          "html": "4. MathError",
+          "i18n": "docs.t.491"
+        },
+        {
+          "type": "p",
+          "html": "Undefined mathematical calculations:",
+          "i18n": "docs.t.492"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "[MathError: Line 2, Col 1] Division by zero is undefined.\n[MathError: Line 3, Col 1] Division or modulo by zero is undefined."
+        },
+        {
+          "type": "h3",
+          "html": "5. IndexError",
+          "i18n": "docs.t.493"
+        },
+        {
+          "type": "p",
+          "html": "Accessing out-of-bounds indices or invalid collection subscripts:",
+          "i18n": "docs.t.494"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "[IndexError: Line 4, Col 1] List index out of bounds [5].\n[IndexError: Line 6, Col 1] Cannot pop from an empty collection."
+        },
+        {
+          "type": "h3",
+          "html": "6. IOError",
+          "i18n": "docs.t.495"
+        },
+        {
+          "type": "p",
+          "html": "Filesystem access or permission failures in <code>Std.IO</code>:",
+          "i18n": "docs.t.496"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "[IOError] File not found: 'missing_save.dat'.\n[IOError] Failed to write to file 'protected/root.dat': EACCES: permission denied."
+        },
+        {
+          "type": "h3",
+          "html": "7. ImportError",
+          "i18n": "docs.t.497"
+        },
+        {
+          "type": "p",
+          "html": "Module resolution errors, forbidden <code>Main</code> imports, or circular dependencies:",
+          "i18n": "docs.t.498"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "[ImportError] Cannot import namespace 'Main'. 'Main' is the execution root.\n[ImportError] Circular import detected for namespace 'A'.\n[ImportError] Unknown package or namespace 'MissingPkg'. Create a '.krb' file with 'namespace MissingPkg then ... end' or import 'Std' / 'StdE'."
+        },
+        {
+          "type": "h3",
+          "html": "8. RecursionError",
+          "i18n": "docs.t.499"
+        },
+        {
+          "type": "p",
+          "html": "Triggered when nested function calls exceed Kuroba's safe call-stack limit (1024 frames). Can be trapped cleanly with <code>try / catch</code>:",
+          "i18n": "docs.t.500"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "[RecursionError] Maximum recursion depth (1024) exceeded in function 'infiniteLoop'."
+        }
+      ]
+    }
+  ]
+}

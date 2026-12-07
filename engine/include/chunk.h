@@ -76,6 +76,13 @@ typedef enum {
     OP_IMPORT_MODULE,    // Load module (from disk if needed) and bind root + selected submodules
     OP_AWAIT,            // Suspend fiber or drain event loop until task settles
     OP_YIELD,            // Cooperatively yield control to the next ready task
+    OP_BUILD_RANGE,      // Build ObjRange from [lo, hi] (NULL = open bound ~)
+    OP_IN,               // Membership test: needle in container (Range/List/Table/String)
+    OP_MATCH,            // Switch case match: equal OR (rhs is Range and lhs in rhs)
+    OP_CHECK_RANGE,      // Check value against dynamic Range on stack (throws RangeError)
+    OP_DEF_GLOBAL_RANGE, // Register dynamic ObjRange constraint for a global variable
+    OP_CHECK_GLOBAL_RANGE, // Check value against global's dynamic ObjRange constraint
+    OP_CLEAR_GLOBAL_RANGE, // Remove dynamic ObjRange constraint on retype
     OP_RETURN,           // Return from function or exit script
 } OpCode;
 

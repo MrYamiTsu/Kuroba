@@ -539,5 +539,7 @@ window.__krbI18nRegister('es', 'docs', {
   "docs.chainedCmp.h": "Comparaciones encadenadas (<code>1 &lt;= x &lt; 10</code>)",
   "docs.chainedCmp.p": "Los operadores de orden (<code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>) e igualdad (<code>==</code>, <code>!=</code>) pueden encadenarse al estilo Python. Los operandos intermedios se evalúan <strong>una sola vez</strong> con cortocircuito en el primer fallo:",
   "docs.ternary.h": "Operador condicional ternario (<code>cond ? a : b</code>)",
-  "docs.ternary.p": "Expresión condicional en línea con cortocircuito (asociativa a la derecha, evalúa solo la rama elegida):"
+  "docs.ternary.p": "Expresión condicional en línea con cortocircuito (asociativa a la derecha, evalúa solo la rama elegida):",
+  "docs.ranges.h": "Tipo <code>Range</code> de primera clase y variables acotadas (<code>0..100</code>, <code>~..max</code>, <code>min..~</code>)",
+  "docs.ranges.p": "<code>Range</code> es un tipo nativo de primera clase que representa intervalos numéricos inclusivos (con <code>~</code> para límites abiertos). Funciona con <code>in</code> (también en <code>List</code>, <code>Table</code> y <code>String</code>), bucles <code>for ... in</code>, casos <code>switch</code> y variables numéricas acotadas (estáticas o dinámicas, lanza <code>RangeError</code> fuera de rango y se pierde al cambiar de tipo):"
 });

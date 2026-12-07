@@ -539,5 +539,7 @@ window.__krbI18nRegister('fr', 'docs', {
   "docs.chainedCmp.h": "Comparaisons chaînées (<code>1 &lt;= x &lt; 10</code>)",
   "docs.chainedCmp.p": "Les opérateurs d’ordre (<code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>) et d’égalité (<code>==</code>, <code>!=</code>) peuvent être chaînés style Python. Les opérandes du milieu sont évalués <strong>une seule fois</strong> avec court-circuit dès qu’une condition échoue :",
   "docs.ternary.h": "Opérateur conditionnel ternaire (<code>cond ? a : b</code>)",
-  "docs.ternary.p": "Expression conditionnelle en ligne avec court-circuit (associative à droite, n’évalue que la branche choisie) :"
+  "docs.ternary.p": "Expression conditionnelle en ligne avec court-circuit (associative à droite, n’évalue que la branche choisie) :",
+  "docs.ranges.h": "Type <code>Range</code> de première classe &amp; Variables bornées (<code>0..100</code>, <code>~..max</code>, <code>min..~</code>)",
+  "docs.ranges.p": "<code>Range</code> est un type natif de première classe représentant un intervalle numérique inclusif (avec <code>~</code> pour les bornes ouvertes). Les plages fonctionnent avec <code>in</code> (aussi supporté sur <code>List</code>, <code>Table</code> et <code>String</code>), les boucles <code>for ... in</code> (croissantes ou décroissantes), les <code>case</code> de <code>switch</code>, et les variables numériques bornées (statiques ou dynamiques, lève <code>RangeError</code> en dépassement, contrainte perdue au transtypage) :"
 });

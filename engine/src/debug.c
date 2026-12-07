@@ -206,6 +206,20 @@ int krb_disassemble_instruction(Chunk *chunk, int offset)
         return simple_instruction("OP_AWAIT", offset);
     case OP_YIELD:
         return simple_instruction("OP_YIELD", offset);
+    case OP_BUILD_RANGE:
+        return simple_instruction("OP_BUILD_RANGE", offset);
+    case OP_IN:
+        return simple_instruction("OP_IN", offset);
+    case OP_MATCH:
+        return simple_instruction("OP_MATCH", offset);
+    case OP_CHECK_RANGE:
+        return simple_instruction("OP_CHECK_RANGE", offset);
+    case OP_DEF_GLOBAL_RANGE:
+        return constant_instruction("OP_DEF_GLOBAL_RANGE", chunk, offset);
+    case OP_CHECK_GLOBAL_RANGE:
+        return constant_instruction("OP_CHECK_GLOBAL_RANGE", chunk, offset);
+    case OP_CLEAR_GLOBAL_RANGE:
+        return constant_instruction("OP_CLEAR_GLOBAL_RANGE", chunk, offset);
     default:
         printf("Unknown opcode %d\n", instruction);
         return offset + 1;

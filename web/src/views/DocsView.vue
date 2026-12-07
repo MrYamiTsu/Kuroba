@@ -1,225 +1,220 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount, watch } from 'vue';
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
-import { DOCS_HTML } from '../data/pages-html.js';
-import { highlightKuroba } from '../utils/highlight.js';
+import docsData from '../data/docs.json';
+import CodeCard from '../components/CodeCard.vue';
 import { useI18n } from '../composables/useI18n.js';
 
-const rootEl = ref(null);
 const route = useRoute();
-const { rev, t, applyI18nToContainer } = useI18n();
+const { rev, t, tHtml, applyI18nToContainer } = useI18n();
 
-let onKeyDown = null;
+const guideIds = docsData.sections.filter(s => s.scope === 'guide').map(s => s.id);
+const libIds = docsData.sections.filter(s => s.scope === 'libraries').map(s => s.id);
 
-onMounted(() => {
-  const root = rootEl.value;
-  if (!root) return;
-  applyI18nToContainer(root, 'docs');
+const activeScope = ref('guide');
+const activeId = ref(guideIds[0] || 'quickstart');
+const lastGuideId = ref(guideIds[0] || 'quickstart');
+const lastLibId = ref(libIds[0] || 'std-math');
+const searchQuery = ref('');
+const mobileOpen = ref(false);
+const collapsedGroups = ref({});
+const searchInputRef = ref(null);
+const articleRef = ref(null);
 
-  // 1. Highlight & wrap code blocks
-  root.querySelectorAll('pre code').forEach(codeBlock => {
-    const rawCode = codeBlock.textContent.trim();
-    const pre = codeBlock.parentElement;
-    const isKuroba = codeBlock.classList.contains('language-kuroba') || !codeBlock.className;
-    if (isKuroba) codeBlock.innerHTML = highlightKuroba(rawCode);
+const activeSection = computed(() =>
+  docsData.sections.find(s => s.id === activeId.value) || docsData.sections[0]
+);
 
-    const card = document.createElement('div');
-    card.className = 'doc-code-card';
+const currentGroups = computed(() =>
+  activeScope.value === 'guide' ? docsData.guideGroups : docsData.libraryGroups
+);
 
-    const header = document.createElement('div');
-    header.className = 'doc-code-header';
-
-    const title = document.createElement('div');
-    title.className = 'doc-code-title';
-    title.innerHTML = `<span class="badge-dot"></span><span>${codeBlock.dataset.title || (isKuroba ? 'kuroba' : 'shell')}</span>`;
-
-    const actions = document.createElement('div');
-    actions.className = 'doc-code-actions';
-
-    const copyBtn = document.createElement('button');
-    copyBtn.className = 'doc-btn-copy';
-    copyBtn.setAttribute('data-i18n', 'btn.copy');
-    copyBtn.textContent = t('btn.copy', 'Copy');
-    copyBtn.addEventListener('click', () => {
-      navigator.clipboard.writeText(rawCode).then(() => {
-        copyBtn.textContent = t('btn.copied', '✓ Copied');
-        setTimeout(() => { copyBtn.textContent = t('btn.copy', 'Copy'); }, 1800);
-      });
-    });
-    actions.appendChild(copyBtn);
-
-    if (isKuroba) {
-      const runLink = document.createElement('a');
-      runLink.className = 'doc-btn-run';
-      runLink.setAttribute('data-i18n', 'btn.runPlayground');
-      runLink.textContent = t('btn.runPlayground', 'Run in Playground ▶');
-      runLink.href = `#/playground?code=${encodeURIComponent(rawCode)}`;
-      actions.appendChild(runLink);
-    }
-
-    header.appendChild(title);
-    header.appendChild(actions);
-    pre.classList.add('doc-code-pre');
-    pre.parentNode.insertBefore(card, pre);
-    card.appendChild(header);
-    card.appendChild(pre);
-  });
-
-  // 2. Scope & Section navigation
-  const allSections = Array.from(root.querySelectorAll('.docs-article-body > section[id]'));
-  const sectionById = {};
-  allSections.forEach(s => { sectionById[s.id] = s; });
-
-  const sidebar = root.querySelector('#docs-sidebar');
-  const navLinks = Array.from(root.querySelectorAll('.docs-item-link'));
-  const btnGuide = root.querySelector('#btn-scope-guide');
-  const btnLibs = root.querySelector('#btn-scope-libraries');
-  const scopeGuide = root.querySelector('#scope-nav-guide');
-  const scopeLibs = root.querySelector('#scope-nav-libraries');
-  const searchInput = root.querySelector('#docs-search-input');
-  const btnMobile = root.querySelector('#btn-docs-mobile-menu');
-  const mobileLabel = root.querySelector('#docs-mobile-menu-label');
-
-  const GUIDE_SECTIONS = allSections.filter(s => !s.id.startsWith('std-') && !s.id.startsWith('stde-')).map(s => s.id);
-  const LIBRARY_SECTIONS = allSections.filter(s => s.id.startsWith('std-') || s.id.startsWith('stde-')).map(s => s.id);
-
-  let activeScope = 'guide';
-  let lastGuideId = GUIDE_SECTIONS[0] || 'quickstart';
-  let lastLibId = LIBRARY_SECTIONS[0] || 'std-math';
-
-  function setScope(scope, autoSelect = false) {
-    activeScope = scope;
-    btnGuide?.classList.toggle('active', scope === 'guide');
-    btnLibs?.classList.toggle('active', scope === 'libraries');
-    if (scopeGuide) scopeGuide.style.display = scope === 'guide' ? 'block' : 'none';
-    if (scopeLibs) scopeLibs.style.display = scope === 'libraries' ? 'block' : 'none';
-    if (mobileLabel) {
-      mobileLabel.textContent = scope === 'guide'
-        ? `Browse Chapters (${GUIDE_SECTIONS.length})`
-        : `Browse Modules (${LIBRARY_SECTIONS.length})`;
-    }
-    if (autoSelect) {
-      showSection(scope === 'guide' ? lastGuideId : lastLibId, true);
-    }
-  }
-
-  function showSection(id, scrollTop = true) {
-    if (!sectionById[id]) return;
-    const isLib = LIBRARY_SECTIONS.includes(id);
-    if (isLib) lastLibId = id;
-    else lastGuideId = id;
-    if ((isLib && activeScope !== 'libraries') || (!isLib && activeScope !== 'guide')) {
-      setScope(isLib ? 'libraries' : 'guide', false);
-    }
-    allSections.forEach(s => { s.style.display = s.id === id ? 'block' : 'none'; });
-    navLinks.forEach(a => {
-      a.classList.toggle('active', a.getAttribute('href') === `#${id}`);
-    });
-    sidebar?.classList.remove('mobile-open');
-    if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  btnGuide?.addEventListener('click', () => setScope('guide', true));
-  btnLibs?.addEventListener('click', () => setScope('libraries', true));
-  btnMobile?.addEventListener('click', () => sidebar?.classList.toggle('mobile-open'));
-
-  root.querySelectorAll('.docs-group-label').forEach(lbl => {
-    lbl.addEventListener('click', () => lbl.parentElement?.classList.toggle('collapsed'));
-  });
-
-  navLinks.forEach(a => {
-    a.addEventListener('click', e => {
-      const target = (a.getAttribute('href') || '').replace(/^#/, '');
-      if (sectionById[target]) {
-        e.preventDefault();
-        showSection(target, true);
-      }
-    });
-  });
-
-  // Search filter
-  searchInput?.addEventListener('input', () => {
-    const q = searchInput.value.trim().toLowerCase();
-    navLinks.forEach(a => {
-      const match = !q || a.textContent.toLowerCase().includes(q);
-      a.style.display = match ? '' : 'none';
-    });
-  });
-
-  onKeyDown = (e) => {
-    if (e.key === '/' && document.activeElement !== searchInput && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
-      e.preventDefault();
-      searchInput?.focus();
-    }
-  };
-  window.addEventListener('keydown', onKeyDown);
-
-  // Prev / Next chapter cards
-  function getSectionTitle(sec) {
-    return sec?.querySelector('h2, h1')?.textContent?.trim() || sec?.id || '';
-  }
-
-  function attachNavCards(list, isLib) {
-    list.forEach((secId, idx) => {
-      const sec = sectionById[secId];
-      if (!sec) return;
-      const nav = document.createElement('nav');
-      nav.className = 'docs-chapter-nav';
-      const prevId = idx > 0 ? list[idx - 1] : null;
-      const nextId = idx < list.length - 1 ? list[idx + 1] : null;
-
-      if (prevId && sectionById[prevId]) {
-        const a = document.createElement('a');
-        a.className = 'docs-nav-card prev';
-        a.href = `#${prevId}`;
-        a.innerHTML = `<span class="docs-nav-sub" data-i18n="${isLib ? 'docs.nav.prevModule' : 'docs.nav.prevChapter'}">${t(isLib ? 'docs.nav.prevModule' : 'docs.nav.prevChapter', isLib ? '← Previous Module' : '← Previous Chapter', null, 'docs')}</span><span class="docs-nav-title">${getSectionTitle(sectionById[prevId])}</span>`;
-        a.addEventListener('click', e => { e.preventDefault(); showSection(prevId, true); });
-        nav.appendChild(a);
-      } else {
-        nav.appendChild(document.createElement('div'));
-      }
-
-      if (nextId && sectionById[nextId]) {
-        const a = document.createElement('a');
-        a.className = 'docs-nav-card next';
-        a.href = `#${nextId}`;
-        a.innerHTML = `<span class="docs-nav-sub" data-i18n="${isLib ? 'docs.nav.nextModule' : 'docs.nav.nextChapter'}">${t(isLib ? 'docs.nav.nextModule' : 'docs.nav.nextChapter', isLib ? 'Next Module →' : 'Next Chapter →', null, 'docs')}</span><span class="docs-nav-title">${getSectionTitle(sectionById[nextId])}</span>`;
-        a.addEventListener('click', e => { e.preventDefault(); showSection(nextId, true); });
-        nav.appendChild(a);
-      } else if (!isLib) {
-        const a = document.createElement('a');
-        a.className = 'docs-nav-card next';
-        a.href = '#std-math';
-        a.innerHTML = `<span class="docs-nav-sub" data-i18n="docs.nav.nextRealm">${t('docs.nav.nextRealm', 'Next Realm →', null, 'docs')}</span><span class="docs-nav-title" data-i18n="docs.nav.exploreLibs">${t('docs.nav.exploreLibs', 'Explore Standard Libraries (Std & StdE)', null, 'docs')}</span>`;
-        a.addEventListener('click', e => { e.preventDefault(); setScope('libraries', true); });
-        nav.appendChild(a);
-      } else {
-        const a = document.createElement('a');
-        a.className = 'docs-nav-card next';
-        a.href = '#/playground';
-        a.innerHTML = `<span class="docs-nav-sub" data-i18n="docs.nav.practiceIde">${t('docs.nav.practiceIde', 'Practice in Interactive IDE →', null, 'docs')}</span><span class="docs-nav-title" data-i18n="docs.nav.openPlayground">${t('docs.nav.openPlayground', 'Open Web Playground ▶', null, 'docs')}</span>`;
-        nav.appendChild(a);
-      }
-      sec.appendChild(nav);
-    });
-  }
-
-  attachNavCards(GUIDE_SECTIONS, false);
-  attachNavCards(LIBRARY_SECTIONS, true);
-
-  const initHash = (route.hash || '').replace(/^#/, '');
-  showSection(sectionById[initHash] ? initHash : (GUIDE_SECTIONS[0] || 'quickstart'), false);
+const filteredGroups = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase();
+  if (!q) return currentGroups.value;
+  return currentGroups.value
+    .map(g => ({
+      ...g,
+      items: g.items.filter(it => {
+        const lbl = it.i18n ? t(it.i18n, it.label, null, 'docs') : it.label;
+        return lbl.toLowerCase().includes(q) || it.id.toLowerCase().includes(q);
+      })
+    }))
+    .filter(g => g.items.length > 0);
 });
 
-watch(rev, () => {
-  if (rootEl.value) applyI18nToContainer(rootEl.value, 'docs');
+const scopeList = computed(() => (activeScope.value === 'guide' ? guideIds : libIds));
+const activeIdx = computed(() => scopeList.value.indexOf(activeId.value));
+const prevSection = computed(() =>
+  activeIdx.value > 0 ? docsData.sections.find(s => s.id === scopeList.value[activeIdx.value - 1]) : null
+);
+const nextSection = computed(() =>
+  activeIdx.value >= 0 && activeIdx.value < scopeList.value.length - 1
+    ? docsData.sections.find(s => s.id === scopeList.value[activeIdx.value + 1])
+    : null
+);
+
+function setScope(scope) {
+  activeScope.value = scope;
+  showSection(scope === 'guide' ? lastGuideId.value : lastLibId.value);
+}
+
+function showSection(id) {
+  const sec = docsData.sections.find(s => s.id === id);
+  if (!sec) return;
+  activeScope.value = sec.scope;
+  activeId.value = sec.id;
+  if (sec.scope === 'guide') lastGuideId.value = sec.id;
+  else lastLibId.value = sec.id;
+  mobileOpen.value = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  nextTick(() => {
+    if (articleRef.value) applyI18nToContainer(articleRef.value, 'docs');
+  });
+}
+
+function onKeyDown(e) {
+  if (e.key === '/' && document.activeElement !== searchInputRef.value && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+    e.preventDefault();
+    searchInputRef.value?.focus();
+  }
+}
+
+watch([rev, activeId], () => {
+  nextTick(() => {
+    if (articleRef.value) applyI18nToContainer(articleRef.value, 'docs');
+  });
+});
+
+onMounted(() => {
+  const hash = (route.hash || '').replace(/^#/, '');
+  if (hash && docsData.sections.some(s => s.id === hash)) {
+    showSection(hash);
+  } else {
+    nextTick(() => {
+      if (articleRef.value) applyI18nToContainer(articleRef.value, 'docs');
+    });
+  }
+  window.addEventListener('keydown', onKeyDown);
 });
 
 onBeforeUnmount(() => {
-  if (onKeyDown) window.removeEventListener('keydown', onKeyDown);
+  window.removeEventListener('keydown', onKeyDown);
 });
 </script>
 
 <template>
-  <div ref="rootEl" v-html="DOCS_HTML"></div>
+  <div class="docs-layout">
+    <aside class="docs-sidebar" :class="{ 'mobile-open': mobileOpen }">
+      <div class="docs-sidebar-top">
+        <div class="docs-search">
+          <input
+            ref="searchInputRef"
+            v-model="searchQuery"
+            type="text"
+            :placeholder="t('docs.attr.1', 'Search docs (press / to focus)...', null, 'docs')"
+          />
+        </div>
+
+        <div class="docs-scope-switcher" role="tablist">
+          <button
+            class="docs-scope-btn"
+            :class="{ active: activeScope === 'guide' }"
+            type="button"
+            @click="setScope('guide')"
+          >
+            <span>{{ t('docs.t.3', 'Guide', null, 'docs') }}</span>
+          </button>
+          <button
+            class="docs-scope-btn"
+            :class="{ active: activeScope === 'libraries' }"
+            type="button"
+            @click="setScope('libraries')"
+          >
+            <span>{{ t('docs.t.4', 'Libraries', null, 'docs') }}</span>
+          </button>
+        </div>
+
+        <button class="docs-mobile-menu-btn" type="button" @click="mobileOpen = !mobileOpen">
+          <span>{{ activeScope === 'guide' ? `Browse Chapters (${guideIds.length})` : `Browse Modules (${libIds.length})` }}</span>
+          <span class="docs-mobile-chevron">▾</span>
+        </button>
+      </div>
+
+      <div class="docs-sidebar-nav-scope">
+        <div
+          v-for="group in filteredGroups"
+          :key="group.id"
+          class="docs-group"
+          :class="{ collapsed: collapsedGroups[group.id] }"
+        >
+          <div class="docs-group-label" @click="collapsedGroups[group.id] = !collapsedGroups[group.id]">
+            <span>{{ group.i18n ? t(group.i18n, group.label, null, 'docs') : group.label }}</span>
+            <span class="docs-group-toggle">▾</span>
+          </div>
+          <a
+            v-for="item in group.items"
+            :key="item.id"
+            :href="'#' + item.id"
+            class="docs-item-link"
+            :class="{ active: activeId === item.id }"
+            @click.prevent="showSection(item.id)"
+            v-html="item.i18n ? tHtml(item.i18n, item.label, 'docs') : item.label"
+          ></a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="docs-content">
+      <article ref="articleRef" class="docs-article-body" v-if="activeSection">
+        <section :id="activeSection.id">
+          <h2 v-html="activeSection.titleI18n ? tHtml(activeSection.titleI18n, activeSection.title, 'docs') : activeSection.title"></h2>
+
+          <template v-for="(blk, bi) in activeSection.blocks" :key="bi">
+            <h3 v-if="blk.type === 'h3'" v-html="blk.i18n ? tHtml(blk.i18n, blk.html, 'docs') : blk.html"></h3>
+            <h4 v-else-if="blk.type === 'h4'" v-html="blk.i18n ? tHtml(blk.i18n, blk.html, 'docs') : blk.html"></h4>
+            <p v-else-if="blk.type === 'p'" v-html="blk.i18n ? tHtml(blk.i18n, blk.html, 'docs') : blk.html"></p>
+            <CodeCard
+              v-else-if="blk.type === 'code'"
+              :code="blk.code"
+              :lang="blk.lang || 'kuroba'"
+              :title="blk.title || ''"
+            />
+            <ul v-else-if="blk.type === 'ul'">
+              <li v-for="(li, liIdx) in blk.items" :key="liIdx" v-html="li.i18n ? tHtml(li.i18n, li.html, 'docs') : li.html"></li>
+            </ul>
+            <ol v-else-if="blk.type === 'ol'">
+              <li v-for="(li, liIdx) in blk.items" :key="liIdx" v-html="li.i18n ? tHtml(li.i18n, li.html, 'docs') : li.html"></li>
+            </ol>
+            <div v-else-if="blk.type === 'html'" v-html="blk.html"></div>
+          </template>
+
+          <nav class="docs-chapter-nav">
+            <a v-if="prevSection" class="docs-nav-card prev" :href="'#' + prevSection.id" @click.prevent="showSection(prevSection.id)">
+              <span class="docs-nav-sub">{{ t(activeScope === 'libraries' ? 'docs.nav.prevModule' : 'docs.nav.prevChapter', activeScope === 'libraries' ? '← Previous Module' : '← Previous Chapter', null, 'docs') }}</span>
+              <span class="docs-nav-title" v-html="prevSection.titleI18n ? tHtml(prevSection.titleI18n, prevSection.title, 'docs') : prevSection.title"></span>
+            </a>
+            <a v-else-if="activeScope === 'libraries'" class="docs-nav-card prev" href="#quickstart" @click.prevent="setScope('guide')">
+              <span class="docs-nav-sub">{{ t('docs.nav.returnGuide', '← Return to Curriculum', null, 'docs') }}</span>
+              <span class="docs-nav-title">{{ t('docs.nav.guideTour', 'Language Guide Tour', null, 'docs') }}</span>
+            </a>
+            <div v-else></div>
+
+            <a v-if="nextSection" class="docs-nav-card next" :href="'#' + nextSection.id" @click.prevent="showSection(nextSection.id)">
+              <span class="docs-nav-sub">{{ t(activeScope === 'libraries' ? 'docs.nav.nextModule' : 'docs.nav.nextChapter', activeScope === 'libraries' ? 'Next Module →' : 'Next Chapter →', null, 'docs') }}</span>
+              <span class="docs-nav-title" v-html="nextSection.titleI18n ? tHtml(nextSection.titleI18n, nextSection.title, 'docs') : nextSection.title"></span>
+            </a>
+            <a v-else-if="activeScope === 'guide'" class="docs-nav-card next" href="#std-math" @click.prevent="setScope('libraries')">
+              <span class="docs-nav-sub">{{ t('docs.nav.nextRealm', 'Next Realm →', null, 'docs') }}</span>
+              <span class="docs-nav-title">{{ t('docs.nav.exploreLibs', 'Explore Standard Libraries (Std & StdE)', null, 'docs') }}</span>
+            </a>
+            <RouterLink v-else class="docs-nav-card next" to="/playground">
+              <span class="docs-nav-sub">{{ t('docs.nav.practiceIde', 'Practice in Interactive IDE →', null, 'docs') }}</span>
+              <span class="docs-nav-title">{{ t('docs.nav.openPlayground', 'Open Web Playground ▶', null, 'docs') }}</span>
+            </RouterLink>
+          </nav>
+        </section>
+      </article>
+    </main>
+  </div>
 </template>

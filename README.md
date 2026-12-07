@@ -137,7 +137,7 @@ Kuroba/
   - [x] Counted & infinite `lock` / `unlock` modifiers (`unlock(n)`, `lock(n)`, `unlock(~)`, `lock(~)`)
   - [x] Ternary conditional operator (`cond ? exprTrue : exprFalse`)
   - [x] Chained comparisons (`1 <= x < 10`, `a == b == c` with single evaluation)
-  - [ ] Range literals & conditions (`0..100`, open bounds `~..100` / `0..~`, `x in 0..100`, `for (ivar i in 0..10)`, `switch` range cases `case ~..0`, `case 1..25`, `case 26..~`)
+  - [x] Range literals & conditions (`0..100`, open bounds `~..100` / `0..~`, `x in 0..100`, `for (ivar i in 0..10)`, `switch` range cases `case ~..0`, `case 1..25`, `case 26..~`)
   - [x] Range-constrained numeric variables (`ivar~Int[0..100]`, `ivar~Int[~..100]`, `ivar~Int[0..~]`, constraint dropped on type cast / core change)
   - [ ] Null-coalescing (`??`, `??=`) & Optional Chaining (`?.`) integrated with `~(Type)` non-nullability
   - [ ] `switch` as an expression (`ivar label = switch x then case 1 then "A" case ~ then "B" end;`)

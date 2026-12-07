@@ -18,6 +18,7 @@ typedef enum {
     OBJ_CLASS,
     OBJ_INSTANCE,
     OBJ_TASK,
+    OBJ_RANGE,
 } ObjType;
 
 typedef struct Obj Obj;
@@ -126,6 +127,16 @@ typedef struct ObjTask {
     int tryCount;
 } ObjTask;
 
+// 6. First-Class Numeric Ranges (0..100, ~..100, 0..~)
+typedef struct {
+    Obj obj;
+    bool hasMin;
+    bool hasMax;
+    double minVal;
+    double maxVal;
+    bool isFloat;
+} ObjRange;
+
 // Type checking and casting macros
 static inline bool is_obj_type(KrbValue value, ObjType type) {
     return value.type == VAL_OBJ && value.as.obj->type == type;
@@ -140,6 +151,7 @@ static inline bool is_obj_type(KrbValue value, ObjType type) {
 #define IS_CLASS(v)    is_obj_type(v, OBJ_CLASS)
 #define IS_INSTANCE(v) is_obj_type(v, OBJ_INSTANCE)
 #define IS_TASK(v)     is_obj_type(v, OBJ_TASK)
+#define IS_RANGE(v)    is_obj_type(v, OBJ_RANGE)
 
 #define AS_FUNCTION(v) ((ObjFunction*)((v).as.obj))
 #define AS_CLOSURE(v)  ((ObjClosure*)((v).as.obj))
@@ -150,6 +162,7 @@ static inline bool is_obj_type(KrbValue value, ObjType type) {
 #define AS_CLASS(v)    ((ObjClass*)((v).as.obj))
 #define AS_INSTANCE(v) ((ObjInstance*)((v).as.obj))
 #define AS_TASK(v)     ((ObjTask*)((v).as.obj))
+#define AS_RANGE(v)    ((ObjRange*)((v).as.obj))
 
 // Object constructors
 ObjFunction* krb_new_function(void);
@@ -161,6 +174,7 @@ ObjTable* krb_new_obj_table(void);
 ObjClass* krb_new_class(const char* name);
 ObjInstance* krb_new_instance(ObjClass* klass);
 ObjTask* krb_new_task(void);
+ObjRange* krb_new_range(bool hasMin, double minVal, bool hasMax, double maxVal, bool isFloat);
 
 KrbValue krb_obj_val(Obj* obj);
 void krb_print_object(KrbValue value);

@@ -539,5 +539,7 @@ window.__krbI18nRegister('de', 'docs', {
   "docs.chainedCmp.h": "Verkettete Vergleiche (<code>1 &lt;= x &lt; 10</code>)",
   "docs.chainedCmp.p": "Ordnungs- (<code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>) und Gleichheitsoperatoren (<code>==</code>, <code>!=</code>) lassen sich im Python-Stil verketten. Mittlere Operanden werden <strong>genau einmal</strong> ausgewertet mit Kurzschluss beim ersten Fehlschlag:",
   "docs.ternary.h": "Ternärer Bedingungsoperator (<code>cond ? a : b</code>)",
-  "docs.ternary.p": "Inline-Bedingungsausdruck mit Kurzschluss (rechtsassoziativ, wertet nur den gewählten Zweig aus):"
+  "docs.ternary.p": "Inline-Bedingungsausdruck mit Kurzschluss (rechtsassoziativ, wertet nur den gewählten Zweig aus):",
+  "docs.ranges.h": "Erstklassiger Typ <code>Range</code> &amp; begrenzte Variablen (<code>0..100</code>, <code>~..max</code>, <code>min..~</code>)",
+  "docs.ranges.p": "<code>Range</code> ist ein nativer Typ erster Klasse für inklusive Zahlenbereiche (mit <code>~</code> für offene Grenzen). Bereiche funktionieren mit <code>in</code> (auch für <code>List</code>, <code>Table</code> und <code>String</code>), <code>for ... in</code>-Schleifen, <code>switch</code>-Fällen sowie begrenzten Zahlenvariablen (statisch oder dynamisch, wirft <code>RangeError</code> außerhalb der Grenzen und entfällt bei Typumwandlung):"
 });

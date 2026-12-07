@@ -1,0 +1,864 @@
+{
+  "filters": [
+    {
+      "id": "all",
+      "label": "All Releases",
+      "i18n": "updates.t.13"
+    },
+    {
+      "id": "v111",
+      "label": "v1.1.1 (Latest)",
+      "i18n": "updates.t.14"
+    },
+    {
+      "id": "v110",
+      "label": "v1.1.0"
+    },
+    {
+      "id": "v108",
+      "label": "v1.0.8"
+    },
+    {
+      "id": "v107",
+      "label": "v1.0.7"
+    },
+    {
+      "id": "v106",
+      "label": "v1.0.6"
+    },
+    {
+      "id": "v105",
+      "label": "v1.0.5"
+    },
+    {
+      "id": "legacy",
+      "label": "v1.0.0 – v1.0.4",
+      "i18n": "updates.t.15"
+    }
+  ],
+  "releases": [
+    {
+      "version": "v1.1.1",
+      "filter": "v111",
+      "isActive": true,
+      "collapsed": false,
+      "title": "Advanced OOP, Native Unit Testing (<code>StdE.Test</code>) &amp; Interactive Learning Manual",
+      "titleI18n": "updates.t.17",
+      "badge": "LATEST RELEASE",
+      "badgeClass": "active",
+      "badgeI18n": "updates.t.18",
+      "tags": [
+        {
+          "kind": "feat",
+          "text": "★ Operator Overloading",
+          "i18n": "updates.t.19"
+        },
+        {
+          "kind": "feat",
+          "text": "toString() Protocol",
+          "i18n": "updates.t.20"
+        },
+        {
+          "kind": "feat",
+          "text": "Function Type &amp; Null-Fn",
+          "i18n": "updates.t.21"
+        },
+        {
+          "kind": "feat",
+          "text": "StdE.Test &amp; *.test.krb CLI",
+          "i18n": "updates.t.22"
+        },
+        {
+          "kind": "feat",
+          "text": "50-Lesson Learning Manual",
+          "i18n": "updates.t.23"
+        },
+        {
+          "kind": "feat",
+          "text": "Native Namespaces &amp; Multi-File Import",
+          "i18n": "updates.t.24"
+        },
+        {
+          "kind": "feat",
+          "text": "~~~ / ~~! Doc-Comments",
+          "i18n": "updates.t.25"
+        },
+        {
+          "kind": "opt",
+          "text": "100% Native C Std/StdE",
+          "i18n": "updates.t.26"
+        }
+      ],
+      "paragraphs": [
+        {
+          "html": "Kuroba <code>v1.1.1</code> completes Phase 10 with major ergonomic, object-oriented, and developer-experience upgrades across the native C engine, WebAssembly runtime, documentation, and VS Code extension. Classes now support custom <code>toString()</code> formatting and native operator overloading (<code>operator +</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code>, <code>==</code>, <code>&lt;</code>, <code>&gt;</code>), while first-class <code>Function</code> typing and null-function coercion make higher-order patterns effortless.",
+          "i18n": "updates.t.27"
+        },
+        {
+          "html": "This release also ships the built-in <code>StdE.Test</code> unit testing framework with automatic <code>*.test.krb</code> CLI discovery, promotes <code>Random</code> into Core <code>Std</code> (retiring the legacy <code>.krb</code> files in <code>lib/</code>), restores native C <code>namespace</code> / <code>~Sub</code> multi-file imports (with <code>alias</code> removed), launches the 50-lesson <strong>Interactive Learning Manual</strong> powered by Native C WASM, and introduces <code>~~~</code> / <code>~~!</code> documentation comments.",
+          "i18n": "updates.t.28"
+        }
+      ],
+      "features": [
+        {
+          "title": "<code>toString()</code> &amp; Operator Overloading",
+          "titleI18n": "updates.t.29",
+          "desc": "Define <code>toString()</code> on classes for automatic invocation by <code>paste</code>, <code>pasteLn</code>, and <code>~\"...\"</code> interpolation, plus custom <code>operator +</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code>, <code>==</code>, <code>&lt;</code>, and <code>&gt;</code> methods.",
+          "descI18n": "updates.t.30"
+        },
+        {
+          "title": "First-Class <code>Function</code> Type &amp; Coercion",
+          "titleI18n": "updates.t.31",
+          "desc": "Enforce callable contracts with <code>ivar~Function</code> and <code>val is Function</code>; assigning non-function values or <code>NULL</code> coerces cleanly into 0-arg getter / null-function semantics.",
+          "descI18n": "updates.t.32"
+        },
+        {
+          "title": "Native Unit Testing (<code>StdE.Test</code>)",
+          "titleI18n": "updates.t.33",
+          "desc": "Protected VM execution with <code>Test.run</code>, <code>assert</code>, <code>assertEq</code>/<code>assertEqual</code> (deep List &amp; <code>operator ==</code>), <code>assertNotEq</code>, <code>assertThrows</code>, and <code>summary</code>. Pass any <code>*.test.krb</code> file or folder directly to <code>krb</code> for automated discovery and colored reports.",
+          "descI18n": "updates.t.34"
+        },
+        {
+          "title": "50-Lesson Interactive Learning Manual",
+          "titleI18n": "updates.t.35",
+          "desc": "New <code>learn.html</code> curriculum covering 8 progressive chapters from basics to OOP and Std/StdE, graded live in the browser by the exact same Native C Engine compiled to WebAssembly.",
+          "descI18n": "updates.t.36"
+        },
+        {
+          "title": "Native Namespaces &amp; Clean Imports",
+          "titleI18n": "updates.t.37",
+          "desc": "Full C support for <code>namespace Foo</code>, <code>namespace Foo ~Sub</code>, and <code>namespace Foo ~class Cls</code> with recursive multi-file discovery and circular-import guards. Removed <code>alias</code>; <code>import Pkg;</code> binds root + all submodules, while <code>import Pkg ~(Sub1, Sub2);</code> binds root + selected submodules.",
+          "descI18n": "updates.t.38"
+        },
+        {
+          "title": "100% Native Std/StdE &amp; Doc-Comments",
+          "titleI18n": "updates.t.39",
+          "desc": "Moved <code>Random</code> into Core <code>Std</code> (5 Core + 5 Extended modules), removed legacy <code>lib/*.krb</code> files, and added <code>~~~</code> (item) &amp; <code>~~!</code> (module/namespace) doc-comments with Hover, Autocomplete, and Signature Help in VS Code.",
+          "descI18n": "updates.t.40"
+        }
+      ],
+      "codeBlocks": [
+        {
+          "title": "kuroba",
+          "code": "import Std ~Random;\nimport StdE ~Test;\n\n~~~ 2D vector with custom + and == operators.\nclass Vec2 then\n    ivar x = 0; ivar y = 0;\n    function init(ivar x, ivar y) then this.x = x; this.y = y; end\n    operator + (other) then return Vec2(this.x + other.x, this.y + other.y); end\n    operator == (other) then return this.x == other.x && this.y == other.y; end\n    function toString() then return ~\"Vec2({this.x}, {this.y})\"; end\nend\n\nTest.run(\"Vec2 addition & equality\", function~() then\n    Test.assertEq(Vec2(1, 2) + Vec2(3, 4), Vec2(4, 6));\nend);"
+        }
+      ]
+    },
+    {
+      "version": "v1.1.0",
+      "filter": "v110",
+      "isActive": false,
+      "collapsed": true,
+      "title": "Native C Engine Architecture, Typed Parameters &amp; Interactive Console I/O",
+      "titleI18n": "updates.t.42",
+      "badge": "COMPLETED",
+      "badgeClass": "completed",
+      "badgeI18n": "updates.t.43",
+      "tags": [
+        {
+          "kind": "feat",
+          "text": "★ Native C Engine",
+          "i18n": "updates.t.44"
+        },
+        {
+          "kind": "feat",
+          "text": "isealed &amp; unlock/lock",
+          "i18n": "updates.t.45"
+        },
+        {
+          "kind": "feat",
+          "text": "Emoji Identifiers",
+          "i18n": "updates.t.46"
+        },
+        {
+          "kind": "feat",
+          "text": "Typed Parameters",
+          "i18n": "updates.t.47"
+        },
+        {
+          "kind": "feat",
+          "text": "Interactive copy() / copyKey()",
+          "i18n": "updates.t.48"
+        },
+        {
+          "kind": "feat",
+          "text": "187/187 Crash Tests",
+          "i18n": "updates.t.49"
+        },
+        {
+          "kind": "opt",
+          "text": "Instant Startup",
+          "i18n": "updates.t.50"
+        }
+      ],
+      "paragraphs": [
+        {
+          "html": "Kuroba <code>v1.1.0</code> represents a monumental milestone in the language's evolution: the entire compiler, bytecode generator, and virtual machine have been re-engineered from the ground up as a blazing-fast, standalone <strong>Native C Engine</strong> (<code>kuroba.exe</code> / <code>engine/</code>). This release completely eliminates Node.js runtime overhead for desktop and CLI execution, achieving instant startup, zero background dependencies, and native binary efficiency while preserving full parity with the Web VM.",
+          "i18n": "updates.t.51"
+        },
+        {
+          "html": "Along with native performance, <code>v1.1.0</code> introduces gradual type annotations on function parameters (<code>ivar~Type param</code>), strict non-nullable parameter contracts (<code>ivar~(String) strict</code>), native interactive keyboard inputs (<code>copy()</code> and <code>copyKey()</code>), postfix operators (<code>++</code>, <code>--</code>), sealed variables (<code>isealed</code>) with one-shot unlock mechanics (<code>unlock</code> / <code>lock</code> with auto-resealing), first-class UTF-8 and Emoji identifier support (<code>🚀</code>, <code>🔥</code>, <code>👑</code>), and an extensive 187-test crash torture suite.",
+          "i18n": "updates.t.52"
+        }
+      ],
+      "features": [
+        {
+          "title": "Native C Compiler &amp; Bytecode VM",
+          "titleI18n": "updates.t.53",
+          "desc": "Self-contained native executable (<code>engine/kuroba.exe</code>) written in pure C99 with manual memory management, custom arena allocation, and compact bytecode instruction dispatch.",
+          "descI18n": "updates.t.54"
+        },
+        {
+          "title": "Sealed Variables (<code>isealed</code>) &amp; Unlock / Lock",
+          "titleI18n": "updates.t.55",
+          "desc": "Protected variables declared with <code>isealed</code> rejecting reassignment until explicitly unlocked with <code>unlock var;</code>, which automatically re-seals upon mutation, or can be re-locked with <code>lock var;</code>.",
+          "descI18n": "updates.t.56"
+        },
+        {
+          "title": "Emoji &amp; Unicode Identifiers",
+          "titleI18n": "updates.t.57",
+          "desc": "Full UTF-8 multi-byte support in identifiers allowing emojis (<code>🚀</code>, <code>🔥</code>, <code>👑</code>) and international characters across variables, constants, parameters, and functions.",
+          "descI18n": "updates.t.58"
+        },
+        {
+          "title": "Typed Function &amp; Method Parameters",
+          "titleI18n": "updates.t.59",
+          "desc": "Annotate function and method signatures with explicit coercion types (<code>ivar~Int x</code>, <code>ivar~Stack&lt;Int&gt; s</code>) or enforce strict non-nullable constraints (<code>ivar~(String) name</code>) verified at call time.",
+          "descI18n": "updates.t.60"
+        },
+        {
+          "title": "Interactive Console Input Primitives",
+          "titleI18n": "updates.t.61",
+          "desc": "First-class global native functions <code>copy(prompt)</code> for reading full terminal lines and <code>copyKey(prompt)</code> for capturing raw single keystrokes without external libraries.",
+          "descI18n": "updates.t.62"
+        },
+        {
+          "title": "187/187 Conformance Torture Suite",
+          "titleI18n": "updates.t.63",
+          "desc": "Comprehensive torture suite in <code>main.krb</code> validating deep recursion, 10-level nested tables, PRNG determinism, metaprogramming hooks, 2D matrix swaps, sealed variables, and hot-loop exception trapping.",
+          "descI18n": "updates.t.64"
+        }
+      ],
+      "codeBlocks": [
+        {
+          "title": "kuroba",
+          "code": "~~ Sealed variable with explicit unlock & auto-reseal\nisealed 👑 = \"Arthur\";\nunlock 👑;\n👑 = \"Pendragon\"; ~~ Auto-reseals immediately!\n\n~~ Emoji identifiers\nivar 🚀 = 100;\npasteLn(\"Status: \" + 👑 + \" with power \" + 🚀);\n\n~~ Interactive keyboard input from terminal\nivar username = copy(\"Entrez votre pseudo: \");\nivar confirm = copyKey(\"Confirmer ? (o/n): \");"
+        }
+      ]
+    },
+    {
+      "version": "v1.0.8",
+      "filter": "v108",
+      "isActive": false,
+      "collapsed": true,
+      "title": "OOP Finalization, Interface Contracts &amp; Modular StdE",
+      "titleI18n": "updates.t.66",
+      "badge": "COMPLETED",
+      "badgeClass": "completed",
+      "badgeI18n": "updates.t.67",
+      "tags": [
+        {
+          "kind": "feat",
+          "text": "★ Interfaces (as)",
+          "i18n": "updates.t.68"
+        },
+        {
+          "kind": "feat",
+          "text": "Extended Visibility",
+          "i18n": "updates.t.69"
+        },
+        {
+          "kind": "syntax",
+          "text": "Property Accessors (get/set)",
+          "i18n": "updates.t.70"
+        },
+        {
+          "kind": "feat",
+          "text": "StdE.Path",
+          "i18n": "updates.t.71"
+        },
+        {
+          "kind": "feat",
+          "text": "StdE.Term",
+          "i18n": "updates.t.72"
+        },
+        {
+          "kind": "feat",
+          "text": "StdE.Process",
+          "i18n": "updates.t.73"
+        },
+        {
+          "kind": "feat",
+          "text": "StdE.Random",
+          "i18n": "updates.t.74"
+        },
+        {
+          "kind": "feat",
+          "text": "StdE.Json",
+          "i18n": "updates.t.75"
+        }
+      ],
+      "paragraphs": [],
+      "features": [],
+      "codeBlocks": [
+        {
+          "title": "kuroba",
+          "code": "~~ Pure interface contract\ninterface IMammal then\n    function breathe();\n    get warmBlooded;\nend\n\ninterface ICanine from IMammal then\n    function bark();\nend\n\n~~ Implement with inheritance and interface contracts\nclass Dog as ICanine then\n    iconst warmBlooded = TRUE;\n    private ivar _energy = 100;\n\n    get energy then\n        return this._energy;\n    end\n\n    function breathe() then\n        return \"inhale / exhale\";\n    end\n\n    function bark() then\n        return \"Woof!\";\n    end\nend\n\nivar d = Dog();\npasteLn(d.bark());           ~~ \"Woof!\"\npasteLn(d is ICanine);       ~~ TRUE\npasteLn(d is IMammal);       ~~ TRUE"
+        }
+      ]
+    },
+    {
+      "version": "v1.0.7",
+      "filter": "v107",
+      "isActive": false,
+      "collapsed": true,
+      "title": "Object-Oriented Programming, Encapsulation &amp; Language Ergonomics",
+      "titleI18n": "updates.t.86",
+      "badge": "COMPLETED",
+      "badgeClass": "completed",
+      "badgeI18n": "updates.t.87",
+      "tags": [
+        {
+          "kind": "feat",
+          "text": "★ Classes &amp; OOP",
+          "i18n": "updates.t.88"
+        },
+        {
+          "kind": "syntax",
+          "text": "C#-Style Constructors",
+          "i18n": "updates.t.89"
+        },
+        {
+          "kind": "feat",
+          "text": "Inheritance (from)",
+          "i18n": "updates.t.90"
+        },
+        {
+          "kind": "feat",
+          "text": "base(...) Chaining",
+          "i18n": "updates.t.91"
+        },
+        {
+          "kind": "feat",
+          "text": "shared Members",
+          "i18n": "updates.t.92"
+        },
+        {
+          "kind": "feat",
+          "text": "hook &amp; orig",
+          "i18n": "updates.t.93"
+        },
+        {
+          "kind": "feat",
+          "text": "public / private",
+          "i18n": "updates.t.94"
+        },
+        {
+          "kind": "feat",
+          "text": "is Operator",
+          "i18n": "updates.t.95"
+        },
+        {
+          "kind": "feat",
+          "text": "Native Enumerations (enum)",
+          "i18n": "updates.t.96"
+        },
+        {
+          "kind": "syntax",
+          "text": "Multi-Var Declarations",
+          "i18n": "updates.t.97"
+        },
+        {
+          "kind": "syntax",
+          "text": "Default Params",
+          "i18n": "updates.t.98"
+        },
+        {
+          "kind": "fix",
+          "text": "Nested Member Assignments",
+          "i18n": "updates.t.99"
+        },
+        {
+          "kind": "fix",
+          "text": "Browser CWD Guard",
+          "i18n": "updates.t.100"
+        }
+      ],
+      "paragraphs": [
+        {
+          "html": "A landmark release introducing Kuroba's declarative Object-Oriented model layered cleanly on top of structured Tables. Developers gain first-class classes without verbose boilerplate: direct C#-style constructors without a <code>new</code> keyword, field encapsulation, method binding via <code>this</code>, and runtime type verification with <code>is</code>.",
+          "i18n": "updates.t.101"
+        }
+      ],
+      "features": [
+        {
+          "title": "Classes, Constructors &amp; Encapsulation",
+          "titleI18n": "updates.t.102",
+          "desc": "Declarative <code>class Name then ... end</code> with C#-style constructors, parameterless default fallback, <code>private</code>/<code>public</code> fields, and dynamic <code>this</code> binding.",
+          "descI18n": "updates.t.103"
+        },
+        {
+          "title": "Single Inheritance (<code>from</code>) &amp; <code>base</code>",
+          "titleI18n": "updates.t.104",
+          "desc": "Subtyping hierarchy <code>class Child from Parent</code> with constructor chaining <code>base(args...)</code>, parent method delegation <code>base.method(...)</code>, and polymorphic <code>is</code> checks.",
+          "descI18n": "updates.t.105"
+        },
+        {
+          "title": "Shared Static Members &amp; Method Hooks",
+          "titleI18n": "updates.t.106",
+          "desc": "Static class members via <code>shared</code> blocks/declarations and dynamic method interception with <code>hook ClassName.method</code> and <code>orig(...)</code> delegation.",
+          "descI18n": "updates.t.107"
+        },
+        {
+          "title": "Native Enumerations (<code>enum</code>)",
+          "titleI18n": "updates.t.108",
+          "desc": "Fixed sets of immutable named constants with automatic indexing, custom values, duplicate detection, and instant <code>is</code> runtime type verification.",
+          "descI18n": "updates.t.109"
+        },
+        {
+          "title": "Namespace Class Modules &amp; Error Tables",
+          "titleI18n": "updates.t.110",
+          "desc": "Direct class modules via <code>namespace Name ~class Cls</code>, recursive multi-file imports, and unified structured error tables (<code>eName</code>, <code>eContext</code>, <code>eLine</code>, <code>eCol</code>).",
+          "descI18n": "updates.t.111"
+        },
+        {
+          "title": "Language Ergonomics",
+          "titleI18n": "updates.t.112",
+          "desc": "Trailing multi-variable declarations (<code>ivar a, b = 1, 2;</code>), default parameter values, and arbitrarily deep nested assignments (<code>game.players[0].bag[1] += 5;</code>).",
+          "descI18n": "updates.t.113"
+        }
+      ],
+      "codeBlocks": [
+        {
+          "title": "kuroba",
+          "code": "class Character then\n    public ivar name = \"Warrior\";\n    private ivar _energy = 100;\n\n    function Character(ivar name, ivar energy) then\n        this.name = name;\n        this._energy = energy;\n    end\n\n    function useSkill(ivar cost) then\n        if (this._energy < cost) then\n            pasteLn(~\"[{this.name}] Not enough energy!\");\n            return FALSE;\n        end\n        this._energy -= cost;\n        pasteLn(~\"[{this.name}] Cast skill! Energy left: {this._energy}\");\n        return TRUE;\n    end\nend\n\nivar hero = Character(\"Kenji\", 80);\nhero.useSkill(25);\npasteLn(hero is Character); ~~ TRUE\npasteLn(hero is Table);     ~~ TRUE"
+        }
+      ]
+    },
+    {
+      "version": "v1.0.6",
+      "filter": "v106",
+      "isActive": false,
+      "collapsed": true,
+      "title": "Structured Exceptions, Recursion Guard &amp; Web Playground",
+      "titleI18n": "updates.t.115",
+      "badge": "COMPLETED",
+      "badgeClass": "completed",
+      "badgeI18n": "updates.t.116",
+      "tags": [
+        {
+          "kind": "feat",
+          "text": "try / catch / finally",
+          "i18n": "updates.t.117"
+        },
+        {
+          "kind": "feat",
+          "text": "throw",
+          "i18n": "updates.t.118"
+        },
+        {
+          "kind": "fix",
+          "text": "512 Recursion Guard",
+          "i18n": "updates.t.119"
+        },
+        {
+          "kind": "syntax",
+          "text": "Unified switch / case",
+          "i18n": "updates.t.120"
+        },
+        {
+          "kind": "feat",
+          "text": "Web IDE &amp; Playground",
+          "i18n": "updates.t.121"
+        }
+      ],
+      "paragraphs": [
+        {
+          "html": "Introduced mission-critical resilience with structured exception handling, a 512-frame call stack guard against runaway infinite loops, unified pattern matching semantics, and the official interactive in-browser playground.",
+          "i18n": "updates.t.122"
+        }
+      ],
+      "features": [
+        {
+          "title": "Structured Exception Handling",
+          "titleI18n": "updates.t.123",
+          "desc": "Full <code>try</code>, <code>catch (ivar err)</code>, <code>finally</code>, and <code>end</code> block scoping with structured exception tables (<code>eName</code>, <code>eCode</code>, <code>eContext</code>, <code>eTime</code>).",
+          "descI18n": "updates.t.124"
+        },
+        {
+          "title": "Infinite Recursion Guard",
+          "titleI18n": "updates.t.125",
+          "desc": "Hard call-stack frame limit throwing descriptive <code>[RecursionError]</code> before overflowing the host stack.",
+          "descI18n": "updates.t.126"
+        },
+        {
+          "title": "Unified Pattern Matching",
+          "titleI18n": "updates.t.127",
+          "desc": "<code>switch</code> statement supporting both <code>case &lt;val&gt; then</code> branches and wildcard fallback <code>case ~ then</code>.",
+          "descI18n": "updates.t.128"
+        },
+        {
+          "title": "Official Web IDE &amp; Playground",
+          "titleI18n": "updates.t.129",
+          "desc": "Multi-file tabs, virtual terminal, smart auto-indentation, and shareable URL snippets directly in the browser.",
+          "descI18n": "updates.t.130"
+        }
+      ],
+      "codeBlocks": [
+        {
+          "title": "kuroba",
+          "code": "import Std ~Time;\n\nivar balance = 50;\nivar amount = 120;\n\ntry\n    if (balance < amount) then\n        throw {\n            eName: \"InsufficientFunds\",\n            eCode: 402,\n            eContext: \"Checkout\",\n            eTime: Time.now()\n        };\n    end\ncatch (ivar err) then\n    pasteLn(~\"Caught error: {err.eName} (Code {err.eCode})\");\nfinally\n    pasteLn(\"Audit complete.\");\nend"
+        }
+      ]
+    },
+    {
+      "version": "v1.0.5",
+      "filter": "v105",
+      "isActive": false,
+      "collapsed": true,
+      "title": "Standard Library Modules, Namespaces &amp; String Interpolation",
+      "titleI18n": "updates.t.132",
+      "badge": "COMPLETED",
+      "badgeClass": "completed",
+      "badgeI18n": "updates.t.133",
+      "tags": [
+        {
+          "kind": "feat",
+          "text": "Std.Math",
+          "i18n": "updates.t.134"
+        },
+        {
+          "kind": "feat",
+          "text": "Std.Time",
+          "i18n": "updates.t.135"
+        },
+        {
+          "kind": "feat",
+          "text": "Std.String",
+          "i18n": "updates.t.136"
+        },
+        {
+          "kind": "feat",
+          "text": "Std.IO",
+          "i18n": "updates.t.137"
+        },
+        {
+          "kind": "syntax",
+          "text": "namespace Main / Std",
+          "i18n": "updates.t.138"
+        },
+        {
+          "kind": "syntax",
+          "text": "String Interpolation ~\"...\"",
+          "i18n": "updates.t.139"
+        },
+        {
+          "kind": "feat",
+          "text": "String Indexing",
+          "i18n": "updates.t.140"
+        }
+      ],
+      "paragraphs": [
+        {
+          "html": "Standardized Kuroba's modular library ecosystem with built-in Core modules, full string manipulation capabilities, string interpolation syntax, and namespace symbol discovery.",
+          "i18n": "updates.t.141"
+        }
+      ],
+      "features": [
+        {
+          "title": "<code>Std.Math</code> &amp; <code>Std.Time</code>",
+          "desc": "Constants <code>PI</code>, <code>TAU</code>, <code>E</code>, trigonometry, <code>clamp</code>, <code>dist</code>, high-resolution timers, <code>sleep(ms)</code>, and clock benchmarks.",
+          "descI18n": "updates.t.142"
+        },
+        {
+          "title": "<code>Std.String</code> &amp; <code>Std.IO</code>",
+          "desc": "Text utilities (<code>split</code>, <code>join</code>, <code>trim</code>, <code>upper</code>, <code>lower</code>, <code>replace</code>) and synchronous filesystem I/O (<code>fileCopy</code>, <code>filePaste</code>, <code>fileExists</code>, <code>fileKill</code>).",
+          "descI18n": "updates.t.143"
+        },
+        {
+          "title": "String Interpolation &amp; Indexing",
+          "titleI18n": "updates.t.144",
+          "desc": "Inline expression evaluation via <code>~\"Value is {val + 1}\"</code>, zero-indexed character access <code>str[i]</code>, and <code>str.count()</code>.",
+          "descI18n": "updates.t.145"
+        },
+        {
+          "title": "Modular Namespaces",
+          "titleI18n": "updates.t.146",
+          "desc": "Structured packages via <code>namespace Pkg ~Sub then ... end</code> and selective imports.",
+          "descI18n": "updates.t.147"
+        }
+      ],
+      "codeBlocks": [
+        {
+          "title": "kuroba",
+          "code": "import Std ~(Math, Time);\n\nivar root = Math.sqrt(144);\nivar hero = \"Kenji\";\npasteLn(~\"Adventurer {hero} computed {root} at {Time.now()}!\");"
+        }
+      ]
+    },
+    {
+      "version": "v1.0.4",
+      "filter": "legacy",
+      "isActive": false,
+      "collapsed": true,
+      "title": "Interactive REPL Shell &amp; Strict Table Dot-Notation",
+      "titleI18n": "updates.t.149",
+      "badge": "COMPLETED",
+      "badgeClass": "completed",
+      "badgeI18n": "updates.t.150",
+      "tags": [
+        {
+          "kind": "feat",
+          "text": "REPL Shell (krb)",
+          "i18n": "updates.t.151"
+        },
+        {
+          "kind": "feat",
+          "text": "table.prop",
+          "i18n": "updates.t.152"
+        },
+        {
+          "kind": "syntax",
+          "text": "CLI Args",
+          "i18n": "updates.t.153"
+        }
+      ],
+      "paragraphs": [
+        {
+          "html": "Added the interactive REPL shell for live experimentation, command-line argument injection, and clean dot-notation access on Tables.",
+          "i18n": "updates.t.154"
+        }
+      ],
+      "features": [
+        {
+          "title": "Interactive REPL",
+          "titleI18n": "updates.t.155",
+          "desc": "Run <code>krb</code> with zero arguments to launch an interactive multi-line shell.",
+          "descI18n": "updates.t.156"
+        },
+        {
+          "title": "CLI Arguments &amp; Table Dot-Notation",
+          "titleI18n": "updates.t.157",
+          "desc": "Trailing CLI arguments injected into global <code>args</code>, alongside strict <code>table.field</code> property access.",
+          "descI18n": "updates.t.158"
+        }
+      ],
+      "codeBlocks": []
+    },
+    {
+      "version": "v1.0.3",
+      "filter": "legacy",
+      "isActive": false,
+      "collapsed": true,
+      "title": "Explicit Memory Control, First-Class Functions &amp; Interceptor Hooks",
+      "titleI18n": "updates.t.159",
+      "badge": "COMPLETED",
+      "badgeClass": "completed",
+      "badgeI18n": "updates.t.160",
+      "tags": [
+        {
+          "kind": "feat",
+          "text": "kill Statement",
+          "i18n": "updates.t.161"
+        },
+        {
+          "kind": "syntax",
+          "text": "function ~(...)",
+          "i18n": "updates.t.162"
+        },
+        {
+          "kind": "feat",
+          "text": "hook Statement",
+          "i18n": "updates.t.163"
+        },
+        {
+          "kind": "feat",
+          "text": "Collections Engine",
+          "i18n": "updates.t.164"
+        }
+      ],
+      "paragraphs": [
+        {
+          "html": "Introduced explicit variable deallocation, first-class closures/lambdas, dynamic function interception hooks, and core collection primitives.",
+          "i18n": "updates.t.165"
+        }
+      ],
+      "features": [
+        {
+          "title": "Explicit Memory Deallocation",
+          "titleI18n": "updates.t.166",
+          "desc": "<code>kill variable;</code> immediately removes identifiers and releases their bindings.",
+          "descI18n": "updates.t.167"
+        },
+        {
+          "title": "First-Class Functions &amp; Hooks",
+          "titleI18n": "updates.t.168",
+          "desc": "Anonymous lambdas (<code>function ~(x) then ... end</code>) and dynamic interception via <code>hook name(...)</code>.",
+          "descI18n": "updates.t.169"
+        },
+        {
+          "title": "Core Collections",
+          "titleI18n": "updates.t.170",
+          "desc": "Native <code>List</code>, <code>Stack</code> (LIFO), <code>Queue</code> (FIFO), and <code>Table</code> key-value maps.",
+          "descI18n": "updates.t.171"
+        }
+      ],
+      "codeBlocks": []
+    },
+    {
+      "version": "v1.0.2",
+      "filter": "legacy",
+      "isActive": false,
+      "collapsed": true,
+      "title": "Console I/O Primitives, Control Flow &amp; Compound Operators",
+      "titleI18n": "updates.t.172",
+      "badge": "COMPLETED",
+      "badgeClass": "completed",
+      "badgeI18n": "updates.t.173",
+      "tags": [
+        {
+          "kind": "feat",
+          "text": "paste / pasteLn",
+          "i18n": "updates.t.174"
+        },
+        {
+          "kind": "feat",
+          "text": "copy / copyKey",
+          "i18n": "updates.t.175"
+        },
+        {
+          "kind": "syntax",
+          "text": "for / while / do",
+          "i18n": "updates.t.176"
+        },
+        {
+          "kind": "syntax",
+          "text": "+= -= *= /= %="
+        }
+      ],
+      "paragraphs": [
+        {
+          "html": "Built out interactive terminal I/O primitives, structured iteration constructs, and shorthand compound assignment operators.",
+          "i18n": "updates.t.177"
+        }
+      ],
+      "features": [
+        {
+          "title": "Console I/O",
+          "titleI18n": "updates.t.178",
+          "desc": "<code>paste(val)</code>, <code>pasteLn(val)</code>, line input via <code>copy(prompt)</code>, and single-key capture via <code>copyKey()</code>.",
+          "descI18n": "updates.t.179"
+        },
+        {
+          "title": "Loops &amp; Compound Operators",
+          "titleI18n": "updates.t.180",
+          "desc": "<code>for</code>, <code>while</code>, and <code>do ... while</code> loops with <code>break;</code> / <code>skip;</code>, plus <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>, <code>++</code>, <code>--</code>.",
+          "descI18n": "updates.t.181"
+        }
+      ],
+      "codeBlocks": []
+    },
+    {
+      "version": "v1.0.1",
+      "filter": "legacy",
+      "isActive": false,
+      "collapsed": true,
+      "title": "Fundamental Data Types, Transtyping &amp; Swap Operator",
+      "titleI18n": "updates.t.182",
+      "badge": "COMPLETED",
+      "badgeClass": "completed",
+      "badgeI18n": "updates.t.183",
+      "tags": [
+        {
+          "kind": "syntax",
+          "text": "&lt;-&gt; Swap",
+          "i18n": "updates.t.184"
+        },
+        {
+          "kind": "feat",
+          "text": "Strict Non-Nullability",
+          "i18n": "updates.t.185"
+        },
+        {
+          "kind": "syntax",
+          "text": "Dynamic Transtyping",
+          "i18n": "updates.t.186"
+        }
+      ],
+      "paragraphs": [
+        {
+          "html": "Established Kuroba's distinct numeric types, non-nullable variable contracts, explicit casting, and atomic variable swap operator.",
+          "i18n": "updates.t.187"
+        }
+      ],
+      "features": [
+        {
+          "title": "Atomic Swap Operator (<code>&lt;-&gt;</code>)",
+          "titleI18n": "updates.t.188",
+          "desc": "Instant variable value exchange via <code>a &lt;-&gt; b;</code> without temporary variables.",
+          "descI18n": "updates.t.189"
+        },
+        {
+          "title": "Strict Types &amp; Transtyping",
+          "titleI18n": "updates.t.190",
+          "desc": "Distinct <code>Int</code> and <code>Float</code> types, <code>NULL</code>, non-nullable <code>~(Type)</code> contracts, and explicit <code>[Type]expr</code> casting.",
+          "descI18n": "updates.t.191"
+        }
+      ],
+      "codeBlocks": []
+    },
+    {
+      "version": "v1.0.0",
+      "filter": "legacy",
+      "isActive": false,
+      "collapsed": true,
+      "title": "Core Engine Foundation &amp; Grammar Genesis",
+      "titleI18n": "updates.t.192",
+      "badge": "COMPLETED",
+      "badgeClass": "completed",
+      "badgeI18n": "updates.t.193",
+      "tags": [
+        {
+          "kind": "feat",
+          "text": "Recursive Descent Parser",
+          "i18n": "updates.t.194"
+        },
+        {
+          "kind": "syntax",
+          "text": "ivar / iconst",
+          "i18n": "updates.t.195"
+        },
+        {
+          "kind": "syntax",
+          "text": "then ... end",
+          "i18n": "updates.t.196"
+        },
+        {
+          "kind": "syntax",
+          "text": "Feather Comments ~~",
+          "i18n": "updates.t.197"
+        }
+      ],
+      "paragraphs": [
+        {
+          "html": "The initial genesis of the Kuroba language: handcrafted lexer, recursive descent parser, core variable bindings, and readable block delimiters.",
+          "i18n": "updates.t.198"
+        }
+      ],
+      "features": [
+        {
+          "title": "Core Grammar &amp; Variables",
+          "titleI18n": "updates.t.199",
+          "desc": "Inferred variables (<code>ivar</code>), immutable constants (<code>iconst</code>), and explicit <code>then ... end</code> block delimiters.",
+          "descI18n": "updates.t.200"
+        },
+        {
+          "title": "Raven Comments",
+          "titleI18n": "updates.t.201",
+          "desc": "Single-line <code>~~ ...</code> and multi-line block comments <code>~~{{ ... }}</code>.",
+          "descI18n": "updates.t.202"
+        }
+      ],
+      "codeBlocks": []
+    }
+  ]
+}

@@ -43,6 +43,7 @@ typedef struct {
     Table sealedGlobals;      // Sealed global variables (isealed)
     Table unlockedGlobals;    // Variables temporarily unlocked via unlock
     Table nonNullGlobals;     // Variables subject to non-null contract
+    Table varRanges;          // Global variables with dynamic ObjRange constraints
     ObjUpvalue* openUpvalues; // Intrusive linked list of open upvalues on the stack
     Obj* objects;             // Intrusive linked list of all heap-allocated objects for GC
 
