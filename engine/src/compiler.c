@@ -3082,6 +3082,7 @@ static void class_declaration(void)
 
             Compiler compiler;
             init_compiler(&compiler, TYPE_METHOD);
+            compiler.function->name = _strdup(getBuf);
             begin_scope();
             consume(TOKEN_THEN, "Expected 'then' after 'get' header.");
             while (!check(TOKEN_END) && !check(TOKEN_EOF))
@@ -3102,6 +3103,7 @@ static void class_declaration(void)
 
             Compiler compiler;
             init_compiler(&compiler, TYPE_METHOD);
+            compiler.function->name = _strdup(setBuf);
             begin_scope();
             consume(TOKEN_LEFT_PAREN, "Expected '(' after 'set' name.");
             current->function->arity = 1;

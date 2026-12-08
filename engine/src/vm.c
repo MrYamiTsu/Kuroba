@@ -1280,6 +1280,17 @@ static bool call_value(KrbValue callee, int argCount)
     return true;
 }
 
+static bool is_in_accessor_for(CallFrame *frame, ObjInstance *target, const char *propName)
+{
+    if (!frame || !frame->slots || !IS_INSTANCE(frame->slots[0]) || AS_INSTANCE(frame->slots[0]) != target)
+        return false;
+    const char *fnName = frame->closure->function->name;
+    if (!fnName)
+        return false;
+    return (strncmp(fnName, "get_", 4) == 0 && strcmp(fnName + 4, propName) == 0) ||
+           (strncmp(fnName, "set_", 4) == 0 && strcmp(fnName + 4, propName) == 0);
+}
+
 static int check_field_visibility(ObjInstance *instance, const char *propName, CallFrame **frameOut)
 {
     if (vm.frameCount > 0)
@@ -2098,23 +2109,26 @@ static InterpretResult run(int minFrameCount)
             {
                 ObjInstance *instance = AS_INSTANCE(target);
 
+                if (!is_in_accessor_for(frame, instance, propName.as.string))
+                {
+                    char getterName[128];
+                    snprintf(getterName, sizeof(getterName), "get_%s", propName.as.string);
+                    KrbValue getterVal;
+                    if (find_class_method(instance->klass, getterName, &getterVal))
+                    {
+                        krb_push(target);
+                        if (!call_fn_val(getterVal, 0))
+                            return INTERPRET_RUNTIME_ERROR;
+                        frame = &vm.frames[vm.frameCount - 1];
+                        break;
+                    }
+                }
+
                 int visCheck = check_field_visibility(instance, propName.as.string, &frame);
                 if (visCheck < 0)
                     return INTERPRET_RUNTIME_ERROR;
                 if (visCheck == 0)
                     break;
-
-                char getterName[128];
-                snprintf(getterName, sizeof(getterName), "get_%s", propName.as.string);
-                KrbValue getterVal;
-                if (find_class_method(instance->klass, getterName, &getterVal))
-                {
-                    krb_push(target);
-                    if (!call_fn_val(getterVal, 0))
-                        return INTERPRET_RUNTIME_ERROR;
-                    frame = &vm.frames[vm.frameCount - 1];
-                    break;
-                }
 
                 KrbValue val;
                 if (krb_table_get(&instance->fields, propName.as.string, (int)strlen(propName.as.string), &val))
@@ -2171,18 +2185,27 @@ static InterpretResult run(int minFrameCount)
             if (IS_INSTANCE(target))
             {
                 ObjInstance *instance = AS_INSTANCE(target);
-                char setterName[128];
-                snprintf(setterName, sizeof(setterName), "set_%s", propName.as.string);
-                KrbValue setterVal;
-                if (find_class_method(instance->klass, setterName, &setterVal))
+                if (!is_in_accessor_for(frame, instance, propName.as.string))
                 {
-                    krb_push(target);
-                    krb_push(val);
-                    if (!call_fn_val(setterVal, 1))
-                        return INTERPRET_RUNTIME_ERROR;
-                    frame = &vm.frames[vm.frameCount - 1];
-                    break;
+                    char setterName[128];
+                    snprintf(setterName, sizeof(setterName), "set_%s", propName.as.string);
+                    KrbValue setterVal;
+                    if (find_class_method(instance->klass, setterName, &setterVal))
+                    {
+                        krb_push(target);
+                        krb_push(val);
+                        if (!call_fn_val(setterVal, 1))
+                            return INTERPRET_RUNTIME_ERROR;
+                        frame = &vm.frames[vm.frameCount - 1];
+                        break;
+                    }
                 }
+
+                int visCheck = check_field_visibility(instance, propName.as.string, &frame);
+                if (visCheck < 0)
+                    return INTERPRET_RUNTIME_ERROR;
+                if (visCheck == 0)
+                    break;
 
                 krb_table_set(&instance->fields, propName.as.string, (int)strlen(propName.as.string), val, false);
                 krb_push(val);
@@ -3378,23 +3401,26 @@ static InterpretResult run(int minFrameCount)
             if (IS_INSTANCE(target))
             {
                 ObjInstance *instance = AS_INSTANCE(target);
+                if (!is_in_accessor_for(frame, instance, key))
+                {
+                    char getterName[128];
+                    snprintf(getterName, sizeof(getterName), "get_%s", key);
+                    KrbValue getterVal;
+                    if (find_class_method(instance->klass, getterName, &getterVal))
+                    {
+                        krb_push(target);
+                        if (!call_fn_val(getterVal, 0))
+                            return INTERPRET_RUNTIME_ERROR;
+                        frame = &vm.frames[vm.frameCount - 1];
+                        break;
+                    }
+                }
+
                 int visCheck = check_field_visibility(instance, key, &frame);
                 if (visCheck < 0)
                     return INTERPRET_RUNTIME_ERROR;
                 if (visCheck == 0)
                     break;
-
-                char getterName[128];
-                snprintf(getterName, sizeof(getterName), "get_%s", key);
-                KrbValue getterVal;
-                if (find_class_method(instance->klass, getterName, &getterVal))
-                {
-                    krb_push(target);
-                    if (!call_fn_val(getterVal, 0))
-                        return INTERPRET_RUNTIME_ERROR;
-                    frame = &vm.frames[vm.frameCount - 1];
-                    break;
-                }
 
                 KrbValue val;
                 if (krb_table_get(&instance->fields, key, keyLen, &val))
