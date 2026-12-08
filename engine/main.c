@@ -340,14 +340,21 @@ int main(int argc, char *argv[])
     SetConsoleOutputCP(65001);
     SetConsoleCP(65001);
 #endif
-    if (argc >= 2)
+    int argIdx = 1;
+    while (argIdx < argc && strcmp(argv[argIdx], "--no-warnings") == 0)
     {
-        if (strcmp(argv[1], "-v") == 0 || strcmp(argv[1], "--version") == 0)
+        krb_warnings_enabled = false;
+        argIdx++;
+    }
+
+    if (argIdx < argc)
+    {
+        if (strcmp(argv[argIdx], "-v") == 0 || strcmp(argv[argIdx], "--version") == 0)
         {
             printf("Kuroba (KRB) v1.1.1 (Native C Engine)\n");
             return 0;
         }
-        if (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0)
+        if (strcmp(argv[argIdx], "-h") == 0 || strcmp(argv[argIdx], "--help") == 0)
         {
             printf("Usage:\n");
             printf("  kuroba [options] [file.krb | file.test.krb | dir] [args...]\n\n");
@@ -355,20 +362,21 @@ int main(int argc, char *argv[])
             printf("  (no args)                  Start the interactive REPL shell\n");
             printf("  <file.krb>                 Execute the specified script\n");
             printf("  <file.test.krb | dir>      Auto-detect and run *.test.krb unit tests\n");
+            printf("  --no-warnings              Disable non-fatal compiler and runtime warnings\n");
             printf("  -v, --version              Show language version\n");
             printf("  -h, --help                 Show this help message\n");
             return 0;
         }
 
         struct stat st;
-        if (has_test_suffix(argv[1]) || (stat(argv[1], &st) == 0 && (st.st_mode & S_IFDIR) != 0))
+        if (has_test_suffix(argv[argIdx]) || (stat(argv[argIdx], &st) == 0 && (st.st_mode & S_IFDIR) != 0))
         {
-            return run_test_target(argv[1]);
+            return run_test_target(argv[argIdx]);
         }
 
         krb_init_vm();
-        set_base_dir_for_file(argv[1]);
-        char *source = read_file_from_disk(argv[1]);
+        set_base_dir_for_file(argv[argIdx]);
+        char *source = read_file_from_disk(argv[argIdx]);
         if (source != NULL)
         {
             krb_interpret_source(source);

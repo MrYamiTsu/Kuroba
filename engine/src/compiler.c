@@ -4,6 +4,7 @@
 #include <string.h>
 #include "../include/compiler.h"
 #include "../include/scanner.h"
+#include "../include/vm.h"
 
 typedef struct
 {
@@ -149,8 +150,21 @@ typedef struct Loop
     int breakJumpCount;
     int skipJumps[64];
     int skipJumpCount;
+    bool hasExit;
     struct Loop *enclosing;
 } Loop;
+
+static bool lastRangeWasOpenHi = false;
+
+static void warn_if_unreachable(const char *afterKw)
+{
+    TokenType t = parser.current.type;
+    if (t != TOKEN_END && t != TOKEN_ELSE && t != TOKEN_ELIF && t != TOKEN_CATCH &&
+        t != TOKEN_FINALLY && t != TOKEN_CASE && t != TOKEN_WHILE && t != TOKEN_EOF)
+    {
+        krb_warn(parser.current.line, "Unreachable code after '%s'.", afterKw);
+    }
+}
 
 static Loop *currentLoop = NULL;
 
@@ -908,10 +922,12 @@ static void range_expr(bool canAssign)
     (void)canAssign;
     if (match(TOKEN_TILDE))
     {
+        lastRangeWasOpenHi = true;
         emit_constant(krb_null());
     }
     else
     {
+        lastRangeWasOpenHi = false;
         parse_precedence((Precedence)(PREC_RANGE + 1));
     }
     emit_byte(OP_BUILD_RANGE);
@@ -924,10 +940,12 @@ static void tilde_prefix(bool canAssign)
     emit_constant(krb_null());
     if (match(TOKEN_TILDE))
     {
+        lastRangeWasOpenHi = true;
         emit_constant(krb_null());
     }
     else
     {
+        lastRangeWasOpenHi = false;
         parse_precedence((Precedence)(PREC_RANGE + 1));
     }
     emit_byte(OP_BUILD_RANGE);
@@ -1636,7 +1654,14 @@ static void declare_variable_named(Token *name, int kind)
     {
         Local *local = &current->locals[i];
         if (local->depth != -1 && local->depth < current->scopeDepth)
-            break;
+        {
+            if (name->length > 0 && name->start[0] != '$' && identifiers_equal(name, &local->name))
+            {
+                krb_warn(name->line, "Local variable '%.*s' shadows a variable from an outer scope.", name->length, name->start);
+                break;
+            }
+            continue;
+        }
         if (identifiers_equal(name, &local->name))
             error("A variable with this name already exists in this scope.");
     }
@@ -2225,14 +2250,17 @@ static void if_statement(void)
 
 static void while_statement(void)
 {
+    int whileLine = parser.previous.line;
     Loop loop;
     loop.start = current_chunk()->count;
     loop.scopeDepth = current->scopeDepth;
     loop.breakJumpCount = 0;
     loop.skipJumpCount = 0;
+    loop.hasExit = false;
     loop.enclosing = currentLoop;
     currentLoop = &loop;
 
+    bool isAlwaysTrue = check(TOKEN_TRUE) || (check(TOKEN_LEFT_PAREN) && krb_peek_token().type == TOKEN_TRUE);
     expression();
     consume(TOKEN_THEN, "Expected 'then' after 'while' condition.");
 
@@ -2244,6 +2272,9 @@ static void while_statement(void)
         declaration();
     }
     end_scope();
+
+    if (isAlwaysTrue && !loop.hasExit)
+        krb_warn(whileLine, "Potential infinite loop ('while TRUE') without 'break;', 'return;', or 'throw;'.");
 
     for (int i = 0; i < loop.skipJumpCount; i++)
     {
@@ -2325,7 +2356,10 @@ static void for_statement(void)
 
     if (isForIn)
     {
+        int forLine = parser.previous.line;
+        lastRangeWasOpenHi = false;
         expression();
+        bool isOpenRangeLoop = lastRangeWasOpenHi;
         consume(TOKEN_RIGHT_PAREN, "Expected ')' after collection.");
         consume(TOKEN_THEN, "Expected 'then' after 'for' header.");
 
@@ -2363,6 +2397,7 @@ static void for_statement(void)
         loop.scopeDepth = current->scopeDepth;
         loop.breakJumpCount = 0;
         loop.skipJumpCount = 0;
+        loop.hasExit = false;
         loop.enclosing = currentLoop;
         currentLoop = &loop;
 
@@ -2403,6 +2438,8 @@ static void for_statement(void)
             declaration();
         }
         end_scope();
+        if (isOpenRangeLoop && !loop.hasExit)
+            krb_warn(forLine, "Potential infinite range loop ('a..~') without 'break;', 'return;', or 'throw;'.");
 
         for (int i = 0; i < loop.skipJumpCount; i++)
         {
@@ -2528,9 +2565,16 @@ static void loop_jump_stmt(bool isBreak)
     }
 
     if (isBreak)
+    {
+        currentLoop->hasExit = true;
         currentLoop->breakJumps[currentLoop->breakJumpCount++] = emit_jump(OP_JUMP);
+        warn_if_unreachable("break");
+    }
     else
+    {
         currentLoop->skipJumps[currentLoop->skipJumpCount++] = emit_jump(OP_JUMP);
+        warn_if_unreachable("skip");
+    }
 }
 
 static void break_statement(void) { loop_jump_stmt(true); }
@@ -2723,6 +2767,8 @@ static void return_statement(void)
         error("Cannot use 'return' at top-level script scope.");
     }
 
+    if (currentLoop != NULL)
+        currentLoop->hasExit = true;
     if (match(TOKEN_SEMICOLON))
     {
         if (current->type == TYPE_INITIALIZER)
@@ -2760,6 +2806,7 @@ static void return_statement(void)
             emit_byte(OP_RETURN);
         }
     }
+    warn_if_unreachable("return");
 }
 
 static void class_declaration(void)
@@ -3153,6 +3200,9 @@ static void swap_statement(void)
     SwapTarget right = parse_swap_target();
     consume(TOKEN_SEMICOLON, "Expected ';' after swap.");
 
+    if (left.kind == SWAP_KIND_VAR && right.kind == SWAP_KIND_VAR && identifiers_equal(&left.root, &right.root))
+        krb_warn(left.root.line, "Redundant self-swap ('%.*s <-> %.*s') has no effect.", left.root.length, left.root.start, right.root.length, right.root.start);
+
     begin_scope();
 
     emit_swap_load(left);
@@ -3186,6 +3236,7 @@ static void do_statement(void)
         loop.scopeDepth = current->scopeDepth;
         loop.breakJumpCount = 0;
         loop.skipJumpCount = 0;
+        loop.hasExit = false;
         loop.enclosing = currentLoop;
         currentLoop = &loop;
 
@@ -3255,9 +3306,14 @@ static void switch_statement(void)
     int exitJumpCount = 0;
     int failJumps[16];
     int failJumpCount = 0;
+    bool seenDefault = false;
 
     while (match(TOKEN_CASE))
     {
+        int caseLine = parser.previous.line;
+        if (seenDefault)
+            krb_warn(caseLine, "Unreachable 'case' after default 'case ~'.");
+
         for (int j = 0; j < failJumpCount; j++)
         {
             patch_jump(failJumps[j]);
@@ -3296,22 +3352,32 @@ static void switch_statement(void)
             }
         }
 
+        if (universalDefault)
+            seenDefault = true;
+
         consume(TOKEN_THEN, universalDefault ? "Expected 'then' after 'case ~'." : "Expected 'then' after 'case' condition.");
+        bool caseTerminated = false;
         while (!check(TOKEN_END) && !check(TOKEN_EOF))
         {
             if (match(TOKEN_BREAK))
             {
+                caseTerminated = true;
                 consume(TOKEN_SEMICOLON, "Expected ';' after 'break'.");
                 if (exitJumpCount < 64)
                 {
                     exitJumps[exitJumpCount++] = emit_jump(OP_JUMP);
                 }
+                warn_if_unreachable("break");
             }
             else
             {
+                if (check(TOKEN_RETURN) || check(TOKEN_THROW) || check(TOKEN_SKIP))
+                    caseTerminated = true;
                 declaration();
             }
         }
+        if (!universalDefault && !caseTerminated)
+            krb_warn(caseLine, "'case' without 'break;' or 'return;' triggers Redirect Rule to 'case ~'.");
         consume(TOKEN_END, universalDefault ? "Expected 'end' to close 'case ~'." : "Expected 'end' to close 'case'.");
     }
 
@@ -3332,9 +3398,12 @@ static void switch_statement(void)
 
 static void throw_statement(void)
 {
+    if (currentLoop != NULL)
+        currentLoop->hasExit = true;
     expression();
     consume(TOKEN_SEMICOLON, "Expected ';' after 'throw'.");
     emit_byte(OP_THROW);
+    warn_if_unreachable("throw");
 }
 
 static void try_statement(void)
@@ -3372,6 +3441,9 @@ static void try_statement(void)
         begin_scope();
         add_local(errToken, false);
         current->locals[current->localCount - 1].depth = current->scopeDepth;
+
+        if (check(TOKEN_FINALLY) || check(TOKEN_END))
+            krb_warn(errToken.line, "Empty 'catch' block silently swallows exceptions.");
 
         while (!check(TOKEN_FINALLY) && !check(TOKEN_END) && !check(TOKEN_EOF))
         {
@@ -3431,6 +3503,8 @@ static void lock_or_unlock_statement(bool isUnlock)
     {
         if (match(TOKEN_RIGHT_PAREN))
         {
+            const char *kw = isUnlock ? "unlock" : "lock";
+            krb_warn(parser.previous.line, "Empty parentheses in '%s()' are redundant; use '%s <target>;'.", kw, kw);
             emit_constant(krb_int(isUnlock ? 1 : 0));
         }
         else if (match(TOKEN_TILDE))
@@ -3465,7 +3539,11 @@ static void lock_or_unlock_statement(bool isUnlock)
     {
         int arg = resolve_local(current, &name);
         if (arg != -1)
+        {
+            if (!current->locals[arg].isSealed)
+                krb_warn(name.line, "'%s' has no effect on non-sealed local variable '%.*s'.", isUnlock ? "unlock" : "lock", name.length, name.start);
             current->locals[arg].isUnlocked = isUnlock;
+        }
     }
     uint16_t nameConst = (uint16_t)krb_add_constant(current_chunk(), krb_string(_strdup(full)));
     emit_op_16(isUnlock ? OP_UNLOCK_VAR : OP_LOCK_VAR, nameConst);

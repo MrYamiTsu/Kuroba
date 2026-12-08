@@ -145,8 +145,8 @@ Kuroba/
   - [ ] Pipe operator for chaining transformations (`~>` / `->` syntax TBD)
   - [ ] Lua-style variadic functions (`function x(...)` / `function x(ivar head, ...args)` accepting any count and mix of argument types)
   - [x] Multi-return functions (`return x, y;` with `ivar a, b = getPos();`, single capture takes first value, extra variables copy last returned value)
-- [ ] Compiler & Runtime Warnings / Recommendations:
-  - [ ] Non-fatal diagnostic warnings & recommendations (e.g., multi-return padding extra variables by copying the last returned value, suspicious implicit behaviors)
+- [x] Compiler & Runtime Warnings / Recommendations:
+  - [x] Non-fatal ANSI yellow warnings (`[Warning: Line X] ...`, suppressible via `--no-warnings`) for multi-return padding/truncation, invalid string coercion, Float→Int truncation, unreachable code, `switch` Redirect Rule / post-default `case`, empty `catch`, variable shadowing, infinite loops without exit, self-swap, non-sealed `unlock`/`lock`, `await` on non-`Task`, missing keys/properties, and recursion depth limit
 - [x] Website Modernization & Internationalization:
   - [x] Vue 3 + Vite + Vue Router website migration & 5-language `i18n` (`EN`, `FR`, `ES`, `PT`, `DE`)
 

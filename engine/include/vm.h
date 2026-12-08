@@ -67,6 +67,8 @@ typedef struct {
 } VM;
 
 extern VM vm;
+extern bool krb_warnings_enabled;
+void krb_warn(int line, const char* fmt, ...);
 
 /**
  * Interpretation execution status results.

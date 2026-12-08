@@ -16,8 +16,21 @@
 #include "../include/stdlib_krb.h"
 
 VM vm;
+bool krb_warnings_enabled = true;
 static bool trace_execution = false;
 static char vm_base_dir[1024] = ".";
+
+void krb_warn(int line, const char *fmt, ...)
+{
+    if (!krb_warnings_enabled)
+        return;
+    fprintf(stderr, "\x1b[33m[Warning: Line %d] ", line);
+    va_list args;
+    va_start(args, fmt);
+    vfprintf(stderr, fmt, args);
+    va_end(args);
+    fprintf(stderr, "\x1b[0m\n");
+}
 
 void krb_set_base_dir(const char *dir)
 {
@@ -1212,6 +1225,14 @@ static bool call(ObjClosure *closure, int argCount)
             return false;
         return true;
     }
+    static bool recursionWarned = false;
+    if (vm.frameCount < (FRAMES_MAX / 2))
+        recursionWarned = false;
+    else if (!recursionWarned && vm.frameCount >= (FRAMES_MAX * 3) / 4)
+    {
+        recursionWarned = true;
+        krb_warn(current_line(), "Approaching recursion limit (%d/%d stack frames).", vm.frameCount, FRAMES_MAX);
+    }
 
     CallFrame *frame = &vm.frames[vm.frameCount++];
     frame->closure = closure;
@@ -2092,6 +2113,7 @@ static InterpretResult run(int minFrameCount)
                 KrbValue val;
                 if (!krb_table_get(&table->fields, index.as.string, (int)strlen(index.as.string), &val))
                 {
+                    krb_warn(current_line(), "Key '%s' not found in Table; returning NULL.", index.as.string);
                     krb_push(krb_null());
                 }
                 else
@@ -2195,6 +2217,7 @@ static InterpretResult run(int minFrameCount)
                     krb_push(val);
                     break;
                 }
+                krb_warn(current_line(), "Property '%s' not found on '%s' instance; returning NULL.", propName.as.string, instance->klass->name);
                 krb_push(krb_null());
                 break;
             }
@@ -2204,6 +2227,7 @@ static InterpretResult run(int minFrameCount)
                 KrbValue val;
                 if (!krb_table_get(&table->fields, propName.as.string, (int)strlen(propName.as.string), &val))
                 {
+                    krb_warn(current_line(), "Key '%s' not found in Table; returning NULL.", propName.as.string);
                     krb_push(krb_null());
                 }
                 else
@@ -2604,12 +2628,23 @@ static InterpretResult run(int minFrameCount)
                 {
                     if (top.type == VAL_STRING)
                     {
-                        double d = atof(top.as.string);
+                        char *endPtr = NULL;
+                        double d = strtod(top.as.string, &endPtr);
+                        while (endPtr && (*endPtr == ' ' || *endPtr == '\t' || *endPtr == '\r' || *endPtr == '\n'))
+                            endPtr++;
+                        if (endPtr == top.as.string || (endPtr && *endPtr != '\0'))
+                        {
+                            VM_ERROR("TypeError", "Cannot coerce non-numeric string \"%s\" to Int.", top.as.string);
+                            break;
+                        }
                         *(vm.stackTop - 1) = krb_int((int64_t)d);
                     }
                     else if (top.type == VAL_FLOAT)
                     {
-                        *(vm.stackTop - 1) = krb_int((int64_t)top.as.number);
+                        int64_t truncVal = (int64_t)top.as.number;
+                        if (top.as.number != (double)truncVal)
+                            krb_warn(current_line(), "Implicit Float-to-Int coercion truncates %g to %lld.", top.as.number, (long long)truncVal);
+                        *(vm.stackTop - 1) = krb_int(truncVal);
                     }
                     else if (top.type == VAL_BOOL)
                     {
@@ -2620,7 +2655,16 @@ static InterpretResult run(int minFrameCount)
                 {
                     if (top.type == VAL_STRING)
                     {
-                        *(vm.stackTop - 1) = krb_float(atof(top.as.string));
+                        char *endPtr = NULL;
+                        double d = strtod(top.as.string, &endPtr);
+                        while (endPtr && (*endPtr == ' ' || *endPtr == '\t' || *endPtr == '\r' || *endPtr == '\n'))
+                            endPtr++;
+                        if (endPtr == top.as.string || (endPtr && *endPtr != '\0'))
+                        {
+                            VM_ERROR("TypeError", "Cannot coerce non-numeric string \"%s\" to Float.", top.as.string);
+                            break;
+                        }
+                        *(vm.stackTop - 1) = krb_float(d);
                     }
                     else if (top.type == VAL_INT)
                     {
@@ -2889,7 +2933,15 @@ static InterpretResult run(int minFrameCount)
             uint16_t constIdx = READ_SHORT();
             KrbValue countVal = krb_pop();
             KrbValue name = CURRENT_CHUNK.constants.values[constIdx];
-            apply_unlock(name.as.string, (int)strlen(name.as.string), countVal);
+            int nlen = (int)strlen(name.as.string);
+            KrbValue dummy;
+            if (!krb_table_get(&vm.sealedGlobals, name.as.string, nlen, &dummy) &&
+                !krb_table_get(&vm.unlockedGlobals, name.as.string, nlen, &dummy) &&
+                krb_table_get(&vm.globals, name.as.string, nlen, &dummy))
+            {
+                krb_warn(current_line(), "'unlock' has no effect on non-sealed variable '%s'.", name.as.string);
+            }
+            apply_unlock(name.as.string, nlen, countVal);
             break;
         }
         case OP_LOCK_VAR:
@@ -3060,6 +3112,7 @@ static InterpretResult run(int minFrameCount)
             KrbValue val = krb_pop();
             if (!IS_TASK(val))
             {
+                krb_warn(current_line(), "'await' used on non-Task value; returning value directly.");
                 krb_push(val);
                 break;
             }
@@ -3414,6 +3467,10 @@ static InterpretResult run(int minFrameCount)
             {
                 ObjList *pack = AS_LIST(val);
                 int n = pack->elements.count;
+                if ((int)count > n && n > 0)
+                    krb_warn(current_line(), "Multi-return declares %d variable(s) but function returned %d; copying last returned value.", (int)count, n);
+                else if ((int)count < n)
+                    krb_warn(current_line(), "Multi-return returned %d value(s) but only %d captured; %d value(s) ignored.", n, (int)count, n - (int)count);
                 for (int i = 0; i < (int)count; i++)
                 {
                     KrbValue item = (n == 0) ? krb_null() : pack->elements.values[i < n ? i : n - 1];
