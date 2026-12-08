@@ -220,6 +220,30 @@ int krb_disassemble_instruction(Chunk *chunk, int offset)
         return constant_instruction("OP_CHECK_GLOBAL_RANGE", chunk, offset);
     case OP_CLEAR_GLOBAL_RANGE:
         return constant_instruction("OP_CLEAR_GLOBAL_RANGE", chunk, offset);
+    case OP_DESTRUCT_INDEX:
+    {
+        uint8_t idx = chunk->code[offset + 1];
+        uint8_t hasDef = chunk->code[offset + 2];
+        printf("%-16s idx=%d def=%d\n", "OP_DESTRUCT_INDEX", idx, hasDef);
+        return offset + 3;
+    }
+    case OP_DESTRUCT_PROP:
+    {
+        uint16_t nameIdx = (uint16_t)((chunk->code[offset + 1] << 8) | chunk->code[offset + 2]);
+        uint8_t hasDef = chunk->code[offset + 3];
+        printf("%-16s %4d '", "OP_DESTRUCT_PROP", nameIdx);
+        krb_print_value(chunk->constants.values[nameIdx]);
+        printf("' def=%d\n", hasDef);
+        return offset + 4;
+    }
+    case OP_LIST_REST:
+        return byte_instruction("OP_LIST_REST", chunk, offset);
+    case OP_TABLE_REST:
+    {
+        uint8_t count = chunk->code[offset + 1];
+        printf("%-16s exclude=%d\n", "OP_TABLE_REST", count);
+        return offset + 2 + count * 2;
+    }
     default:
         printf("Unknown opcode %d\n", instruction);
         return offset + 1;

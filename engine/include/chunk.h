@@ -83,6 +83,10 @@ typedef enum {
     OP_DEF_GLOBAL_RANGE, // Register dynamic ObjRange constraint for a global variable
     OP_CHECK_GLOBAL_RANGE, // Check value against global's dynamic ObjRange constraint
     OP_CLEAR_GLOBAL_RANGE, // Remove dynamic ObjRange constraint on retype
+    OP_DESTRUCT_INDEX,   // Unpack list element (uint8_t idx, uint8_t hasDefault)
+    OP_DESTRUCT_PROP,    // Unpack table/instance property (uint16_t nameIdx, uint8_t hasDefault)
+    OP_LIST_REST,        // Slice remaining list elements from uint8_t startIdx into new List
+    OP_TABLE_REST,       // Copy remaining table/instance keys excluding uint8_t count + uint16_t[] keys
     OP_RETURN,           // Return from function or exit script
 } OpCode;
 

@@ -3320,6 +3320,169 @@ static InterpretResult run(int minFrameCount)
             krb_table_delete(&vm.varRanges, gname, (int)strlen(gname));
             break;
         }
+        case OP_DESTRUCT_INDEX:
+        {
+            uint8_t idx = *frame->ip++;
+            uint8_t hasDefault = *frame->ip++;
+            KrbValue target = krb_pop();
+            if (!IS_LIST(target))
+            {
+                if (!trigger_runtime_error("TypeError", "Cannot destructure non-List value with '[...]'."))
+                    return INTERPRET_RUNTIME_ERROR;
+                frame = &vm.frames[vm.frameCount - 1];
+                break;
+            }
+            ObjList *list = AS_LIST(target);
+            if ((int)idx < list->elements.count)
+            {
+                krb_push(list->elements.values[idx]);
+            }
+            else if (hasDefault)
+            {
+                frame->ip += 3; // Skip OP_JUMP to evaluate default expression
+            }
+            else
+            {
+                if (!trigger_runtime_error("IndexError", "List destructuring index [%d] out of bounds (length %d).", (int)idx, list->elements.count))
+                    return INTERPRET_RUNTIME_ERROR;
+                frame = &vm.frames[vm.frameCount - 1];
+            }
+            break;
+        }
+        case OP_DESTRUCT_PROP:
+        {
+            uint16_t constIdx = READ_SHORT();
+            uint8_t hasDefault = *frame->ip++;
+            const char *key = CURRENT_CHUNK.constants.values[constIdx].as.string;
+            int keyLen = (int)strlen(key);
+            KrbValue target = krb_pop();
+            if (IS_TABLE(target))
+            {
+                KrbValue val;
+                if (krb_table_get(&AS_TABLE(target)->fields, key, keyLen, &val))
+                {
+                    krb_push(val);
+                }
+                else if (hasDefault)
+                {
+                    frame->ip += 3;
+                }
+                else
+                {
+                    if (!trigger_runtime_error("KeyError", "Key '%s' not found in Table during destructuring.", key))
+                        return INTERPRET_RUNTIME_ERROR;
+                    frame = &vm.frames[vm.frameCount - 1];
+                }
+                break;
+            }
+            if (IS_INSTANCE(target))
+            {
+                ObjInstance *instance = AS_INSTANCE(target);
+                int visCheck = check_field_visibility(instance, key, &frame);
+                if (visCheck < 0)
+                    return INTERPRET_RUNTIME_ERROR;
+                if (visCheck == 0)
+                    break;
+
+                char getterName[128];
+                snprintf(getterName, sizeof(getterName), "get_%s", key);
+                KrbValue getterVal;
+                if (find_class_method(instance->klass, getterName, &getterVal))
+                {
+                    krb_push(target);
+                    if (!call_fn_val(getterVal, 0))
+                        return INTERPRET_RUNTIME_ERROR;
+                    frame = &vm.frames[vm.frameCount - 1];
+                    break;
+                }
+
+                KrbValue val;
+                if (krb_table_get(&instance->fields, key, keyLen, &val))
+                {
+                    krb_push(val);
+                }
+                else if (hasDefault)
+                {
+                    frame->ip += 3;
+                }
+                else
+                {
+                    if (!trigger_runtime_error("KeyError", "Property '%s' not found on '%s' instance during destructuring.", key, instance->klass->name))
+                        return INTERPRET_RUNTIME_ERROR;
+                    frame = &vm.frames[vm.frameCount - 1];
+                }
+                break;
+            }
+            if (!trigger_runtime_error("TypeError", "Cannot destructure non-Table/Instance value with '{...}'."))
+                return INTERPRET_RUNTIME_ERROR;
+            frame = &vm.frames[vm.frameCount - 1];
+            break;
+        }
+        case OP_LIST_REST:
+        {
+            uint8_t startIdx = *frame->ip++;
+            KrbValue target = krb_pop();
+            if (!IS_LIST(target))
+            {
+                if (!trigger_runtime_error("TypeError", "Cannot destructure non-List value with '[...]'."))
+                    return INTERPRET_RUNTIME_ERROR;
+                frame = &vm.frames[vm.frameCount - 1];
+                break;
+            }
+            ObjList *src = AS_LIST(target);
+            ObjList *rest = krb_new_list();
+            for (int i = (int)startIdx; i < src->elements.count; i++)
+            {
+                krb_write_value_array(&rest->elements, src->elements.values[i]);
+            }
+            krb_push(krb_obj_val((Obj *)rest));
+            break;
+        }
+        case OP_TABLE_REST:
+        {
+            uint8_t exclCount = *frame->ip++;
+            const char *excluded[64];
+            for (int i = 0; i < (int)exclCount; i++)
+            {
+                uint16_t ci = READ_SHORT();
+                if (i < 64)
+                    excluded[i] = CURRENT_CHUNK.constants.values[ci].as.string;
+            }
+            KrbValue target = krb_pop();
+            Table *src = NULL;
+            if (IS_TABLE(target))
+                src = &AS_TABLE(target)->fields;
+            else if (IS_INSTANCE(target))
+                src = &AS_INSTANCE(target)->fields;
+            else
+            {
+                if (!trigger_runtime_error("TypeError", "Cannot destructure non-Table/Instance value with '{...}'."))
+                    return INTERPRET_RUNTIME_ERROR;
+                frame = &vm.frames[vm.frameCount - 1];
+                break;
+            }
+            ObjTable *rest = krb_new_obj_table();
+            for (int i = 0; i < src->capacity; i++)
+            {
+                Entry *e = &src->entries[i];
+                if (!e->isOccupied || e->key == NULL)
+                    continue;
+                bool skip = false;
+                int limit = exclCount < 64 ? (int)exclCount : 64;
+                for (int j = 0; j < limit; j++)
+                {
+                    if (strcmp(e->key, excluded[j]) == 0)
+                    {
+                        skip = true;
+                        break;
+                    }
+                }
+                if (!skip)
+                    krb_table_set(&rest->fields, e->key, e->length, e->value, false);
+            }
+            krb_push(krb_obj_val((Obj *)rest));
+            break;
+        }
         case OP_RETURN:
         {
             KrbValue result = krb_pop();

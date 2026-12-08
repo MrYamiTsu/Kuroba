@@ -141,7 +141,7 @@ Kuroba/
   - [x] Range-constrained numeric variables (`ivar~Int[0..100]`, `ivar~Int[~..100]`, `ivar~Int[0..~]`, constraint dropped on type cast / core change)
   - [ ] Null-coalescing (`??`, `??=`) & Optional Chaining (`?.`) integrated with `~(Type)` non-nullability
   - [ ] `switch` as an expression (`ivar label = switch x then case 1 then "A" case ~ then "B" end;`)
-  - [ ] Destructuring assignment for Lists & Tables (`ivar [x, y] = pos;`, `ivar { name, hp } = player;`)
+  - [x] Destructuring declarations for Lists, Tables & Instances (`ivar [head, ..tail] = list;`, `ivar [~, second = 0] = list;`, `ivar { name as pName, pos as [x, y], ..rest } = player;`)
   - [ ] Pipe operator for chaining transformations (`~>` / `->` syntax TBD)
   - [ ] Lua-style variadic functions (`function x(...)` / `function x(ivar head, ...args)` accepting any count and mix of argument types)
   - [ ] Multi-return functions (`return x, y;` with `ivar a, b = getPos();`)

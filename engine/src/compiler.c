@@ -1787,8 +1787,278 @@ static void emit_type_check_and_coerce(bool isQueueType, const char *typeName, b
     }
 }
 
+static void skip_balanced_destruct(void)
+{
+    int depth = 0;
+    while (!check(TOKEN_EOF))
+    {
+        if (check(TOKEN_LEFT_BRACKET) || check(TOKEN_LEFT_BRACE) || check(TOKEN_LEFT_PAREN))
+            depth++;
+        else if (check(TOKEN_RIGHT_BRACKET) || check(TOKEN_RIGHT_BRACE) || check(TOKEN_RIGHT_PAREN))
+            depth--;
+        advance();
+        if (depth <= 0)
+            break;
+    }
+}
+
+static void bind_destruct_var(Token *nameTok, int kind)
+{
+    declare_variable_named(nameTok, kind);
+    if (current->scopeDepth == 0)
+    {
+        uint16_t global = identifier_constant(nameTok);
+        define_variable(global, kind);
+    }
+    else
+    {
+        if (kind == VAR_SEALED)
+        {
+            emit_constant(krb_int(1));
+            emit_op_16(OP_LOCK_VAR, identifier_constant(nameTok));
+        }
+        define_variable(0, kind);
+    }
+}
+
+static void emit_destruct_container(int containerSlot)
+{
+    if (containerSlot != -1)
+        emit_bytes(OP_GET_LOCAL, (uint8_t)containerSlot);
+    else
+        emit_byte(OP_DUP);
+}
+
+static void compile_destruct_pattern(int kind)
+{
+    int containerSlot = -1;
+    if (current->scopeDepth > 0)
+    {
+        Token dTok;
+        dTok.start = "$d";
+        dTok.length = 2;
+        add_local(dTok, false);
+        current->locals[current->localCount - 1].depth = current->scopeDepth;
+        containerSlot = current->localCount - 1;
+    }
+
+    if (match(TOKEN_LEFT_BRACKET))
+    {
+        int idx = 0;
+        while (!check(TOKEN_RIGHT_BRACKET) && !check(TOKEN_EOF))
+        {
+            if (match(TOKEN_TILDE))
+            {
+                idx++;
+            }
+            else if (match(TOKEN_DOT_DOT))
+            {
+                consume(TOKEN_IDENTIFIER, "Expected variable name after '..' in destructuring.");
+                Token restTok = parser.previous;
+                emit_destruct_container(containerSlot);
+                emit_bytes(OP_LIST_REST, (uint8_t)idx);
+                bind_destruct_var(&restTok, kind);
+                if (match(TOKEN_COMMA) && !check(TOKEN_RIGHT_BRACKET))
+                    error("Rest element '..' must be the last element in destructuring pattern.");
+                break;
+            }
+            else if (check(TOKEN_LEFT_BRACKET) || check(TOKEN_LEFT_BRACE))
+            {
+                void *nestedScanner = krb_save_scanner_state();
+                Parser nestedParser = parser;
+                skip_balanced_destruct();
+                bool hasDefault = match(TOKEN_EQUAL);
+
+                emit_destruct_container(containerSlot);
+                emit_byte(OP_DESTRUCT_INDEX);
+                emit_byte((uint8_t)idx);
+                emit_byte(hasDefault ? 1 : 0);
+                if (hasDefault)
+                {
+                    int skipJump = emit_jump(OP_JUMP);
+                    expression();
+                    patch_jump(skipJump);
+                }
+
+                void *afterScanner = krb_save_scanner_state();
+                Parser afterParser = parser;
+
+                krb_restore_scanner_state(nestedScanner);
+                krb_free_scanner_state(nestedScanner);
+                parser = nestedParser;
+                compile_destruct_pattern(kind);
+
+                krb_restore_scanner_state(afterScanner);
+                krb_free_scanner_state(afterScanner);
+                parser = afterParser;
+                idx++;
+            }
+            else
+            {
+                consume(TOKEN_IDENTIFIER, "Expected variable name, '~', '..', or nested pattern in list destructuring.");
+                Token varTok = parser.previous;
+                bool hasDefault = match(TOKEN_EQUAL);
+
+                emit_destruct_container(containerSlot);
+                emit_byte(OP_DESTRUCT_INDEX);
+                emit_byte((uint8_t)idx);
+                emit_byte(hasDefault ? 1 : 0);
+                if (hasDefault)
+                {
+                    int skipJump = emit_jump(OP_JUMP);
+                    expression();
+                    patch_jump(skipJump);
+                }
+                bind_destruct_var(&varTok, kind);
+                idx++;
+            }
+
+            if (!match(TOKEN_COMMA))
+                break;
+        }
+        consume(TOKEN_RIGHT_BRACKET, "Expected ']' after list destructuring pattern.");
+    }
+    else if (match(TOKEN_LEFT_BRACE))
+    {
+        uint16_t excluded[64];
+        int exclCount = 0;
+
+        while (!check(TOKEN_RIGHT_BRACE) && !check(TOKEN_EOF))
+        {
+            if (match(TOKEN_DOT_DOT))
+            {
+                consume(TOKEN_IDENTIFIER, "Expected variable name after '..' in destructuring.");
+                Token restTok = parser.previous;
+                emit_destruct_container(containerSlot);
+                emit_bytes(OP_TABLE_REST, (uint8_t)exclCount);
+                for (int i = 0; i < exclCount; i++)
+                {
+                    emit_byte((uint8_t)((excluded[i] >> 8) & 0xFF));
+                    emit_byte((uint8_t)(excluded[i] & 0xFF));
+                }
+                bind_destruct_var(&restTok, kind);
+                if (match(TOKEN_COMMA) && !check(TOKEN_RIGHT_BRACE))
+                    error("Rest element '..' must be the last element in destructuring pattern.");
+                break;
+            }
+
+            Token keyTok;
+            uint16_t keyConst = 0;
+            bool hasAs = false;
+            if (match(TOKEN_STRING))
+            {
+                keyTok = parser.previous;
+                char *str = (char *)malloc((size_t)(keyTok.length - 1));
+                memcpy(str, keyTok.start + 1, (size_t)(keyTok.length - 2));
+                str[keyTok.length - 2] = '\0';
+                keyConst = (uint16_t)krb_add_constant(current_chunk(), krb_string(str));
+                consume(TOKEN_AS, "Expected 'as' after string key in destructuring.");
+                hasAs = true;
+            }
+            else
+            {
+                consume(TOKEN_IDENTIFIER, "Expected property name or '..' in table destructuring.");
+                keyTok = parser.previous;
+                keyConst = identifier_constant(&keyTok);
+                hasAs = match(TOKEN_AS);
+            }
+
+            if (exclCount < 64)
+                excluded[exclCount++] = keyConst;
+
+            if (hasAs && (check(TOKEN_LEFT_BRACKET) || check(TOKEN_LEFT_BRACE)))
+            {
+                void *nestedScanner = krb_save_scanner_state();
+                Parser nestedParser = parser;
+                skip_balanced_destruct();
+                bool hasDefault = match(TOKEN_EQUAL);
+
+                emit_destruct_container(containerSlot);
+                emit_op_16(OP_DESTRUCT_PROP, keyConst);
+                emit_byte(hasDefault ? 1 : 0);
+                if (hasDefault)
+                {
+                    int skipJump = emit_jump(OP_JUMP);
+                    expression();
+                    patch_jump(skipJump);
+                }
+
+                void *afterScanner = krb_save_scanner_state();
+                Parser afterParser = parser;
+
+                krb_restore_scanner_state(nestedScanner);
+                krb_free_scanner_state(nestedScanner);
+                parser = nestedParser;
+                compile_destruct_pattern(kind);
+
+                krb_restore_scanner_state(afterScanner);
+                krb_free_scanner_state(afterScanner);
+                parser = afterParser;
+            }
+            else
+            {
+                Token bindTok = keyTok;
+                if (hasAs)
+                {
+                    consume(TOKEN_IDENTIFIER, "Expected variable name or nested pattern after 'as'.");
+                    bindTok = parser.previous;
+                }
+                bool hasDefault = match(TOKEN_EQUAL);
+
+                emit_destruct_container(containerSlot);
+                emit_op_16(OP_DESTRUCT_PROP, keyConst);
+                emit_byte(hasDefault ? 1 : 0);
+                if (hasDefault)
+                {
+                    int skipJump = emit_jump(OP_JUMP);
+                    expression();
+                    patch_jump(skipJump);
+                }
+                bind_destruct_var(&bindTok, kind);
+            }
+
+            if (!match(TOKEN_COMMA))
+                break;
+        }
+        consume(TOKEN_RIGHT_BRACE, "Expected '}' after table destructuring pattern.");
+    }
+
+    if (containerSlot == -1)
+        emit_byte(OP_POP);
+}
+
+static void destruct_declaration(int kind)
+{
+    void *patScanner = krb_save_scanner_state();
+    Parser patParser = parser;
+
+    skip_balanced_destruct();
+    consume(TOKEN_EQUAL, "Expected '=' after destructuring pattern.");
+    expression();
+    consume(TOKEN_SEMICOLON, "Expected ';' after destructuring declaration.");
+
+    void *afterScanner = krb_save_scanner_state();
+    Parser afterParser = parser;
+
+    krb_restore_scanner_state(patScanner);
+    krb_free_scanner_state(patScanner);
+    parser = patParser;
+
+    compile_destruct_pattern(kind);
+
+    krb_restore_scanner_state(afterScanner);
+    krb_free_scanner_state(afterScanner);
+    parser = afterParser;
+}
+
 static void var_declaration(int kind)
 {
+    if (check(TOKEN_LEFT_BRACKET) || check(TOKEN_LEFT_BRACE))
+    {
+        destruct_declaration(kind);
+        return;
+    }
+
     bool isNonNull = false;
     bool hasDynRange = false;
     char typeName[64] = "";
