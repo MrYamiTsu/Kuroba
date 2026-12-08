@@ -150,7 +150,7 @@ window.__krbI18nRegister('de', 'docs', {
   "docs.t.148": "Verzweigungsselektor, der einen Zielwert mit <code>case ... then</code>-Optionen abgleicht. Kuroba implementiert eine einzigartige <strong>Umleitungsregel</strong>: Wenn <code>break;</code> weggelassen wird, fällt die Ausführung nicht in nachfolgende Fälle durch — sie wird direkt an den standardmäßigen Fallback-Zweig <code>case ~ then</code> umgeleitet:",
   "docs.t.149": "Schleifen: <code>for</code>, <code>while</code>, <code>do-while</code>",
   "docs.t.150": "Sammlungsiteration (<code>for ... in</code>)",
-  "docs.t.151": "Inline-Guards &amp; Beendigung (<code>exit</code>)",
+  "docs.t.151": "Programmbeendigung (<code>exit</code>)",
   "docs.t.152": "Ausnahmen &amp; Fehlerbehandlung (<code>throw</code>, <code>try / catch</code>)",
   "docs.t.153": "Die Anweisung <code>throw &lt;expression&gt;;</code> hält die Ausführung sofort an, zeigt eine markante zinnoberrote / orangerote Diagnosemeldung (ANSI <code>\\x1b[38;2;255;85;0m</code> / <code>#FF5500</code>) an und beendet den Prozess mit Statuscode <code>1</code>, falls sie nicht abgefangen wird. Um Fehler zur Laufzeit sicher abzufangen, stellt Kuroba das Konstrukt <code>try ... catch (ivar e) ... finally ... end</code> bereit.",
   "docs.t.154": "1. Werfen von Primitiven &amp; Werten",

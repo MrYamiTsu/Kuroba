@@ -150,7 +150,7 @@ window.__krbI18nRegister('es', 'docs', {
   "docs.t.148": "Selector de ramas que compara un valor objetivo con opciones <code>case ... then</code>. Kuroba implementa una <strong>regla de redirección</strong> única: si se omite <code>break;</code>, la ejecución no continúa hacia los casos siguientes, sino que redirige directamente a la rama predeterminada <code>case ~ then</code>:",
   "docs.t.149": "Bucles: <code>for</code>, <code>while</code>, <code>do-while</code>",
   "docs.t.150": "Iteración sobre colecciones (<code>for ... in</code>)",
-  "docs.t.151": "Guardas en línea y terminación (<code>exit</code>)",
+  "docs.t.151": "Terminación del programa (<code>exit</code>)",
   "docs.t.152": "Excepciones y manejo de errores (<code>throw</code>, <code>try / catch</code>)",
   "docs.t.153": "La sentencia <code>throw &lt;expression&gt;;</code> detiene la ejecución inmediatamente, muestra un diagnóstico distintivo en rojo anaranjado/bermellón (ANSI <code>\\x1b[38;2;255;85;0m</code> / <code>#FF5500</code>) y finaliza el proceso con el código de estado <code>1</code> si no se captura. Para interceptar errores de forma segura en tiempo de ejecución, Kuroba proporciona la estructura <code>try ... catch (ivar e) ... finally ... end</code>.",
   "docs.t.154": "1. Lanzamiento de primitivas y valores",

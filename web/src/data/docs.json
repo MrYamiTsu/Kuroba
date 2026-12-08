@@ -743,13 +743,13 @@
         },
         {
           "type": "h3",
-          "html": "Inline Guards &amp; Termination (<code>exit</code>)",
+          "html": "Process Termination (<code>exit</code>)",
           "i18n": "docs.t.151"
         },
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "exit();          ~~ Exits immediately with code 0\nexit(score < 0); ~~ Inline guard clause: exits only if condition evaluates to true"
+          "code": "exit;       ~~ Exits immediately with status code 0 (success)\nexit(1);    ~~ Exits with non-zero Int status code (error)\n~~ exit();  ~~ Works (code 0), emits a warning for redundant empty parentheses"
         }
       ]
     },
@@ -894,7 +894,7 @@
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "clear();            ~~ Clears the terminal screen immediately\nclear(round > 1);   ~~ Clears screen only if condition is true"
+          "code": "clear;       ~~ Clears the visible terminal screen\nclear(3);    ~~ Erases the last 3 lines (great for progress bars / animations)\nclear(~);    ~~ Clears the screen AND full scrollback history\n~~ clear();  ~~ Works, emits a warning for redundant empty parentheses"
         }
       ]
     },

@@ -1563,6 +1563,8 @@ ParseRule rules[] = {
     [TOKEN_KILL] = {NULL, NULL, PREC_NONE},
     [TOKEN_UNLOCK] = {NULL, NULL, PREC_NONE},
     [TOKEN_LOCK] = {NULL, NULL, PREC_NONE},
+    [TOKEN_CLEAR] = {NULL, NULL, PREC_NONE},
+    [TOKEN_EXIT] = {NULL, NULL, PREC_NONE},
     [TOKEN_INTERPOLATION] = {interpolated_string_expr, NULL, PREC_NONE},
     [TOKEN_ERROR] = {NULL, NULL, PREC_NONE},
     [TOKEN_EOF] = {NULL, NULL, PREC_NONE},
@@ -3488,6 +3490,43 @@ static void try_statement(void)
     }
 }
 
+static void builtin_cmd_statement(bool isExit)
+{
+    const char *kw = isExit ? "exit" : "clear";
+    uint16_t fnConst = (uint16_t)krb_add_constant(current_chunk(), krb_string(_strdup(kw)));
+    emit_op_16(OP_GET_GLOBAL, fnConst);
+
+    uint8_t argCount = 0;
+    if (match(TOKEN_LEFT_PAREN))
+    {
+        if (match(TOKEN_RIGHT_PAREN))
+        {
+            krb_warn(parser.previous.line, "Empty parentheses in '%s()' are redundant; use '%s;'.", kw, kw);
+        }
+        else if (!isExit && match(TOKEN_TILDE))
+        {
+            consume(TOKEN_RIGHT_PAREN, "Expected ')' after '~' in 'clear(~)'.");
+            emit_constant(krb_null());
+            argCount = 1;
+        }
+        else
+        {
+            expression();
+            consume(TOKEN_RIGHT_PAREN, isExit ? "Expected ')' after 'exit' code." : "Expected ')' after 'clear' argument.");
+            argCount = 1;
+        }
+    }
+    consume(TOKEN_SEMICOLON, isExit ? "Expected ';' after 'exit'." : "Expected ';' after 'clear'.");
+    emit_bytes(OP_CALL, argCount);
+    emit_byte(OP_POP);
+    if (isExit)
+    {
+        if (currentLoop != NULL)
+            currentLoop->hasExit = true;
+        warn_if_unreachable("exit");
+    }
+}
+
 static void kill_statement(void)
 {
     consume(TOKEN_IDENTIFIER, "Expected variable name after 'kill'.");
@@ -3892,6 +3931,14 @@ static void statement(void)
     else if (match(TOKEN_LOCK))
     {
         lock_or_unlock_statement(false);
+    }
+    else if (match(TOKEN_CLEAR))
+    {
+        builtin_cmd_statement(false);
+    }
+    else if (match(TOKEN_EXIT))
+    {
+        builtin_cmd_statement(true);
     }
     else if (match(TOKEN_NAMESPACE))
     {

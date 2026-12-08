@@ -278,7 +278,17 @@ static TokenType identifier_type(void)
                 }
                 break;
             case 'l':
-                return check_keyword(2, 3, "ass", TOKEN_CLASS);
+                if (scanner.current - scanner.start > 2)
+                {
+                    switch (scanner.start[2])
+                    {
+                    case 'a':
+                        return check_keyword(3, 2, "ss", TOKEN_CLASS);
+                    case 'e':
+                        return check_keyword(3, 2, "ar", TOKEN_CLEAR);
+                    }
+                }
+                break;
             }
         }
         break;
@@ -314,7 +324,17 @@ static TokenType identifier_type(void)
                 }
                 break;
             case 'x':
-                return check_keyword(2, 7, "clusive", TOKEN_EXCLUSIVE);
+                if (scanner.current - scanner.start > 2)
+                {
+                    switch (scanner.start[2])
+                    {
+                    case 'c':
+                        return check_keyword(3, 6, "lusive", TOKEN_EXCLUSIVE);
+                    case 'i':
+                        return check_keyword(3, 1, "t", TOKEN_EXIT);
+                    }
+                }
+                break;
             }
         }
         break;

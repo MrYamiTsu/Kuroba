@@ -150,7 +150,7 @@ window.__krbI18nRegister('fr', 'docs', {
   "docs.t.148": "Sélecteur de branche comparant une valeur cible aux options <code>case ... then</code>. Kuroba implémente une <strong>Règle de redirection</strong> unique : si <code>break;</code> est omis, l'exécution ne tombe pas dans les cas suivants — elle redirige directement vers la branche par défaut <code>case ~ then</code> :",
   "docs.t.149": "Boucles : <code>for</code>, <code>while</code>, <code>do-while</code>",
   "docs.t.150": "Itération sur les collections (<code>for ... in</code>)",
-  "docs.t.151": "Gardes en ligne &amp; Arrêt (<code>exit</code>)",
+  "docs.t.151": "Arrêt du programme (<code>exit</code>)",
   "docs.t.152": "Exceptions &amp; Gestion des erreurs (<code>throw</code>, <code>try / catch</code>)",
   "docs.t.153": "L'instruction <code>throw &lt;expression&gt;;</code> interrompt immédiatement l'exécution, affiche un diagnostic vermillon / rouge-orangé distinctif (ANSI <code>\\x1b[38;2;255;85;0m</code> / <code>#FF5500</code>) et quitte le processus avec le code de sortie <code>1</code> si elle n'est pas interceptée. Pour intercepter les erreurs en toute sécurité à l'exécution, Kuroba fournit la construction <code>try ... catch (ivar e) ... finally ... end</code>.",
   "docs.t.154": "1. Lever des primitives &amp; des valeurs",

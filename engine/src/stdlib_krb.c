@@ -1133,23 +1133,43 @@ static KrbValue term_underline(int argCount, KrbValue *args) { return term_wrap(
 
 static KrbValue native_clear(int argCount, KrbValue *args)
 {
-    if (argCount >= 1 && (args[0].type == VAL_BOOL && !args[0].as.boolean))
+    if (argCount == 0)
     {
+        printf("\x1b[2J\x1b[0;0H");
+        fflush(stdout);
         return krb_null();
     }
-    printf("\x1b[2J\x1b[0;0H");
+    if (args[0].type == VAL_NULL)
+    {
+        printf("\x1b[3J\x1b[2J\x1b[0;0H");
+        fflush(stdout);
+        return krb_null();
+    }
+    if (args[0].type == VAL_INT)
+    {
+        int64_t lines = args[0].as.integer;
+        for (int64_t i = 0; i < lines; i++)
+            printf("\x1b[1A\x1b[2K");
+        printf("\r");
+        fflush(stdout);
+        return krb_null();
+    }
+    krb_raise_error("TypeError", "clear() expects no arguments, an Int line count, or '~'.");
     return krb_null();
 }
 
 static KrbValue native_exit(int argCount, KrbValue *args)
 {
-    if (argCount >= 1 && (args[0].type == VAL_BOOL && !args[0].as.boolean))
-    {
-        return krb_null();
-    }
     int code = 0;
-    if (argCount >= 1 && args[0].type == VAL_INT)
+    if (argCount >= 1)
+    {
+        if (args[0].type != VAL_INT)
+        {
+            krb_raise_error("TypeError", "exit() expects an Int exit code (0 for success, non-zero for error).");
+            return krb_null();
+        }
         code = (int)args[0].as.integer;
+    }
     exit(code);
     return krb_null();
 }
