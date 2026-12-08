@@ -126,7 +126,7 @@ Kuroba/
 
 </details>
 
-### Phase 11: Native Asynchronism, Expressive Syntax & Full-Stack Web `(v1.1.2)`
+### Phase 11: Native Asynchronism, Expressive Syntax & Diagnostics `(v1.1.2)`
 
 - [ ] Native Concurrency & Asynchronous Programming:
   - [x] Event loop integration & cooperative coroutines / fibers in C (`async function`, `await expr`, `yield`)
@@ -137,24 +137,26 @@ Kuroba/
   - [x] Counted & infinite `lock` / `unlock` modifiers (`unlock(n)`, `lock(n)`, `unlock(~)`, `lock(~)`)
   - [x] Ternary conditional operator (`cond ? exprTrue : exprFalse`)
   - [x] Chained comparisons (`1 <= x < 10`, `a == b == c` with single evaluation)
-  - [x] Range literals & conditions (`0..100`, open bounds `~..100` / `0..~`, `x in 0..100`, `for (ivar i in 0..10)`, `switch` range cases `case ~..0`, `case 1..25`, `case 26..~`)
+  - [x] Range literals & conditions (`0..100`, open bounds `~..100` / `0..~`, `x in 0..100`, `for (ivar i in 0..10)` & infinite `0..~`, `switch` range cases `case ~..0`, `case 1..25`, `case 26..~`)
   - [x] Range-constrained numeric variables (`ivar~Int[0..100]`, `ivar~Int[~..100]`, `ivar~Int[0..~]`, constraint dropped on type cast / core change)
   - [x] Null-coalescing (`??`, `??=`) & Optional Chaining (`?.`) integrated with `~(Type)` non-nullability
   - [ ] `switch` as an expression (`ivar label = switch x then case 1 then "A" case ~ then "B" end;`)
   - [x] Destructuring declarations for Lists, Tables & Instances (`ivar [head, ..tail] = list;`, `ivar [~, second = 0] = list;`, `ivar { name as pName, pos as [x, y], ..rest } = player;`)
   - [ ] Pipe operator for chaining transformations (`~>` / `->` syntax TBD)
   - [ ] Lua-style variadic functions (`function x(...)` / `function x(ivar head, ...args)` accepting any count and mix of argument types)
-  - [ ] Multi-return functions (`return x, y;` with `ivar a, b = getPos();`)
+  - [x] Multi-return functions (`return x, y;` with `ivar a, b = getPos();`, single capture takes first value, extra variables copy last returned value)
+- [ ] Compiler & Runtime Warnings / Recommendations:
+  - [ ] Non-fatal diagnostic warnings & recommendations (e.g., multi-return padding extra variables by copying the last returned value, suspicious implicit behaviors)
+- [x] Website Modernization & Internationalization:
+  - [x] Vue 3 + Vite + Vue Router website migration & 5-language `i18n` (`EN`, `FR`, `ES`, `PT`, `DE`)
+
+### Phase 12: Full-Stack Web, Native 2D Engine & Universal Distribution
+
 - [ ] Full-Stack `Web` Package (Native HTTP & Networking):
   - [ ] High-performance HTTP Client (`Web.fetch`, `Web.get`, `Web.post` with query params, headers, JSON conversion)
   - [ ] Native HTTP Server (`Web.serve`, `Web.listen`) with request routing (`req.method`, `req.url`, `req.headers`, `req.body`, `req.query`)
   - [ ] Server Response & Middleware Pipeline (`res.status`, `res.json`, `res.text`, `res.header`, `res.sendFile`, route dispatching)
   - [ ] Static asset serving for HTML/CSS/JS with sub-millisecond response times
-- [x] Website Modernization & Internationalization:
-  - [x] Vue 3 + Vite + Vue Router website migration & 5-language `i18n` (`EN`, `FR`, `ES`, `PT`, `DE`)
-
-### Phase 12: Native 2D Engine, Universal Distribution & Beyond
-
 - [ ] Built-in `App` Package (Native 2D Game Engine):
   - [ ] Native window creation with framerate and resolution control (`App.window`, `App.fps`)
   - [ ] 2D Canvas & graphical rendering (shapes, colors, sprites, text rendering style Raylib / SDL)

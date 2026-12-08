@@ -248,6 +248,10 @@ int krb_disassemble_instruction(Chunk *chunk, int offset)
         return jump_instruction("OP_JUMP_IF_NULL", 1, chunk, offset);
     case OP_JUMP_IF_NOT_NULL:
         return jump_instruction("OP_JUMP_IF_NOT_NULL", 1, chunk, offset);
+    case OP_BUILD_MULTI:
+        return byte_instruction("OP_BUILD_MULTI", chunk, offset);
+    case OP_UNPACK_MULTI:
+        return byte_instruction("OP_UNPACK_MULTI", chunk, offset);
     default:
         printf("Unknown opcode %d\n", instruction);
         return offset + 1;

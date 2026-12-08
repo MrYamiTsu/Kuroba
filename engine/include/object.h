@@ -77,6 +77,7 @@ typedef struct {
     Obj obj;
     KrbValueArray elements;
     bool isQueue;
+    bool isMulti;
 } ObjList;
 
 struct ObjTable {

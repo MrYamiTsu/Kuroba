@@ -3394,6 +3394,39 @@ static InterpretResult run(int minFrameCount)
                 frame->ip += offset;
             break;
         }
+        case OP_BUILD_MULTI:
+        {
+            uint8_t count = *frame->ip++;
+            ObjList *pack = krb_new_list();
+            pack->isMulti = true;
+            KrbValue *base = vm.stackTop - count;
+            for (int i = 0; i < (int)count; i++)
+                krb_write_value_array(&pack->elements, base[i]);
+            vm.stackTop = base;
+            krb_push(krb_obj_val((Obj *)pack));
+            break;
+        }
+        case OP_UNPACK_MULTI:
+        {
+            uint8_t count = *frame->ip++;
+            KrbValue val = krb_pop();
+            if (IS_LIST(val) && AS_LIST(val)->isMulti)
+            {
+                ObjList *pack = AS_LIST(val);
+                int n = pack->elements.count;
+                for (int i = 0; i < (int)count; i++)
+                {
+                    KrbValue item = (n == 0) ? krb_null() : pack->elements.values[i < n ? i : n - 1];
+                    krb_push(item);
+                }
+            }
+            else
+            {
+                for (int i = 0; i < (int)count; i++)
+                    krb_push(val);
+            }
+            break;
+        }
         case OP_RETURN:
         {
             KrbValue result = krb_pop();

@@ -602,6 +602,7 @@ static void named_variable(Token name, bool canAssign)
         else if (assignType == TOKEN_EQUAL || assignType == TOKEN_QUESTION_QUESTION_EQUAL)
         {
             expression();
+            emit_bytes(OP_UNPACK_MULTI, 1);
         }
         else
         {
@@ -2057,6 +2058,7 @@ static void var_declaration(int kind)
 
     Token names[32];
     int nameCount = 0;
+    int firstLocalSlot = current->localCount;
     do
     {
         consume(TOKEN_IDENTIFIER, "Expected variable name after 'ivar', 'iconst', or 'isealed'.");
@@ -2089,24 +2091,11 @@ static void var_declaration(int kind)
 
     consume(TOKEN_EQUAL, "Expected '=' after variable identifier(s).");
     expression();
-    emit_type_check_and_coerce(isQueueType, typeName, isNonNull);
-    if (hasDynRange)
-    {
-        if (dynRangeLocalSlot != -1)
-        {
-            emit_bytes(OP_GET_LOCAL, (uint8_t)dynRangeLocalSlot);
-            emit_byte(OP_CHECK_RANGE);
-        }
-        else
-        {
-            emit_op_16(OP_CHECK_GLOBAL_RANGE, identifier_constant(&names[0]));
-        }
-    }
 
     int valCount = 1;
-    while (match(TOKEN_COMMA))
+    if (check(TOKEN_COMMA))
     {
-        expression();
+        emit_bytes(OP_UNPACK_MULTI, 1);
         emit_type_check_and_coerce(isQueueType, typeName, isNonNull);
         if (hasDynRange)
         {
@@ -2115,34 +2104,82 @@ static void var_declaration(int kind)
                 emit_bytes(OP_GET_LOCAL, (uint8_t)dynRangeLocalSlot);
                 emit_byte(OP_CHECK_RANGE);
             }
-            else if (valCount < nameCount)
+            else
             {
-                emit_op_16(OP_CHECK_GLOBAL_RANGE, identifier_constant(&names[valCount]));
+                emit_op_16(OP_CHECK_GLOBAL_RANGE, identifier_constant(&names[0]));
             }
         }
-        valCount++;
+
+        while (match(TOKEN_COMMA))
+        {
+            expression();
+            emit_bytes(OP_UNPACK_MULTI, 1);
+            emit_type_check_and_coerce(isQueueType, typeName, isNonNull);
+            if (hasDynRange)
+            {
+                if (dynRangeLocalSlot != -1)
+                {
+                    emit_bytes(OP_GET_LOCAL, (uint8_t)dynRangeLocalSlot);
+                    emit_byte(OP_CHECK_RANGE);
+                }
+                else if (valCount < nameCount)
+                {
+                    emit_op_16(OP_CHECK_GLOBAL_RANGE, identifier_constant(&names[valCount]));
+                }
+            }
+            valCount++;
+        }
+    }
+    else
+    {
+        emit_bytes(OP_UNPACK_MULTI, (uint8_t)nameCount);
     }
 
     consume(TOKEN_SEMICOLON, "Expected ';' after variable declaration.");
 
-    bool duplicate = (valCount == 1 && nameCount > 1);
     for (int i = nameCount - 1; i >= 0; i--)
     {
-        if (duplicate && i > 0)
-            emit_byte(OP_DUP);
         uint16_t global = 0;
         if (current->scopeDepth == 0)
         {
             global = identifier_constant(&names[i]);
+            if (valCount == 1)
+            {
+                emit_type_check_and_coerce(isQueueType, typeName, isNonNull);
+                if (hasDynRange)
+                    emit_op_16(OP_CHECK_GLOBAL_RANGE, global);
+            }
             if (isNonNull)
                 emit_op_16(OP_DEF_NON_NULL, global);
         }
-        else if (kind == VAR_SEALED)
+        else
         {
-            emit_constant(krb_int(1));
-            emit_op_16(OP_LOCK_VAR, identifier_constant(&names[i]));
+            if (kind == VAR_SEALED)
+            {
+                emit_constant(krb_int(1));
+                emit_op_16(OP_LOCK_VAR, identifier_constant(&names[i]));
+            }
+            current->locals[firstLocalSlot + i].depth = current->scopeDepth;
+            continue;
         }
         define_variable(global, kind);
+    }
+
+    if (valCount == 1 && current->scopeDepth > 0 && (hasType || isNonNull || hasDynRange))
+    {
+        for (int i = 0; i < nameCount; i++)
+        {
+            int slot = firstLocalSlot + i;
+            emit_bytes(OP_GET_LOCAL, (uint8_t)slot);
+            emit_type_check_and_coerce(isQueueType, typeName, isNonNull);
+            if (hasDynRange)
+            {
+                emit_bytes(OP_GET_LOCAL, (uint8_t)dynRangeLocalSlot);
+                emit_byte(OP_CHECK_RANGE);
+            }
+            emit_bytes(OP_SET_LOCAL, (uint8_t)slot);
+            emit_byte(OP_POP);
+        }
     }
 }
 
@@ -2710,7 +2747,15 @@ static void return_statement(void)
         else
         {
             current->function->hasValueReturn = true;
+            int retCount = 1;
             expression();
+            while (match(TOKEN_COMMA))
+            {
+                expression();
+                retCount++;
+            }
+            if (retCount > 1)
+                emit_bytes(OP_BUILD_MULTI, (uint8_t)retCount);
             consume(TOKEN_SEMICOLON, "Expected ';' after return value.");
             emit_byte(OP_RETURN);
         }

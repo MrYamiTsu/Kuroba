@@ -89,6 +89,8 @@ typedef enum {
     OP_TABLE_REST,       // Copy remaining table/instance keys excluding uint8_t count + uint16_t[] keys
     OP_JUMP_IF_NULL,     // Peek top of stack; jump forward if VAL_NULL (2-byte offset)
     OP_JUMP_IF_NOT_NULL, // Peek top of stack; jump forward if not VAL_NULL (2-byte offset)
+    OP_BUILD_MULTI,      // Pack uint8_t count stack values into an ObjList with isMulti=true
+    OP_UNPACK_MULTI,     // Unpack isMulti ObjList (or broadcast single value) into uint8_t count stack slots
     OP_RETURN,           // Return from function or exit script
 } OpCode;
 

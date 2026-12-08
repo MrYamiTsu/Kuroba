@@ -87,6 +87,7 @@ ObjList *krb_new_list(void)
     ObjList *list = ALLOCATE_OBJ(ObjList, OBJ_LIST);
     krb_init_value_array(&list->elements);
     list->isQueue = false;
+    list->isMulti = false;
     return list;
 }
 

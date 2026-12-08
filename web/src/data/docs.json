@@ -1008,6 +1008,21 @@
         },
         {
           "type": "h3",
+          "html": "Multi-Return Functions (<code>return a, b;</code>)",
+          "i18n": "docs.multiReturn.h"
+        },
+        {
+          "type": "p",
+          "html": "Functions (including <code>async function</code>) can return multiple comma-separated values and unpack them directly into <code>ivar</code>, <code>iconst</code>, or <code>isealed</code> declarations (or list destructuring). Capturing into a single variable keeps only the first returned value, while declaring more variables than returned values copies the last returned value:",
+          "i18n": "docs.multiReturn.p"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "function getPos() then\n    return 10, 20;\nend\n\nivar x, y = getPos();       ~~ x = 10, y = 20\nivar a, b, c = getPos();    ~~ a = 10, b = 20, c = 20 (copies last value)\nivar first = getPos();      ~~ first = 10 (single capture)\nivar [px, py] = getPos();   ~~ Also works with list destructuring"
+        },
+        {
+          "type": "h3",
           "html": "Anonymous Lambdas (<code>function ~</code>), <code>Function</code> Coercion &amp; Null Functions",
           "i18n": "docs.t.208"
         },
