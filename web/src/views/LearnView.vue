@@ -52,6 +52,12 @@ const locChapter = computed(() => {
 });
 
 const lessonIdx = computed(() => LESSONS.findIndex(l => l.id === rawLesson.value.id));
+const lessonNum = computed(() => lessonIdx.value + 1);
+const lessonNumById = computed(() => {
+  const map = {};
+  LESSONS.forEach((l, i) => { map[l.id] = i + 1; });
+  return map;
+});
 const doneCount = computed(() => LESSONS.filter(l => completed.value[l.id]).length);
 const progressPct = computed(() => Math.round((doneCount.value / LESSONS.length) * 100));
 
@@ -133,7 +139,7 @@ function loadLesson(id) {
     currentFiles.value = buildFreshFiles(lesson, false);
   }
   activeFile.value = 'main.krb';
-  const padId = String(lesson.id).padStart(2, '0');
+  const padId = String(lessonNumById.value[lesson.id] || lesson.id).padStart(2, '0');
   const total = String(LESSONS.length).padStart(2, '0');
   termLines.value = [
     { cls: 'sys', text: t('learn.termLesson', 'Lesson {padId}/{total}: {title}', { padId, total, title: locLesson.value.title }, 'learn') },
@@ -302,7 +308,7 @@ onMounted(() => {
     <div class="learn-topbar-left">
       <button class="learn-curriculum-btn" @click="drawerOpen = !drawerOpen">
         <span class="learn-curriculum-icon">☰</span>
-        <span>{{ String(rawLesson.id).padStart(2, '0') }} / {{ LESSONS.length }} • {{ locLesson.title }}</span>
+        <span>{{ String(lessonNum).padStart(2, '0') }} / {{ LESSONS.length }} • {{ locLesson.title }}</span>
         <span class="learn-chevron">▾</span>
       </button>
     </div>
@@ -349,7 +355,7 @@ onMounted(() => {
               :class="{ current: l.id === rawLesson.id, done: !!completed[l.id], boss: l.isBoss }"
               @click="loadLesson(l.id)"
             >
-              <span class="learn-drawer-check">{{ completed[l.id] ? '✓' : String(l.id).padStart(2, '0') }}</span>
+              <span class="learn-drawer-check">{{ completed[l.id] ? '✓' : String(lessonNumById[l.id]).padStart(2, '0') }}</span>
               <span class="learn-drawer-label">{{ l.isBoss ? '★ ' : '' }}{{ l.title }}</span>
             </button>
           </div>
@@ -369,7 +375,7 @@ onMounted(() => {
           </span>
         </div>
 
-        <h1 class="learn-lesson-title">{{ rawLesson.id }}. {{ locLesson.title }}</h1>
+        <h1 class="learn-lesson-title">{{ lessonNum }}. {{ locLesson.title }}</h1>
         <p class="learn-lesson-summary">{{ locLesson.summary }}</p>
         <div ref="bodyRef" class="learn-lesson-body" v-html="locLesson.body"></div>
 
@@ -405,14 +411,14 @@ onMounted(() => {
           <div>
             <strong>
               {{ rawLesson.isBoss
-                ? t('learn.bossConquered', '★ Boss Challenge Conquered! ({id}/{total})', { id: rawLesson.id, total: LESSONS.length }, 'learn')
-                : t('learn.lessonDone', '✓ Lesson {id} Completed!', { id: rawLesson.id }, 'learn')
+                ? t('learn.bossConquered', '★ Boss Challenge Conquered! ({id}/{total})', { id: lessonNum, total: LESSONS.length }, 'learn')
+                : t('learn.lessonDone', '✓ Lesson {id} Completed!', { id: lessonNum }, 'learn')
               }}
             </strong>
             <p>
               {{ lessonIdx < LESSONS.length - 1
                 ? t('learn.nextUp', 'Next up: {title}', { title: (getLesson(LESSONS[lessonIdx + 1].id)?.title || LESSONS[lessonIdx + 1].title) }, 'learn')
-                : t('learn.allComplete', 'Congratulations — you have completed all 52 lessons of the Kuroba Manual!', null, 'learn')
+                : t('learn.allComplete', 'Congratulations — you have completed all {total} lessons of the Kuroba Manual!', { total: LESSONS.length }, 'learn')
               }}
             </p>
           </div>

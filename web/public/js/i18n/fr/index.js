@@ -1,5 +1,5 @@
 window.__krbI18nRegister('fr', 'index', {
-  "page.title": "Kuroba — Langage de programmation interprété léger",
+  "page.title": "Kuroba — Langage de script",
   "index.t.1": "<span class=\"badge-dot\"></span>Zéro dépendance",
   "index.t.2": "<span class=\"badge-dot\"></span>C natif &amp; Web",
   "index.t.3": "<span class=\"badge-dot\"></span>POO &amp; Fonctionnel",

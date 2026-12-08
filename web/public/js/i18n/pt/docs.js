@@ -1,5 +1,5 @@
 window.__krbI18nRegister('pt', 'docs', {
-  "page.title": "Documentação Técnica — Kuroba",
+  "page.title": "Docs — Kuroba",
   "docs.attr.1": "Pesquisar na documentação (pressione / para focar)...",
   "docs.attr.2": "Seção da documentação",
   "docs.t.3": "<span>Guia</span>",

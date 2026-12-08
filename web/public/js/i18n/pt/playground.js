@@ -1,5 +1,5 @@
 window.__krbI18nRegister('pt', 'playground', {
-  "page.title": "Playground Interativo — Kuroba",
+  "page.title": "Playground — Kuroba",
   "playground.t.1": "Editor",
   "playground.attr.2": "Limpar conteúdo do arquivo ativo",
   "playground.t.3": "Limpar",

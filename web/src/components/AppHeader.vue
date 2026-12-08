@@ -1,6 +1,5 @@
 <script setup>
 import { useI18n } from '../composables/useI18n.js';
-import { KUROBA_V_VERSION } from '../utils/version.js';
 
 const { t } = useI18n();
 </script>
@@ -10,7 +9,6 @@ const { t } = useI18n();
     <RouterLink to="/" class="brand">
       <img src="/assets/kuroba.png" alt="Kuroba Logo" class="logo" />
       <span class="brand-name">Kuroba</span>
-      <span class="version-badge">{{ KUROBA_V_VERSION }}</span>
     </RouterLink>
 
     <nav class="main-nav">

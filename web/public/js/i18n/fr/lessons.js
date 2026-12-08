@@ -560,6 +560,79 @@ window.__krbI18nRegister('fr', 'lessons', {
         "exportVault lève \"Empty vault\" lorsqu'il reçoit une liste vide",
         "Persiste le JSON, convertit bonusFn et re-scelle lastVaultDigest"
       ]
+    },
+    "53": {
+      "title": "Scellement compté et infini (unlock(n) / lock(~))",
+      "summary": "Accordez N écritures avec unlock(n), empilez des verrous avec lock(n) ou basculez l'accès infini avec ~.",
+      "body": "<p>Passez un compteur entre parenthèses après <code>unlock</code> ou <code>lock</code> pour contrôler le nombre d'écritures ou de couches de verrou :</p><ul><li><code>unlock(n) x;</code> autorise <code>n</code> écritures avant re-scellement automatique.</li><li><code>lock(n) x;</code> empile <code>n</code> verrous (levés par <code>n</code> déverrouillages ou <code>unlock(n)</code>).</li><li><code>unlock(~) x;</code> accorde des écritures infinies jusqu'à <code>lock x;</code> ; <code>lock(~) x;</code> résiste aux déverrouillages finis jusqu'à <code>unlock(~) x;</code>.</li></ul><p><strong>Défi :</strong></p><ul><li>Déclarez <code>isealed score = 0;</code> et utilisez <code>unlock(2) score;</code> pour passer à <code>10</code> puis <code>25</code> (doit finir verrouillée).</li><li>Déclarez <code>isealed vault = 1;</code>, appliquez <code>unlock(~) vault;</code>, modifiez-la à <code>2</code> puis <code>9</code>, puis re-verrouillez avec <code>lock vault;</code>.</li></ul>",
+      "hint": "Utilisez unlock(2) score; puis deux affectations. Pour vault, unlock(~) vault; permet autant d'écritures que voulu jusqu'à lock vault;.",
+      "checks": [
+        "Utilise unlock(2) compté et unlock(~) infini",
+        "score termine à 25 et verrouillée",
+        "vault termine à 9 et verrouillée"
+      ]
+    },
+    "54": {
+      "title": "Type Range et variables bornées",
+      "summary": "Créez des intervalles inclusifs (0..100, 0..~), testez l'appartenance avec in et contraignez des variables numériques.",
+      "body": "<p><code>Range</code> est un type de première classe représentant des intervalles inclusifs, avec <code>~</code> pour les bornes ouvertes (<code>.min</code> et <code>.max</code> renvoient <code>NULL</code> si ouvertes) :</p><pre><code class=\"language-kuroba\">ivar~Range zone = 0..100;\nivar~Range openHi = 10..~;\npasteLn(42 in zone);     ~~ TRUE\npasteLn(openHi.max);     ~~ NULL\n\nivar~Int[zone] hp = 80;  ~~ Lève RangeError hors de 0..100</code></pre><p><strong>Défi :</strong></p><ul><li>Déclarez <code>ivar~Range safe = 1..50;</code> et <code>ivar~Range high = 51..~;</code>.</li><li>Déclarez <code>ivar~Bool inSafe = 25 in safe;</code> et <code>ivar~Bool inHigh = 80 in high;</code>.</li><li>Déclarez une variable bornée <code>ivar~Int[safe] level = 10;</code> et mettez-la à <code>40</code>.</li></ul>",
+      "hint": "Utilisez ivar~Int[safe] level = 10; puis level = 40;.",
+      "checks": [
+        "Utilise des littéraux Range (..), in et la contrainte [safe]",
+        "Vérifications d'appartenance et borne ouverte .max == NULL",
+        "level vaut 40 et respecte les bornes de safe"
+      ]
+    },
+    "55": {
+      "title": "Comparaisons chaînées et ternaire (? :)",
+      "summary": "Chaînez les comparaisons façon Python (1 <= x < 10) et choisissez une valeur en ligne avec cond ? a : b.",
+      "body": "<p>Kuroba prend en charge les comparaisons chaînées (les opérandes intermédiaires ne sont évalués qu'une fois) et l'opérateur ternaire associatif à droite :</p><pre><code class=\"language-kuroba\">ivar temp = 22;\nivar ok = 18 <= temp <= 25;                    ~~ TRUE\nivar label = temp >= 30 ? \"Hot\" : temp >= 18 ? \"Mild\" : \"Cold\";</code></pre><p><strong>Défi :</strong> Avec <code>ivar score = 85;</code> :</p><ul><li>Calculez <code>ivar~Bool passing = 60 <= score <= 100;</code> avec une comparaison chaînée.</li><li>Calculez <code>ivar~String rank</code> avec des ternaires chaînés : <code>\"S\"</code> si <code>score >= 90</code>, <code>\"A\"</code> si <code>score >= 80</code>, sinon <code>\"B\"</code>.</li></ul>",
+      "hint": "Écrivez 60 <= score <= 100 pour passing, et score >= 90 ? \"S\" : score >= 80 ? \"A\" : \"B\" pour rank.",
+      "checks": [
+        "Utilise une comparaison chaînée et le ternaire ? :",
+        "passing vaut TRUE et rank vaut \"A\""
+      ]
+    },
+    "56": {
+      "title": "Null-Coalescing (??, ??=) et chaînage optionnel (?.)",
+      "summary": "Fournissez des valeurs de secours sur NULL sans écraser 0 ou FALSE, et parcourez les objets nullables avec ?.",
+      "body": "<p>Trois opérateurs rendent la gestion de <code>NULL</code> concise et sûre :</p><ul><li><code>a ?? b</code> renvoie <code>a</code> sauf s'il vaut strictement <code>NULL</code> (préserve <code>0</code>, <code>\"\"</code> et <code>FALSE</code>).</li><li><code>x ??= b</code> assigne <code>b</code> uniquement si <code>x</code> vaut <code>NULL</code>.</li><li><code>obj?.prop</code>, <code>list?.[0]</code> et <code>fn?.()</code> court-circuitent vers <code>NULL</code> si la cible vaut <code>NULL</code>.</li></ul><p><strong>Défi :</strong></p><ul><li>Déclarez <code>ivar player = NULL;</code> et <code>ivar dmg = player?.weapon?.damage ?? 5;</code>.</li><li>Déclarez <code>ivar zero = 0 ?? 99;</code> (doit rester <code>0</code>).</li><li>Déclarez <code>ivar tag = NULL;</code>, appliquez <code>tag ??= \"guest\";</code> puis <code>tag ??= \"other\";</code> (doit rester <code>\"guest\"</code>).</li></ul>",
+      "hint": "player?.weapon?.damage vaut NULL donc ?? 5 donne 5. tag ??= \"other\" est ignoré car tag n'est plus NULL.",
+      "checks": [
+        "Utilise ?., ?? et ??=",
+        "dmg vaut 5, zero reste 0 et tag vaut \"guest\""
+      ]
+    },
+    "57": {
+      "title": "Clauses else sur boucles et boucles infinies (0..~)",
+      "summary": "Exécutez un bloc de secours si une boucle se termine sans break, et parcourez un intervalle ouvert jusqu'au break.",
+      "body": "<p>Toute boucle <code>for</code>, <code>for ... in</code> ou <code>while</code> accepte un bloc <code>else</code> exécuté <strong>uniquement si aucun <code>break;</code> n'a eu lieu</strong>. Vous pouvez aussi itérer sur <code>0..~</code> comme compteur infini jusqu'à <code>break;</code> :</p><pre><code class=\"language-kuroba\">for (ivar n in 0..~) then\n    if (n == 4) then break; end\nend</code></pre><p><strong>Défi :</strong></p><ul><li>Parcourez <code>for (ivar i in 1..5)</code> en cherchant <code>99</code> : dans son bloc <code>else</code>, mettez <code>status = \"missing\";</code>.</li><li>Parcourez <code>for (ivar n in 1..~)</code> en additionnant <code>sum += n</code> et sortez dès que <code>n == 4</code> (<code>sum</code> doit valoir <code>10</code>).</li></ul>",
+      "hint": "Dans la seconde boucle, ajoutez n à sum AVANT de tester if (n == 4) then break; end.",
+      "checks": [
+        "Utilise for ... else et une plage ouverte ..~",
+        "status vaut \"missing\" et sum vaut 10"
+      ]
+    },
+    "58": {
+      "title": "Déstructuration de List, Table et instances",
+      "summary": "Déballez éléments et propriétés avec [...], {...}, le joker ~, le renommage as, les défauts et ..rest.",
+      "body": "<p>La déstructuration déballe listes, tables et instances en une seule ligne (avec <code>ivar</code>, <code>iconst</code> ou <code>isealed</code>) :</p><pre><code class=\"language-kuroba\">ivar [~, second, ..tail] = [10, 20, 30, 40];\nivar { name as heroName, hp = 100, pos as [x, y] } = player;</code></pre><p><strong>Défi :</strong></p><ul><li>Depuis <code>ivar nums = [10, 20, 30, 40];</code>, déstructurez <code>[~, second, ..rest]</code>.</li><li>Depuis <code>ivar user = {\"name\": \"Kuro\", \"pos\": [3, 7]};</code>, déstructurez <code>{ name as alias, role = \"player\", pos as [px, py] }</code>.</li></ul>",
+      "hint": "Utilisez ivar [~, second, ..rest] = nums; et ivar { name as alias, role = \"player\", pos as [px, py] } = user;.",
+      "checks": [
+        "Utilise ~, ..rest et as dans la déstructuration",
+        "La déstructuration de liste donne second=20 et rest.count()==2",
+        "La déstructuration imbriquée donne alias, role, px et py"
+      ]
+    },
+    "59": {
+      "title": "Fonctions à retours multiples (return a, b;)",
+      "summary": "Retournez plusieurs valeurs séparées par des virgules et déballez-les directement dans vos variables.",
+      "body": "<p>Les fonctions (y compris <code>async function</code>) peuvent retourner plusieurs valeurs avec <code>return a, b;</code> :</p><ul><li><code>ivar x, y = getPos();</code> déballe chaque valeur dans l'ordre.</li><li><code>ivar first = getPos();</code> capture uniquement la première valeur.</li><li>Déclarer plus de variables que de valeurs retournées copie la dernière valeur (avec un avertissement runtime).</li></ul><p><strong>Défi :</strong></p><ul><li>Écrivez <code>function divmod(ivar a, ivar b)</code> retournant <code>a / b, a % b;</code>.</li><li>Déballez <code>ivar q, r = divmod(17, 5);</code> et capturez <code>ivar onlyQ = divmod(17, 5);</code>.</li></ul>",
+      "hint": "Utilisez return a / b, a % b; dans divmod, puis ivar q, r = divmod(17, 5);.",
+      "checks": [
+        "Utilise un return multi-valeurs avec virgule",
+        "q == 3, r == 2 et onlyQ == 3"
+      ]
     }
   }
 });

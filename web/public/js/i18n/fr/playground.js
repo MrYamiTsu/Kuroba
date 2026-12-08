@@ -1,5 +1,5 @@
 window.__krbI18nRegister('fr', 'playground', {
-  "page.title": "Bac à sable interactif — Kuroba",
+  "page.title": "Playground — Kuroba",
   "playground.t.1": "Éditeur",
   "playground.attr.2": "Effacer le contenu du fichier actif",
   "playground.t.3": "Effacer",

@@ -1,5 +1,5 @@
 window.__krbI18nRegister('es', 'updates', {
-  "page.title": "Registro de actualizaciones — Kuroba",
+  "page.title": "Actualizaciones — Kuroba",
   "updates.t.1": "CRONOLOGÍA DE VERSIONES &amp; REGISTRO DEL MOTOR",
   "updates.t.2": "Registro de actualizaciones de Kuroba",
   "updates.t.3": "Historial cronológico de versiones y registro de cambios del motor. Cada adición de sintaxis, mejora del entorno de ejecución y corrección de errores documentada directamente desde el código fuente.",

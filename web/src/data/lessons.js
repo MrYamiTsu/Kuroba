@@ -186,6 +186,45 @@ lock backupCode;
   },
 
   {
+    id: 53,
+    chapter: 1,
+    isBoss: false,
+    title: 'Counted & Infinite Sealing (unlock(n) / lock(~))',
+    summary: 'Grant N writes with unlock(n), stack lock layers with lock(n), or toggle infinite access with ~.',
+    body: `
+      <p>Pass a count in parentheses after <code>unlock</code> or <code>lock</code> to control exactly how many writes or lock layers apply:</p>
+      <ul>
+        <li><code>unlock(n) x;</code> grants <code>n</code> writes before auto-relocking.</li>
+        <li><code>lock(n) x;</code> stacks <code>n</code> lock layers (lifted by <code>n</code> unlocks or <code>unlock(n)</code>).</li>
+        <li><code>unlock(~) x;</code> grants infinite writes until a manual <code>lock x;</code>; <code>lock(~) x;</code> resists finite unlocks until <code>unlock(~) x;</code>.</li>
+      </ul>
+      <p><strong>Challenge:</strong></p>
+      <ul>
+        <li>Declare <code>isealed score = 0;</code> and use <code>unlock(2) score;</code> to set it to <code>10</code>, then <code>25</code> (it must end locked).</li>
+        <li>Declare <code>isealed vault = 1;</code>, apply <code>unlock(~) vault;</code>, update it twice to <code>2</code> then <code>9</code>, then re-lock it with <code>lock vault;</code>.</li>
+      </ul>
+    `,
+    starter: `~~ Counted unlock(2) on score\n\n~~ Infinite unlock(~) then manual lock on vault\n`,
+    hint: 'Use unlock(2) score; then two assignments. For vault, unlock(~) vault; allows any number of writes until lock vault;.',
+    solution: `isealed score = 0;
+unlock(2) score;
+score = 10;
+score = 25;
+
+isealed vault = 1;
+unlock(~) vault;
+vault = 2;
+vault = 9;
+lock vault;
+`,
+    checks: [
+      { label: 'Uses counted unlock(2) and infinite unlock(~)', type: 'code', pattern: /\bunlock\s*\(\s*2\s*\)[\s\S]*\bunlock\s*\(\s*~\s*\)/ },
+      { label: 'score ends at 25 and is locked', type: 'krb', expr: 'score == 25 && (score is lock)' },
+      { label: 'vault ends at 9 and is locked', type: 'krb', expr: 'vault == 9 && (vault is lock)' }
+    ]
+  },
+
+  {
     id: 6,
     chapter: 1,
     isBoss: false,
@@ -400,6 +439,43 @@ ivar auditPassed = (latency is Float) && (fallbackIp is NULL) && (API_SECRET is 
   },
 
   {
+    id: 54,
+    chapter: 2,
+    isBoss: false,
+    title: 'First-Class Range & Bounded Variables',
+    summary: 'Create inclusive intervals (0..100, 0..~), test membership with in, and constrain numeric variables.',
+    body: `
+      <p><code>Range</code> is a first-class type representing inclusive intervals, with <code>~</code> for open bounds (<code>.min</code> and <code>.max</code> return <code>NULL</code> when open):</p>
+      <pre><code class="language-kuroba">ivar~Range zone = 0..100;
+ivar~Range openHi = 10..~;
+pasteLn(42 in zone);     ~~ TRUE
+pasteLn(openHi.max);     ~~ NULL
+
+ivar~Int[zone] hp = 80;  ~~ Throws RangeError if assigned outside 0..100</code></pre>
+      <p><strong>Challenge:</strong></p>
+      <ul>
+        <li>Declare <code>ivar~Range safe = 1..50;</code> and <code>ivar~Range high = 51..~;</code>.</li>
+        <li>Declare <code>ivar~Bool inSafe = 25 in safe;</code> and <code>ivar~Bool inHigh = 80 in high;</code>.</li>
+        <li>Declare a range-constrained variable <code>ivar~Int[safe] level = 10;</code> and update it to <code>40</code>.</li>
+      </ul>
+    `,
+    starter: `~~ Define safe (1..50) and high (51..~)\n\n~~ Check membership with 'in'\n\n~~ Declare bounded level constrained to safe\n`,
+    hint: 'Use ivar~Int[safe] level = 10; and then level = 40;.',
+    solution: `ivar~Range safe = 1..50;
+ivar~Range high = 51..~;
+ivar~Bool inSafe = 25 in safe;
+ivar~Bool inHigh = 80 in high;
+ivar~Int[safe] level = 10;
+level = 40;
+`,
+    checks: [
+      { label: 'Uses Range literals (..), in, and bounded [safe]', type: 'code', pattern: /\.\.[\s\S]*\bin\b[\s\S]*\[safe\]/ },
+      { label: 'Membership checks and open bound .max == NULL', type: 'krb', expr: 'inSafe && inHigh && high.max == NULL' },
+      { label: 'level is 40 and respects safe bounds', type: 'krb', expr: 'level == 40 && (level in safe)' }
+    ]
+  },
+
+  {
     id: 13,
     chapter: 2,
     isBoss: true,
@@ -499,6 +575,70 @@ end
     checks: [
       { label: 'Normal window: requires testsGreen and (hasApproval or isHotfix)', type: 'krb', expr: 'canDeploy(TRUE, FALSE, TRUE, FALSE) == TRUE && canDeploy(TRUE, TRUE, FALSE, FALSE) == TRUE && canDeploy(FALSE, TRUE, TRUE, FALSE) == FALSE && canDeploy(TRUE, FALSE, FALSE, FALSE) == FALSE' },
       { label: 'Freeze window: blocks normal deploys, allows approved hotfixes', type: 'krb', expr: 'canDeploy(TRUE, FALSE, TRUE, TRUE) == FALSE && canDeploy(TRUE, TRUE, FALSE, TRUE) == FALSE && canDeploy(FALSE, TRUE, TRUE, TRUE) == TRUE' }
+    ]
+  },
+
+  {
+    id: 55,
+    chapter: 3,
+    isBoss: false,
+    title: 'Chained Comparisons & Ternary (? :)',
+    summary: 'Chain relational operators Python-style (1 <= x < 10) and pick values inline with cond ? a : b.',
+    body: `
+      <p>Kuroba supports chained comparisons (middle operands are evaluated strictly once) and the right-associative ternary operator:</p>
+      <pre><code class="language-kuroba">ivar temp = 22;
+ivar ok = 18 <= temp <= 25;                    ~~ TRUE
+ivar label = temp >= 30 ? "Hot" : temp >= 18 ? "Mild" : "Cold";</code></pre>
+      <p><strong>Challenge:</strong> Given <code>ivar score = 85;</code>:</p>
+      <ul>
+        <li>Compute <code>ivar~Bool passing = 60 <= score <= 100;</code> using a chained comparison.</li>
+        <li>Compute <code>ivar~String rank</code> using chained ternaries: <code>"S"</code> if <code>score >= 90</code>, <code>"A"</code> if <code>score >= 80</code>, else <code>"B"</code>.</li>
+      </ul>
+    `,
+    starter: `ivar score = 85;\n\n~~ Chained comparison for passing\n\n~~ Ternary chain for rank\n`,
+    hint: 'Write 60 <= score <= 100 for passing, and score >= 90 ? "S" : score >= 80 ? "A" : "B" for rank.',
+    solution: `ivar score = 85;
+ivar~Bool passing = 60 <= score <= 100;
+ivar~String rank = score >= 90 ? "S" : score >= 80 ? "A" : "B";
+`,
+    checks: [
+      { label: 'Uses chained comparison and ternary ? :', type: 'code', pattern: /<=.*<=[\s\S]*\?[\s\S]*:/ },
+      { label: 'passing is TRUE and rank is "A"', type: 'krb', expr: 'passing == TRUE && rank == "A"' }
+    ]
+  },
+
+  {
+    id: 56,
+    chapter: 3,
+    isBoss: false,
+    title: 'Null-Coalescing (??, ??=) & Optional Chaining (?.)',
+    summary: 'Provide NULL fallbacks without clobbering 0 or FALSE, and safely traverse nullable objects with ?.',
+    body: `
+      <p>Three operators keep <code>NULL</code> handling concise and safe:</p>
+      <ul>
+        <li><code>a ?? b</code> returns <code>a</code> unless it is strictly <code>NULL</code> (preserving <code>0</code>, <code>""</code>, and <code>FALSE</code>).</li>
+        <li><code>x ??= b</code> assigns <code>b</code> only if <code>x</code> is <code>NULL</code>.</li>
+        <li><code>obj?.prop</code>, <code>list?.[0]</code>, and <code>fn?.()</code> short-circuit to <code>NULL</code> when the target is <code>NULL</code>.</li>
+      </ul>
+      <p><strong>Challenge:</strong></p>
+      <ul>
+        <li>Declare <code>ivar player = NULL;</code> and <code>ivar dmg = player?.weapon?.damage ?? 5;</code>.</li>
+        <li>Declare <code>ivar zero = 0 ?? 99;</code> (must stay <code>0</code>).</li>
+        <li>Declare <code>ivar tag = NULL;</code>, apply <code>tag ??= "guest";</code>, then <code>tag ??= "other";</code> (must stay <code>"guest"</code>).</li>
+      </ul>
+    `,
+    starter: `~~ Optional chaining + ?? fallback\n\n~~ Falsy preservation with 0 ?? 99\n\n~~ Null-coalescing assignment ??=\n`,
+    hint: 'player?.weapon?.damage evaluates to NULL, so ?? 5 yields 5. tag ??= "other" is skipped because tag is no longer NULL.',
+    solution: `ivar player = NULL;
+ivar dmg = player?.weapon?.damage ?? 5;
+ivar zero = 0 ?? 99;
+ivar tag = NULL;
+tag ??= "guest";
+tag ??= "other";
+`,
+    checks: [
+      { label: 'Uses ?., ??, and ??=', type: 'code', pattern: /\?\.[\s\S]*\?\?[\s\S]*\?\?=/ },
+      { label: 'dmg is 5, zero stays 0, and tag is "guest"', type: 'krb', expr: 'dmg == 5 && zero == 0 && tag == "guest"' }
     ]
   },
 
@@ -704,6 +844,44 @@ end
   },
 
   {
+    id: 57,
+    chapter: 3,
+    isBoss: false,
+    title: 'Loop else Clauses & Infinite Range Loops (0..~)',
+    summary: 'Run fallback logic when a loop finishes without break, and iterate open upper-bound ranges until break.',
+    body: `
+      <p>Any <code>for</code>, <code>for ... in</code>, or <code>while</code> loop supports an <code>else</code> clause that runs <strong>only if no <code>break;</code> occurred</strong>. You can also loop over an open upper-bound range like <code>0..~</code> as an infinite counter until <code>break;</code>:</p>
+      <pre><code class="language-kuroba">for (ivar n in 0..~) then
+    if (n == 4) then break; end
+end</code></pre>
+      <p><strong>Challenge:</strong></p>
+      <ul>
+        <li>Loop <code>for (ivar i in 1..5)</code> searching for <code>99</code> (never found): in its <code>else</code> block, set <code>ivar status = "missing";</code>.</li>
+        <li>Loop <code>for (ivar n in 1..~)</code>, accumulating <code>sum += n</code> and breaking as soon as <code>n == 4</code> (so <code>sum</code> equals <code>10</code>).</li>
+      </ul>
+    `,
+    starter: `ivar status = "";\n~~ Search 1..5 with for ... else\n\nivar sum = 0;\n~~ Infinite counter loop 1..~ stopping at n == 4\n`,
+    hint: 'In the second loop, add n to sum BEFORE checking if (n == 4) then break; end.',
+    solution: `ivar status = "";
+for (ivar i in 1..5) then
+    if (i == 99) then break; end
+else
+    status = "missing";
+end
+
+ivar sum = 0;
+for (ivar n in 1..~) then
+    sum += n;
+    if (n == 4) then break; end
+end
+`,
+    checks: [
+      { label: 'Uses for ... else and open range ..~', type: 'code', pattern: /\belse\b[\s\S]*\.\.~/ },
+      { label: 'status is "missing" and sum is 10', type: 'krb', expr: 'status == "missing" && sum == 10' }
+    ]
+  },
+
+  {
     id: 21,
     chapter: 3,
     isBoss: true,
@@ -859,6 +1037,37 @@ ivar tally = tallyVotes(["Aoi", "Kenji", "Aoi", "Ren", "Aoi", "Kenji"]);
     checks: [
       { label: 'Returns an accurate frequency Table across candidates', type: 'krb', expr: '(tally is Table) && tally.count() == 3 && tally.Aoi == 3 && tally.Kenji == 2 && tally.Ren == 1' },
       { label: 'Works on arbitrary input lists', type: 'krb', script: 'ivar t2 = tallyVotes(["X", "X"]);\nif (t2.count() == 1 && t2.X == 2) then pasteLn("__KRB_OK__"); end' }
+    ]
+  },
+
+  {
+    id: 58,
+    chapter: 4,
+    isBoss: false,
+    title: 'Destructuring Lists, Tables & Instances',
+    summary: 'Unpack elements and properties cleanly using [...], {...}, wildcard ~, as renaming, defaults, and ..rest.',
+    body: `
+      <p>Destructuring declarations unpack Lists, Tables, and class instances in one statement (supporting <code>ivar</code>, <code>iconst</code>, and <code>isealed</code>):</p>
+      <pre><code class="language-kuroba">ivar [~, second, ..tail] = [10, 20, 30, 40];
+ivar { name as heroName, hp = 100, pos as [x, y] } = player;</code></pre>
+      <p><strong>Challenge:</strong></p>
+      <ul>
+        <li>From <code>ivar nums = [10, 20, 30, 40];</code>, destructure <code>[~, second, ..rest]</code>.</li>
+        <li>From <code>ivar user = {"name": "Kuro", "pos": [3, 7]};</code>, destructure <code>{ name as alias, role = "player", pos as [px, py] }</code>.</li>
+      </ul>
+    `,
+    starter: `ivar nums = [10, 20, 30, 40];\nivar user = {"name": "Kuro", "pos": [3, 7]};\n\n~~ Destructure nums into second and rest\n\n~~ Destructure user with as, default, and nested [px, py]\n`,
+    hint: 'Use ivar [~, second, ..rest] = nums; and ivar { name as alias, role = "player", pos as [px, py] } = user;.',
+    solution: `ivar nums = [10, 20, 30, 40];
+ivar user = {"name": "Kuro", "pos": [3, 7]};
+
+ivar [~, second, ..rest] = nums;
+ivar { name as alias, role = "player", pos as [px, py] } = user;
+`,
+    checks: [
+      { label: 'Uses ~, ..rest, and as in destructuring', type: 'code', pattern: /\[~,\s*\w+,\s*\.\.\w+\][\s\S]*\bas\b/ },
+      { label: 'List destructuring yields second=20 and rest.count()==2', type: 'krb', expr: 'second == 20 && rest.count() == 2 && rest[0] == 30' },
+      { label: 'Nested table destructuring yields alias, role, px, py', type: 'krb', expr: 'alias == "Kuro" && role == "player" && px == 3 && py == 7' }
     ]
   },
 
@@ -1209,6 +1418,40 @@ end
     checks: [
       { label: 'Supports 1, 2, or 3 arguments and coerces numeric strings', type: 'krb', expr: 'craftPotion("Mint") == "Mint+25" && craftPotion("Sage", 40) == "Sage+40" && craftPotion("Lotus", "15", "3") == "Lotus+45"' },
       { label: 'Rejects NULL for the non-nullable herb parameter', type: 'krb', script: 'ivar rejected = FALSE;\ntry craftPotion(NULL); catch (ivar e) then rejected = TRUE; end\nif (rejected) then pasteLn("__KRB_OK__"); end' }
+    ]
+  },
+
+  {
+    id: 59,
+    chapter: 6,
+    isBoss: false,
+    title: 'Multi-Return Functions (return a, b;)',
+    summary: 'Return multiple comma-separated values from a function and unpack them directly into variables.',
+    body: `
+      <p>Functions (including <code>async function</code>) can return multiple values with <code>return a, b;</code>:</p>
+      <ul>
+        <li><code>ivar x, y = getPos();</code> unpacks each returned value in order.</li>
+        <li><code>ivar first = getPos();</code> captures only the first value.</li>
+        <li>Declaring more variables than returned values copies the last returned value (and emits a runtime warning).</li>
+      </ul>
+      <p><strong>Challenge:</strong></p>
+      <ul>
+        <li>Write <code>function divmod(ivar a, ivar b)</code> returning <code>a / b, a % b;</code>.</li>
+        <li>Unpack <code>ivar q, r = divmod(17, 5);</code> and capture <code>ivar onlyQ = divmod(17, 5);</code>.</li>
+      </ul>
+    `,
+    starter: `~~ Define divmod(a, b) returning quotient and remainder\n\n~~ Unpack q, r and capture onlyQ\n`,
+    hint: 'Use return a / b, a % b; inside divmod, then ivar q, r = divmod(17, 5);.',
+    solution: `function divmod(ivar a, ivar b) then
+    return a / b, a % b;
+end
+
+ivar q, r = divmod(17, 5);
+ivar onlyQ = divmod(17, 5);
+`,
+    checks: [
+      { label: 'Uses multi-value return with comma', type: 'code', pattern: /\breturn\b[^;]+,[^;]+;/ },
+      { label: 'q == 3, r == 2, and onlyQ == 3', type: 'krb', expr: 'q == 3 && r == 2 && onlyQ == 3' }
     ]
   },
 

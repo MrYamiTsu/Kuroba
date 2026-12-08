@@ -1,5 +1,5 @@
 window.__krbI18nRegister('fr', 'updates', {
-  "page.title": "Journal des mises à jour — Kuroba",
+  "page.title": "Mises à jour — Kuroba",
   "updates.t.1": "CHRONOLOGIE DES VERSIONS &amp; JOURNAL DU MOTEUR",
   "updates.t.2": "Journal des mises à jour de Kuroba",
   "updates.t.3": "Historique chronologique des versions et journal des modifications du moteur. Chaque ajout de syntaxe, amélioration du runtime et correction de bug documenté directement depuis le code source.",

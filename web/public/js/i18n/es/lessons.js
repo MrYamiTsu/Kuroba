@@ -560,6 +560,79 @@ window.__krbI18nRegister('es', 'lessons', {
         "exportVault lanza \"Empty vault\" al recibir una lista vacía",
         "Persiste el JSON, convierte bonusFn y vuelve a sellar lastVaultDigest"
       ]
+    },
+    "53": {
+      "title": "Sellado contado e infinito (unlock(n) / lock(~))",
+      "summary": "Concede N escrituras con unlock(n), apila bloqueos con lock(n) o activa acceso infinito con ~.",
+      "body": "<p>Pasa un contador entre paréntesis tras <code>unlock</code> o <code>lock</code> para controlar escrituras o capas de bloqueo:</p><ul><li><code>unlock(n) x;</code> permite <code>n</code> escrituras antes de volver a sellarse.</li><li><code>lock(n) x;</code> apila <code>n</code> bloqueos (levantados con <code>n</code> desbloqueos o <code>unlock(n)</code>).</li><li><code>unlock(~) x;</code> permite escrituras infinitas hasta <code>lock x;</code>; <code>lock(~) x;</code> resiste desbloqueos finitos hasta <code>unlock(~) x;</code>.</li></ul><p><strong>Desafío:</strong></p><ul><li>Declara <code>isealed score = 0;</code> y usa <code>unlock(2) score;</code> para asignar <code>10</code> y luego <code>25</code> (debe quedar sellada).</li><li>Declara <code>isealed vault = 1;</code>, aplica <code>unlock(~) vault;</code>, cámbiala a <code>2</code> y <code>9</code>, y vuelve a sellarla con <code>lock vault;</code>.</li></ul>",
+      "hint": "Usa unlock(2) score; seguido de dos asignaciones. Para vault, unlock(~) vault; permite múltiples escrituras hasta lock vault;.",
+      "checks": [
+        "Usa unlock(2) contado y unlock(~) infinito",
+        "score termina en 25 y sellada",
+        "vault termina en 9 y sellada"
+      ]
+    },
+    "54": {
+      "title": "Tipo Range y variables acotadas",
+      "summary": "Crea intervalos inclusivos (0..100, 0..~), comprueba pertenencia con in y acota variables numéricas.",
+      "body": "<p><code>Range</code> es un tipo de primera clase para intervalos inclusivos, con <code>~</code> para límites abiertos (<code>.min</code> y <code>.max</code> devuelven <code>NULL</code> si están abiertos):</p><pre><code class=\"language-kuroba\">ivar~Range zone = 0..100;\nivar~Range openHi = 10..~;\npasteLn(42 in zone);     ~~ TRUE\npasteLn(openHi.max);     ~~ NULL\n\nivar~Int[zone] hp = 80;  ~~ Lanza RangeError fuera de 0..100</code></pre><p><strong>Desafío:</strong></p><ul><li>Declara <code>ivar~Range safe = 1..50;</code> y <code>ivar~Range high = 51..~;</code>.</li><li>Declara <code>ivar~Bool inSafe = 25 in safe;</code> y <code>ivar~Bool inHigh = 80 in high;</code>.</li><li>Declara una variable acotada <code>ivar~Int[safe] level = 10;</code> y actualízala a <code>40</code>.</li></ul>",
+      "hint": "Usa ivar~Int[safe] level = 10; y luego level = 40;.",
+      "checks": [
+        "Usa literales Range (..), in y la restricción [safe]",
+        "Comprobaciones de pertenencia y límite abierto .max == NULL",
+        "level vale 40 y respeta los límites de safe"
+      ]
+    },
+    "55": {
+      "title": "Comparaciones encadenadas y ternario (? :)",
+      "summary": "Encadena comparaciones al estilo Python (1 <= x < 10) y elige valores en línea con cond ? a : b.",
+      "body": "<p>Kuroba soporta comparaciones encadenadas (los operandos intermedios se evalúan una sola vez) y el operador ternario asociativo a la derecha:</p><pre><code class=\"language-kuroba\">ivar temp = 22;\nivar ok = 18 <= temp <= 25;                    ~~ TRUE\nivar label = temp >= 30 ? \"Hot\" : temp >= 18 ? \"Mild\" : \"Cold\";</code></pre><p><strong>Desafío:</strong> Con <code>ivar score = 85;</code>:</p><ul><li>Calcula <code>ivar~Bool passing = 60 <= score <= 100;</code> con una comparación encadenada.</li><li>Calcula <code>ivar~String rank</code> con ternarios encadenados: <code>\"S\"</code> si <code>score >= 90</code>, <code>\"A\"</code> si <code>score >= 80</code>, si no <code>\"B\"</code>.</li></ul>",
+      "hint": "Escribe 60 <= score <= 100 para passing, y score >= 90 ? \"S\" : score >= 80 ? \"A\" : \"B\" para rank.",
+      "checks": [
+        "Usa comparación encadenada y ternario ? :",
+        "passing es TRUE y rank es \"A\""
+      ]
+    },
+    "56": {
+      "title": "Coalescencia nula (??, ??=) y encadenamiento opcional (?.)",
+      "summary": "Proporciona respaldos para NULL sin sobrescribir 0 o FALSE, y navega objetos nulos con seguridad usando ?.",
+      "body": "<p>Tres operadores hacen el manejo de <code>NULL</code> conciso y seguro:</p><ul><li><code>a ?? b</code> devuelve <code>a</code> salvo que sea estrictamente <code>NULL</code> (preserva <code>0</code>, <code>\"\"</code> y <code>FALSE</code>).</li><li><code>x ??= b</code> asigna <code>b</code> solo si <code>x</code> es <code>NULL</code>.</li><li><code>obj?.prop</code>, <code>list?.[0]</code> y <code>fn?.()</code> cortocircuitan a <code>NULL</code> cuando el receptor es <code>NULL</code>.</li></ul><p><strong>Desafío:</strong></p><ul><li>Declara <code>ivar player = NULL;</code> y <code>ivar dmg = player?.weapon?.damage ?? 5;</code>.</li><li>Declara <code>ivar zero = 0 ?? 99;</code> (debe quedarse en <code>0</code>).</li><li>Declara <code>ivar tag = NULL;</code>, aplica <code>tag ??= \"guest\";</code> y luego <code>tag ??= \"other\";</code> (debe quedarse en <code>\"guest\"</code>).</li></ul>",
+      "hint": "player?.weapon?.damage evalúa a NULL, así que ?? 5 devuelve 5. tag ??= \"other\" se omite porque tag ya no es NULL.",
+      "checks": [
+        "Usa ?., ?? y ??=",
+        "dmg es 5, zero queda en 0 y tag es \"guest\""
+      ]
+    },
+    "57": {
+      "title": "Cláusulas else en bucles y rangos infinitos (0..~)",
+      "summary": "Ejecuta un bloque de respaldo si el bucle acaba sin break, e itera rangos abiertos hasta break.",
+      "body": "<p>Cualquier bucle <code>for</code>, <code>for ... in</code> o <code>while</code> admite un bloque <code>else</code> que se ejecuta <strong>solo si no hubo <code>break;</code></strong>. También puedes iterar sobre <code>0..~</code> como contador infinito hasta <code>break;</code>:</p><pre><code class=\"language-kuroba\">for (ivar n in 0..~) then\n    if (n == 4) then break; end\nend</code></pre><p><strong>Desafío:</strong></p><ul><li>Recorre <code>for (ivar i in 1..5)</code> buscando <code>99</code>: en su <code>else</code>, asigna <code>status = \"missing\";</code>.</li><li>Recorre <code>for (ivar n in 1..~)</code> sumando <code>sum += n</code> y sal en cuanto <code>n == 4</code> (<code>sum</code> debe ser <code>10</code>).</li></ul>",
+      "hint": "En el segundo bucle, suma n a sum ANTES de comprobar if (n == 4) then break; end.",
+      "checks": [
+        "Usa for ... else y un rango abierto ..~",
+        "status es \"missing\" y sum es 10"
+      ]
+    },
+    "58": {
+      "title": "Desestructuración de List, Table e instancias",
+      "summary": "Extrae elementos y propiedades con [...], {...}, comodín ~, renombre as, valores por defecto y ..rest.",
+      "body": "<p>La desestructuración desempaqueta listas, tablas e instancias en una sola instrucción (con <code>ivar</code>, <code>iconst</code> o <code>isealed</code>):</p><pre><code class=\"language-kuroba\">ivar [~, second, ..tail] = [10, 20, 30, 40];\nivar { name as heroName, hp = 100, pos as [x, y] } = player;</code></pre><p><strong>Desafío:</strong></p><ul><li>Desde <code>ivar nums = [10, 20, 30, 40];</code>, desestructura <code>[~, second, ..rest]</code>.</li><li>Desde <code>ivar user = {\"name\": \"Kuro\", \"pos\": [3, 7]};</code>, desestructura <code>{ name as alias, role = \"player\", pos as [px, py] }</code>.</li></ul>",
+      "hint": "Usa ivar [~, second, ..rest] = nums; y ivar { name as alias, role = \"player\", pos as [px, py] } = user;.",
+      "checks": [
+        "Usa ~, ..rest y as en la desestructuración",
+        "La desestructuración de lista produce second=20 y rest.count()==2",
+        "La desestructuración anidada produce alias, role, px y py"
+      ]
+    },
+    "59": {
+      "title": "Funciones con retorno múltiple (return a, b;)",
+      "summary": "Devuelve varios valores separados por coma y desempaquétalos directamente en variables.",
+      "body": "<p>Las funciones (incluyendo <code>async function</code>) pueden devolver varios valores con <code>return a, b;</code>:</p><ul><li><code>ivar x, y = getPos();</code> desempaqueta cada valor en orden.</li><li><code>ivar first = getPos();</code> captura solo el primer valor.</li><li>Declarar más variables que valores devueltos copia el último valor (emitiendo un aviso en ejecución).</li></ul><p><strong>Desafío:</strong></p><ul><li>Escribe <code>function divmod(ivar a, ivar b)</code> devolviendo <code>a / b, a % b;</code>.</li><li>Desempaqueta <code>ivar q, r = divmod(17, 5);</code> y captura <code>ivar onlyQ = divmod(17, 5);</code>.</li></ul>",
+      "hint": "Usa return a / b, a % b; dentro de divmod, luego ivar q, r = divmod(17, 5);.",
+      "checks": [
+        "Usa return múltiple con coma",
+        "q == 3, r == 2 y onlyQ == 3"
+      ]
     }
   }
 });

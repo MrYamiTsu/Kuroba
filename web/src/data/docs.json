@@ -107,70 +107,6 @@
           "i18n": "docs.t.25"
         }
       ]
-    },
-    {
-      "id": "std-core",
-      "label": "Core Standard Library (<code>Std</code>)",
-      "i18n": "docs.t.26",
-      "items": [
-        {
-          "id": "std-math",
-          "label": "Std.Math (Algorithms &amp; Constants)",
-          "i18n": "docs.t.27"
-        },
-        {
-          "id": "std-time",
-          "label": "Std.Time (Timers &amp; Benchmarking)",
-          "i18n": "docs.t.28"
-        },
-        {
-          "id": "std-string",
-          "label": "Std.String (Text Processing)",
-          "i18n": "docs.t.29"
-        },
-        {
-          "id": "std-io",
-          "label": "Std.IO (Filesystem Persistence)",
-          "i18n": "docs.t.30"
-        },
-        {
-          "id": "std-random",
-          "label": "Std.Random (PRNG &amp; Gaming)",
-          "i18n": "docs.t.31"
-        }
-      ]
-    },
-    {
-      "id": "stde-ext",
-      "label": "Extended Library (<code>StdE</code>)",
-      "i18n": "docs.t.32",
-      "items": [
-        {
-          "id": "stde-json",
-          "label": "StdE.Json (Serialization)",
-          "i18n": "docs.t.33"
-        },
-        {
-          "id": "stde-path",
-          "label": "StdE.Path (Filesystem Paths)",
-          "i18n": "docs.t.34"
-        },
-        {
-          "id": "stde-term",
-          "label": "StdE.Term (Terminal &amp; Colors)",
-          "i18n": "docs.t.35"
-        },
-        {
-          "id": "stde-process",
-          "label": "StdE.Process (System &amp; Env)",
-          "i18n": "docs.t.36"
-        },
-        {
-          "id": "stde-test",
-          "label": "StdE.Test (Unit Testing)",
-          "i18n": "docs.t.37"
-        }
-      ]
     }
   ],
   "libraryGroups": [
@@ -243,12 +179,9 @@
     {
       "id": "quickstart",
       "scope": "guide",
-      "title": "quickstart",
+      "title": "Quickstart &amp; Installation",
+      "titleI18n": "docs.t.42",
       "blocks": [
-        {
-          "type": "html",
-          "html": "<h1 data-i18n=\"docs.t.42\">Quickstart &amp; Installation</h1>"
-        },
         {
           "type": "p",
           "html": "Kuroba is fully self-contained with <strong>zero external dependencies</strong>. The standalone <strong>Native C99 Bytecode Engine</strong> executes scripts natively or in the interactive REPL shell on Windows, Linux, and macOS, while the exact same C engine compiled to <strong>WebAssembly (WASM)</strong> powers the in-browser Playground.",
@@ -1568,7 +1501,8 @@
     {
       "id": "std-math",
       "scope": "libraries",
-      "title": "std-math",
+      "title": "Std.Math",
+      "titleI18n": "docs.t.295",
       "blocks": [
         {
           "type": "html",
@@ -1588,7 +1522,8 @@
     {
       "id": "std-time",
       "scope": "libraries",
-      "title": "std-time",
+      "title": "Std.Time",
+      "titleI18n": "docs.t.333",
       "blocks": [
         {
           "type": "html",
@@ -1608,7 +1543,8 @@
     {
       "id": "std-string",
       "scope": "libraries",
-      "title": "std-string",
+      "title": "Std.String",
+      "titleI18n": "docs.t.351",
       "blocks": [
         {
           "type": "html",
@@ -1628,7 +1564,8 @@
     {
       "id": "std-io",
       "scope": "libraries",
-      "title": "std-io",
+      "title": "Std.IO",
+      "titleI18n": "docs.t.375",
       "blocks": [
         {
           "type": "html",
@@ -1648,7 +1585,8 @@
     {
       "id": "std-random",
       "scope": "libraries",
-      "title": "std-random",
+      "title": "Std.Random",
+      "titleI18n": "docs.t.388",
       "blocks": [
         {
           "type": "html",
@@ -1668,7 +1606,8 @@
     {
       "id": "stde-json",
       "scope": "libraries",
-      "title": "stde-json",
+      "title": "StdE.Json",
+      "titleI18n": "docs.t.403",
       "blocks": [
         {
           "type": "html",
@@ -1688,7 +1627,8 @@
     {
       "id": "stde-path",
       "scope": "libraries",
-      "title": "stde-path",
+      "title": "StdE.Path",
+      "titleI18n": "docs.t.417",
       "blocks": [
         {
           "type": "html",
@@ -1708,7 +1648,8 @@
     {
       "id": "stde-term",
       "scope": "libraries",
-      "title": "stde-term",
+      "title": "StdE.Term",
+      "titleI18n": "docs.t.436",
       "blocks": [
         {
           "type": "html",
@@ -1728,7 +1669,8 @@
     {
       "id": "stde-process",
       "scope": "libraries",
-      "title": "stde-process",
+      "title": "StdE.Process",
+      "titleI18n": "docs.t.451",
       "blocks": [
         {
           "type": "html",
@@ -1748,7 +1690,8 @@
     {
       "id": "stde-test",
       "scope": "libraries",
-      "title": "stde-test",
+      "title": "StdE.Test",
+      "titleI18n": "docs.t.470",
       "blocks": [
         {
           "type": "html",

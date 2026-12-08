@@ -12,7 +12,7 @@ const { lang, supported, setLang, t } = useI18n();
         <div class="footer-col footer-brand-col">
           <div class="footer-brand">
             <img src="/assets/kuroba.png" alt="Kuroba Logo" class="footer-logo" />
-            <span>Kuroba</span>
+            <span class="footer-brand-name">Kuroba</span>
           </div>
           <p class="footer-desc">
             {{ t('footer.desc', 'A lightweight, zero-dependency interpreted language with a high-performance Native C Engine and Web VM.') }}

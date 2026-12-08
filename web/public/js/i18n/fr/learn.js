@@ -1,5 +1,5 @@
 window.__krbI18nRegister('fr', 'learn', {
-  "page.title": "Manuel d'apprentissage interactif — Kuroba",
+  "page.title": "Apprendre — Kuroba",
   "learn.t.1": "01 / 52 • Bonjour, Kuroba !",
   "learn.attr.2": "Leçons terminées enregistrées localement dans votre navigateur",
   "learn.t.3": "0 / 52 terminées (0%)",

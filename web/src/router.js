@@ -9,11 +9,11 @@ import UpdatesView from './views/UpdatesView.vue';
 import AboutView from './views/AboutView.vue';
 
 const routes = [
-  { path: '/', name: 'home', component: HomeView, meta: { page: 'index', title: 'Kuroba — Lightweight Interpreted Programming Language' } },
-  { path: '/docs', name: 'docs', component: DocsView, meta: { page: 'docs', title: 'Technical Documentation — Kuroba', fullscreen: true } },
-  { path: '/learn', name: 'learn', component: LearnView, meta: { page: 'learn', title: 'Interactive Learning Manual — Kuroba', fullscreen: true, bodyClass: 'ide-body learn-body' } },
-  { path: '/playground', name: 'playground', component: PlaygroundView, meta: { page: 'playground', title: 'Interactive Playground — Kuroba', fullscreen: true, bodyClass: 'ide-body' } },
-  { path: '/updates', name: 'updates', component: UpdatesView, meta: { page: 'updates', title: 'Update Log — Kuroba' } },
+  { path: '/', name: 'home', component: HomeView, meta: { page: 'index', title: 'Kuroba — Scripting Language' } },
+  { path: '/docs', name: 'docs', component: DocsView, meta: { page: 'docs', title: 'Docs — Kuroba' } },
+  { path: '/learn', name: 'learn', component: LearnView, meta: { page: 'learn', title: 'Learn — Kuroba', fullscreen: true, bodyClass: 'ide-body learn-body' } },
+  { path: '/playground', name: 'playground', component: PlaygroundView, meta: { page: 'playground', title: 'Playground — Kuroba', fullscreen: true, bodyClass: 'ide-body' } },
+  { path: '/updates', name: 'updates', component: UpdatesView, meta: { page: 'updates', title: 'Updates — Kuroba' } },
   { path: '/about', name: 'about', component: AboutView, meta: { page: 'about', title: 'About — Kuroba' } },
   { path: '/:pathMatch(.*)*', redirect: '/' }
 ];

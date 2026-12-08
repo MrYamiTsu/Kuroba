@@ -1,5 +1,5 @@
 window.__krbI18nRegister('de', 'updates', {
-  "page.title": "Änderungsprotokoll — Kuroba",
+  "page.title": "Updates — Kuroba",
   "updates.t.1": "RELEASE-ZEITLEISTE &amp; ENGINE-PROTOKOLL",
   "updates.t.2": "Kuroba Änderungsprotokoll",
   "updates.t.3": "Chronologische Release-Historie und Engine-Changelog. Jede Syntax-Erweiterung, Laufzeitverbesserung und Fehlerbehebung direkt aus der Codebasis dokumentiert.",
