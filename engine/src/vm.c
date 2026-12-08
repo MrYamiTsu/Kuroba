@@ -1155,40 +1155,34 @@ static void step_task(ObjTask *task)
     vm.taskSettledByError = prevSettledErr;
 }
 
+static bool step_next_ready_task(void)
+{
+    for (int i = 0; i < vm.taskQueueCount; i++)
+    {
+        if (vm.taskQueue[i] && vm.taskQueue[i]->state == TASK_READY)
+        {
+            ObjTask *task = vm.taskQueue[i];
+            for (int j = i; j < vm.taskQueueCount - 1; j++)
+                vm.taskQueue[j] = vm.taskQueue[j + 1];
+            vm.taskQueueCount--;
+            step_task(task);
+            if (task->state == TASK_READY || task->state == TASK_SUSPENDED)
+                enqueue_task(task);
+            return true;
+        }
+    }
+    return false;
+}
+
 static void drain_event_loop(ObjTask *waitTarget)
 {
     for (;;)
     {
         if (waitTarget != NULL &&
             (waitTarget->state == TASK_RESOLVED || waitTarget->state == TASK_REJECTED))
-        {
             break;
-        }
-        int readyIdx = -1;
-        for (int i = 0; i < vm.taskQueueCount; i++)
-        {
-            if (vm.taskQueue[i] && vm.taskQueue[i]->state == TASK_READY)
-            {
-                readyIdx = i;
-                break;
-            }
-        }
-        if (readyIdx == -1)
+        if (!step_next_ready_task())
             break;
-
-        ObjTask *task = vm.taskQueue[readyIdx];
-        for (int i = readyIdx; i < vm.taskQueueCount - 1; i++)
-        {
-            vm.taskQueue[i] = vm.taskQueue[i + 1];
-        }
-        vm.taskQueueCount--;
-
-        step_task(task);
-
-        if (task->state == TASK_READY || task->state == TASK_SUSPENDED)
-        {
-            enqueue_task(task);
-        }
     }
 }
 
@@ -1289,6 +1283,80 @@ static bool is_in_accessor_for(CallFrame *frame, ObjInstance *target, const char
         return false;
     return (strncmp(fnName, "get_", 4) == 0 && strcmp(fnName + 4, propName) == 0) ||
            (strncmp(fnName, "set_", 4) == 0 && strcmp(fnName + 4, propName) == 0);
+}
+
+static bool propagate_exception(KrbValue errVal, int line, CallFrame **frameOut)
+{
+    if (unwind_try_handler(errVal))
+    {
+        *frameOut = &vm.frames[vm.frameCount - 1];
+        return true;
+    }
+    if (vm.activeTask != NULL)
+    {
+        vm.activeTask->state = TASK_REJECTED;
+        vm.activeTask->result = errVal;
+        vm.taskSettledByError = true;
+        return false;
+    }
+    const char *en = "Exception";
+    const char *s = "<exception>";
+    if (IS_TABLE(errVal))
+    {
+        ObjTable *tbl = AS_TABLE(errVal);
+        KrbValue eName, eCtx;
+        if (krb_table_get(&tbl->fields, "eName", 5, &eName) && eName.type == VAL_STRING)
+            en = eName.as.string;
+        if (krb_table_get(&tbl->fields, "eContext", 8, &eCtx) && eCtx.type == VAL_STRING)
+            s = eCtx.as.string;
+    }
+    if (protected_depth > 0)
+    {
+        protected_caught = true;
+        snprintf(protected_err_name, sizeof(protected_err_name), "%s", en);
+        snprintf(protected_err_msg, sizeof(protected_err_msg), "%s", s);
+        return false;
+    }
+    fprintf(stderr, "\x1b[38;2;255;85;0m[%s: Line %d, Col 1] %s\x1b[0m\n", en, line, s);
+    return false;
+}
+
+static int check_field_visibility(ObjInstance *instance, const char *propName, CallFrame **frameOut);
+
+static int try_accessor_and_vis(CallFrame **frameOut, ObjInstance *instance, const char *prop, bool isSetter, KrbValue setVal)
+{
+    if (!is_in_accessor_for(*frameOut, instance, prop))
+    {
+        char accName[128];
+        snprintf(accName, sizeof(accName), "%s_%s", isSetter ? "set" : "get", prop);
+        KrbValue accVal;
+        if (find_class_method(instance->klass, accName, &accVal))
+        {
+            krb_push(krb_obj_val((Obj *)instance));
+            if (isSetter)
+                krb_push(setVal);
+            if (!call_fn_val(accVal, isSetter ? 1 : 0))
+                return -1;
+            *frameOut = &vm.frames[vm.frameCount - 1];
+            return 0;
+        }
+    }
+    return check_field_visibility(instance, prop, frameOut);
+}
+
+static int check_value_in_range(ObjRange *r, KrbValue cur, CallFrame **frameOut)
+{
+    if ((cur.type == VAL_INT || cur.type == VAL_FLOAT) && !range_contains_val(r, cur))
+    {
+        char rbuf[64];
+        format_range_str(r, rbuf, sizeof(rbuf));
+        double v = (cur.type == VAL_INT) ? (double)cur.as.integer : cur.as.number;
+        if (!trigger_runtime_error("RangeError", "Value %g is out of range [%s].", v, rbuf))
+            return -1;
+        *frameOut = &vm.frames[vm.frameCount - 1];
+        return 0;
+    }
+    return 1;
 }
 
 static int check_field_visibility(ObjInstance *instance, const char *propName, CallFrame **frameOut)
@@ -1653,7 +1721,9 @@ static InterpretResult run(int minFrameCount)
         }
 
 #define READ_SHORT() (frame->ip += 2, (uint16_t)((frame->ip[-2] << 8) | frame->ip[-1]))
+#define READ_STRING() (CURRENT_CHUNK.constants.values[READ_SHORT()].as.string)
 #define CURRENT_CHUNK (frame->closure->function->chunk)
+#define VM_ERROR(type, ...) do { if (!trigger_runtime_error((type), __VA_ARGS__)) return INTERPRET_RUNTIME_ERROR; frame = &vm.frames[vm.frameCount - 1]; } while (0)
 
         uint8_t instruction;
         switch (instruction = *frame->ip++)
@@ -2108,26 +2178,10 @@ static InterpretResult run(int minFrameCount)
             if (IS_INSTANCE(target))
             {
                 ObjInstance *instance = AS_INSTANCE(target);
-
-                if (!is_in_accessor_for(frame, instance, propName.as.string))
-                {
-                    char getterName[128];
-                    snprintf(getterName, sizeof(getterName), "get_%s", propName.as.string);
-                    KrbValue getterVal;
-                    if (find_class_method(instance->klass, getterName, &getterVal))
-                    {
-                        krb_push(target);
-                        if (!call_fn_val(getterVal, 0))
-                            return INTERPRET_RUNTIME_ERROR;
-                        frame = &vm.frames[vm.frameCount - 1];
-                        break;
-                    }
-                }
-
-                int visCheck = check_field_visibility(instance, propName.as.string, &frame);
-                if (visCheck < 0)
+                int acc = try_accessor_and_vis(&frame, instance, propName.as.string, false, krb_null());
+                if (acc < 0)
                     return INTERPRET_RUNTIME_ERROR;
-                if (visCheck == 0)
+                if (acc == 0)
                     break;
 
                 KrbValue val;
@@ -2185,26 +2239,10 @@ static InterpretResult run(int minFrameCount)
             if (IS_INSTANCE(target))
             {
                 ObjInstance *instance = AS_INSTANCE(target);
-                if (!is_in_accessor_for(frame, instance, propName.as.string))
-                {
-                    char setterName[128];
-                    snprintf(setterName, sizeof(setterName), "set_%s", propName.as.string);
-                    KrbValue setterVal;
-                    if (find_class_method(instance->klass, setterName, &setterVal))
-                    {
-                        krb_push(target);
-                        krb_push(val);
-                        if (!call_fn_val(setterVal, 1))
-                            return INTERPRET_RUNTIME_ERROR;
-                        frame = &vm.frames[vm.frameCount - 1];
-                        break;
-                    }
-                }
-
-                int visCheck = check_field_visibility(instance, propName.as.string, &frame);
-                if (visCheck < 0)
+                int acc = try_accessor_and_vis(&frame, instance, propName.as.string, true, val);
+                if (acc < 0)
                     return INTERPRET_RUNTIME_ERROR;
-                if (visCheck == 0)
+                if (acc == 0)
                     break;
 
                 krb_table_set(&instance->fields, propName.as.string, (int)strlen(propName.as.string), val, false);
@@ -2310,47 +2348,21 @@ static InterpretResult run(int minFrameCount)
                         frame = &vm.frames[vm.frameCount - 1];
                         break;
                     }
-                    if (argCount == 0)
+                    int64_t pos = (argCount == 0)
+                                      ? (list->isQueue ? 0 : list->elements.count - 1)
+                                      : ((krb_peek(0).type == VAL_INT) ? krb_peek(0).as.integer : 0);
+                    if (pos < 0 || pos >= list->elements.count)
                     {
-                        KrbValue popped;
-                        if (list->isQueue)
-                        {
-                            popped = list->elements.values[0];
-                            for (int i = 0; i < list->elements.count - 1; i++)
-                            {
-                                list->elements.values[i] = list->elements.values[i + 1];
-                            }
-                            list->elements.count--;
-                        }
-                        else
-                        {
-                            list->elements.count--;
-                            popped = list->elements.values[list->elements.count];
-                        }
-                        vm.stackTop -= (argCount + 1);
-                        krb_push(popped);
+                        VM_ERROR("IndexError", "Index out of bounds.");
                         break;
                     }
-                    else
-                    {
-                        int64_t pos = (krb_peek(0).type == VAL_INT) ? krb_peek(0).as.integer : 0;
-                        if (pos < 0 || pos >= list->elements.count)
-                        {
-                            if (!trigger_runtime_error("IndexError", "Index out of bounds."))
-                                return INTERPRET_RUNTIME_ERROR;
-                            frame = &vm.frames[vm.frameCount - 1];
-                            break;
-                        }
-                        KrbValue popped = list->elements.values[pos];
-                        for (int i = (int)pos; i < list->elements.count - 1; i++)
-                        {
-                            list->elements.values[i] = list->elements.values[i + 1];
-                        }
-                        list->elements.count--;
-                        vm.stackTop -= (argCount + 1);
-                        krb_push(popped);
-                        break;
-                    }
+                    KrbValue popped = list->elements.values[pos];
+                    for (int i = (int)pos; i < list->elements.count - 1; i++)
+                        list->elements.values[i] = list->elements.values[i + 1];
+                    list->elements.count--;
+                    vm.stackTop -= (argCount + 1);
+                    krb_push(popped);
+                    break;
                 }
                 if (strcmp(mName, "peek") == 0)
                 {
@@ -2492,31 +2504,9 @@ static InterpretResult run(int minFrameCount)
                 const char *s = (val.type == VAL_STRING) ? val.as.string : "<exception>";
                 val = make_error_table("Exception", s, line);
             }
-            if (unwind_try_handler(val))
-            {
-                frame = &vm.frames[vm.frameCount - 1];
-                break;
-            }
-            if (vm.activeTask != NULL)
-            {
-                vm.activeTask->state = TASK_REJECTED;
-                vm.activeTask->result = val;
-                vm.taskSettledByError = true;
+            if (!propagate_exception(val, line, &frame))
                 return INTERPRET_RUNTIME_ERROR;
-            }
-            ObjTable *tbl = AS_TABLE(val);
-            KrbValue eName, eCtx;
-            const char *en = krb_table_get(&tbl->fields, "eName", 5, &eName) && eName.type == VAL_STRING ? eName.as.string : "Exception";
-            const char *s = krb_table_get(&tbl->fields, "eContext", 8, &eCtx) && eCtx.type == VAL_STRING ? eCtx.as.string : "<exception>";
-            if (protected_depth > 0)
-            {
-                protected_caught = true;
-                snprintf(protected_err_name, sizeof(protected_err_name), "%s", en);
-                snprintf(protected_err_msg, sizeof(protected_err_msg), "%s", s);
-                return INTERPRET_RUNTIME_ERROR;
-            }
-            fprintf(stderr, "\x1b[38;2;255;85;0m[%s: Line %d, Col 1] %s\x1b[0m\n", en, line, s);
-            return INTERPRET_RUNTIME_ERROR;
+            break;
         }
         case OP_IS:
         {
@@ -3062,20 +3052,7 @@ static InterpretResult run(int minFrameCount)
                 return INTERPRET_OK;
             }
             /* Top-level yield: step one ready task if available */
-            for (int i = 0; i < vm.taskQueueCount; i++)
-            {
-                if (vm.taskQueue[i] && vm.taskQueue[i]->state == TASK_READY)
-                {
-                    ObjTask *t = vm.taskQueue[i];
-                    for (int j = i; j < vm.taskQueueCount - 1; j++)
-                        vm.taskQueue[j] = vm.taskQueue[j + 1];
-                    vm.taskQueueCount--;
-                    step_task(t);
-                    if (t->state == TASK_READY || t->state == TASK_SUSPENDED)
-                        enqueue_task(t);
-                    break;
-                }
-            }
+            step_next_ready_task();
             frame = &vm.frames[vm.frameCount - 1];
             break;
         }
@@ -3095,48 +3072,16 @@ static InterpretResult run(int minFrameCount)
             }
             if (target->state == TASK_REJECTED)
             {
-                KrbValue errVal = target->result;
-                if (unwind_try_handler(errVal))
-                {
-                    frame = &vm.frames[vm.frameCount - 1];
-                    break;
-                }
-                if (vm.activeTask != NULL)
-                {
-                    vm.activeTask->state = TASK_REJECTED;
-                    vm.activeTask->result = errVal;
-                    vm.taskSettledByError = true;
+                if (!propagate_exception(target->result, current_line(), &frame))
                     return INTERPRET_RUNTIME_ERROR;
-                }
-                const char *en = "Exception";
-                const char *s = "<exception>";
-                if (IS_TABLE(errVal))
-                {
-                    ObjTable *tbl = AS_TABLE(errVal);
-                    KrbValue eName, eCtx;
-                    if (krb_table_get(&tbl->fields, "eName", 5, &eName) && eName.type == VAL_STRING)
-                        en = eName.as.string;
-                    if (krb_table_get(&tbl->fields, "eContext", 8, &eCtx) && eCtx.type == VAL_STRING)
-                        s = eCtx.as.string;
-                }
-                if (protected_depth > 0)
-                {
-                    protected_caught = true;
-                    snprintf(protected_err_name, sizeof(protected_err_name), "%s", en);
-                    snprintf(protected_err_msg, sizeof(protected_err_msg), "%s", s);
-                    return INTERPRET_RUNTIME_ERROR;
-                }
-                fprintf(stderr, "\x1b[38;2;255;85;0m[%s: Line %d, Col 1] %s\x1b[0m\n", en, current_line(), s);
-                return INTERPRET_RUNTIME_ERROR;
+                break;
             }
             /* Target task is still pending/suspended */
             if (vm.activeTask != NULL)
             {
                 if (target == vm.activeTask)
                 {
-                    if (!trigger_runtime_error("RuntimeError", "Deadlock: a task cannot await itself."))
-                        return INTERPRET_RUNTIME_ERROR;
-                    frame = &vm.frames[vm.frameCount - 1];
+                    VM_ERROR("RuntimeError", "Deadlock: a task cannot await itself.");
                     break;
                 }
                 krb_push(val);
@@ -3157,36 +3102,11 @@ static InterpretResult run(int minFrameCount)
             }
             if (target->state == TASK_REJECTED)
             {
-                KrbValue errVal = target->result;
-                if (unwind_try_handler(errVal))
-                {
-                    frame = &vm.frames[vm.frameCount - 1];
-                    break;
-                }
-                const char *en = "Exception";
-                const char *s = "<exception>";
-                if (IS_TABLE(errVal))
-                {
-                    ObjTable *tbl = AS_TABLE(errVal);
-                    KrbValue eName, eCtx;
-                    if (krb_table_get(&tbl->fields, "eName", 5, &eName) && eName.type == VAL_STRING)
-                        en = eName.as.string;
-                    if (krb_table_get(&tbl->fields, "eContext", 8, &eCtx) && eCtx.type == VAL_STRING)
-                        s = eCtx.as.string;
-                }
-                if (protected_depth > 0)
-                {
-                    protected_caught = true;
-                    snprintf(protected_err_name, sizeof(protected_err_name), "%s", en);
-                    snprintf(protected_err_msg, sizeof(protected_err_msg), "%s", s);
+                if (!propagate_exception(target->result, current_line(), &frame))
                     return INTERPRET_RUNTIME_ERROR;
-                }
-                fprintf(stderr, "\x1b[38;2;255;85;0m[%s: Line %d, Col 1] %s\x1b[0m\n", en, current_line(), s);
-                return INTERPRET_RUNTIME_ERROR;
+                break;
             }
-            if (!trigger_runtime_error("RuntimeError", "Deadlock: awaited task never settled."))
-                return INTERPRET_RUNTIME_ERROR;
-            frame = &vm.frames[vm.frameCount - 1];
+            VM_ERROR("RuntimeError", "Deadlock: awaited task never settled.");
             break;
         }
         case OP_BUILD_RANGE:
@@ -3274,72 +3194,39 @@ static InterpretResult run(int minFrameCount)
             KrbValue rVal = krb_pop();
             if (!IS_RANGE(rVal))
             {
-                if (!trigger_runtime_error("TypeError", "Expected a Range in '[...]' variable constraint."))
-                    return INTERPRET_RUNTIME_ERROR;
-                frame = &vm.frames[vm.frameCount - 1];
+                VM_ERROR("TypeError", "Expected a Range in '[...]' variable constraint.");
                 break;
             }
-            KrbValue cur = krb_peek(0);
-            if (cur.type == VAL_INT || cur.type == VAL_FLOAT)
-            {
-                ObjRange *r = AS_RANGE(rVal);
-                if (!range_contains_val(r, cur))
-                {
-                    char rbuf[64];
-                    format_range_str(r, rbuf, sizeof(rbuf));
-                    double v = (cur.type == VAL_INT) ? (double)cur.as.integer : cur.as.number;
-                    if (!trigger_runtime_error("RangeError", "Value %g is out of range [%s].", v, rbuf))
-                        return INTERPRET_RUNTIME_ERROR;
-                    frame = &vm.frames[vm.frameCount - 1];
-                    break;
-                }
-            }
+            if (check_value_in_range(AS_RANGE(rVal), krb_peek(0), &frame) < 0)
+                return INTERPRET_RUNTIME_ERROR;
             break;
         }
         case OP_DEF_GLOBAL_RANGE:
         {
-            uint16_t nameIdx = READ_SHORT();
+            const char *gname = READ_STRING();
             KrbValue rVal = krb_pop();
             if (!IS_RANGE(rVal))
             {
-                if (!trigger_runtime_error("TypeError", "Expected a Range in '[...]' variable constraint."))
-                    return INTERPRET_RUNTIME_ERROR;
-                frame = &vm.frames[vm.frameCount - 1];
+                VM_ERROR("TypeError", "Expected a Range in '[...]' variable constraint.");
                 break;
             }
-            const char *gname = CURRENT_CHUNK.constants.values[nameIdx].as.string;
             krb_table_set(&vm.varRanges, gname, (int)strlen(gname), rVal, false);
             break;
         }
         case OP_CHECK_GLOBAL_RANGE:
         {
-            uint16_t nameIdx = READ_SHORT();
-            const char *gname = CURRENT_CHUNK.constants.values[nameIdx].as.string;
+            const char *gname = READ_STRING();
             KrbValue rVal;
             if (krb_table_get(&vm.varRanges, gname, (int)strlen(gname), &rVal) && IS_RANGE(rVal))
             {
-                KrbValue cur = krb_peek(0);
-                if (cur.type == VAL_INT || cur.type == VAL_FLOAT)
-                {
-                    ObjRange *r = AS_RANGE(rVal);
-                    if (!range_contains_val(r, cur))
-                    {
-                        char rbuf[64];
-                        format_range_str(r, rbuf, sizeof(rbuf));
-                        double v = (cur.type == VAL_INT) ? (double)cur.as.integer : cur.as.number;
-                        if (!trigger_runtime_error("RangeError", "Value %g is out of range [%s].", v, rbuf))
-                            return INTERPRET_RUNTIME_ERROR;
-                        frame = &vm.frames[vm.frameCount - 1];
-                        break;
-                    }
-                }
+                if (check_value_in_range(AS_RANGE(rVal), krb_peek(0), &frame) < 0)
+                    return INTERPRET_RUNTIME_ERROR;
             }
             break;
         }
         case OP_CLEAR_GLOBAL_RANGE:
         {
-            uint16_t nameIdx = READ_SHORT();
-            const char *gname = CURRENT_CHUNK.constants.values[nameIdx].as.string;
+            const char *gname = READ_STRING();
             krb_table_delete(&vm.varRanges, gname, (int)strlen(gname));
             break;
         }
@@ -3401,25 +3288,10 @@ static InterpretResult run(int minFrameCount)
             if (IS_INSTANCE(target))
             {
                 ObjInstance *instance = AS_INSTANCE(target);
-                if (!is_in_accessor_for(frame, instance, key))
-                {
-                    char getterName[128];
-                    snprintf(getterName, sizeof(getterName), "get_%s", key);
-                    KrbValue getterVal;
-                    if (find_class_method(instance->klass, getterName, &getterVal))
-                    {
-                        krb_push(target);
-                        if (!call_fn_val(getterVal, 0))
-                            return INTERPRET_RUNTIME_ERROR;
-                        frame = &vm.frames[vm.frameCount - 1];
-                        break;
-                    }
-                }
-
-                int visCheck = check_field_visibility(instance, key, &frame);
-                if (visCheck < 0)
+                int acc = try_accessor_and_vis(&frame, instance, key, false, krb_null());
+                if (acc < 0)
                     return INTERPRET_RUNTIME_ERROR;
-                if (visCheck == 0)
+                if (acc == 0)
                     break;
 
                 KrbValue val;

@@ -89,25 +89,29 @@ static KrbValue math_abs(int argCount, KrbValue *args)
     return krb_int(0);
 }
 
-static KrbValue math_min(int argCount, KrbValue *args)
+static char *krb_strndup(const char *s, size_t n)
 {
-    if (argCount < 2)
-        return krb_null();
-    if (args[0].type == VAL_INT && args[1].type == VAL_INT)
-        return krb_int(args[0].as.integer < args[1].as.integer ? args[0].as.integer : args[1].as.integer);
-    double a = as_num(args[0]), b = as_num(args[1]);
-    return krb_float(a < b ? a : b);
+    char *copy = (char *)malloc(n + 1);
+    memcpy(copy, s, n);
+    copy[n] = '\0';
+    return copy;
 }
 
-static KrbValue math_max(int argCount, KrbValue *args)
+static KrbValue math_minmax(int argCount, KrbValue *args, bool isMax)
 {
     if (argCount < 2)
         return krb_null();
     if (args[0].type == VAL_INT && args[1].type == VAL_INT)
-        return krb_int(args[0].as.integer > args[1].as.integer ? args[0].as.integer : args[1].as.integer);
+    {
+        int64_t a = args[0].as.integer, b = args[1].as.integer;
+        return krb_int((isMax ? a > b : a < b) ? a : b);
+    }
     double a = as_num(args[0]), b = as_num(args[1]);
-    return krb_float(a > b ? a : b);
+    return krb_float((isMax ? a > b : a < b) ? a : b);
 }
+
+static KrbValue math_min(int argCount, KrbValue *args) { return math_minmax(argCount, args, false); }
+static KrbValue math_max(int argCount, KrbValue *args) { return math_minmax(argCount, args, true); }
 
 static KrbValue math_clamp(int argCount, KrbValue *args)
 {
@@ -122,20 +126,12 @@ static KrbValue math_clamp(int argCount, KrbValue *args)
     return krb_float(v < mn ? mn : (v > mx ? mx : v));
 }
 
-static KrbValue math_floor(int argCount, KrbValue *args)
-{
-    return (argCount < 1) ? krb_int(0) : krb_int((int64_t)floor(as_num(args[0])));
-}
-
-static KrbValue math_ceil(int argCount, KrbValue *args)
-{
-    return (argCount < 1) ? krb_int(0) : krb_int((int64_t)ceil(as_num(args[0])));
-}
-
-static KrbValue math_round(int argCount, KrbValue *args)
-{
-    return (argCount < 1) ? krb_int(0) : krb_int((int64_t)round(as_num(args[0])));
-}
+#define DEF_MATH_INT(name, fn) \
+    static KrbValue name(int argCount, KrbValue *args) { return (argCount < 1) ? krb_int(0) : krb_int((int64_t)fn(as_num(args[0]))); }
+DEF_MATH_INT(math_floor, floor)
+DEF_MATH_INT(math_ceil, ceil)
+DEF_MATH_INT(math_round, round)
+#undef DEF_MATH_INT
 
 static KrbValue math_sqrt(int argCount, KrbValue *args)
 {
@@ -188,7 +184,7 @@ static KrbValue math_cos(int argCount, KrbValue *args)
     return (fabs(res - 1.0) < 1e-12) ? krb_int(1) : ((fabs(res) < 1e-12) ? krb_int(0) : krb_float(res));
 }
 
-static KrbValue str_upper(int argCount, KrbValue *args)
+static KrbValue str_map_case(int argCount, KrbValue *args, int (*fn)(int))
 {
     if (argCount < 1 || args[0].type != VAL_STRING)
         return krb_string("");
@@ -196,23 +192,13 @@ static KrbValue str_upper(int argCount, KrbValue *args)
     size_t len = strlen(s);
     char *copy = (char *)malloc(len + 1);
     for (size_t i = 0; i < len; i++)
-        copy[i] = (char)toupper((unsigned char)s[i]);
+        copy[i] = (char)fn((unsigned char)s[i]);
     copy[len] = '\0';
     return krb_string(copy);
 }
 
-static KrbValue str_lower(int argCount, KrbValue *args)
-{
-    if (argCount < 1 || args[0].type != VAL_STRING)
-        return krb_string("");
-    const char *s = args[0].as.string;
-    size_t len = strlen(s);
-    char *copy = (char *)malloc(len + 1);
-    for (size_t i = 0; i < len; i++)
-        copy[i] = (char)tolower((unsigned char)s[i]);
-    copy[len] = '\0';
-    return krb_string(copy);
-}
+static KrbValue str_upper(int argCount, KrbValue *args) { return str_map_case(argCount, args, toupper); }
+static KrbValue str_lower(int argCount, KrbValue *args) { return str_map_case(argCount, args, tolower); }
 
 static KrbValue str_trim(int argCount, KrbValue *args)
 {
@@ -224,10 +210,7 @@ static KrbValue str_trim(int argCount, KrbValue *args)
     size_t len = strlen(s);
     while (len > 0 && isspace((unsigned char)s[len - 1]))
         len--;
-    char *copy = (char *)malloc(len + 1);
-    memcpy(copy, s, len);
-    copy[len] = '\0';
-    return krb_string(copy);
+    return krb_string(krb_strndup(s, len));
 }
 
 static KrbValue str_contains(int argCount, KrbValue *args)
@@ -241,7 +224,7 @@ static KrbValue str_contains(int argCount, KrbValue *args)
     return krb_bool(strstr(args[0].as.string, args[1].as.string) != NULL);
 }
 
-static KrbValue str_starts_with(int argCount, KrbValue *args)
+static KrbValue str_match_edge(int argCount, KrbValue *args, bool fromEnd)
 {
     if (argCount < 2 || args[0].type != VAL_STRING || args[1].type != VAL_STRING)
         return krb_bool(false);
@@ -249,19 +232,11 @@ static KrbValue str_starts_with(int argCount, KrbValue *args)
     size_t l2 = strlen(args[1].as.string);
     if (l2 > l1)
         return krb_bool(false);
-    return krb_bool(memcmp(args[0].as.string, args[1].as.string, l2) == 0);
+    return krb_bool(memcmp(args[0].as.string + (fromEnd ? l1 - l2 : 0), args[1].as.string, l2) == 0);
 }
 
-static KrbValue str_ends_with(int argCount, KrbValue *args)
-{
-    if (argCount < 2 || args[0].type != VAL_STRING || args[1].type != VAL_STRING)
-        return krb_bool(false);
-    size_t l1 = strlen(args[0].as.string);
-    size_t l2 = strlen(args[1].as.string);
-    if (l2 > l1)
-        return krb_bool(false);
-    return krb_bool(memcmp(args[0].as.string + l1 - l2, args[1].as.string, l2) == 0);
-}
+static KrbValue str_starts_with(int argCount, KrbValue *args) { return str_match_edge(argCount, args, false); }
+static KrbValue str_ends_with(int argCount, KrbValue *args) { return str_match_edge(argCount, args, true); }
 
 static KrbValue str_index_of(int argCount, KrbValue *args)
 {
@@ -515,34 +490,26 @@ static KrbValue time_stopwatch(int argCount, KrbValue *args)
     return krb_obj((Obj *)tbl);
 }
 
-static KrbValue io_file_paste(int argCount, KrbValue *args)
+static KrbValue io_file_write(int argCount, KrbValue *args, const char *mode, bool newline)
 {
     if (argCount < 2 || args[0].type != VAL_STRING)
         return krb_bool(false);
-    FILE *f = fopen(args[0].as.string, "w");
-    if (!f)
-        return krb_bool(false);
-    if (args[1].type == VAL_STRING)
-        fputs(args[1].as.string, f);
-    fclose(f);
-    return krb_bool(true);
-}
-
-static KrbValue io_file_paste_ln(int argCount, KrbValue *args)
-{
-    if (argCount < 2 || args[0].type != VAL_STRING)
-        return krb_bool(false);
-    FILE *f = fopen(args[0].as.string, "a");
+    FILE *f = fopen(args[0].as.string, mode);
     if (!f)
         return krb_bool(false);
     if (args[1].type == VAL_STRING)
     {
         fputs(args[1].as.string, f);
-        fputs("\n", f);
+        if (newline)
+            fputs("\n", f);
     }
     fclose(f);
     return krb_bool(true);
 }
+
+static KrbValue io_file_paste(int argCount, KrbValue *args) { return io_file_write(argCount, args, "w", false); }
+static KrbValue io_file_paste_ln(int argCount, KrbValue *args) { return io_file_write(argCount, args, "a", true); }
+static KrbValue io_file_append(int argCount, KrbValue *args) { return io_file_write(argCount, args, "a", false); }
 
 static KrbValue io_file_exists(int argCount, KrbValue *args)
 {
@@ -570,19 +537,6 @@ static KrbValue io_file_copy(int argCount, KrbValue *args)
     buf[size] = '\0';
     fclose(f);
     return krb_string(buf);
-}
-
-static KrbValue io_file_append(int argCount, KrbValue *args)
-{
-    if (argCount < 2 || args[0].type != VAL_STRING)
-        return krb_bool(false);
-    FILE *f = fopen(args[0].as.string, "a");
-    if (!f)
-        return krb_bool(false);
-    if (args[1].type == VAL_STRING)
-        fputs(args[1].as.string, f);
-    fclose(f);
-    return krb_bool(true);
 }
 
 static KrbValue io_file_kill(int argCount, KrbValue *args)
@@ -844,15 +798,6 @@ static KrbValue json_is_valid(int argCount, KrbValue *args)
     return krb_bool(true);
 }
 
-static KrbValue json_minify(int argCount, KrbValue *args)
-{
-    if (argCount < 1 || args[0].type != VAL_STRING)
-        return krb_string("");
-    KrbValue parsed = json_parse(argCount, args);
-    KrbValue a[2] = {parsed, krb_int(0)};
-    return json_stringify(2, a);
-}
-
 static KrbValue json_format(int argCount, KrbValue *args)
 {
     if (argCount < 1 || args[0].type != VAL_STRING)
@@ -861,6 +806,14 @@ static KrbValue json_format(int argCount, KrbValue *args)
     KrbValue parsed = json_parse(argCount, args);
     KrbValue a[2] = {parsed, krb_int(indent)};
     return json_stringify(2, a);
+}
+
+static KrbValue json_minify(int argCount, KrbValue *args)
+{
+    if (argCount < 1 || args[0].type != VAL_STRING)
+        return krb_string("");
+    KrbValue a[2] = {args[0], krb_int(0)};
+    return json_format(2, a);
 }
 
 static KrbValue json_write(int argCount, KrbValue *args)
@@ -1255,13 +1208,16 @@ static bool test_is_falsey(KrbValue v)
     return false;
 }
 
+static KrbValue test_fail(const char *errType, const char *msg)
+{
+    krb_raise_error(errType, msg);
+    return krb_bool(false);
+}
+
 static KrbValue test_run(int argCount, KrbValue *args)
 {
     if (argCount < 2 || args[0].type != VAL_STRING)
-    {
-        krb_raise_error("TypeError", "Test.run(name, fn) expects a String name and a callable function.");
-        return krb_bool(false);
-    }
+        return test_fail("TypeError", "Test.run(name, fn) expects a String name and a callable function.");
     const char *name = args[0].as.string;
     char errName[64] = {0};
     char errMsg[1024] = {0};
@@ -1286,72 +1242,46 @@ static KrbValue test_run(int argCount, KrbValue *args)
 static KrbValue test_assert(int argCount, KrbValue *args)
 {
     if (argCount < 1 || test_is_falsey(args[0]))
-    {
-        const char *msg = (argCount >= 2 && args[1].type == VAL_STRING) ? args[1].as.string : "Assertion failed.";
-        krb_raise_error("AssertionError", msg);
-        return krb_bool(false);
-    }
+        return test_fail("AssertionError", (argCount >= 2 && args[1].type == VAL_STRING) ? args[1].as.string : "Assertion failed.");
     return krb_bool(true);
 }
 
-static KrbValue test_assert_eq(int argCount, KrbValue *args)
+static KrbValue test_assert_cmp(int argCount, KrbValue *args, bool expectEq)
 {
     if (argCount < 2)
+        return test_fail("TypeError", expectEq ? "Test.assertEq(actual, expected, [msg]) expects at least 2 arguments."
+                                               : "Test.assertNotEq(actual, unexpected, [msg]) expects at least 2 arguments.");
+    bool eq = krb_values_equal_vm(args[0], args[1]);
+    if (eq == expectEq)
+        return krb_bool(true);
+    char gotBuf[256], expBuf[256], msgBuf[768];
+    krb_format_value(args[0], gotBuf, sizeof(gotBuf));
+    krb_format_value(args[1], expBuf, sizeof(expBuf));
+    bool hasMsg = (argCount >= 3 && args[2].type == VAL_STRING);
+    if (expectEq)
     {
-        krb_raise_error("TypeError", "Test.assertEq(actual, expected, [msg]) expects at least 2 arguments.");
-        return krb_bool(false);
+        if (hasMsg) snprintf(msgBuf, sizeof(msgBuf), "%s (Expected: %s | Got: %s)", args[2].as.string, expBuf, gotBuf);
+        else snprintf(msgBuf, sizeof(msgBuf), "Expected: %s | Got: %s", expBuf, gotBuf);
     }
-    if (!krb_values_equal_vm(args[0], args[1]))
+    else
     {
-        char gotBuf[256], expBuf[256], msgBuf[768];
-        krb_format_value(args[0], gotBuf, sizeof(gotBuf));
-        krb_format_value(args[1], expBuf, sizeof(expBuf));
-        if (argCount >= 3 && args[2].type == VAL_STRING)
-            snprintf(msgBuf, sizeof(msgBuf), "%s (Expected: %s | Got: %s)", args[2].as.string, expBuf, gotBuf);
-        else
-            snprintf(msgBuf, sizeof(msgBuf), "Expected: %s | Got: %s", expBuf, gotBuf);
-        krb_raise_error("AssertionError", msgBuf);
-        return krb_bool(false);
+        if (hasMsg) snprintf(msgBuf, sizeof(msgBuf), "%s (Values were both: %s)", args[2].as.string, gotBuf);
+        else snprintf(msgBuf, sizeof(msgBuf), "Expected values to differ, but both were: %s", gotBuf);
     }
-    return krb_bool(true);
+    return test_fail("AssertionError", msgBuf);
 }
 
-static KrbValue test_assert_not_eq(int argCount, KrbValue *args)
-{
-    if (argCount < 2)
-    {
-        krb_raise_error("TypeError", "Test.assertNotEq(actual, unexpected, [msg]) expects at least 2 arguments.");
-        return krb_bool(false);
-    }
-    if (krb_values_equal_vm(args[0], args[1]))
-    {
-        char valBuf[256], msgBuf[640];
-        krb_format_value(args[0], valBuf, sizeof(valBuf));
-        if (argCount >= 3 && args[2].type == VAL_STRING)
-            snprintf(msgBuf, sizeof(msgBuf), "%s (Values were both: %s)", args[2].as.string, valBuf);
-        else
-            snprintf(msgBuf, sizeof(msgBuf), "Expected values to differ, but both were: %s", valBuf);
-        krb_raise_error("AssertionError", msgBuf);
-        return krb_bool(false);
-    }
-    return krb_bool(true);
-}
+static KrbValue test_assert_eq(int argCount, KrbValue *args) { return test_assert_cmp(argCount, args, true); }
+static KrbValue test_assert_not_eq(int argCount, KrbValue *args) { return test_assert_cmp(argCount, args, false); }
 
 static KrbValue test_assert_throws(int argCount, KrbValue *args)
 {
     if (argCount < 1)
-    {
-        krb_raise_error("TypeError", "Test.assertThrows(fn, [expectedSubstr]) expects a callable function.");
-        return krb_bool(false);
-    }
+        return test_fail("TypeError", "Test.assertThrows(fn, [expectedSubstr]) expects a callable function.");
     char errName[64] = {0};
     char errMsg[1024] = {0};
-    bool ok = krb_call_protected(args[0], errName, sizeof(errName), errMsg, sizeof(errMsg));
-    if (ok)
-    {
-        krb_raise_error("AssertionError", "Expected function to throw an error, but it succeeded.");
-        return krb_bool(false);
-    }
+    if (krb_call_protected(args[0], errName, sizeof(errName), errMsg, sizeof(errMsg)))
+        return test_fail("AssertionError", "Expected function to throw an error, but it succeeded.");
     if (argCount >= 2 && args[1].type == VAL_STRING)
     {
         const char *needle = args[1].as.string;
@@ -1359,8 +1289,7 @@ static KrbValue test_assert_throws(int argCount, KrbValue *args)
         {
             char msgBuf[768];
             snprintf(msgBuf, sizeof(msgBuf), "Expected error matching \"%s\", got \"%s: %s\"", needle, errName, errMsg);
-            krb_raise_error("AssertionError", msgBuf);
-            return krb_bool(false);
+            return test_fail("AssertionError", msgBuf);
         }
     }
     return krb_bool(true);
@@ -1379,171 +1308,118 @@ static KrbValue test_summary(int argCount, KrbValue *args)
     return krb_bool(krb_test_failed_count == 0);
 }
 
+typedef struct { const char *name; NativeFn fn; } NativeReg;
+
+static ObjTable *reg_module(const char *name, ObjTable *parent, const NativeReg *fns, size_t count)
+{
+    ObjTable *tbl = krb_new_table();
+    tbl->isModule = true;
+    for (size_t i = 0; i < count; i++)
+        table_set_fn(tbl, fns[i].name, fns[i].fn);
+    KrbValue v = krb_obj((Obj *)tbl);
+    krb_table_set(&vm.globals, name, (int)strlen(name), v, false);
+    if (parent)
+        table_set_val(parent, name, v);
+    return tbl;
+}
+
+#define REG_MOD(name, parent, arr) reg_module(name, parent, arr, sizeof(arr) / sizeof((arr)[0]))
+
 void krb_init_stdlib(void)
 {
     krb_test_reset();
     start_time_ms = get_time_ms();
 
-    ObjTable *mathTbl = krb_new_table();
-    table_set_val(mathTbl, "PI", krb_float(3.141592653589793));
-    table_set_val(mathTbl, "TAU", krb_float(6.283185307179586));
-    table_set_val(mathTbl, "E", krb_float(2.718281828459045));
-    table_set_fn(mathTbl, "abs", math_abs);
-    table_set_fn(mathTbl, "min", math_min);
-    table_set_fn(mathTbl, "max", math_max);
-    table_set_fn(mathTbl, "clamp", math_clamp);
-    table_set_fn(mathTbl, "floor", math_floor);
-    table_set_fn(mathTbl, "ceil", math_ceil);
-    table_set_fn(mathTbl, "round", math_round);
-    table_set_fn(mathTbl, "sqrt", math_sqrt);
-    table_set_fn(mathTbl, "pow", math_pow);
-    table_set_fn(mathTbl, "sign", math_sign);
-    table_set_fn(mathTbl, "lerp", math_lerp);
-    table_set_fn(mathTbl, "dist", math_dist);
-    table_set_fn(mathTbl, "sin", math_sin);
-    table_set_fn(mathTbl, "cos", math_cos);
-
-    ObjTable *strTbl = krb_new_table();
-    table_set_fn(strTbl, "upper", str_upper);
-    table_set_fn(strTbl, "lower", str_lower);
-    table_set_fn(strTbl, "trim", str_trim);
-    table_set_fn(strTbl, "contains", str_contains);
-    table_set_fn(strTbl, "startsWith", str_starts_with);
-    table_set_fn(strTbl, "endsWith", str_ends_with);
-    table_set_fn(strTbl, "indexOf", str_index_of);
-    table_set_fn(strTbl, "replace", str_replace);
-    table_set_fn(strTbl, "repeat", str_repeat);
-    table_set_fn(strTbl, "reverse", str_reverse);
-    table_set_fn(strTbl, "slice", str_slice);
-    table_set_fn(strTbl, "count", str_count);
-    table_set_fn(strTbl, "split", str_split);
-    table_set_fn(strTbl, "join", str_join);
-
-    ObjTable *timeTbl = krb_new_table();
-    table_set_fn(timeTbl, "now", time_now);
-    table_set_fn(timeTbl, "since", time_since);
-    table_set_fn(timeTbl, "unix", time_unix);
-    table_set_fn(timeTbl, "perf", time_perf);
-    table_set_fn(timeTbl, "iso", time_iso);
-    table_set_fn(timeTbl, "clock", time_clock);
-    table_set_fn(timeTbl, "format", time_format);
-    table_set_fn(timeTbl, "stopwatch", time_stopwatch);
-
-    ObjTable *ioTbl = krb_new_table();
-    table_set_fn(ioTbl, "filePaste", io_file_paste);
-    table_set_fn(ioTbl, "filePasteLn", io_file_paste_ln);
-    table_set_fn(ioTbl, "fileExists", io_file_exists);
-    table_set_fn(ioTbl, "fileCopy", io_file_copy);
-    table_set_fn(ioTbl, "fileAppend", io_file_append);
-    table_set_fn(ioTbl, "fileAppendLn", io_file_paste_ln);
-    table_set_fn(ioTbl, "fileKill", io_file_kill);
-
-    ObjTable *jsonTbl = krb_new_table();
-    table_set_fn(jsonTbl, "stringify", json_stringify);
-    table_set_fn(jsonTbl, "parse", json_parse);
-    table_set_fn(jsonTbl, "isValid", json_is_valid);
-    table_set_fn(jsonTbl, "minify", json_minify);
-    table_set_fn(jsonTbl, "format", json_format);
-    table_set_fn(jsonTbl, "write", json_write);
-    table_set_fn(jsonTbl, "read", json_read);
-
-    ObjTable *randTbl = krb_new_table();
-    table_set_fn(randTbl, "seed", random_seed);
-    table_set_fn(randTbl, "int", random_int);
-    table_set_fn(randTbl, "float", random_float);
-    table_set_fn(randTbl, "item", random_item);
-    table_set_fn(randTbl, "shuffle", random_shuffle);
-    table_set_fn(randTbl, "uuid", random_uuid);
-    table_set_fn(randTbl, "token", random_token);
-
-    ObjTable *pathTbl = krb_new_table();
-    table_set_val(pathTbl, "sep", krb_string("\\"));
-    table_set_val(pathTbl, "delimiter", krb_string(";"));
-    table_set_fn(pathTbl, "join", path_join);
-    table_set_fn(pathTbl, "extname", path_extname);
-    table_set_fn(pathTbl, "basename", path_basename);
-    table_set_fn(pathTbl, "dirname", path_dirname);
-    table_set_fn(pathTbl, "isAbsolute", path_is_absolute);
-    table_set_fn(pathTbl, "resolve", path_resolve);
-    table_set_fn(pathTbl, "normalize", path_normalize);
-    table_set_fn(pathTbl, "parse", path_parse);
-
-    ObjTable *procTbl = krb_new_table();
-    table_set_val(procTbl, "platform", krb_string("win32"));
-    table_set_val(procTbl, "arch", krb_string("x64"));
-    table_set_fn(procTbl, "cwd", proc_cwd);
-    table_set_fn(procTbl, "uptime", proc_uptime);
-    table_set_fn(procTbl, "pid", proc_pid);
-    table_set_fn(procTbl, "setEnv", proc_set_env);
-    table_set_fn(procTbl, "getEnv", proc_get_env);
-
-    ObjTable *termTbl = krb_new_table();
-    table_set_fn(termTbl, "green", term_green);
-    table_set_fn(termTbl, "bold", term_bold);
-    table_set_fn(termTbl, "red", term_red);
-    table_set_fn(termTbl, "blue", term_blue);
-    table_set_fn(termTbl, "yellow", term_yellow);
-    table_set_fn(termTbl, "magenta", term_magenta);
-    table_set_fn(termTbl, "cyan", term_cyan);
-    table_set_fn(termTbl, "bgRed", term_bg_red);
-    table_set_fn(termTbl, "bgGreen", term_bg_green);
-    table_set_fn(termTbl, "italic", term_italic);
-    table_set_fn(termTbl, "underline", term_underline);
-
-    ObjTable *testTbl = krb_new_table();
-    table_set_fn(testTbl, "run", test_run);
-    table_set_fn(testTbl, "assert", test_assert);
-    table_set_fn(testTbl, "assertEq", test_assert_eq);
-    table_set_fn(testTbl, "assertEqual", test_assert_eq);
-    table_set_fn(testTbl, "assertNotEq", test_assert_not_eq);
-    table_set_fn(testTbl, "assertThrows", test_assert_throws);
-    table_set_fn(testTbl, "summary", test_summary);
-
-    krb_table_set(&vm.globals, "Math", 4, krb_obj((Obj *)mathTbl), false);
-    krb_table_set(&vm.globals, "String", 6, krb_obj((Obj *)strTbl), false);
-    krb_table_set(&vm.globals, "Time", 4, krb_obj((Obj *)timeTbl), false);
-    krb_table_set(&vm.globals, "IO", 2, krb_obj((Obj *)ioTbl), false);
-    krb_table_set(&vm.globals, "Random", 6, krb_obj((Obj *)randTbl), false);
-
-    krb_table_set(&vm.globals, "Json", 4, krb_obj((Obj *)jsonTbl), false);
-    krb_table_set(&vm.globals, "Path", 4, krb_obj((Obj *)pathTbl), false);
-    krb_table_set(&vm.globals, "Process", 7, krb_obj((Obj *)procTbl), false);
-    krb_table_set(&vm.globals, "Term", 4, krb_obj((Obj *)termTbl), false);
-    krb_table_set(&vm.globals, "Test", 4, krb_obj((Obj *)testTbl), false);
-
-    ObjList *argsList = krb_new_list();
-    krb_table_set(&vm.globals, "args", 4, krb_obj((Obj *)argsList), false);
-    krb_table_set(&vm.globals, "clear", 5, krb_obj((Obj *)krb_new_native(native_clear, "clear")), false);
-    krb_table_set(&vm.globals, "exit", 4, krb_obj((Obj *)krb_new_native(native_exit, "exit")), false);
-    krb_table_set(&vm.globals, "copy", 4, krb_obj((Obj *)krb_new_native(native_copy, "copy")), false);
-    krb_table_set(&vm.globals, "copyKey", 7, krb_obj((Obj *)krb_new_native(native_copy_key, "copyKey")), false);
-
-    mathTbl->isModule = true;
-    strTbl->isModule = true;
-    timeTbl->isModule = true;
-    ioTbl->isModule = true;
-    randTbl->isModule = true;
-    jsonTbl->isModule = true;
-    pathTbl->isModule = true;
-    procTbl->isModule = true;
-    termTbl->isModule = true;
-    testTbl->isModule = true;
-
     ObjTable *stdTbl = krb_new_table();
     stdTbl->isModule = true;
-    table_set_val(stdTbl, "Math", krb_obj((Obj *)mathTbl));
-    table_set_val(stdTbl, "String", krb_obj((Obj *)strTbl));
-    table_set_val(stdTbl, "Time", krb_obj((Obj *)timeTbl));
-    table_set_val(stdTbl, "IO", krb_obj((Obj *)ioTbl));
-    table_set_val(stdTbl, "Random", krb_obj((Obj *)randTbl));
     krb_table_set(&vm.globals, "Std", 3, krb_obj((Obj *)stdTbl), false);
 
     ObjTable *stdeTbl = krb_new_table();
     stdeTbl->isModule = true;
-    table_set_val(stdeTbl, "Json", krb_obj((Obj *)jsonTbl));
-    table_set_val(stdeTbl, "Path", krb_obj((Obj *)pathTbl));
-    table_set_val(stdeTbl, "Process", krb_obj((Obj *)procTbl));
-    table_set_val(stdeTbl, "Term", krb_obj((Obj *)termTbl));
-    table_set_val(stdeTbl, "Test", krb_obj((Obj *)testTbl));
     krb_table_set(&vm.globals, "StdE", 4, krb_obj((Obj *)stdeTbl), false);
+
+    static const NativeReg mathFns[] = {
+        {"abs", math_abs}, {"min", math_min}, {"max", math_max}, {"clamp", math_clamp},
+        {"floor", math_floor}, {"ceil", math_ceil}, {"round", math_round}, {"sqrt", math_sqrt},
+        {"pow", math_pow}, {"sign", math_sign}, {"lerp", math_lerp}, {"dist", math_dist},
+        {"sin", math_sin}, {"cos", math_cos}
+    };
+    ObjTable *mathTbl = REG_MOD("Math", stdTbl, mathFns);
+    table_set_val(mathTbl, "PI", krb_float(3.141592653589793));
+    table_set_val(mathTbl, "TAU", krb_float(6.283185307179586));
+    table_set_val(mathTbl, "E", krb_float(2.718281828459045));
+
+    static const NativeReg strFns[] = {
+        {"upper", str_upper}, {"lower", str_lower}, {"trim", str_trim}, {"contains", str_contains},
+        {"startsWith", str_starts_with}, {"endsWith", str_ends_with}, {"indexOf", str_index_of},
+        {"replace", str_replace}, {"repeat", str_repeat}, {"reverse", str_reverse},
+        {"slice", str_slice}, {"count", str_count}, {"split", str_split}, {"join", str_join}
+    };
+    REG_MOD("String", stdTbl, strFns);
+
+    static const NativeReg timeFns[] = {
+        {"now", time_now}, {"since", time_since}, {"unix", time_unix}, {"perf", time_perf},
+        {"iso", time_iso}, {"clock", time_clock}, {"format", time_format}, {"stopwatch", time_stopwatch}
+    };
+    REG_MOD("Time", stdTbl, timeFns);
+
+    static const NativeReg ioFns[] = {
+        {"filePaste", io_file_paste}, {"filePasteLn", io_file_paste_ln}, {"fileExists", io_file_exists},
+        {"fileCopy", io_file_copy}, {"fileAppend", io_file_append}, {"fileAppendLn", io_file_paste_ln},
+        {"fileKill", io_file_kill}
+    };
+    REG_MOD("IO", stdTbl, ioFns);
+
+    static const NativeReg randFns[] = {
+        {"seed", random_seed}, {"int", random_int}, {"float", random_float},
+        {"item", random_item}, {"shuffle", random_shuffle}, {"uuid", random_uuid}, {"token", random_token}
+    };
+    REG_MOD("Random", stdTbl, randFns);
+
+    static const NativeReg jsonFns[] = {
+        {"stringify", json_stringify}, {"parse", json_parse}, {"isValid", json_is_valid},
+        {"minify", json_minify}, {"format", json_format}, {"write", json_write}, {"read", json_read}
+    };
+    REG_MOD("Json", stdeTbl, jsonFns);
+
+    static const NativeReg pathFns[] = {
+        {"join", path_join}, {"extname", path_extname}, {"basename", path_basename}, {"dirname", path_dirname},
+        {"isAbsolute", path_is_absolute}, {"resolve", path_resolve}, {"normalize", path_normalize}, {"parse", path_parse}
+    };
+    ObjTable *pathTbl = REG_MOD("Path", stdeTbl, pathFns);
+    table_set_val(pathTbl, "sep", krb_string("\\"));
+    table_set_val(pathTbl, "delimiter", krb_string(";"));
+
+    static const NativeReg procFns[] = {
+        {"cwd", proc_cwd}, {"uptime", proc_uptime}, {"pid", proc_pid},
+        {"setEnv", proc_set_env}, {"getEnv", proc_get_env}
+    };
+    ObjTable *procTbl = REG_MOD("Process", stdeTbl, procFns);
+    table_set_val(procTbl, "platform", krb_string("win32"));
+    table_set_val(procTbl, "arch", krb_string("x64"));
+
+    static const NativeReg termFns[] = {
+        {"green", term_green}, {"bold", term_bold}, {"red", term_red}, {"blue", term_blue},
+        {"yellow", term_yellow}, {"magenta", term_magenta}, {"cyan", term_cyan},
+        {"bgRed", term_bg_red}, {"bgGreen", term_bg_green}, {"italic", term_italic}, {"underline", term_underline}
+    };
+    REG_MOD("Term", stdeTbl, termFns);
+
+    static const NativeReg testFns[] = {
+        {"run", test_run}, {"assert", test_assert}, {"assertEq", test_assert_eq},
+        {"assertEqual", test_assert_eq}, {"assertNotEq", test_assert_not_eq},
+        {"assertThrows", test_assert_throws}, {"summary", test_summary}
+    };
+    REG_MOD("Test", stdeTbl, testFns);
+
+    ObjList *argsList = krb_new_list();
+    krb_table_set(&vm.globals, "args", 4, krb_obj((Obj *)argsList), false);
+
+    static const NativeReg globalFns[] = {
+        {"clear", native_clear}, {"exit", native_exit}, {"copy", native_copy}, {"copyKey", native_copy_key}
+    };
+    for (size_t i = 0; i < sizeof(globalFns) / sizeof(globalFns[0]); i++)
+        krb_table_set(&vm.globals, globalFns[i].name, (int)strlen(globalFns[i].name),
+                      krb_obj((Obj *)krb_new_native(globalFns[i].fn, globalFns[i].name)), false);
 }
+#undef REG_MOD

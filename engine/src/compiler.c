@@ -547,6 +547,13 @@ static int resolve_upvalue_slot(Compiler *compiler, int targetDepthCompilerSteps
     return add_upvalue(compiler, (uint16_t)up, false);
 }
 
+static bool match_assign_op(void)
+{
+    return match(TOKEN_EQUAL) || match(TOKEN_PLUS_EQUAL) || match(TOKEN_MINUS_EQUAL) ||
+           match(TOKEN_STAR_EQUAL) || match(TOKEN_SLASH_EQUAL) || match(TOKEN_PERCENT_EQUAL) ||
+           match(TOKEN_QUESTION_QUESTION_EQUAL) || match(TOKEN_PLUS_PLUS) || match(TOKEN_MINUS_MINUS);
+}
+
 static void named_variable(Token name, bool canAssign)
 {
     uint8_t getOp, setOp;
@@ -569,10 +576,7 @@ static void named_variable(Token name, bool canAssign)
         setOp = OP_SET_GLOBAL;
     }
 
-    if (canAssign && (match(TOKEN_EQUAL) || match(TOKEN_PLUS_EQUAL) || match(TOKEN_MINUS_EQUAL) ||
-                      match(TOKEN_STAR_EQUAL) || match(TOKEN_SLASH_EQUAL) || match(TOKEN_PERCENT_EQUAL) ||
-                      match(TOKEN_QUESTION_QUESTION_EQUAL) ||
-                      match(TOKEN_PLUS_PLUS) || match(TOKEN_MINUS_MINUS)))
+    if (canAssign && match_assign_op())
     {
         TokenType assignType = parser.previous.type;
         bool blockedConst = (getOp == OP_GET_LOCAL && current->locals[arg].isConst);
@@ -744,14 +748,11 @@ static void variable(bool canAssign)
     named_variable(parser.previous, canAssign);
 }
 
+static uint8_t argument_list(void);
+
 static void this_(bool canAssign)
 {
     (void)canAssign;
-    Token thisToken;
-    thisToken.start = "this";
-    thisToken.length = 4;
-    thisToken.line = parser.previous.line;
-    thisToken.col = parser.previous.col;
     variable(false);
 }
 
@@ -760,22 +761,11 @@ static void base_call(bool canAssign)
     (void)canAssign;
     consume(TOKEN_LEFT_PAREN, "Expected '(' after 'base'.");
     emit_bytes(OP_GET_LOCAL, 0);
-    uint8_t argCount = 0;
-    if (!check(TOKEN_RIGHT_PAREN))
-    {
-        do
-        {
-            expression();
-            argCount++;
-        } while (match(TOKEN_COMMA));
-    }
-    consume(TOKEN_RIGHT_PAREN, "Expected ')' after 'base' arguments.");
+    uint8_t argCount = argument_list();
     uint16_t initConst = (uint16_t)krb_add_constant(current_chunk(), krb_string(_strdup("init")));
-    uint16_t superConst = 0;
-    if (currentClass != NULL && currentClass->hasSuperclass)
-    {
-        superConst = identifier_constant(&currentClass->superclass);
-    }
+    uint16_t superConst = (currentClass != NULL && currentClass->hasSuperclass)
+                              ? identifier_constant(&currentClass->superclass)
+                              : 0;
     emit_op_16(OP_SUPER_INVOKE, initConst);
     emit_short(superConst);
     emit_byte(argCount);
@@ -788,16 +778,7 @@ static void orig_call(bool canAssign)
     {
         consume(TOKEN_LEFT_PAREN, "Expected '(' after 'orig'.");
         emit_bytes(OP_GET_LOCAL, 0);
-        uint8_t argCount = 0;
-        if (!check(TOKEN_RIGHT_PAREN))
-        {
-            do
-            {
-                expression();
-                argCount++;
-            } while (match(TOKEN_COMMA));
-        }
-        consume(TOKEN_RIGHT_PAREN, "Expected ')' after 'orig' arguments.");
+        uint8_t argCount = argument_list();
         char origName[128];
         snprintf(origName, sizeof(origName), "__orig_%s", current->hookMethodName);
         uint16_t origConst = (uint16_t)krb_add_constant(current_chunk(), krb_string(_strdup(origName)));
@@ -967,24 +948,6 @@ static void binary(bool canAssign)
 
     switch (operatorType)
     {
-    case TOKEN_BANG_EQUAL:
-        emit_bytes(OP_EQUAL, OP_NOT);
-        break;
-    case TOKEN_EQUAL_EQUAL:
-        emit_byte(OP_EQUAL);
-        break;
-    case TOKEN_GREATER:
-        emit_byte(OP_GREATER);
-        break;
-    case TOKEN_GREATER_EQUAL:
-        emit_bytes(OP_LESS, OP_NOT);
-        break;
-    case TOKEN_LESS:
-        emit_byte(OP_LESS);
-        break;
-    case TOKEN_LESS_EQUAL:
-        emit_bytes(OP_GREATER, OP_NOT);
-        break;
     case TOKEN_PLUS:
         emit_byte(OP_ADD);
         break;
@@ -1031,54 +994,59 @@ static void call(bool canAssign)
     emit_bytes(OP_CALL, argCount);
 }
 
+static void emit_member_assign(TokenType assignType, bool isIndex, uint16_t propName)
+{
+    if (assignType == TOKEN_EQUAL)
+    {
+        expression();
+    }
+    else if (assignType == TOKEN_QUESTION_QUESTION_EQUAL)
+    {
+        emit_byte(isIndex ? OP_DUP2 : OP_DUP);
+        if (isIndex) emit_byte(OP_GET_INDEX);
+        else emit_op_16(OP_GET_PROPERTY, propName);
+        int skipJump = emit_jump(OP_JUMP_IF_NOT_NULL);
+        emit_byte(OP_POP);
+        expression();
+        if (isIndex) emit_byte(OP_SET_INDEX);
+        else emit_op_16(OP_SET_PROPERTY, propName);
+        int endJump = emit_jump(OP_JUMP);
+        patch_jump(skipJump);
+        if (!isIndex) emit_byte(OP_DUP);
+        emit_byte(OP_ROT3);
+        emit_byte(OP_POP);
+        emit_byte(OP_POP);
+        patch_jump(endJump);
+        return;
+    }
+    else
+    {
+        emit_byte(isIndex ? OP_DUP2 : OP_DUP);
+        if (isIndex) emit_byte(OP_GET_INDEX);
+        else emit_op_16(OP_GET_PROPERTY, propName);
+        if (assignType == TOKEN_PLUS_PLUS || assignType == TOKEN_MINUS_MINUS)
+        {
+            emit_constant(krb_int(1));
+            emit_byte(assignType == TOKEN_PLUS_PLUS ? OP_ADD : OP_SUBTRACT);
+        }
+        else
+        {
+            expression();
+            emit_compound_op(assignType);
+        }
+    }
+    if (isIndex) emit_byte(OP_SET_INDEX);
+    else emit_op_16(OP_SET_PROPERTY, propName);
+}
+
 static void dot(bool canAssign)
 {
     consume(TOKEN_IDENTIFIER, "Expected property name after '.'.");
     uint16_t name = identifier_constant(&parser.previous);
 
-    if (canAssign && (match(TOKEN_EQUAL) || match(TOKEN_PLUS_EQUAL) || match(TOKEN_MINUS_EQUAL) ||
-                      match(TOKEN_STAR_EQUAL) || match(TOKEN_SLASH_EQUAL) || match(TOKEN_PERCENT_EQUAL) ||
-                      match(TOKEN_QUESTION_QUESTION_EQUAL) ||
-                      match(TOKEN_PLUS_PLUS) || match(TOKEN_MINUS_MINUS)))
+    if (canAssign && match_assign_op())
     {
-        TokenType assignType = parser.previous.type;
-        if (assignType == TOKEN_EQUAL)
-        {
-            expression();
-            emit_op_16(OP_SET_PROPERTY, name);
-        }
-        else if (assignType == TOKEN_QUESTION_QUESTION_EQUAL)
-        {
-            emit_byte(OP_DUP);
-            emit_op_16(OP_GET_PROPERTY, name);
-            int skipJump = emit_jump(OP_JUMP_IF_NOT_NULL);
-            emit_byte(OP_POP);
-            expression();
-            emit_op_16(OP_SET_PROPERTY, name);
-            int endJump = emit_jump(OP_JUMP);
-            patch_jump(skipJump);
-            emit_byte(OP_DUP);
-            emit_byte(OP_ROT3);
-            emit_byte(OP_POP);
-            emit_byte(OP_POP);
-            patch_jump(endJump);
-        }
-        else if (assignType == TOKEN_PLUS_PLUS || assignType == TOKEN_MINUS_MINUS)
-        {
-            emit_byte(OP_DUP);
-            emit_op_16(OP_GET_PROPERTY, name);
-            emit_constant(krb_int(1));
-            emit_byte(assignType == TOKEN_PLUS_PLUS ? OP_ADD : OP_SUBTRACT);
-            emit_op_16(OP_SET_PROPERTY, name);
-        }
-        else
-        {
-            emit_byte(OP_DUP);
-            emit_op_16(OP_GET_PROPERTY, name);
-            expression();
-            emit_compound_op(assignType);
-            emit_op_16(OP_SET_PROPERTY, name);
-        }
+        emit_member_assign(parser.previous.type, false, name);
     }
     else if (match(TOKEN_LEFT_PAREN))
     {
@@ -1132,53 +1100,10 @@ static void subscript(bool canAssign)
     expression();
     consume(TOKEN_RIGHT_BRACKET, "Expected ']' after index.");
 
-    if (canAssign && (match(TOKEN_EQUAL) || match(TOKEN_PLUS_EQUAL) || match(TOKEN_MINUS_EQUAL) ||
-                      match(TOKEN_STAR_EQUAL) || match(TOKEN_SLASH_EQUAL) || match(TOKEN_PERCENT_EQUAL) ||
-                      match(TOKEN_QUESTION_QUESTION_EQUAL) ||
-                      match(TOKEN_PLUS_PLUS) || match(TOKEN_MINUS_MINUS)))
-    {
-        TokenType assignType = parser.previous.type;
-        if (assignType == TOKEN_EQUAL)
-        {
-            expression();
-            emit_byte(OP_SET_INDEX);
-        }
-        else if (assignType == TOKEN_QUESTION_QUESTION_EQUAL)
-        {
-            emit_byte(OP_DUP2);
-            emit_byte(OP_GET_INDEX);
-            int skipJump = emit_jump(OP_JUMP_IF_NOT_NULL);
-            emit_byte(OP_POP);
-            expression();
-            emit_byte(OP_SET_INDEX);
-            int endJump = emit_jump(OP_JUMP);
-            patch_jump(skipJump);
-            emit_byte(OP_ROT3);
-            emit_byte(OP_POP);
-            emit_byte(OP_POP);
-            patch_jump(endJump);
-        }
-        else if (assignType == TOKEN_PLUS_PLUS || assignType == TOKEN_MINUS_MINUS)
-        {
-            emit_byte(OP_DUP2);
-            emit_byte(OP_GET_INDEX);
-            emit_constant(krb_int(1));
-            emit_byte(assignType == TOKEN_PLUS_PLUS ? OP_ADD : OP_SUBTRACT);
-            emit_byte(OP_SET_INDEX);
-        }
-        else
-        {
-            emit_byte(OP_DUP2);
-            emit_byte(OP_GET_INDEX);
-            expression();
-            emit_compound_op(assignType);
-            emit_byte(OP_SET_INDEX);
-        }
-    }
+    if (canAssign && match_assign_op())
+        emit_member_assign(parser.previous.type, true, 0);
     else
-    {
         emit_byte(OP_GET_INDEX);
-    }
 }
 
 static bool is_type_name_str(const char *name, int len)
@@ -1922,14 +1847,50 @@ static void emit_destruct_container(int containerSlot)
         emit_byte(OP_DUP);
 }
 
+static void compile_destruct_pattern(int kind);
+
+static void emit_destruct_extract(int containerSlot, bool isProp, uint16_t keyOrIdx, bool hasDefault)
+{
+    emit_destruct_container(containerSlot);
+    if (isProp)
+        emit_op_16(OP_DESTRUCT_PROP, keyOrIdx);
+    else
+        emit_bytes(OP_DESTRUCT_INDEX, (uint8_t)keyOrIdx);
+    emit_byte(hasDefault ? 1 : 0);
+    if (hasDefault)
+    {
+        int skipJump = emit_jump(OP_JUMP);
+        expression();
+        patch_jump(skipJump);
+    }
+}
+
+static void compile_nested_destruct(int containerSlot, bool isProp, uint16_t keyOrIdx, int kind)
+{
+    void *nestedScanner = krb_save_scanner_state();
+    Parser nestedParser = parser;
+    skip_balanced_destruct();
+    emit_destruct_extract(containerSlot, isProp, keyOrIdx, match(TOKEN_EQUAL));
+
+    void *afterScanner = krb_save_scanner_state();
+    Parser afterParser = parser;
+
+    krb_restore_scanner_state(nestedScanner);
+    krb_free_scanner_state(nestedScanner);
+    parser = nestedParser;
+    compile_destruct_pattern(kind);
+
+    krb_restore_scanner_state(afterScanner);
+    krb_free_scanner_state(afterScanner);
+    parser = afterParser;
+}
+
 static void compile_destruct_pattern(int kind)
 {
     int containerSlot = -1;
     if (current->scopeDepth > 0)
     {
-        Token dTok;
-        dTok.start = "$d";
-        dTok.length = 2;
+        Token dTok = {.start = "$d", .length = 2};
         add_local(dTok, false);
         current->locals[current->localCount - 1].depth = current->scopeDepth;
         containerSlot = current->localCount - 1;
@@ -1957,51 +1918,14 @@ static void compile_destruct_pattern(int kind)
             }
             else if (check(TOKEN_LEFT_BRACKET) || check(TOKEN_LEFT_BRACE))
             {
-                void *nestedScanner = krb_save_scanner_state();
-                Parser nestedParser = parser;
-                skip_balanced_destruct();
-                bool hasDefault = match(TOKEN_EQUAL);
-
-                emit_destruct_container(containerSlot);
-                emit_byte(OP_DESTRUCT_INDEX);
-                emit_byte((uint8_t)idx);
-                emit_byte(hasDefault ? 1 : 0);
-                if (hasDefault)
-                {
-                    int skipJump = emit_jump(OP_JUMP);
-                    expression();
-                    patch_jump(skipJump);
-                }
-
-                void *afterScanner = krb_save_scanner_state();
-                Parser afterParser = parser;
-
-                krb_restore_scanner_state(nestedScanner);
-                krb_free_scanner_state(nestedScanner);
-                parser = nestedParser;
-                compile_destruct_pattern(kind);
-
-                krb_restore_scanner_state(afterScanner);
-                krb_free_scanner_state(afterScanner);
-                parser = afterParser;
+                compile_nested_destruct(containerSlot, false, (uint16_t)idx, kind);
                 idx++;
             }
             else
             {
                 consume(TOKEN_IDENTIFIER, "Expected variable name, '~', '..', or nested pattern in list destructuring.");
                 Token varTok = parser.previous;
-                bool hasDefault = match(TOKEN_EQUAL);
-
-                emit_destruct_container(containerSlot);
-                emit_byte(OP_DESTRUCT_INDEX);
-                emit_byte((uint8_t)idx);
-                emit_byte(hasDefault ? 1 : 0);
-                if (hasDefault)
-                {
-                    int skipJump = emit_jump(OP_JUMP);
-                    expression();
-                    patch_jump(skipJump);
-                }
+                emit_destruct_extract(containerSlot, false, (uint16_t)idx, match(TOKEN_EQUAL));
                 bind_destruct_var(&varTok, kind);
                 idx++;
             }
@@ -2025,10 +1949,7 @@ static void compile_destruct_pattern(int kind)
                 emit_destruct_container(containerSlot);
                 emit_bytes(OP_TABLE_REST, (uint8_t)exclCount);
                 for (int i = 0; i < exclCount; i++)
-                {
-                    emit_byte((uint8_t)((excluded[i] >> 8) & 0xFF));
-                    emit_byte((uint8_t)(excluded[i] & 0xFF));
-                }
+                    emit_short(excluded[i]);
                 bind_destruct_var(&restTok, kind);
                 if (match(TOKEN_COMMA) && !check(TOKEN_RIGHT_BRACE))
                     error("Rest element '..' must be the last element in destructuring pattern.");
@@ -2061,32 +1982,7 @@ static void compile_destruct_pattern(int kind)
 
             if (hasAs && (check(TOKEN_LEFT_BRACKET) || check(TOKEN_LEFT_BRACE)))
             {
-                void *nestedScanner = krb_save_scanner_state();
-                Parser nestedParser = parser;
-                skip_balanced_destruct();
-                bool hasDefault = match(TOKEN_EQUAL);
-
-                emit_destruct_container(containerSlot);
-                emit_op_16(OP_DESTRUCT_PROP, keyConst);
-                emit_byte(hasDefault ? 1 : 0);
-                if (hasDefault)
-                {
-                    int skipJump = emit_jump(OP_JUMP);
-                    expression();
-                    patch_jump(skipJump);
-                }
-
-                void *afterScanner = krb_save_scanner_state();
-                Parser afterParser = parser;
-
-                krb_restore_scanner_state(nestedScanner);
-                krb_free_scanner_state(nestedScanner);
-                parser = nestedParser;
-                compile_destruct_pattern(kind);
-
-                krb_restore_scanner_state(afterScanner);
-                krb_free_scanner_state(afterScanner);
-                parser = afterParser;
+                compile_nested_destruct(containerSlot, true, keyConst, kind);
             }
             else
             {
@@ -2096,17 +1992,7 @@ static void compile_destruct_pattern(int kind)
                     consume(TOKEN_IDENTIFIER, "Expected variable name or nested pattern after 'as'.");
                     bindTok = parser.previous;
                 }
-                bool hasDefault = match(TOKEN_EQUAL);
-
-                emit_destruct_container(containerSlot);
-                emit_op_16(OP_DESTRUCT_PROP, keyConst);
-                emit_byte(hasDefault ? 1 : 0);
-                if (hasDefault)
-                {
-                    int skipJump = emit_jump(OP_JUMP);
-                    expression();
-                    patch_jump(skipJump);
-                }
+                emit_destruct_extract(containerSlot, true, keyConst, match(TOKEN_EQUAL));
                 bind_destruct_var(&bindTok, kind);
             }
 
@@ -2262,49 +2148,25 @@ static void var_declaration(int kind)
 
 static void if_statement(void)
 {
-    expression();
-    consume(TOKEN_THEN, "Expected 'then' after 'if' condition.");
-
-    int thenJump = emit_jump(OP_JUMP_IF_FALSE);
-
-    begin_scope();
-    while (!check(TOKEN_ELIF) && !check(TOKEN_ELSE) && !check(TOKEN_END) && !check(TOKEN_EOF))
-    {
-        declaration();
-    }
-    end_scope();
-
     int exitJumps[64];
     int exitJumpCount = 0;
 
-    if (check(TOKEN_ELIF) || check(TOKEN_ELSE))
-    {
-        exitJumps[exitJumpCount++] = emit_jump(OP_JUMP);
-    }
-
-    patch_jump(thenJump);
-
-    while (match(TOKEN_ELIF))
+    do
     {
         expression();
-        consume(TOKEN_THEN, "Expected 'then' after 'elif' condition.");
-
-        int elifJump = emit_jump(OP_JUMP_IF_FALSE);
+        consume(TOKEN_THEN, "Expected 'then' after condition.");
+        int falseJump = emit_jump(OP_JUMP_IF_FALSE);
 
         begin_scope();
         while (!check(TOKEN_ELIF) && !check(TOKEN_ELSE) && !check(TOKEN_END) && !check(TOKEN_EOF))
-        {
             declaration();
-        }
         end_scope();
 
         if (check(TOKEN_ELIF) || check(TOKEN_ELSE))
-        {
             exitJumps[exitJumpCount++] = emit_jump(OP_JUMP);
-        }
 
-        patch_jump(elifJump);
-    }
+        patch_jump(falseJump);
+    } while (match(TOKEN_ELIF));
 
     if (match(TOKEN_ELSE))
     {
@@ -2613,45 +2475,29 @@ static void for_statement(void)
     end_scope();
 }
 
-static void break_statement(void)
+static void loop_jump_stmt(bool isBreak)
 {
     if (currentLoop == NULL)
     {
-        error("Cannot use 'break' outside of a loop.");
+        error(isBreak ? "Cannot use 'break' outside of a loop." : "Cannot use 'skip' outside of a loop.");
         return;
     }
-    consume(TOKEN_SEMICOLON, "Expected ';' after 'break'.");
+    consume(TOKEN_SEMICOLON, isBreak ? "Expected ';' after 'break'." : "Expected ';' after 'skip'.");
 
     for (int i = current->localCount - 1; i >= 0; i--)
     {
         if (current->locals[i].depth > currentLoop->scopeDepth)
-        {
             emit_byte(OP_POP);
-        }
     }
 
-    currentLoop->breakJumps[currentLoop->breakJumpCount++] = emit_jump(OP_JUMP);
+    if (isBreak)
+        currentLoop->breakJumps[currentLoop->breakJumpCount++] = emit_jump(OP_JUMP);
+    else
+        currentLoop->skipJumps[currentLoop->skipJumpCount++] = emit_jump(OP_JUMP);
 }
 
-static void skip_statement(void)
-{
-    if (currentLoop == NULL)
-    {
-        error("Cannot use 'skip' outside of a loop.");
-        return;
-    }
-    consume(TOKEN_SEMICOLON, "Expected ';' after 'skip'.");
-
-    for (int i = current->localCount - 1; i >= 0; i--)
-    {
-        if (current->locals[i].depth > currentLoop->scopeDepth)
-        {
-            emit_byte(OP_POP);
-        }
-    }
-
-    currentLoop->skipJumps[currentLoop->skipJumpCount++] = emit_jump(OP_JUMP);
-}
+static void break_statement(void) { loop_jump_stmt(true); }
+static void skip_statement(void) { loop_jump_stmt(false); }
 
 static void emit_closure(Compiler *compiler)
 {
@@ -3072,55 +2918,36 @@ static void class_declaration(void)
                 emit_op_16(OP_METHOD, opConst);
             }
         }
-        else if (match(TOKEN_GET))
+        else if (match(TOKEN_GET) || match(TOKEN_SET))
         {
-            consume(TOKEN_IDENTIFIER, "Expected property name after 'get'.");
+            bool isSetter = (parser.previous.type == TOKEN_SET);
+            consume(TOKEN_IDENTIFIER, isSetter ? "Expected property name after 'set'." : "Expected property name after 'get'.");
             Token propTok = parser.previous;
-            char getBuf[64];
-            snprintf(getBuf, sizeof(getBuf), "get_%.*s", propTok.length, propTok.start);
-            uint16_t getConst = (uint16_t)krb_add_constant(current_chunk(), krb_string(_strdup(getBuf)));
+            char accBuf[64];
+            snprintf(accBuf, sizeof(accBuf), "%s_%.*s", isSetter ? "set" : "get", propTok.length, propTok.start);
+            uint16_t accConst = (uint16_t)krb_add_constant(current_chunk(), krb_string(_strdup(accBuf)));
 
             Compiler compiler;
             init_compiler(&compiler, TYPE_METHOD);
-            compiler.function->name = _strdup(getBuf);
+            compiler.function->name = _strdup(accBuf);
             begin_scope();
-            consume(TOKEN_THEN, "Expected 'then' after 'get' header.");
-            while (!check(TOKEN_END) && !check(TOKEN_EOF))
+            if (isSetter)
             {
-                declaration();
+                consume(TOKEN_LEFT_PAREN, "Expected '(' after 'set' name.");
+                current->function->arity = 1;
+                match(TOKEN_IVAR);
+                parse_type_annotation(NULL, NULL, 0);
+                consume(TOKEN_IDENTIFIER, "Expected parameter name.");
+                declare_variable(false);
+                define_variable(0, false);
+                consume(TOKEN_RIGHT_PAREN, "Expected ')' after parameter.");
             }
-            consume(TOKEN_END, "Expected 'end' to close getter.");
-            emit_closure(&compiler);
-            emit_op_16(OP_METHOD, getConst);
-        }
-        else if (match(TOKEN_SET))
-        {
-            consume(TOKEN_IDENTIFIER, "Expected property name after 'set'.");
-            Token propTok = parser.previous;
-            char setBuf[64];
-            snprintf(setBuf, sizeof(setBuf), "set_%.*s", propTok.length, propTok.start);
-            uint16_t setConst = (uint16_t)krb_add_constant(current_chunk(), krb_string(_strdup(setBuf)));
-
-            Compiler compiler;
-            init_compiler(&compiler, TYPE_METHOD);
-            compiler.function->name = _strdup(setBuf);
-            begin_scope();
-            consume(TOKEN_LEFT_PAREN, "Expected '(' after 'set' name.");
-            current->function->arity = 1;
-            match(TOKEN_IVAR);
-            parse_type_annotation(NULL, NULL, 0);
-            consume(TOKEN_IDENTIFIER, "Expected parameter name.");
-            declare_variable(false);
-            define_variable(0, false);
-            consume(TOKEN_RIGHT_PAREN, "Expected ')' after parameter.");
-            consume(TOKEN_THEN, "Expected 'then' after 'set' header.");
+            consume(TOKEN_THEN, isSetter ? "Expected 'then' after 'set' header." : "Expected 'then' after 'get' header.");
             while (!check(TOKEN_END) && !check(TOKEN_EOF))
-            {
                 declaration();
-            }
-            consume(TOKEN_END, "Expected 'end' to close setter.");
+            consume(TOKEN_END, isSetter ? "Expected 'end' to close setter." : "Expected 'end' to close getter.");
             emit_closure(&compiler);
-            emit_op_16(OP_METHOD, setConst);
+            emit_op_16(OP_METHOD, accConst);
         }
         else
         {
@@ -3876,23 +3703,11 @@ static bool is_cast_assignment_ahead(void)
     Parser saved = parser;
     bool isMatch = false;
     advance();
-    if (match(TOKEN_LEFT_PAREN))
-    {
-        if (check(TOKEN_IDENTIFIER) && is_type_name_str(parser.current.start, parser.current.length))
-        {
-            advance();
-            if (match(TOKEN_RIGHT_PAREN) && match(TOKEN_RIGHT_BRACKET) && check(TOKEN_IDENTIFIER))
-            {
-                advance();
-                if (check(TOKEN_EQUAL))
-                    isMatch = true;
-            }
-        }
-    }
-    else if (check(TOKEN_IDENTIFIER) && is_type_name_str(parser.current.start, parser.current.length))
+    bool hasParen = match(TOKEN_LEFT_PAREN);
+    if (check(TOKEN_IDENTIFIER) && is_type_name_str(parser.current.start, parser.current.length))
     {
         advance();
-        if (match(TOKEN_RIGHT_BRACKET) && check(TOKEN_IDENTIFIER))
+        if ((!hasParen || match(TOKEN_RIGHT_PAREN)) && match(TOKEN_RIGHT_BRACKET) && check(TOKEN_IDENTIFIER))
         {
             advance();
             if (check(TOKEN_EQUAL))
@@ -3900,6 +3715,7 @@ static bool is_cast_assignment_ahead(void)
         }
     }
     krb_restore_scanner_state(state);
+    krb_free_scanner_state(state);
     parser = saved;
     return isMatch;
 }
