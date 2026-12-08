@@ -18,6 +18,7 @@ typedef enum
     PREC_NONE,
     PREC_ASSIGNMENT,
     PREC_TERNARY,
+    PREC_COALESCE,
     PREC_OR,
     PREC_AND,
     PREC_EQUALITY,
@@ -570,10 +571,18 @@ static void named_variable(Token name, bool canAssign)
 
     if (canAssign && (match(TOKEN_EQUAL) || match(TOKEN_PLUS_EQUAL) || match(TOKEN_MINUS_EQUAL) ||
                       match(TOKEN_STAR_EQUAL) || match(TOKEN_SLASH_EQUAL) || match(TOKEN_PERCENT_EQUAL) ||
+                      match(TOKEN_QUESTION_QUESTION_EQUAL) ||
                       match(TOKEN_PLUS_PLUS) || match(TOKEN_MINUS_MINUS)))
     {
         TokenType assignType = parser.previous.type;
         bool blockedConst = (getOp == OP_GET_LOCAL && current->locals[arg].isConst);
+        int nullAssignSkipJump = -1;
+        if (assignType == TOKEN_QUESTION_QUESTION_EQUAL)
+        {
+            emit_var_op(getOp, arg);
+            nullAssignSkipJump = emit_jump(OP_JUMP_IF_NOT_NULL);
+            emit_byte(OP_POP);
+        }
         if (getOp == OP_GET_LOCAL && current->locals[arg].isSealed)
         {
             current->locals[arg].isUnlocked = false;
@@ -586,7 +595,7 @@ static void named_variable(Token name, bool canAssign)
             emit_constant(krb_int(1));
             emit_byte(assignType == TOKEN_PLUS_PLUS ? OP_ADD : OP_SUBTRACT);
         }
-        else if (assignType == TOKEN_EQUAL)
+        else if (assignType == TOKEN_EQUAL || assignType == TOKEN_QUESTION_QUESTION_EQUAL)
         {
             expression();
         }
@@ -599,6 +608,8 @@ static void named_variable(Token name, bool canAssign)
         if (blockedConst)
         {
             emit_runtime_type_error("Cannot reassign local constant.");
+            if (nullAssignSkipJump != -1)
+                patch_jump(nullAssignSkipJump);
             return;
         }
         if (getOp == OP_GET_LOCAL && current->locals[arg].isNonNull)
@@ -662,6 +673,8 @@ static void named_variable(Token name, bool canAssign)
             emit_op_16(OP_CHECK_GLOBAL_RANGE, (uint16_t)arg);
         }
         emit_var_op(setOp, arg);
+        if (nullAssignSkipJump != -1)
+            patch_jump(nullAssignSkipJump);
     }
     else
     {
@@ -1025,6 +1038,7 @@ static void dot(bool canAssign)
 
     if (canAssign && (match(TOKEN_EQUAL) || match(TOKEN_PLUS_EQUAL) || match(TOKEN_MINUS_EQUAL) ||
                       match(TOKEN_STAR_EQUAL) || match(TOKEN_SLASH_EQUAL) || match(TOKEN_PERCENT_EQUAL) ||
+                      match(TOKEN_QUESTION_QUESTION_EQUAL) ||
                       match(TOKEN_PLUS_PLUS) || match(TOKEN_MINUS_MINUS)))
     {
         TokenType assignType = parser.previous.type;
@@ -1032,6 +1046,22 @@ static void dot(bool canAssign)
         {
             expression();
             emit_op_16(OP_SET_PROPERTY, name);
+        }
+        else if (assignType == TOKEN_QUESTION_QUESTION_EQUAL)
+        {
+            emit_byte(OP_DUP);
+            emit_op_16(OP_GET_PROPERTY, name);
+            int skipJump = emit_jump(OP_JUMP_IF_NOT_NULL);
+            emit_byte(OP_POP);
+            expression();
+            emit_op_16(OP_SET_PROPERTY, name);
+            int endJump = emit_jump(OP_JUMP);
+            patch_jump(skipJump);
+            emit_byte(OP_DUP);
+            emit_byte(OP_ROT3);
+            emit_byte(OP_POP);
+            emit_byte(OP_POP);
+            patch_jump(endJump);
         }
         else if (assignType == TOKEN_PLUS_PLUS || assignType == TOKEN_MINUS_MINUS)
         {
@@ -1062,6 +1092,41 @@ static void dot(bool canAssign)
     }
 }
 
+static void optional_chain(bool canAssign)
+{
+    (void)canAssign;
+    int nullJump = emit_jump(OP_JUMP_IF_NULL);
+
+    if (match(TOKEN_LEFT_BRACKET))
+    {
+        expression();
+        consume(TOKEN_RIGHT_BRACKET, "Expected ']' after optional index.");
+        emit_byte(OP_GET_INDEX);
+    }
+    else if (match(TOKEN_LEFT_PAREN))
+    {
+        uint8_t argCount = argument_list();
+        emit_bytes(OP_CALL, argCount);
+    }
+    else
+    {
+        consume(TOKEN_IDENTIFIER, "Expected property name, '[', or '(' after '?.'.");
+        uint16_t name = identifier_constant(&parser.previous);
+        if (match(TOKEN_LEFT_PAREN))
+        {
+            uint8_t argCount = argument_list();
+            emit_op_16(OP_INVOKE, name);
+            emit_byte(argCount);
+        }
+        else
+        {
+            emit_op_16(OP_GET_PROPERTY, name);
+        }
+    }
+
+    patch_jump(nullJump);
+}
+
 static void subscript(bool canAssign)
 {
     expression();
@@ -1069,6 +1134,7 @@ static void subscript(bool canAssign)
 
     if (canAssign && (match(TOKEN_EQUAL) || match(TOKEN_PLUS_EQUAL) || match(TOKEN_MINUS_EQUAL) ||
                       match(TOKEN_STAR_EQUAL) || match(TOKEN_SLASH_EQUAL) || match(TOKEN_PERCENT_EQUAL) ||
+                      match(TOKEN_QUESTION_QUESTION_EQUAL) ||
                       match(TOKEN_PLUS_PLUS) || match(TOKEN_MINUS_MINUS)))
     {
         TokenType assignType = parser.previous.type;
@@ -1076,6 +1142,21 @@ static void subscript(bool canAssign)
         {
             expression();
             emit_byte(OP_SET_INDEX);
+        }
+        else if (assignType == TOKEN_QUESTION_QUESTION_EQUAL)
+        {
+            emit_byte(OP_DUP2);
+            emit_byte(OP_GET_INDEX);
+            int skipJump = emit_jump(OP_JUMP_IF_NOT_NULL);
+            emit_byte(OP_POP);
+            expression();
+            emit_byte(OP_SET_INDEX);
+            int endJump = emit_jump(OP_JUMP);
+            patch_jump(skipJump);
+            emit_byte(OP_ROT3);
+            emit_byte(OP_POP);
+            emit_byte(OP_POP);
+            patch_jump(endJump);
         }
         else if (assignType == TOKEN_PLUS_PLUS || assignType == TOKEN_MINUS_MINUS)
         {
@@ -1273,6 +1354,15 @@ static void ternary(bool canAssign)
     patch_jump(endJump);
 }
 
+static void coalesce(bool canAssign)
+{
+    (void)canAssign;
+    int notNullJump = emit_jump(OP_JUMP_IF_NOT_NULL);
+    emit_byte(OP_POP);
+    parse_precedence(PREC_COALESCE + 1);
+    patch_jump(notNullJump);
+}
+
 static void literal(bool canAssign)
 {
     (void)canAssign;
@@ -1445,6 +1535,9 @@ ParseRule rules[] = {
     [TOKEN_SEMICOLON] = {NULL, NULL, PREC_NONE},
     [TOKEN_COLON] = {NULL, NULL, PREC_NONE},
     [TOKEN_QUESTION] = {NULL, ternary, PREC_TERNARY},
+    [TOKEN_QUESTION_QUESTION] = {NULL, coalesce, PREC_COALESCE},
+    [TOKEN_QUESTION_QUESTION_EQUAL] = {NULL, NULL, PREC_NONE},
+    [TOKEN_QUESTION_DOT] = {NULL, optional_chain, PREC_CALL},
     [TOKEN_TILDE] = {tilde_prefix, NULL, PREC_NONE},
     [TOKEN_MINUS] = {unary, binary, PREC_TERM},
     [TOKEN_PLUS] = {NULL, binary, PREC_TERM},

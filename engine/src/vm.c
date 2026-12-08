@@ -3483,6 +3483,20 @@ static InterpretResult run(int minFrameCount)
             krb_push(krb_obj_val((Obj *)rest));
             break;
         }
+        case OP_JUMP_IF_NULL:
+        {
+            uint16_t offset = READ_SHORT();
+            if (krb_peek(0).type == VAL_NULL)
+                frame->ip += offset;
+            break;
+        }
+        case OP_JUMP_IF_NOT_NULL:
+        {
+            uint16_t offset = READ_SHORT();
+            if (krb_peek(0).type != VAL_NULL)
+                frame->ip += offset;
+            break;
+        }
         case OP_RETURN:
         {
             KrbValue result = krb_pop();

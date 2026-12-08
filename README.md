@@ -139,7 +139,7 @@ Kuroba/
   - [x] Chained comparisons (`1 <= x < 10`, `a == b == c` with single evaluation)
   - [x] Range literals & conditions (`0..100`, open bounds `~..100` / `0..~`, `x in 0..100`, `for (ivar i in 0..10)`, `switch` range cases `case ~..0`, `case 1..25`, `case 26..~`)
   - [x] Range-constrained numeric variables (`ivar~Int[0..100]`, `ivar~Int[~..100]`, `ivar~Int[0..~]`, constraint dropped on type cast / core change)
-  - [ ] Null-coalescing (`??`, `??=`) & Optional Chaining (`?.`) integrated with `~(Type)` non-nullability
+  - [x] Null-coalescing (`??`, `??=`) & Optional Chaining (`?.`) integrated with `~(Type)` non-nullability
   - [ ] `switch` as an expression (`ivar label = switch x then case 1 then "A" case ~ then "B" end;`)
   - [x] Destructuring declarations for Lists, Tables & Instances (`ivar [head, ..tail] = list;`, `ivar [~, second = 0] = list;`, `ivar { name as pName, pos as [x, y], ..rest } = player;`)
   - [ ] Pipe operator for chaining transformations (`~>` / `->` syntax TBD)

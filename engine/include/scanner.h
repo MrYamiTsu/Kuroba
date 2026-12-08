@@ -13,6 +13,9 @@ typedef enum {
     TOKEN_LEFT_BRACKET, TOKEN_RIGHT_BRACKET, // [ ]
     TOKEN_COMMA, TOKEN_DOT, TOKEN_DOT_DOT, TOKEN_SEMICOLON, // , . .. ;
     TOKEN_COLON, TOKEN_QUESTION,             // : ?
+    TOKEN_QUESTION_QUESTION,                 // ??
+    TOKEN_QUESTION_QUESTION_EQUAL,           // ??=
+    TOKEN_QUESTION_DOT,                      // ?.
     TOKEN_TILDE,                             // ~
 
     // Operators

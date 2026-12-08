@@ -87,6 +87,8 @@ typedef enum {
     OP_DESTRUCT_PROP,    // Unpack table/instance property (uint16_t nameIdx, uint8_t hasDefault)
     OP_LIST_REST,        // Slice remaining list elements from uint8_t startIdx into new List
     OP_TABLE_REST,       // Copy remaining table/instance keys excluding uint8_t count + uint16_t[] keys
+    OP_JUMP_IF_NULL,     // Peek top of stack; jump forward if VAL_NULL (2-byte offset)
+    OP_JUMP_IF_NOT_NULL, // Peek top of stack; jump forward if not VAL_NULL (2-byte offset)
     OP_RETURN,           // Return from function or exit script
 } OpCode;
 

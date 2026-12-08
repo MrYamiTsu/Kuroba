@@ -510,6 +510,10 @@ Token krb_scan_token(void)
     case ':':
         return make_token(TOKEN_COLON);
     case '?':
+        if (match('?'))
+            return make_token(match('=') ? TOKEN_QUESTION_QUESTION_EQUAL : TOKEN_QUESTION_QUESTION);
+        if (match('.'))
+            return make_token(TOKEN_QUESTION_DOT);
         return make_token(TOKEN_QUESTION);
     case ',':
         return make_token(TOKEN_COMMA);

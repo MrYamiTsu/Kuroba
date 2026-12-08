@@ -244,6 +244,10 @@ int krb_disassemble_instruction(Chunk *chunk, int offset)
         printf("%-16s exclude=%d\n", "OP_TABLE_REST", count);
         return offset + 2 + count * 2;
     }
+    case OP_JUMP_IF_NULL:
+        return jump_instruction("OP_JUMP_IF_NULL", 1, chunk, offset);
+    case OP_JUMP_IF_NOT_NULL:
+        return jump_instruction("OP_JUMP_IF_NOT_NULL", 1, chunk, offset);
     default:
         printf("Unknown opcode %d\n", instruction);
         return offset + 1;
