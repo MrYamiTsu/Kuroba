@@ -2331,7 +2331,7 @@ static void for_statement(void)
 
         emit_bytes(OP_GET_LOCAL, (uint8_t)iSlot);
         emit_bytes(OP_GET_LOCAL, (uint8_t)collSlot);
-        uint16_t countConst = (uint16_t)krb_add_constant(current_chunk(), krb_string(_strdup("count")));
+        uint16_t countConst = (uint16_t)krb_add_constant(current_chunk(), krb_string(_strdup("$iterCount")));
         emit_op_16(OP_INVOKE, countConst);
         emit_byte(0);
         emit_byte(OP_LESS);

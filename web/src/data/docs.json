@@ -443,6 +443,21 @@
           "type": "code",
           "lang": "kuroba",
           "code": "isealed score = 0;\n\nunlock(3) score;     ~~ Allows 3 writes before auto-relock\nscore = 10; score = 20; score = 30;\n\nlock(3) score;       ~~ Requires 3 unlocks (or unlock(3))\nunlock(3) score;\nscore = 40;\n\nunlock(~) score;     ~~ Infinite writes (behaves like ivar until manual lock)\nscore = 50; score = 60;\nlock score;          ~~ Re-locks back to 1 layer\n\nlock(~) score;       ~~ Infinite lock (only unlock(~) can lift it)"
+        },
+        {
+          "type": "h3",
+          "html": "Destructuring Declarations (<code>[...]</code>, <code>{...}</code>, <code>as</code>, <code>..rest</code>)",
+          "i18n": "docs.destruct.h"
+        },
+        {
+          "type": "p",
+          "html": "Unpack elements from a <code>List</code> or properties from a <code>Table</code> / class instance directly in <code>ivar</code>, <code>iconst</code>, or <code>isealed</code> declarations. Supports <code>~</code> wildcards, lazy default values (<code>= expr</code>), renaming and nesting via <code>as</code>, and trailing rest capture via <code>..name</code>. Missing elements or keys without a default throw <code>IndexError</code> or <code>KeyError</code>:",
+          "i18n": "docs.destruct.p"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "~~ List destructuring: wildcard ~, lazy defaults, ..rest\nivar [~, second, third = 0] = [10, 20];\nivar [head, ..tail] = [1, 2, 3, 4];          ~~ head = 1, tail = [2, 3, 4]\n\n~~ Table & Instance destructuring: shorthand, 'as' rename/nest, ..rest\nivar { name as pName, hp = 100, pos as [x, y], ..others } = player;\niconst [[a, b], c] = [[1, 2], 3];"
         }
       ]
     },
@@ -538,13 +553,13 @@
         },
         {
           "type": "p",
-          "html": "<code>Range</code> is a native first-class type representing inclusive numeric intervals (with <code>~</code> for open bounds). Ranges work with <code>in</code> (also supported on <code>List</code>, <code>Table</code>, and <code>String</code>), <code>for ... in</code> loops (ascending or descending), <code>switch</code> cases, and bounded numeric variables (static or dynamic, throwing <code>RangeError</code> out of bounds and dropped when retyped):",
+          "html": "<code>Range</code> is a native first-class type representing inclusive numeric intervals (with <code>~</code> for open bounds). Properties <code>.min</code> and <code>.max</code> return the bound or <code>NULL</code> when open. Ranges work with <code>in</code> (also supported on <code>List</code>, <code>Table</code>, and <code>String</code>), <code>for ... in</code> loops (ascending, descending, or infinite counter <code>0..~</code> until <code>break;</code> — missing lower bound throws <code>RangeError</code>), <code>switch</code> cases, and bounded numeric variables (static or dynamic, throwing <code>RangeError</code> out of bounds and dropped when retyped):",
           "i18n": "docs.ranges.p"
         },
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "ivar~Range zone = 0..100;\nivar~Range hot = 26..~;\n\nif (42 in zone) then pasteLn(\"In range!\"); end\n\nfor (ivar i in 1..5) then pasteLn(i); end\n\nswitch temp then\n    case ~..0  then pasteLn(\"Freezing\"); break; end\n    case 1..25 then pasteLn(\"Mild\"); break; end\n    case hot   then pasteLn(\"Hot\"); break; end\nend\n\n~~ Bounded numeric variables (static or dynamic)\nivar max = 12;\nivar~(Int[0..max]) nb = 5;\nivar~Int[zone] hp = 100; ~~ Throws RangeError if out of bounds"
+          "code": "ivar~Range zone = 0..100;\nivar~Range hot = 26..~;\npasteLn(hot.min);           ~~ 26\npasteLn(hot.max);           ~~ NULL (open upper bound)\n\nif (42 in zone) then pasteLn(\"In range!\"); end\n\nfor (ivar i in 1..5) then pasteLn(i); end\nfor (ivar n in 0..~) then   ~~ Infinite counter loop\n    if (n == 3) then break; end\nend\n\nswitch temp then\n    case ~..0  then pasteLn(\"Freezing\"); break; end\n    case 1..25 then pasteLn(\"Mild\"); break; end\n    case hot   then pasteLn(\"Hot\"); break; end\nend\n\n~~ Bounded numeric variables (static or dynamic)\nivar max = 12;\nivar~(Int[0..max]) nb = 5;\nivar~Int[zone] hp = 100; ~~ Throws RangeError if out of bounds"
         }
       ]
     },
@@ -561,7 +576,7 @@
         },
         {
           "type": "html",
-          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.105\">Level</th>\n              <th data-i18n=\"docs.t.106\">Category</th>\n              <th data-i18n=\"docs.t.107\">Operator</th>\n              <th data-i18n=\"docs.t.108\">Description</th>\n              <th data-i18n=\"docs.t.109\">Associativity</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><strong>1</strong></td>\n              <td data-i18n=\"docs.t.110\">Primary</td>\n              <td><code>(...)</code>, <code>[]</code>, <code>.</code>, <code>()</code></td>\n              <td data-i18n=\"docs.t.111\">Grouping, indexing, member access, function calls</td>\n              <td data-i18n=\"docs.t.112\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>2</strong></td>\n              <td data-i18n=\"docs.t.113\">Unary</td>\n              <td><code>!</code>, <code>++</code>, <code>--</code>, <code>-</code>, <code>[Type]</code></td>\n              <td data-i18n=\"docs.t.114\">Logical NOT, postfix step increment/decrement, negation, prefix type cast</td>\n              <td data-i18n=\"docs.t.115\">Right-to-left</td>\n            </tr>\n            <tr>\n              <td><strong>3</strong></td>\n              <td data-i18n=\"docs.t.116\">Multiplicative</td>\n              <td><code>*</code>, <code>/</code>, <code>%</code></td>\n              <td data-i18n=\"docs.t.117\">Multiplication, division, modulo (0-check enforced)</td>\n              <td data-i18n=\"docs.t.118\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>4</strong></td>\n              <td data-i18n=\"docs.t.119\">Additive</td>\n              <td><code>+</code>, <code>-</code></td>\n              <td data-i18n=\"docs.t.120\">Addition, string concatenation, subtraction</td>\n              <td data-i18n=\"docs.t.121\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>5</strong></td>\n              <td data-i18n=\"docs.t.122\">Relational</td>\n              <td><code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>, <code>is</code></td>\n              <td data-i18n=\"docs.t.123\">Numeric/comparative order and runtime type checks</td>\n              <td data-i18n=\"docs.t.124\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>6</strong></td>\n              <td data-i18n=\"docs.t.125\">Equality</td>\n              <td><code>==</code>, <code>!=</code></td>\n              <td data-i18n=\"docs.t.126\">Strict equality with boolean/NULL coercion</td>\n              <td data-i18n=\"docs.t.127\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>7</strong></td>\n              <td data-i18n=\"docs.t.128\">Logical AND</td>\n              <td><code>&amp;&amp;</code></td>\n              <td data-i18n=\"docs.t.129\">Short-circuit boolean AND</td>\n              <td data-i18n=\"docs.t.130\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>8</strong></td>\n              <td data-i18n=\"docs.t.131\">Logical OR</td>\n              <td><code>||</code></td>\n              <td data-i18n=\"docs.t.132\">Short-circuit boolean OR</td>\n              <td data-i18n=\"docs.t.133\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>9</strong></td>\n              <td data-i18n=\"docs.t.134\">Native Swap</td>\n              <td><code>&lt;-&gt;</code></td>\n              <td data-i18n=\"docs.t.135\">Atomic in-place variable swap</td>\n              <td data-i18n=\"docs.t.136\">Non-associative</td>\n            </tr>\n            <tr>\n              <td><strong>10</strong></td>\n              <td data-i18n=\"docs.t.137\">Assignment</td>\n              <td><code>=</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code></td>\n              <td data-i18n=\"docs.t.138\">Variable assignment and compound updates</td>\n              <td data-i18n=\"docs.t.139\">Right-to-left</td>\n            </tr>\n          </tbody>\n        </table>"
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.105\">Level</th>\n              <th data-i18n=\"docs.t.106\">Category</th>\n              <th data-i18n=\"docs.t.107\">Operator</th>\n              <th data-i18n=\"docs.t.108\">Description</th>\n              <th data-i18n=\"docs.t.109\">Associativity</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><strong>1</strong></td>\n              <td data-i18n=\"docs.t.110\">Primary</td>\n              <td><code>(...)</code>, <code>[]</code>, <code>.</code>, <code>?.</code>, <code>()</code></td>\n              <td data-i18n=\"docs.t.111\">Grouping, indexing, member access, function calls</td>\n              <td data-i18n=\"docs.t.112\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>2</strong></td>\n              <td data-i18n=\"docs.t.113\">Unary</td>\n              <td><code>!</code>, <code>++</code>, <code>--</code>, <code>-</code>, <code>[Type]</code></td>\n              <td data-i18n=\"docs.t.114\">Logical NOT, postfix step increment/decrement, negation, prefix type cast</td>\n              <td data-i18n=\"docs.t.115\">Right-to-left</td>\n            </tr>\n            <tr>\n              <td><strong>3</strong></td>\n              <td data-i18n=\"docs.t.116\">Multiplicative</td>\n              <td><code>*</code>, <code>/</code>, <code>%</code></td>\n              <td data-i18n=\"docs.t.117\">Multiplication, division, modulo (0-check enforced)</td>\n              <td data-i18n=\"docs.t.118\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>4</strong></td>\n              <td data-i18n=\"docs.t.119\">Additive</td>\n              <td><code>+</code>, <code>-</code></td>\n              <td data-i18n=\"docs.t.120\">Addition, string concatenation, subtraction</td>\n              <td data-i18n=\"docs.t.121\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>5</strong></td>\n              <td data-i18n=\"docs.t.122\">Relational</td>\n              <td><code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>, <code>is</code></td>\n              <td data-i18n=\"docs.t.123\">Numeric/comparative order and runtime type checks</td>\n              <td data-i18n=\"docs.t.124\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>6</strong></td>\n              <td data-i18n=\"docs.t.125\">Equality</td>\n              <td><code>==</code>, <code>!=</code></td>\n              <td data-i18n=\"docs.t.126\">Strict equality with boolean/NULL coercion</td>\n              <td data-i18n=\"docs.t.127\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>7</strong></td>\n              <td data-i18n=\"docs.t.128\">Logical AND</td>\n              <td><code>&amp;&amp;</code></td>\n              <td data-i18n=\"docs.t.129\">Short-circuit boolean AND</td>\n              <td data-i18n=\"docs.t.130\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>8</strong></td>\n              <td data-i18n=\"docs.t.131\">Logical OR</td>\n              <td><code>||</code></td>\n              <td data-i18n=\"docs.t.132\">Short-circuit boolean OR</td>\n              <td data-i18n=\"docs.t.133\">Left-to-right</td>\n            </tr>\n            <tr>\n              <td><strong>9</strong></td>\n              <td data-i18n=\"docs.t.134\">Native Swap</td>\n              <td><code>&lt;-&gt;</code></td>\n              <td data-i18n=\"docs.t.135\">Atomic in-place variable swap</td>\n              <td data-i18n=\"docs.t.136\">Non-associative</td>\n            </tr>\n            <tr>\n              <td><strong>10</strong></td>\n              <td data-i18n=\"docs.t.137\">Assignment</td>\n              <td><code>=</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>, <code>??=</code></td>\n              <td data-i18n=\"docs.t.138\">Variable assignment and compound updates</td>\n              <td data-i18n=\"docs.t.139\">Right-to-left</td>\n            </tr>\n          </tbody>\n        </table>"
         },
         {
           "type": "h3",
@@ -622,6 +637,21 @@
           "type": "code",
           "lang": "kuroba",
           "code": "ivar isAdmin = TRUE;\nivar count = 10;\nivar next = isAdmin ? count + 1 : count - 1; ~~ 11\n\n~~ Right-associative chaining\nivar grade = score >= 90 ? \"A\" : score >= 80 ? \"B\" : \"C\";"
+        },
+        {
+          "type": "h3",
+          "html": "Null-Coalescing (<code>??</code>, <code>??=</code>) &amp; Optional Chaining (<code>?.</code>)",
+          "i18n": "docs.nullCoalesce.h"
+        },
+        {
+          "type": "p",
+          "html": "<code>a ?? b</code> returns <code>a</code> unless it is strictly <code>NULL</code> (preserving <code>0</code>, <code>\"\"</code>, and <code>FALSE</code>), evaluating <code>b</code> lazily. <code>x ??= b</code> assigns <code>b</code> only if <code>x</code> is <code>NULL</code> (supported on variables, properties, and indices). <code>?.</code> short-circuits property access, method calls, indexing (<code>?.[i]</code>), and calls (<code>?.()</code>) to <code>NULL</code> when the receiver is <code>NULL</code>:",
+          "i18n": "docs.nullCoalesce.p"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar~(Int) hp = data[\"hp\"] ?? 100;      ~~ Guarantees non-NULL Int\nivar count = 0 ?? 42;                   ~~ 0 (falsy values preserved)\n\nivar cfg = NULL;\ncfg ??= \"default\";                      ~~ Assigned only because cfg is NULL\n\nivar dmg = player?.weapon?.damage ?? 1; ~~ Short-circuits safely to 1\nivar first = list?.[0] ?? \"empty\";\nivar res = callback?.(10) ?? 0;"
         }
       ]
     },
@@ -1284,13 +1314,13 @@
         },
         {
           "type": "p",
-          "html": "Kuroba supports custom property interceptors on class members using declarative <code>get</code> and <code>set</code> blocks:",
+          "html": "Kuroba supports custom property interceptors on class members using declarative <code>get</code> and <code>set</code> blocks. An accessor can be purely computed or share the <strong>exact same name</strong> as a backing field (inside <code>get</code>/<code>set</code>, <code>this.prop</code> reads or writes the raw field directly without infinite recursion, while external access goes through the accessor):",
           "i18n": "docs.t.255"
         },
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "class Character then\n    private ivar _hp = 100;\n    iconst maxHp = 100;\n\n    get hp then\n        return this._hp;\n    end\n\n    set hp(ivar~Int newVal) then\n        if (newVal < 0) then\n            this._hp = 0;\n        elif (newVal > this.maxHp) then\n            this._hp = this.maxHp;\n        else\n            this._hp = newVal;\n        end\n    end\n\n    function Character(ivar initialHp) then\n        this.hp = initialHp; ~~ Runs through the setter!\n    end\nend\n\nivar hero = Character(150);\npasteLn(hero.hp); ~~ 100 (clamped by setter)\n\nhero.hp -= 200;\npasteLn(hero.hp); ~~ 0 (clamped to zero)"
+          "code": "class Character then\n    public ivar name = \"Kuro\";\n    private ivar hp = 100;\n    iconst maxHp = 100;\n\n    ~~ Override read formatting of same-name public field\n    get name then\n        return ~\"Player ({this.name})\";\n    end\n\n    ~~ Backing private field + clamping setter (same name 'hp')\n    get hp then\n        return this.hp;\n    end\n\n    set hp(ivar~Int newVal) then\n        this.hp = newVal < 0 ? 0 : (newVal > this.maxHp ? this.maxHp : newVal);\n    end\n\n    function Character(ivar initialHp) then\n        this.hp = initialHp; ~~ Runs through the setter!\n    end\nend\n\nivar hero = Character(150);\npasteLn(hero.name); ~~ Player (Kuro)\npasteLn(hero.hp);   ~~ 100 (clamped by setter)\n\nhero.hp -= 200;\npasteLn(hero.hp);   ~~ 0 (clamped to zero)"
         },
         {
           "type": "h3",

@@ -2294,30 +2294,30 @@ static InterpretResult run(int minFrameCount)
             if (IS_RANGE(recvCheck))
             {
                 ObjRange *r = AS_RANGE(recvCheck);
-                if (strcmp(name.as.string, "count") == 0 && argCount == 0)
+                if (strcmp(name.as.string, "$iterCount") == 0 && argCount == 0)
                 {
-                    if (!r->hasMin || !r->hasMax)
+                    if (!r->hasMin)
                     {
-                        if (!trigger_runtime_error("RangeError", "Cannot count or iterate an open-ended Range."))
-                            return INTERPRET_RUNTIME_ERROR;
-                        frame = &vm.frames[vm.frameCount - 1];
+                        VM_ERROR("RangeError", "Cannot iterate a Range without a lower bound.");
                         break;
                     }
-                    int64_t a = (int64_t)r->minVal;
-                    int64_t b = (int64_t)r->maxVal;
-                    int64_t diff = (b >= a) ? (b - a) : (a - b);
                     vm.stackTop -= 1;
-                    krb_push(krb_int(diff + 1));
-                    break;
-                }
-                if (strcmp(name.as.string, "contains") == 0 && argCount == 1)
-                {
-                    KrbValue needle = krb_pop();
-                    vm.stackTop -= 1;
-                    krb_push(krb_bool(range_contains_val(r, needle)));
+                    if (!r->hasMax)
+                    {
+                        krb_push(krb_int(INT64_MAX));
+                    }
+                    else
+                    {
+                        int64_t a = (int64_t)r->minVal;
+                        int64_t b = (int64_t)r->maxVal;
+                        int64_t diff = (b >= a) ? (b - a) : (a - b);
+                        krb_push(krb_int(diff + 1));
+                    }
                     break;
                 }
             }
+            if (strcmp(name.as.string, "$iterCount") == 0)
+                name.as.string = "count";
 
             KrbValue receiver = krb_peek(argCount);
 
@@ -2816,8 +2816,7 @@ static InterpretResult run(int minFrameCount)
                 else
                 {
                     int64_t a = (int64_t)r->minVal;
-                    int64_t b = (int64_t)r->maxVal;
-                    int64_t v = (b >= a) ? (a + idx) : (a - idx);
+                    int64_t v = (!r->hasMax || (int64_t)r->maxVal >= a) ? (a + idx) : (a - idx);
                     krb_push(krb_int(v));
                 }
                 break;
