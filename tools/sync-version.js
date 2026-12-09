@@ -64,7 +64,10 @@ replaceAllInFile('README.md', [
 ]);
 
 replaceAllInFile('engine/main.c', [
-    [/Kuroba \(KRB\) Native Engine — (Phase \d+) \(v[0-9.]+\)/g, `Kuroba (KRB) Native Engine — $1 (${vVersion})`],
+    [/Kuroba \(KRB\) Native Engine — (Phase \d+) \(v[0-9.]+\)/g, `Kuroba (KRB) Native Engine — $1 (${vVersion})`]
+]);
+
+replaceAllInFile('engine/src/cli.c', [
     [/v[0-9.]+ Interactive Shell/g, `${vVersion} Interactive Shell`],
     [/Kuroba \(KRB\) v[0-9.]+ \(Native C Engine\)/g, `Kuroba (KRB) ${vVersion} (Native C Engine)`]
 ]);
