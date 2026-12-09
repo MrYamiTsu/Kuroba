@@ -881,6 +881,14 @@ static KrbValue random_float(int argCount, KrbValue *args)
     return krb_float(next_random());
 }
 
+static KrbValue random_chance(int argCount, KrbValue *args)
+{
+    if (argCount < 1)
+        return krb_bool(false);
+    double p = (args[0].type == VAL_INT) ? (double)args[0].as.integer : (args[0].type == VAL_FLOAT ? args[0].as.number : 0.0);
+    return krb_bool(next_random() < p);
+}
+
 static KrbValue random_item(int argCount, KrbValue *args)
 {
     if (argCount < 1 || !IS_LIST(args[0]))
@@ -1135,6 +1143,8 @@ static KrbValue term_bg_red(int argCount, KrbValue *args) { return term_wrap(arg
 static KrbValue term_bg_green(int argCount, KrbValue *args) { return term_wrap(argCount, args, "\x1b[42m", "\x1b[49m"); }
 static KrbValue term_italic(int argCount, KrbValue *args) { return term_wrap(argCount, args, "\x1b[3m", "\x1b[23m"); }
 static KrbValue term_underline(int argCount, KrbValue *args) { return term_wrap(argCount, args, "\x1b[4m", "\x1b[24m"); }
+static KrbValue term_dim(int argCount, KrbValue *args) { return term_wrap(argCount, args, "\x1b[2m", "\x1b[22m"); }
+static KrbValue term_inverse(int argCount, KrbValue *args) { return term_wrap(argCount, args, "\x1b[7m", "\x1b[27m"); }
 
 static KrbValue native_clear(int argCount, KrbValue *args)
 {
@@ -1396,7 +1406,7 @@ void krb_init_stdlib(void)
     REG_MOD("IO", stdTbl, ioFns);
 
     static const NativeReg randFns[] = {
-        {"seed", random_seed}, {"int", random_int}, {"float", random_float},
+        {"seed", random_seed}, {"int", random_int}, {"float", random_float}, {"chance", random_chance},
         {"item", random_item}, {"shuffle", random_shuffle}, {"uuid", random_uuid}, {"token", random_token}
     };
     REG_MOD("Random", stdTbl, randFns);
@@ -1424,9 +1434,10 @@ void krb_init_stdlib(void)
     table_set_val(procTbl, "arch", krb_string("x64"));
 
     static const NativeReg termFns[] = {
-        {"green", term_green}, {"bold", term_bold}, {"red", term_red}, {"blue", term_blue},
+        {"green", term_green}, {"bold", term_bold}, {"dim", term_dim}, {"red", term_red}, {"blue", term_blue},
         {"yellow", term_yellow}, {"magenta", term_magenta}, {"cyan", term_cyan},
-        {"bgRed", term_bg_red}, {"bgGreen", term_bg_green}, {"italic", term_italic}, {"underline", term_underline}
+        {"bgRed", term_bg_red}, {"bgGreen", term_bg_green}, {"italic", term_italic}, {"underline", term_underline},
+        {"inverse", term_inverse}
     };
     REG_MOD("Term", stdeTbl, termFns);
 
