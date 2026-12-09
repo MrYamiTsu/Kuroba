@@ -1827,10 +1827,57 @@ nav.main-nav {
   transition: all 0.15s;
 }
 
+.ide-file-tab-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 0.1rem 0.28rem;
+  margin-left: 0.15rem;
+  border-radius: 3px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.12s, color 0.12s;
+}
+
+.ide-file-tab-close:hover {
+  background: rgba(255, 92, 92, 0.16);
+  color: #FF7B7B;
+}
+
+.ide-file-tab-close.confirming {
+  background: rgba(255, 92, 92, 0.22);
+  color: #FF8A8A;
+  font-size: 0.7rem;
+  padding: 0.14rem 0.38rem;
+}
+
 .ide-add-file-btn:hover {
   border-color: var(--moss-green);
   background: var(--plum-mid);
   color: var(--text-primary);
+}
+
+.ide-new-file-form {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.ide-new-file-input {
+  width: 130px;
+  background: var(--plum-dark);
+  border: 1px solid var(--moss-green);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 0.22rem 0.45rem;
+  outline: none;
 }
 
 /* Editor Container & Line Numbers */

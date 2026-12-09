@@ -72,17 +72,37 @@ function saveWorkspace() {
   } catch (_) {}
 }
 
-function addFile() {
-  const raw = prompt('New module filename (e.g. math.krb):', 'module.krb');
+const addingFile = ref(false);
+const newFileName = ref('');
+const newFileInputRef = ref(null);
+const pendingDelete = ref(null);
+
+function startAddFile() {
+  pendingDelete.value = null;
+  addingFile.value = true;
+  newFileName.value = '';
+  nextTick(() => {
+    newFileInputRef.value?.focus();
+  });
+}
+
+function cancelAddFile() {
+  addingFile.value = false;
+  newFileName.value = '';
+}
+
+function confirmAddFile() {
+  const raw = newFileName.value;
+  cancelAddFile();
   if (!raw) return;
   let clean = raw.trim().replace(/[^a-zA-Z0-9_.-]/g, '');
   if (!clean) return;
-  if (!clean.endsWith('.krb')) clean += '.krb';
+  if (!clean.includes('.')) clean += '.krb';
   if (clean in files.value) {
     activeFile.value = clean;
     return;
   }
-  files.value[clean] = `~~ Module ${clean}\n`;
+  files.value[clean] = '';
   fileOrder.value.push(clean);
   activeFile.value = clean;
   saveWorkspace();
@@ -90,6 +110,12 @@ function addFile() {
 
 function deleteFile(name) {
   if (name === ENTRY_FILE) return;
+  const hasCode = (files.value[name] || '').trim().length > 0;
+  if (hasCode && pendingDelete.value !== name) {
+    pendingDelete.value = name;
+    return;
+  }
+  pendingDelete.value = null;
   delete files.value[name];
   fileOrder.value = fileOrder.value.filter(f => f !== name);
   if (activeFile.value === name) activeFile.value = ENTRY_FILE;
@@ -219,19 +245,32 @@ onMounted(() => {
             :key="fname"
             class="ide-file-tab"
             :class="{ active: fname === activeFile }"
-            @click="activeFile = fname"
+            @click="activeFile = fname; pendingDelete = null"
           >
             <span class="ide-file-tab-label">{{ fname }}</span>
             <span v-if="fname === ENTRY_FILE" class="ide-file-tab-badge">entry</span>
             <button
               v-else
               class="ide-file-tab-close"
-              title="Delete file"
+              :class="{ confirming: pendingDelete === fname }"
+              :title="pendingDelete === fname ? 'Click again to delete' : 'Delete file'"
               @click.stop="deleteFile(fname)"
-            >&times;</button>
+              @mouseleave="pendingDelete === fname && (pendingDelete = null)"
+            >{{ pendingDelete === fname ? 'Delete?' : '×' }}</button>
           </div>
         </div>
-        <button class="ide-add-file-btn" @click="addFile">{{ t('playground.t.9', '+ New File', null, 'playground') }}</button>
+        <form v-if="addingFile" class="ide-new-file-form" @submit.prevent="confirmAddFile">
+          <input
+            ref="newFileInputRef"
+            v-model="newFileName"
+            type="text"
+            class="ide-new-file-input"
+            placeholder="module.krb"
+            @keydown.esc.prevent="cancelAddFile"
+            @blur="newFileName.trim() ? confirmAddFile() : cancelAddFile()"
+          />
+        </form>
+        <button v-else class="ide-add-file-btn" @click="startAddFile">{{ t('playground.t.9', '+ New File', null, 'playground') }}</button>
       </div>
 
       <div class="ide-editor-container">
