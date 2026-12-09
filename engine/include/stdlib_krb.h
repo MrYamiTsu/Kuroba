@@ -14,4 +14,7 @@ int krb_test_get_passed(void);
 int krb_test_get_failed(void);
 void krb_test_reset(void);
 
+// Monotonic/wall-clock milliseconds helper (reused by VM async timeouts)
+int64_t krb_now_ms(void);
+
 #endif // KUROBA_STDLIB_H

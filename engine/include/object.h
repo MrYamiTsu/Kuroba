@@ -108,7 +108,8 @@ typedef enum {
     TASK_READY,
     TASK_SUSPENDED,
     TASK_RESOLVED,
-    TASK_REJECTED
+    TASK_REJECTED,
+    TASK_CANCELLED
 } TaskState;
 
 typedef struct ObjTask {
@@ -116,6 +117,9 @@ typedef struct ObjTask {
     TaskState state;
     KrbValue result;
     struct ObjTask* waitingOn;
+    int64_t deadlineMs;
+    int64_t timeoutDurationMs;
+    bool errorObserved;
 
     void* savedFrames;
     int* savedSlotOffsets;

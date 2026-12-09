@@ -131,7 +131,7 @@ Kuroba/
 - [ ] Native Concurrency & Asynchronous Programming:
   - [x] Event loop integration & cooperative coroutines / fibers in C (`async function`, `await expr`, `yield`)
   - [ ] Non-blocking native I/O (epoll / IOCP / kqueue) replacing synchronous blocking primitives
-  - [ ] Asynchronous exception handling and timeout cancellation within `try / catch`
+  - [x] Asynchronous exception handling and timeout cancellation within `try / catch` (`task.timeout(ms)` → `TimeoutError`, `task.cancel()` → `CancelledError`, unhandled rejection warning)
 - [ ] Expressive Syntax & Value Constraints:
   - [x] Multi-value `switch` with partial `~` wildcards & `for ... else` / `while ... else` loop clauses
   - [x] Counted & infinite `lock` / `unlock` modifiers (`unlock(n)`, `lock(n)`, `unlock(~)`, `lock(~)`)

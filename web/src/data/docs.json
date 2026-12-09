@@ -1034,13 +1034,13 @@
         },
         {
           "type": "p",
-          "html": "Prefix any function, lambda (<code>async function ~(...)</code>), or class method with <code>async</code> to schedule it on Kuroba's built-in cooperative event loop. Calling an async function immediately returns a <code>Task</code> (<code>t is Task</code>, <code>type(t) == \"Task\"</code>). Use <code>yield;</code> to hand control to other ready tasks, and <code>await expr</code> (inside async functions or at top-level) to suspend until the task settles. Uncaught errors inside an async task propagate straight into the caller's <code>try / catch</code>:",
+          "html": "Prefix any function, lambda (<code>async function ~(...)</code>), or class method with <code>async</code> to schedule it on Kuroba's built-in cooperative event loop. Calling an async function immediately returns a <code>Task</code> (<code>t is Task</code>, <code>type(t) == \"Task\"</code>). Use <code>yield;</code> to hand control to other ready tasks, and <code>await expr</code> (inside async functions or at top-level) to suspend until the task settles. Uncaught errors propagate into <code>try / catch</code> (and emit a warning if never awaited). Chain <code>task.timeout(ms)</code> to enforce a deadline (<code>TimeoutError</code>) or call <code>task.cancel()</code> to abort an active task (<code>CancelledError</code>):",
           "i18n": "docs.async.p"
         },
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "async function worker(ivar tag) then\n    pasteLn(~\"{tag}: step 1\");\n    yield; ~~ Hand control to other ready tasks\n    pasteLn(~\"{tag}: step 2\");\n    return ~\"{tag} done\";\nend\n\nivar t1 = worker(\"A\");\nivar t2 = worker(\"B\");\npasteLn(await t1); ~~ \"A done\"\npasteLn(await t2); ~~ \"B done\"\n\n~~ Async exceptions propagate into try / catch\nasync function risky() then\n    yield;\n    throw \"network down\";\nend\n\ntry\n    await risky();\ncatch (ivar err) then\n    pasteLn(~\"[{err.eName}] {err.eContext}\");\nend"
+          "code": "async function worker(ivar tag) then\n    pasteLn(~\"{tag}: step 1\");\n    yield; ~~ Hand control to other ready tasks\n    pasteLn(~\"{tag}: step 2\");\n    return ~\"{tag} done\";\nend\n\nivar t1 = worker(\"A\");\nivar t2 = worker(\"B\");\npasteLn(await t1); ~~ \"A done\"\npasteLn(await t2); ~~ \"B done\"\n\n~~ Timeout & cancellation inside try / catch\nasync function slowWork() then\n    for (ivar i in 0..~) then yield; end\nend\n\ntry then\n    await slowWork().timeout(100);\ncatch (ivar err) then\n    pasteLn(~\"[{err.eName}] {err.eContext}\"); ~~ [TimeoutError] Task timed out after 100ms.\nend\n\nivar job = slowWork();\njob.cancel(); ~~ Returns TRUE; awaiting job throws CancelledError"
         }
       ]
     },

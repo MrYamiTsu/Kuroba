@@ -963,6 +963,49 @@ static void wake_waiters(ObjTask *settled)
     }
 }
 
+static void free_task_saved_state(ObjTask *task)
+{
+    if (task->savedFrames) { free(task->savedFrames); task->savedFrames = NULL; }
+    if (task->savedSlotOffsets) { free(task->savedSlotOffsets); task->savedSlotOffsets = NULL; }
+    if (task->savedStack) { free(task->savedStack); task->savedStack = NULL; }
+    if (task->savedTryHandlers) { free(task->savedTryHandlers); task->savedTryHandlers = NULL; }
+    task->frameCount = 0;
+    task->stackCount = 0;
+    task->tryCount = 0;
+}
+
+static void settle_task_error(ObjTask *task, TaskState newState, const char *errName, const char *msg, int line)
+{
+    free_task_saved_state(task);
+    task->waitingOn = NULL;
+    task->state = newState;
+    task->result = make_error_table(errName, msg, line);
+    wake_waiters(task);
+}
+
+static bool check_task_timeout(ObjTask *task)
+{
+    if (task == NULL || task->deadlineMs <= 0)
+        return false;
+    if (task->state != TASK_READY && task->state != TASK_SUSPENDED)
+        return false;
+    if (krb_now_ms() < task->deadlineMs)
+        return false;
+    char msg[128];
+    snprintf(msg, sizeof(msg), "Task timed out after %lldms.", (long long)task->timeoutDurationMs);
+    settle_task_error(task, TASK_REJECTED, "TimeoutError", msg, current_line());
+    return true;
+}
+
+static void check_all_task_timeouts(void)
+{
+    for (int i = 0; i < vm.taskQueueCount; i++)
+    {
+        if (vm.taskQueue[i])
+            check_task_timeout(vm.taskQueue[i]);
+    }
+}
+
 static void save_task_state(ObjTask *task, int baseFrame, KrbValue *baseStack, int baseTry)
 {
     close_upvalues(baseStack);
@@ -1172,6 +1215,7 @@ static void step_task(ObjTask *task)
 
 static bool step_next_ready_task(void)
 {
+    check_all_task_timeouts();
     for (int i = 0; i < vm.taskQueueCount; i++)
     {
         if (vm.taskQueue[i] && vm.taskQueue[i]->state == TASK_READY)
@@ -1180,6 +1224,8 @@ static bool step_next_ready_task(void)
             for (int j = i; j < vm.taskQueueCount - 1; j++)
                 vm.taskQueue[j] = vm.taskQueue[j + 1];
             vm.taskQueueCount--;
+            if (check_task_timeout(task))
+                return true;
             step_task(task);
             if (task->state == TASK_READY || task->state == TASK_SUSPENDED)
                 enqueue_task(task);
@@ -1193,9 +1239,14 @@ static void drain_event_loop(ObjTask *waitTarget)
 {
     for (;;)
     {
-        if (waitTarget != NULL &&
-            (waitTarget->state == TASK_RESOLVED || waitTarget->state == TASK_REJECTED))
-            break;
+        if (waitTarget != NULL)
+        {
+            check_task_timeout(waitTarget);
+            if (waitTarget->state == TASK_RESOLVED ||
+                waitTarget->state == TASK_REJECTED ||
+                waitTarget->state == TASK_CANCELLED)
+                break;
+        }
         if (!step_next_ready_task())
             break;
     }
@@ -2317,6 +2368,57 @@ static InterpretResult run(int minFrameCount)
             KrbValue name = CURRENT_CHUNK.constants.values[constIdx];
             uint8_t argCount = *frame->ip++;
             KrbValue recvCheck = krb_peek(argCount);
+            if (IS_TASK(recvCheck))
+            {
+                ObjTask *t = AS_TASK(recvCheck);
+                if (strcmp(name.as.string, "timeout") == 0)
+                {
+                    if (argCount != 1)
+                    {
+                        VM_ERROR("TypeError", "Task.timeout(ms) expects 1 argument.");
+                        break;
+                    }
+                    KrbValue msVal = krb_peek(0);
+                    double ms = 0.0;
+                    if (msVal.type == VAL_INT)
+                        ms = (double)msVal.as.integer;
+                    else if (msVal.type == VAL_FLOAT)
+                        ms = msVal.as.number;
+                    else
+                    {
+                        VM_ERROR("TypeError", "Task.timeout(ms) expects a numeric duration.");
+                        break;
+                    }
+                    if (ms < 0.0)
+                    {
+                        VM_ERROR("ValueError", "Task.timeout(ms) duration cannot be negative.");
+                        break;
+                    }
+                    t->timeoutDurationMs = (int64_t)ms;
+                    t->deadlineMs = krb_now_ms() + (int64_t)ms;
+                    check_task_timeout(t);
+                    vm.stackTop -= 2; // pop arg + receiver
+                    krb_push(recvCheck);
+                    break;
+                }
+                if (strcmp(name.as.string, "cancel") == 0)
+                {
+                    if (argCount != 0)
+                    {
+                        VM_ERROR("TypeError", "Task.cancel() expects 0 arguments.");
+                        break;
+                    }
+                    bool cancelled = false;
+                    if (t->state == TASK_READY || t->state == TASK_SUSPENDED)
+                    {
+                        settle_task_error(t, TASK_CANCELLED, "CancelledError", "Async task was cancelled.", current_line());
+                        cancelled = true;
+                    }
+                    vm.stackTop -= 1; // pop receiver
+                    krb_push(krb_bool(cancelled));
+                    break;
+                }
+            }
             if (IS_RANGE(recvCheck))
             {
                 ObjRange *r = AS_RANGE(recvCheck);
@@ -3120,13 +3222,15 @@ static InterpretResult run(int minFrameCount)
                 break;
             }
             ObjTask *target = AS_TASK(val);
+            check_task_timeout(target);
             if (target->state == TASK_RESOLVED)
             {
                 krb_push(target->result);
                 break;
             }
-            if (target->state == TASK_REJECTED)
+            if (target->state == TASK_REJECTED || target->state == TASK_CANCELLED)
             {
+                target->errorObserved = true;
                 if (!propagate_exception(target->result, current_line(), &frame))
                     return INTERPRET_RUNTIME_ERROR;
                 break;
@@ -3155,8 +3259,9 @@ static InterpretResult run(int minFrameCount)
                 krb_push(target->result);
                 break;
             }
-            if (target->state == TASK_REJECTED)
+            if (target->state == TASK_REJECTED || target->state == TASK_CANCELLED)
             {
+                target->errorObserved = true;
                 if (!propagate_exception(target->result, current_line(), &frame))
                     return INTERPRET_RUNTIME_ERROR;
                 break;
@@ -3553,6 +3658,29 @@ InterpretResult krb_interpret_source(const char *source)
     if (result == INTERPRET_OK)
     {
         drain_event_loop(NULL);
+        for (Obj *o = vm.objects; o != NULL; o = o->next)
+        {
+            if (o->type == OBJ_TASK)
+            {
+                ObjTask *t = (ObjTask *)o;
+                if (t->state == TASK_REJECTED && !t->errorObserved)
+                {
+                    t->errorObserved = true;
+                    char msgBuf[256] = "Async task failed.";
+                    if (IS_TABLE(t->result))
+                    {
+                        KrbValue eName, eCtx;
+                        bool hasN = krb_table_get(&AS_TABLE(t->result)->fields, "eName", 5, &eName);
+                        bool hasC = krb_table_get(&AS_TABLE(t->result)->fields, "eContext", 8, &eCtx);
+                        if (hasN && eName.type == VAL_STRING && hasC && eCtx.type == VAL_STRING)
+                            snprintf(msgBuf, sizeof(msgBuf), "%s: %s", eName.as.string, eCtx.as.string);
+                        else if (hasC && eCtx.type == VAL_STRING)
+                            snprintf(msgBuf, sizeof(msgBuf), "%s", eCtx.as.string);
+                    }
+                    krb_warn(0, "Unhandled async task rejection (%s).", msgBuf);
+                }
+            }
+        }
     }
     return result;
 }

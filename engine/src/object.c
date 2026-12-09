@@ -153,6 +153,9 @@ ObjTask *krb_new_task(void)
     task->state = TASK_READY;
     task->result = krb_null();
     task->waitingOn = NULL;
+    task->deadlineMs = 0;
+    task->timeoutDurationMs = 0;
+    task->errorObserved = false;
     task->savedFrames = NULL;
     task->savedSlotOffsets = NULL;
     task->frameCount = 0;

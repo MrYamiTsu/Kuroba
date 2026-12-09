@@ -43,6 +43,11 @@ static int64_t get_time_ms(void)
 #endif
 }
 
+int64_t krb_now_ms(void)
+{
+    return get_time_ms();
+}
+
 static uint32_t prng_state = 12345;
 
 static double next_random(void)
