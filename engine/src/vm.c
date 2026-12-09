@@ -105,6 +105,7 @@ static bool unwind_try_handler(KrbValue errVal)
     while (vm.frameCount - 1 > h.frame_index)
         vm.frameCount--;
     vm.stackTop = vm.stack + h.stack_count;
+    vm.pipeTop = h.pipe_top;
     CallFrame *frame = &vm.frames[vm.frameCount - 1];
     if (h.catch_ip != NULL)
     {
@@ -280,6 +281,7 @@ void krb_init_vm(void)
     vm.objects = NULL;
     vm.openUpvalues = NULL;
     vm.try_count = 0;
+    vm.pipeTop = 0;
     vm.nsDepth = 0;
     vm.activeTask = NULL;
     vm.activeTaskBaseFrame = 0;
@@ -2511,6 +2513,7 @@ static InterpretResult run(int minFrameCount)
             h->finally_ip = finallyOff ? (frame->ip + finallyOff) : NULL;
             h->frame_index = vm.frameCount - 1;
             h->stack_count = (int)(vm.stackTop - vm.stack);
+            h->pipe_top = vm.pipeTop;
             break;
         }
         case OP_TRY_END:
@@ -3482,6 +3485,29 @@ static InterpretResult run(int minFrameCount)
                 for (int i = 0; i < (int)count; i++)
                     krb_push(val);
             }
+            break;
+        }
+        case OP_PIPE_PUSH:
+        {
+            if (vm.pipeTop >= 64)
+            {
+                if (!trigger_runtime_error("RuntimeError", "Pipe nesting depth exceeded (max 64)."))
+                    return INTERPRET_RUNTIME_ERROR;
+                frame = &vm.frames[vm.frameCount - 1];
+                break;
+            }
+            vm.pipeStack[vm.pipeTop++] = krb_pop();
+            break;
+        }
+        case OP_PIPE_GET:
+        {
+            krb_push(vm.pipeTop > 0 ? vm.pipeStack[vm.pipeTop - 1] : krb_null());
+            break;
+        }
+        case OP_PIPE_POP:
+        {
+            if (vm.pipeTop > 0)
+                vm.pipeTop--;
             break;
         }
         case OP_RETURN:

@@ -142,7 +142,7 @@ Kuroba/
   - [x] Null-coalescing (`??`, `??=`) & Optional Chaining (`?.`) integrated with `~(Type)` non-nullability
   - [ ] `switch` as an expression (`ivar label = switch x then case 1 then "A" case ~ then "B" end;`)
   - [x] Destructuring declarations for Lists, Tables & Instances (`ivar [head, ..tail] = list;`, `ivar [~, second = 0] = list;`, `ivar { name as pName, pos as [x, y], ..rest } = player;`)
-  - [ ] Pipe operator for chaining transformations (`~>` / `->` syntax TBD)
+  - [x] Pipe operator for chaining transformations (`x |> f`, implicit 1st arg `x |> f(a)`, explicit `~` placeholder `x |> f(a, ~)`, compile-time warnings for redundant `f()` / `f(~)` / `f(~, a)`)
   - [ ] Lua-style variadic functions (`function x(...)` / `function x(ivar head, ...args)` accepting any count and mix of argument types)
   - [x] Multi-return functions (`return x, y;` with `ivar a, b = getPos();`, single capture takes first value, extra variables copy last returned value)
 - [x] Compiler & Runtime Warnings / Recommendations:

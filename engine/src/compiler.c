@@ -19,6 +19,7 @@ typedef enum
     PREC_NONE,
     PREC_ASSIGNMENT,
     PREC_TERNARY,
+    PREC_PIPE,
     PREC_COALESCE,
     PREC_OR,
     PREC_AND,
@@ -933,9 +934,16 @@ static void range_expr(bool canAssign)
     emit_byte(OP_BUILD_RANGE);
 }
 
+static bool pipeArgActive = false;
+
 static void tilde_prefix(bool canAssign)
 {
     (void)canAssign;
+    if (pipeArgActive && !check(TOKEN_DOT_DOT))
+    {
+        emit_byte(OP_PIPE_GET);
+        return;
+    }
     consume(TOKEN_DOT_DOT, "Expected '..' after '~' in range literal.");
     emit_constant(krb_null());
     if (match(TOKEN_TILDE))
@@ -1307,6 +1315,222 @@ static void coalesce(bool canAssign)
     patch_jump(notNullJump);
 }
 
+typedef struct
+{
+    bool isEmpty;
+    bool solePlaceholder;
+    bool redundantFirstPlaceholder;
+    int placeholderCount;
+} PipeArgInfo;
+
+static PipeArgInfo inspect_pipe_args(void)
+{
+    PipeArgInfo info = {false, false, false, 0};
+    void *saved = krb_save_scanner_state();
+
+    Token tok = parser.current;
+    int depth = 0;
+    int argIdx = 0;
+    int argTokCount = 0;
+    bool arg0OnlyTilde = false;
+    bool hasAny = false;
+    bool inInnerPipe = false;
+    TokenType prevType = TOKEN_LEFT_PAREN;
+
+    while (tok.type != TOKEN_EOF)
+    {
+        if (depth == 0 && tok.type == TOKEN_RIGHT_PAREN)
+            break;
+
+        if (depth == 0 && tok.type == TOKEN_COMMA)
+        {
+            argIdx++;
+            argTokCount = 0;
+            inInnerPipe = false;
+            prevType = TOKEN_COMMA;
+            tok = krb_scan_token();
+            continue;
+        }
+
+        hasAny = true;
+        if (depth == 0)
+        {
+            argTokCount++;
+            if (tok.type == TOKEN_PIPE)
+                inInnerPipe = true;
+        }
+
+        if (tok.type == TOKEN_TILDE && !inInnerPipe)
+        {
+            Token nextTok = krb_peek_token();
+            if (prevType != TOKEN_DOT_DOT && prevType != TOKEN_FUNCTION && nextTok.type != TOKEN_DOT_DOT)
+            {
+                info.placeholderCount++;
+                if (depth == 0 && argIdx == 0 && argTokCount == 1 &&
+                    (nextTok.type == TOKEN_COMMA || nextTok.type == TOKEN_RIGHT_PAREN))
+                {
+                    arg0OnlyTilde = true;
+                }
+            }
+        }
+
+        if (tok.type == TOKEN_LEFT_PAREN || tok.type == TOKEN_LEFT_BRACKET || tok.type == TOKEN_LEFT_BRACE)
+            depth++;
+        else if ((tok.type == TOKEN_RIGHT_PAREN || tok.type == TOKEN_RIGHT_BRACKET || tok.type == TOKEN_RIGHT_BRACE) && depth > 0)
+            depth--;
+
+        prevType = tok.type;
+        tok = krb_scan_token();
+    }
+
+    krb_restore_scanner_state(saved);
+
+    info.isEmpty = !hasAny;
+    info.solePlaceholder = (argIdx == 0 && arg0OnlyTilde && info.placeholderCount == 1);
+    info.redundantFirstPlaceholder = (argIdx > 0 && arg0OnlyTilde && info.placeholderCount == 1);
+    return info;
+}
+
+static uint8_t parse_pipe_arguments(int pipeLine)
+{
+    PipeArgInfo info = inspect_pipe_args();
+
+    if (info.isEmpty)
+    {
+        krb_warn(pipeLine, "Redundant empty '()' on pipe target; omit parentheses.");
+        consume(TOKEN_RIGHT_PAREN, "Expected ')' after pipe arguments.");
+        emit_byte(OP_PIPE_GET);
+        return 1;
+    }
+
+    if (info.solePlaceholder)
+    {
+        krb_warn(pipeLine, "Redundant '~' placeholder in single-argument pipe; omit '(~)'.");
+        advance(); // consume '~'
+        consume(TOKEN_RIGHT_PAREN, "Expected ')' after '~' in pipe.");
+        emit_byte(OP_PIPE_GET);
+        return 1;
+    }
+
+    uint8_t argCount = 0;
+    if (info.placeholderCount == 0)
+    {
+        emit_byte(OP_PIPE_GET);
+        argCount = 1;
+    }
+    else if (info.redundantFirstPlaceholder)
+    {
+        krb_warn(pipeLine, "Redundant leading '~' placeholder in pipe; first argument is implicit.");
+    }
+
+    bool prevActive = pipeArgActive;
+    pipeArgActive = (info.placeholderCount > 0);
+    do
+    {
+        expression();
+        if (argCount == 255)
+            error("Can't have more than 255 arguments.");
+        argCount++;
+    } while (match(TOKEN_COMMA));
+    pipeArgActive = prevActive;
+
+    consume(TOKEN_RIGHT_PAREN, "Expected ')' after pipe arguments.");
+    return argCount;
+}
+
+static void pipe_op(bool canAssign)
+{
+    (void)canAssign;
+    int pipeLine = parser.previous.line;
+    emit_byte(OP_PIPE_PUSH);
+
+    // Special built-in targets: paste / pasteLn
+    if (match(TOKEN_PASTE) || match(TOKEN_PASTELN))
+    {
+        bool isLn = (parser.previous.type == TOKEN_PASTELN);
+        if (match(TOKEN_LEFT_PAREN))
+        {
+            if (match(TOKEN_RIGHT_PAREN))
+            {
+                krb_warn(pipeLine, "Redundant empty '()' on pipe target; omit parentheses.");
+            }
+            else if (match(TOKEN_TILDE) && match(TOKEN_RIGHT_PAREN))
+            {
+                krb_warn(pipeLine, "Redundant '~' placeholder in single-argument pipe; omit '(~)'.");
+            }
+            else
+            {
+                error("Pipe into 'paste'/'pasteLn' only accepts no arguments or '(~)'.");
+            }
+        }
+        emit_byte(OP_PIPE_GET);
+        emit_byte(isLn ? OP_PASTELN : OP_PASTE);
+        emit_byte(OP_PIPE_POP);
+        emit_constant(krb_null());
+        return;
+    }
+
+    // Parse callable target prefix (identifier, grouping, lambda, this, etc.)
+    advance();
+    ParseFn prefixRule = get_rule(parser.previous.type)->prefix;
+    if (prefixRule == NULL)
+    {
+        error("Expected callable target after '|>'.");
+        emit_byte(OP_PIPE_POP);
+        return;
+    }
+    prefixRule(false);
+
+    // Traverse property/index chain without eagerly calling the final method
+    for (;;)
+    {
+        if (match(TOKEN_DOT))
+        {
+            consume(TOKEN_IDENTIFIER, "Expected property name after '.'.");
+            uint16_t nameConst = identifier_constant(&parser.previous);
+            if (match(TOKEN_LEFT_PAREN))
+            {
+                uint8_t argCount = parse_pipe_arguments(pipeLine);
+                emit_op_16(OP_INVOKE, nameConst);
+                emit_byte(argCount);
+                emit_byte(OP_PIPE_POP);
+                return;
+            }
+            if (!check(TOKEN_DOT) && !check(TOKEN_LEFT_BRACKET))
+            {
+                emit_byte(OP_PIPE_GET);
+                emit_op_16(OP_INVOKE, nameConst);
+                emit_byte(1);
+                emit_byte(OP_PIPE_POP);
+                return;
+            }
+            emit_op_16(OP_GET_PROPERTY, nameConst);
+        }
+        else if (match(TOKEN_LEFT_BRACKET))
+        {
+            expression();
+            consume(TOKEN_RIGHT_BRACKET, "Expected ']' after index.");
+            emit_byte(OP_GET_INDEX);
+        }
+        else
+        {
+            break;
+        }
+    }
+
+    if (match(TOKEN_LEFT_PAREN))
+    {
+        uint8_t argCount = parse_pipe_arguments(pipeLine);
+        emit_bytes(OP_CALL, argCount);
+    }
+    else
+    {
+        emit_byte(OP_PIPE_GET);
+        emit_bytes(OP_CALL, 1);
+    }
+    emit_byte(OP_PIPE_POP);
+}
+
 static void literal(bool canAssign)
 {
     (void)canAssign;
@@ -1506,6 +1730,7 @@ ParseRule rules[] = {
     [TOKEN_LESS] = {NULL, comparison_chain, PREC_COMPARISON},
     [TOKEN_LESS_EQUAL] = {NULL, comparison_chain, PREC_COMPARISON},
     [TOKEN_SWAP] = {NULL, NULL, PREC_NONE},
+    [TOKEN_PIPE] = {NULL, pipe_op, PREC_PIPE},
     [TOKEN_IDENTIFIER] = {variable, NULL, PREC_NONE},
     [TOKEN_STRING] = {string, NULL, PREC_NONE},
     [TOKEN_NUMBER] = {number, NULL, PREC_NONE},

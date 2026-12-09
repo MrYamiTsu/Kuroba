@@ -577,7 +577,9 @@ Token krb_scan_token(void)
     case '|':
         if (match('|'))
             return make_token(TOKEN_OR_OR);
-        return error_token("Unexpected single '|'. Did you mean '||'?");
+        if (match('>'))
+            return make_token(TOKEN_PIPE);
+        return error_token("Unexpected single '|'. Did you mean '||' or '|>'?");
     case '!':
         return make_token(match('=') ? TOKEN_BANG_EQUAL : TOKEN_BANG);
     case '=':

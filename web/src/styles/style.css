@@ -147,6 +147,8 @@ a:hover {
   height: 54px;
   width: auto;
   border-radius: 4px;
+  transform-origin: 25% 85%;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .brand-name {
@@ -160,6 +162,16 @@ a:hover {
   -webkit-text-stroke: 1.4px #F5EFE6;
   paint-order: stroke fill;
   transform: translateY(-2px);
+  transition: color 0.2s ease, -webkit-text-stroke-color 0.2s ease;
+}
+
+.brand:hover img.logo {
+  transform: rotate(8deg);
+}
+
+.brand:hover .brand-name {
+  color: #FFFFFF;
+  -webkit-text-stroke-color: #FFFFFF;
 }
 
 nav.main-nav {

@@ -585,6 +585,21 @@
           "type": "code",
           "lang": "kuroba",
           "code": "ivar~(Int) hp = data[\"hp\"] ?? 100;      ~~ Guarantees non-NULL Int\nivar count = 0 ?? 42;                   ~~ 0 (falsy values preserved)\n\nivar cfg = NULL;\ncfg ??= \"default\";                      ~~ Assigned only because cfg is NULL\n\nivar dmg = player?.weapon?.damage ?? 1; ~~ Short-circuits safely to 1\nivar first = list?.[0] ?? \"empty\";\nivar res = callback?.(10) ?? 0;"
+        },
+        {
+          "type": "h3",
+          "html": "Pipe Operator (<code>|&gt;</code> &amp; Placeholder <code>~</code>)",
+          "i18n": "docs.pipe.h"
+        },
+        {
+          "type": "p",
+          "html": "<code>x |&gt; f</code> forwards <code>x</code> left-to-right into a function, method, lambda, or <code>paste</code> / <code>pasteLn</code>. Omit parentheses for single-argument targets (<code>x |&gt; f</code>); with extra arguments, <code>x</code> is injected as the first argument implicitly (<code>x |&gt; f(a)</code> → <code>f(x, a)</code>). Use <code>~</code> as an explicit placeholder to place <code>x</code> in another slot or reuse it multiple times (<code>x |&gt; f(a, ~)</code>, <code>x |&gt; add(~, ~)</code>). Redundant <code>f()</code>, <code>f(~)</code>, or leading <code>f(~, a)</code> still execute and emit a compile-time warning:",
+          "i18n": "docs.pipe.p"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Std ~String;\nimport Std ~Math;\n\n~~ Bare single-arg chain (no parentheses needed)\n\"  hello kuroba  \" |> String.trim |> String.upper |> pasteLn;\n\n~~ Implicit 1st argument with additional args\nivar csv = \"a,b,c\" |> String.split(\",\") |> String.join(\" | \"); ~~ \"a | b | c\"\n\n~~ Explicit ~ placeholder for non-first position or reuse\nivar p = 3 |> Math.pow(2, ~);   ~~ Math.pow(2, 3) -> 8\nfunction add(ivar a, ivar b) then return a + b; end\nivar doubled = 5 |> add(~, ~);  ~~ add(5, 5) -> 10"
         }
       ]
     },

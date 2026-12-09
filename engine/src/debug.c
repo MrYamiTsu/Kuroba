@@ -252,6 +252,12 @@ int krb_disassemble_instruction(Chunk *chunk, int offset)
         return byte_instruction("OP_BUILD_MULTI", chunk, offset);
     case OP_UNPACK_MULTI:
         return byte_instruction("OP_UNPACK_MULTI", chunk, offset);
+    case OP_PIPE_PUSH:
+        return simple_instruction("OP_PIPE_PUSH", offset);
+    case OP_PIPE_GET:
+        return simple_instruction("OP_PIPE_GET", offset);
+    case OP_PIPE_POP:
+        return simple_instruction("OP_PIPE_POP", offset);
     default:
         printf("Unknown opcode %d\n", instruction);
         return offset + 1;

@@ -26,6 +26,7 @@ typedef struct {
     uint8_t* finally_ip;
     int frame_index;
     int stack_count;
+    int pipe_top;
 } KrbTryHandler;
 
 /**
@@ -49,6 +50,9 @@ typedef struct {
 
     KrbTryHandler try_stack[256];
     int try_count;
+
+    KrbValue pipeStack[64];
+    int pipeTop;
 
     ObjTable* nsStack[32];
     int nsDepth;

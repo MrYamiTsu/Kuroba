@@ -91,6 +91,9 @@ typedef enum {
     OP_JUMP_IF_NOT_NULL, // Peek top of stack; jump forward if not VAL_NULL (2-byte offset)
     OP_BUILD_MULTI,      // Pack uint8_t count stack values into an ObjList with isMulti=true
     OP_UNPACK_MULTI,     // Unpack isMulti ObjList (or broadcast single value) into uint8_t count stack slots
+    OP_PIPE_PUSH,        // Pop top of value stack and push onto VM pipe stack
+    OP_PIPE_GET,         // Push top of VM pipe stack onto value stack
+    OP_PIPE_POP,         // Discard top of VM pipe stack
     OP_RETURN,           // Return from function or exit script
 } OpCode;
 
