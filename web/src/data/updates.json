@@ -51,24 +51,24 @@
       "badgeI18n": "updates.t.18",
       "tags": [
         { "kind": "feat", "text": "★ Pipe |> &amp; Control Expressions" },
-        { "kind": "feat", "text": "Async / Await + Timeout" },
-        { "kind": "feat", "text": "Destructuring &amp; Multi-Return" },
-        { "kind": "feat", "text": "Ranges &amp; ?? / ?." },
-        { "kind": "feat", "text": "Compiler &amp; VM Warnings" }
+        { "kind": "feat", "text": "Async / Await + IOCP/epoll/kqueue" },
+        { "kind": "feat", "text": "Variadic (...args) &amp; Multi-Return" },
+        { "kind": "feat", "text": "Destructuring, Ranges &amp; ?? / ?." },
+        { "kind": "feat", "text": "Unified Std &amp; Diagnostics" }
       ],
-      "intro": "A major Phase 11 milestone introducing cooperative async fibers with timeout/cancellation, modern expressive syntax (pipe operator, control-flow expressions, destructuring, null-coalescing, ranges, multi-return), a full warning system, and a Vue 3 + 5-language website overhaul.",
+      "intro": "A major Phase 11 milestone completing native async fibers with a cross-platform non-blocking I/O reactor (IOCP / epoll / kqueue), modern expressive syntax (pipe operator, control-flow expressions, variadic functions, destructuring, null-coalescing, ranges, multi-return), unified Std library, a full warning system, and a Vue 3 + 5-language website overhaul.",
       "features": [
         {
           "kind": "feat",
           "badge": "FEAT",
-          "title": "Pipe Operator (<code>|&gt;</code>) &amp; Control-Flow Expressions (<code>switch</code>, <code>if</code>, <code>for</code>)",
-          "desc": "Chain transformations left-to-right with <code>x |&gt; f</code>, implicit 1st argument injection, and <code>~</code> placeholder. Use <code>switch</code>, <code>if / elif / else</code>, and <code>for ... in</code> (list comprehensions with optional <code>if</code> filter) directly as value-producing expressions."
+          "title": "Pipe Operator (<code>|&gt;</code>), Control-Flow Expressions &amp; Variadic Functions (<code>...</code>)",
+          "desc": "Chain calls with <code>x |&gt; f</code> and <code>~</code> placeholder; use <code>switch</code>, <code>if / elif / else</code>, and <code>for ... in</code> (list comprehensions with <code>if</code> filter) as expressions; and define Lua-style variadic functions (<code>function f(...)</code> / <code>...items</code>)."
         },
         {
           "kind": "feat",
           "badge": "FEAT",
-          "title": "Cooperative Async Fibers, <code>task.timeout(ms)</code> &amp; <code>task.cancel()</code>",
-          "desc": "Native <code>async function</code>, <code>await</code>, and <code>yield</code> on a built-in C99 event loop, with <code>TimeoutError</code> / <code>CancelledError</code> propagating straight into <code>try / catch</code> and warnings on unhandled rejections."
+          "title": "Native Async Fibers, Non-Blocking I/O Loop (IOCP/epoll/kqueue) &amp; <code>timeout</code> / <code>cancel</code>",
+          "desc": "Built-in C99 event loop with <code>async function</code>, <code>await</code>, <code>yield</code>, <code>Std.Time.delay(ms)</code>, <code>Std.IO.fileCopyAsync</code> / <code>filePasteAsync</code>, and <code>task.timeout(ms)</code> / <code>task.cancel()</code> propagating <code>TimeoutError</code> / <code>CancelledError</code> into <code>try / catch</code>."
         },
         {
           "kind": "feat",
@@ -79,8 +79,8 @@
         {
           "kind": "feat",
           "badge": "DIAG",
-          "title": "Compiler &amp; Runtime Warnings + Native <code>exit</code> / <code>clear</code>",
-          "desc": "Non-fatal yellow ANSI diagnostics (suppressible via <code>--no-warnings</code>) for unreachable code, Redirect Rule, shadowing, truncation, and redundant pipe forms, plus standalone CLI extraction into <code>cli.c</code>."
+          "title": "Unified <code>Std</code> Package, Compiler/VM Warnings &amp; Native <code>exit</code> / <code>clear</code>",
+          "desc": "Merged <code>StdE</code> into a single 10-module <code>Std</code> package (preparing the <code>Std</code> / <code>Web</code> / <code>App</code> architecture), added non-fatal ANSI warnings (<code>--no-warnings</code>), and extracted the standalone CLI/REPL into <code>cli.c</code>."
         }
       ],
       "codeBlocks": [
