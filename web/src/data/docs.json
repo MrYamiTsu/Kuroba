@@ -195,7 +195,7 @@
         {
           "type": "code",
           "lang": "shell",
-          "code": "git clone https://github.com/MrYamiTsu/Kuroba.git\ncd Kuroba"
+          "code": "git clone https://github.com/MrYamiTsu/Kuroba.git"
         },
         {
           "type": "p",

@@ -248,13 +248,19 @@ function runUserCode(gradeMode) {
   }
 }
 
+const confirmReset = ref(false);
+const confirmSolution = ref(false);
+
 function revealSolution() {
-  if (confirm(t('learn.confirmSolution', 'Replace the editor contents with the reference solution for this lesson?', null, 'learn'))) {
-    currentFiles.value = buildFreshFiles(rawLesson.value, true);
-    activeFile.value = 'main.krb';
-    drafts.value[rawLesson.value.id] = { ...currentFiles.value };
-    saveState();
+  if (!confirmSolution.value) {
+    confirmSolution.value = true;
+    return;
   }
+  confirmSolution.value = false;
+  currentFiles.value = buildFreshFiles(rawLesson.value, true);
+  activeFile.value = 'main.krb';
+  drafts.value[rawLesson.value.id] = { ...currentFiles.value };
+  saveState();
 }
 
 function resetCode() {
@@ -265,10 +271,13 @@ function resetCode() {
 }
 
 function resetProgress() {
-  if (confirm(t('learn.confirmResetProgress', 'Clear all completed checkmarks across the 52 lessons? (Your code drafts will be kept.)', null, 'learn'))) {
-    completed.value = {};
-    saveState();
+  if (!confirmReset.value) {
+    confirmReset.value = true;
+    return;
   }
+  confirmReset.value = false;
+  completed.value = {};
+  saveState();
 }
 
 function updateCursor() {
@@ -337,8 +346,13 @@ onMounted(() => {
         </div>
         <div class="learn-drawer-actions">
           <input v-model="searchQuery" type="search" class="learn-search-input" :placeholder="t('learn.attr.10', 'Filter lessons...', null, 'learn')" autocomplete="off" />
-          <button class="ide-btn" @click="resetProgress">{{ t('learn.t.12', 'Reset Progress', null, 'learn') }}</button>
-          <button class="ide-btn" @click="drawerOpen = false">{{ t('learn.t.13', 'Close ✕', null, 'learn') }}</button>
+          <button
+            class="ide-btn"
+            :class="{ 'ide-btn-danger': confirmReset }"
+            @click="resetProgress"
+            @mouseleave="confirmReset = false"
+          >{{ confirmReset ? t('learn.confirmResetShort', 'Confirm Reset?', null, 'learn') : t('learn.t.12', 'Reset Progress', null, 'learn') }}</button>
+          <button class="ide-btn" @click="drawerOpen = false; confirmReset = false">{{ t('learn.t.13', 'Close ✕', null, 'learn') }}</button>
         </div>
       </div>
       <div class="learn-drawer-grid">
@@ -431,7 +445,12 @@ onMounted(() => {
           <button class="ide-btn" @click="showHint = !showHint">
             {{ showHint ? t('learn.hideHint', 'Hide Hint', null, 'learn') : t('learn.showHint', 'Show Hint', null, 'learn') }}
           </button>
-          <button class="ide-btn" @click="revealSolution">{{ t('learn.t.24', 'Reveal Solution', null, 'learn') }}</button>
+          <button
+            class="ide-btn"
+            :class="{ 'ide-btn-danger': confirmSolution }"
+            @click="revealSolution"
+            @mouseleave="confirmSolution = false"
+          >{{ confirmSolution ? t('learn.confirmSolutionShort', 'Replace code?', null, 'learn') : t('learn.t.24', 'Reveal Solution', null, 'learn') }}</button>
         </div>
         <div v-if="showHint" class="learn-hint-box">
           <strong>{{ t('learn.hintLabel', 'Hint:', null, 'learn') }}</strong> {{ locLesson.hint }}

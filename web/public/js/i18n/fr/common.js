@@ -2,7 +2,7 @@ window.__krbI18nRegister('fr', 'common', {
   "nav.home": "Accueil",
   "nav.docs": "Documentation",
   "nav.learn": "Apprendre",
-  "nav.playground": "Playground ▶",
+  "nav.playground": "Playground",
   "nav.about": "À propos",
   "nav.updates": "Journal des mises à jour",
   "btn.copy": "Copier",

@@ -26,7 +26,7 @@ const { lang, supported, setLang, t } = useI18n();
             <li><RouterLink to="/">{{ t('nav.home', 'Home') }}</RouterLink></li>
             <li><RouterLink to="/docs">{{ t('nav.docs', 'Documentation') }}</RouterLink></li>
             <li><RouterLink to="/learn">{{ t('nav.learn', 'Learn') }}</RouterLink></li>
-            <li><RouterLink to="/playground">{{ t('nav.playground', 'Playground ▶') }}</RouterLink></li>
+            <li><RouterLink to="/playground">{{ t('nav.playground', 'Playground') }}</RouterLink></li>
           </ul>
         </div>
 
