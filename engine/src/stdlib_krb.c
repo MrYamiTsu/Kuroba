@@ -1369,10 +1369,6 @@ void krb_init_stdlib(void)
     stdTbl->isModule = true;
     krb_table_set(&vm.globals, "Std", 3, krb_obj((Obj *)stdTbl), false);
 
-    ObjTable *stdeTbl = krb_new_table();
-    stdeTbl->isModule = true;
-    krb_table_set(&vm.globals, "StdE", 4, krb_obj((Obj *)stdeTbl), false);
-
     static const NativeReg mathFns[] = {
         {"abs", math_abs}, {"min", math_min}, {"max", math_max}, {"clamp", math_clamp},
         {"floor", math_floor}, {"ceil", math_ceil}, {"round", math_round}, {"sqrt", math_sqrt},
@@ -1415,13 +1411,13 @@ void krb_init_stdlib(void)
         {"stringify", json_stringify}, {"parse", json_parse}, {"isValid", json_is_valid},
         {"minify", json_minify}, {"format", json_format}, {"write", json_write}, {"read", json_read}
     };
-    REG_MOD("Json", stdeTbl, jsonFns);
+    REG_MOD("Json", stdTbl, jsonFns);
 
     static const NativeReg pathFns[] = {
         {"join", path_join}, {"extname", path_extname}, {"basename", path_basename}, {"dirname", path_dirname},
         {"isAbsolute", path_is_absolute}, {"resolve", path_resolve}, {"normalize", path_normalize}, {"parse", path_parse}
     };
-    ObjTable *pathTbl = REG_MOD("Path", stdeTbl, pathFns);
+    ObjTable *pathTbl = REG_MOD("Path", stdTbl, pathFns);
     table_set_val(pathTbl, "sep", krb_string("\\"));
     table_set_val(pathTbl, "delimiter", krb_string(";"));
 
@@ -1429,7 +1425,7 @@ void krb_init_stdlib(void)
         {"cwd", proc_cwd}, {"uptime", proc_uptime}, {"pid", proc_pid},
         {"setEnv", proc_set_env}, {"getEnv", proc_get_env}
     };
-    ObjTable *procTbl = REG_MOD("Process", stdeTbl, procFns);
+    ObjTable *procTbl = REG_MOD("Process", stdTbl, procFns);
     table_set_val(procTbl, "platform", krb_string("win32"));
     table_set_val(procTbl, "arch", krb_string("x64"));
 
@@ -1439,14 +1435,14 @@ void krb_init_stdlib(void)
         {"bgRed", term_bg_red}, {"bgGreen", term_bg_green}, {"italic", term_italic}, {"underline", term_underline},
         {"inverse", term_inverse}
     };
-    REG_MOD("Term", stdeTbl, termFns);
+    REG_MOD("Term", stdTbl, termFns);
 
     static const NativeReg testFns[] = {
         {"run", test_run}, {"assert", test_assert}, {"assertEq", test_assert_eq},
         {"assertEqual", test_assert_eq}, {"assertNotEq", test_assert_not_eq},
         {"assertThrows", test_assert_throws}, {"summary", test_summary}
     };
-    REG_MOD("Test", stdeTbl, testFns);
+    REG_MOD("Test", stdTbl, testFns);
 
     ObjList *argsList = krb_new_list();
     krb_table_set(&vm.globals, "args", 4, krb_obj((Obj *)argsList), false);

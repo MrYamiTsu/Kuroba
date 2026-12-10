@@ -139,37 +139,30 @@
           "id": "std-random",
           "label": "Std.Random (PRNG &amp; Gaming)",
           "i18n": "docs.t.31"
-        }
-      ]
-    },
-    {
-      "id": "stde-ext",
-      "label": "Extended Library (<code>StdE</code>)",
-      "i18n": "docs.t.32",
-      "items": [
+        },
         {
           "id": "stde-json",
-          "label": "StdE.Json (Serialization)",
+          "label": "Std.Json (Serialization)",
           "i18n": "docs.t.33"
         },
         {
           "id": "stde-path",
-          "label": "StdE.Path (Filesystem Paths)",
+          "label": "Std.Path (Filesystem Paths)",
           "i18n": "docs.t.34"
         },
         {
           "id": "stde-term",
-          "label": "StdE.Term (Terminal &amp; Colors)",
+          "label": "Std.Term (Terminal &amp; Colors)",
           "i18n": "docs.t.35"
         },
         {
           "id": "stde-process",
-          "label": "StdE.Process (System &amp; Env)",
+          "label": "Std.Process (System &amp; Env)",
           "i18n": "docs.t.36"
         },
         {
           "id": "stde-test",
-          "label": "StdE.Test (Unit Testing)",
+          "label": "Std.Test (Unit Testing)",
           "i18n": "docs.t.37"
         }
       ]
@@ -1467,7 +1460,7 @@
               "i18n": "docs.t.282"
             },
             {
-              "html": "<strong>Built-in Standard Libraries:</strong> Kuroba ships with two built-in native C packages: <code>Std</code> (Core modules: <code>Math</code>, <code>Time</code>, <code>String</code>, <code>IO</code>, <code>Random</code>) and <code>StdE</code> (Standard Extended modules: <code>Json</code>, <code>Path</code>, <code>Term</code>, <code>Process</code>, <code>Test</code>).",
+              "html": "<strong>Built-in Standard Libraries:</strong> Kuroba ships with two built-in native C packages: <code>Std</code> (Core modules: <code>Math</code>, <code>Time</code>, <code>String</code>, <code>IO</code>, <code>Random</code>) and <code>Std</code> (Standard Extended modules: <code>Json</code>, <code>Path</code>, <code>Term</code>, <code>Process</code>, <code>Test</code>).",
               "i18n": "docs.t.283"
             },
             {
@@ -1492,7 +1485,7 @@
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "~~ 1. Entire package (exposes root members + all submodules directly into scope)\nimport Std;\npasteLn(Math.PI);\n\n~~ 2. Single submodule import (parentheses optional; also exposes root members of the package)\nimport Std ~Math;\npasteLn(Math.PI);\n\n~~ 3. Multiple selective submodules (exposes root members + only the listed submodules)\nimport Std ~(Math, Time, String, IO);\npasteLn(Math.sqrt(16));\n\n~~ 4. Standard & Extended Libraries (Std / StdE)\nimport Std ~Random;\nimport StdE ~(Json, Test);\nRandom.seed(42);\nivar roll = Random.int(1, 20);\nivar json = Json.stringify({ level: 10, ready: TRUE });\n\n~~ 5. Importing your own project files (e.g. game.krb & sub/combat.krb)\n~~ game.krb:       namespace Game then iconst VERSION = \"1.0\"; function start() then return \"GO\"; end end\n~~ sub/combat.krb: namespace Game ~Combat then function crit(ivar d) then return d * 2; end end\nimport Game ~Combat;        ~~ Exposes root VERSION, start() + submodule Combat\npasteLn(start());           ~~ \"GO\"\npasteLn(Combat.crit(10));   ~~ 20\n\n~~ 6. Namespace Class Modules & Qualified Paths\n~~ entities/player.krb:\n~~   namespace Entities ~class Player then\n~~       ivar name = \"Hero\";\n~~   end\nimport Entities ~Player;\nivar ~Player p = Player();\n\nclass Warrior from Entities.Player then\n    ivar power = 100;\nend\nivar w = Warrior();\npasteLn(w is Entities.Player); ~~ TRUE"
+          "code": "~~ 1. Entire package (exposes root members + all submodules directly into scope)\nimport Std;\npasteLn(Math.PI);\n\n~~ 2. Single submodule import (parentheses optional; also exposes root members of the package)\nimport Std ~Math;\npasteLn(Math.PI);\n\n~~ 3. Multiple selective submodules (exposes root members + only the listed submodules)\nimport Std ~(Math, Time, String, IO);\npasteLn(Math.sqrt(16));\n\n~~ 4. Standard & Extended Libraries (Std)\nimport Std ~Random;\nimport Std ~(Json, Test);\nRandom.seed(42);\nivar roll = Random.int(1, 20);\nivar json = Json.stringify({ level: 10, ready: TRUE });\n\n~~ 5. Importing your own project files (e.g. game.krb & sub/combat.krb)\n~~ game.krb:       namespace Game then iconst VERSION = \"1.0\"; function start() then return \"GO\"; end end\n~~ sub/combat.krb: namespace Game ~Combat then function crit(ivar d) then return d * 2; end end\nimport Game ~Combat;        ~~ Exposes root VERSION, start() + submodule Combat\npasteLn(start());           ~~ \"GO\"\npasteLn(Combat.crit(10));   ~~ 20\n\n~~ 6. Namespace Class Modules & Qualified Paths\n~~ entities/player.krb:\n~~   namespace Entities ~class Player then\n~~       ivar name = \"Hero\";\n~~   end\nimport Entities ~Player;\nivar ~Player p = Player();\n\nclass Warrior from Entities.Player then\n    ivar power = 100;\nend\nivar w = Warrior();\npasteLn(w is Entities.Player); ~~ TRUE"
         },
         {
           "type": "h3",
@@ -1636,17 +1629,17 @@
     {
       "id": "stde-json",
       "scope": "libraries",
-      "title": "StdE.Json",
+      "title": "Std.Json",
       "titleI18n": "docs.t.403",
       "blocks": [
         {
           "type": "html",
-          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge stde\" data-i18n=\"docs.t.401\">StdE Extended Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.402\">import StdE ~Json;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.403\">StdE.Json</h2>\n          <p class=\"doc-module-desc\" data-i18n=\"docs.t.404\">Comprehensive JSON parser and serializer with seamless bidirectional translation between Kuroba Tables/Lists and JSON data.</p>\n        </div>"
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge stde\" data-i18n=\"docs.t.401\">Std Core Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.402\">import Std ~Json;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.403\">Std.Json</h2>\n          <p class=\"doc-module-desc\" data-i18n=\"docs.t.404\">Comprehensive JSON parser and serializer with seamless bidirectional translation between Kuroba Tables/Lists and JSON data.</p>\n        </div>"
         },
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "import StdE ~Json;\n\nivar data = {\n    player: \"Kenji\",\n    level: 42,\n    inventory: [\"Blade\", \"Potion\"]\n};\n\n~~ Serialize to JSON string\nivar raw = Json.stringify(data);\npasteLn(Json.isValid(raw)); ~~ TRUE\n\n~~ Format (pretty-print) & Minify\nivar formatted = Json.format(data, 2);\nivar minified = Json.minify(formatted);\n\n~~ Filesystem JSON read / write (CLI & Web virtualFS)\nJson.write(\"save.json\", data, 2);\nivar loaded = Json.read(\"save.json\");\npasteLn(loaded.player); ~~ \"Kenji\""
+          "code": "import Std ~Json;\n\nivar data = {\n    player: \"Kenji\",\n    level: 42,\n    inventory: [\"Blade\", \"Potion\"]\n};\n\n~~ Serialize to JSON string\nivar raw = Json.stringify(data);\npasteLn(Json.isValid(raw)); ~~ TRUE\n\n~~ Format (pretty-print) & Minify\nivar formatted = Json.format(data, 2);\nivar minified = Json.minify(formatted);\n\n~~ Filesystem JSON read / write (CLI & Web virtualFS)\nJson.write(\"save.json\", data, 2);\nivar loaded = Json.read(\"save.json\");\npasteLn(loaded.player); ~~ \"Kenji\""
         },
         {
           "type": "html",
@@ -1657,17 +1650,17 @@
     {
       "id": "stde-path",
       "scope": "libraries",
-      "title": "StdE.Path",
+      "title": "Std.Path",
       "titleI18n": "docs.t.417",
       "blocks": [
         {
           "type": "html",
-          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge stde\" data-i18n=\"docs.t.415\">StdE Extended Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.416\">import StdE ~Path;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.417\">StdE.Path</h2>\n          <p class=\"doc-module-desc\" data-i18n=\"docs.t.418\">Cross-platform path resolution, directory traversal, extension extraction, and structured path table serialization for CLI and native workflows.</p>\n        </div>"
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge stde\" data-i18n=\"docs.t.415\">Std Core Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.416\">import Std ~Path;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.417\">Std.Path</h2>\n          <p class=\"doc-module-desc\" data-i18n=\"docs.t.418\">Cross-platform path resolution, directory traversal, extension extraction, and structured path table serialization for CLI and native workflows.</p>\n        </div>"
         },
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "import StdE ~Path;\n\n~~ 1. Joining & Resolving Paths\nivar savePath = Path.join(\"saves\", \"slot1\", \"hero.dat\");\nivar absPath  = Path.resolve(\"saves\", \"slot1.dat\");\n\n~~ 2. Inspecting Segments\nivar dir  = Path.dirname(\"saves/slot1/hero.dat\");      ~~ \"saves/slot1\"\nivar file = Path.basename(\"saves/slot1/hero.dat\");     ~~ \"hero.dat\"\nivar name = Path.basename(\"saves/slot1/hero.dat\", \".dat\"); ~~ \"hero\"\nivar ext  = Path.extname(\"saves/slot1/hero.dat\");      ~~ \".dat\"\n\n~~ 3. Normalization & Relative Paths\nivar clean = Path.normalize(\"saves/../saves/slot1/./hero.dat\");\nivar rel   = Path.relative(\"/game/saves\", \"/game/saves/slot1/hero.dat\");\n\n~~ 4. Parsing into Structured Tables\nivar info = Path.parse(\"saves/slot1/hero.dat\");\npasteLn(info.name); ~~ \"hero\"\npasteLn(info.ext);  ~~ \".dat\"\npasteLn(info.dir);  ~~ \"saves/slot1\"\n\n~~ 5. Platform Constants\npasteLn(Path.sep);       ~~ \"\\\" on Windows, \"/\" on POSIX/Web\npasteLn(Path.delimiter); ~~ \";\" on Windows, \":\" on POSIX/Web"
+          "code": "import Std ~Path;\n\n~~ 1. Joining & Resolving Paths\nivar savePath = Path.join(\"saves\", \"slot1\", \"hero.dat\");\nivar absPath  = Path.resolve(\"saves\", \"slot1.dat\");\n\n~~ 2. Inspecting Segments\nivar dir  = Path.dirname(\"saves/slot1/hero.dat\");      ~~ \"saves/slot1\"\nivar file = Path.basename(\"saves/slot1/hero.dat\");     ~~ \"hero.dat\"\nivar name = Path.basename(\"saves/slot1/hero.dat\", \".dat\"); ~~ \"hero\"\nivar ext  = Path.extname(\"saves/slot1/hero.dat\");      ~~ \".dat\"\n\n~~ 3. Normalization & Relative Paths\nivar clean = Path.normalize(\"saves/../saves/slot1/./hero.dat\");\nivar rel   = Path.relative(\"/game/saves\", \"/game/saves/slot1/hero.dat\");\n\n~~ 4. Parsing into Structured Tables\nivar info = Path.parse(\"saves/slot1/hero.dat\");\npasteLn(info.name); ~~ \"hero\"\npasteLn(info.ext);  ~~ \".dat\"\npasteLn(info.dir);  ~~ \"saves/slot1\"\n\n~~ 5. Platform Constants\npasteLn(Path.sep);       ~~ \"\\\" on Windows, \"/\" on POSIX/Web\npasteLn(Path.delimiter); ~~ \";\" on Windows, \":\" on POSIX/Web"
         },
         {
           "type": "html",
@@ -1678,17 +1671,17 @@
     {
       "id": "stde-term",
       "scope": "libraries",
-      "title": "StdE.Term",
+      "title": "Std.Term",
       "titleI18n": "docs.t.436",
       "blocks": [
         {
           "type": "html",
-          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge stde\" data-i18n=\"docs.t.434\">StdE Extended Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.435\">import StdE ~Term;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.436\">StdE.Term</h2>\n          <p class=\"doc-module-desc\" data-i18n=\"docs.t.437\">Rich terminal text formatting, foreground &amp; background ANSI colors, cursor positioning, screen clearing, and terminal dimensions.</p>\n        </div>"
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge stde\" data-i18n=\"docs.t.434\">Std Core Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.435\">import Std ~Term;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.436\">Std.Term</h2>\n          <p class=\"doc-module-desc\" data-i18n=\"docs.t.437\">Rich terminal text formatting, foreground &amp; background ANSI colors, cursor positioning, screen clearing, and terminal dimensions.</p>\n        </div>"
         },
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "import StdE ~Term;\n\n~~ 1. Text Colors & Styles\npasteLn(Term.green(\"Operational Status: OK\"));\npasteLn(Term.bold(Term.red(\"CRITICAL ERROR DETECTED\")));\npasteLn(Term.cyan(\"Connecting to host...\"));\npasteLn(Term.underline(Term.yellow(\"Warning: High CPU Usage\")));\n\n~~ 2. Background Colors\npasteLn(Term.bgRed(Term.white(\" ALERT \")));\npasteLn(Term.bgGreen(Term.black(\" SUCCESS \")));\n\n~~ 3. Cursor & Screen Controls\nTerm.clearScreen();      ~~ Clears screen (alias: Term.cls())\nTerm.cursorTo(10, 5);    ~~ Move to col 10, row 5\nTerm.cursorHide();        ~~ Hide cursor\nTerm.cursorShow();        ~~ Show cursor\n\n~~ 4. Terminal Metadata\npasteLn(\"Columns: \" + Term.width());\npasteLn(\"Rows:    \" + Term.height());\npasteLn(\"Is TTY:  \" + Term.isTTY());"
+          "code": "import Std ~Term;\n\n~~ 1. Text Colors & Styles\npasteLn(Term.green(\"Operational Status: OK\"));\npasteLn(Term.bold(Term.red(\"CRITICAL ERROR DETECTED\")));\npasteLn(Term.cyan(\"Connecting to host...\"));\npasteLn(Term.underline(Term.yellow(\"Warning: High CPU Usage\")));\n\n~~ 2. Background Colors\npasteLn(Term.bgRed(Term.white(\" ALERT \")));\npasteLn(Term.bgGreen(Term.black(\" SUCCESS \")));\n\n~~ 3. Cursor & Screen Controls\nTerm.clearScreen();      ~~ Clears screen (alias: Term.cls())\nTerm.cursorTo(10, 5);    ~~ Move to col 10, row 5\nTerm.cursorHide();        ~~ Hide cursor\nTerm.cursorShow();        ~~ Show cursor\n\n~~ 4. Terminal Metadata\npasteLn(\"Columns: \" + Term.width());\npasteLn(\"Rows:    \" + Term.height());\npasteLn(\"Is TTY:  \" + Term.isTTY());"
         },
         {
           "type": "html",
@@ -1699,17 +1692,17 @@
     {
       "id": "stde-process",
       "scope": "libraries",
-      "title": "StdE.Process",
+      "title": "Std.Process",
       "titleI18n": "docs.t.451",
       "blocks": [
         {
           "type": "html",
-          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge stde\" data-i18n=\"docs.t.449\">StdE Extended Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.450\">import StdE ~Process;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.451\">StdE.Process</h2>\n          <p class=\"doc-module-desc\" data-i18n=\"docs.t.452\">Synchronous command execution, child process spawning, environment variables, working directory management, and process lifecycle control.</p>\n        </div>"
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge stde\" data-i18n=\"docs.t.449\">Std Core Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.450\">import Std ~Process;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.451\">Std.Process</h2>\n          <p class=\"doc-module-desc\" data-i18n=\"docs.t.452\">Synchronous command execution, child process spawning, environment variables, working directory management, and process lifecycle control.</p>\n        </div>"
         },
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "import StdE ~Process;\n\n~~ 1. System Introspection\npasteLn(\"Platform: \" + Process.platform); ~~ \"win32\", \"linux\", \"darwin\", \"web\"\npasteLn(\"Arch:     \" + Process.arch);     ~~ \"x64\", \"arm64\", \"wasm\"\npasteLn(\"PID:      \" + Process.pid());    ~~ Process ID\npasteLn(\"Uptime:   \" + Process.uptime()); ~~ Elapsed seconds\n\n~~ 2. Working Directory\npasteLn(\"Current directory: \" + Process.cwd());\nProcess.chdir(\"..\");\n\n~~ 3. Synchronous Command Execution\nivar res = Process.exec(\"git --version\");\nif (res.ok) then\n    pasteLn(\"Git found: \" + res.stdout);\nelse\n    pasteLn(\"Git failed: \" + res.stderr);\nend\n\n~~ 4. Spawning Executable with Arguments List\nivar runRes = Process.run(\"node\", [\"-v\"]);\npasteLn(\"Node version: \" + runRes.stdout);\n\n~~ 5. Environment Variables\nProcess.setEnv(\"GAME_DIFFICULTY\", \"HARD\");\npasteLn(\"Difficulty: \" + Process.getEnv(\"GAME_DIFFICULTY\", \"NORMAL\"));\n\n~~ Access full environment Table\nivar envTable = Process.env();\npasteLn(\"User: \" + envTable.USERNAME);\n\n~~ 6. Process Termination\n~~ Process.quit(0);      ~~ Terminate with exit code 0 (alias: Process.terminate)"
+          "code": "import Std ~Process;\n\n~~ 1. System Introspection\npasteLn(\"Platform: \" + Process.platform); ~~ \"win32\", \"linux\", \"darwin\", \"web\"\npasteLn(\"Arch:     \" + Process.arch);     ~~ \"x64\", \"arm64\", \"wasm\"\npasteLn(\"PID:      \" + Process.pid());    ~~ Process ID\npasteLn(\"Uptime:   \" + Process.uptime()); ~~ Elapsed seconds\n\n~~ 2. Working Directory\npasteLn(\"Current directory: \" + Process.cwd());\nProcess.chdir(\"..\");\n\n~~ 3. Synchronous Command Execution\nivar res = Process.exec(\"git --version\");\nif (res.ok) then\n    pasteLn(\"Git found: \" + res.stdout);\nelse\n    pasteLn(\"Git failed: \" + res.stderr);\nend\n\n~~ 4. Spawning Executable with Arguments List\nivar runRes = Process.run(\"node\", [\"-v\"]);\npasteLn(\"Node version: \" + runRes.stdout);\n\n~~ 5. Environment Variables\nProcess.setEnv(\"GAME_DIFFICULTY\", \"HARD\");\npasteLn(\"Difficulty: \" + Process.getEnv(\"GAME_DIFFICULTY\", \"NORMAL\"));\n\n~~ Access full environment Table\nivar envTable = Process.env();\npasteLn(\"User: \" + envTable.USERNAME);\n\n~~ 6. Process Termination\n~~ Process.quit(0);      ~~ Terminate with exit code 0 (alias: Process.terminate)"
         },
         {
           "type": "html",
@@ -1720,17 +1713,17 @@
     {
       "id": "stde-test",
       "scope": "libraries",
-      "title": "StdE.Test",
+      "title": "Std.Test",
       "titleI18n": "docs.t.470",
       "blocks": [
         {
           "type": "html",
-          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge stde\" data-i18n=\"docs.t.468\">StdE Extended Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.469\">import StdE ~Test;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.470\">StdE.Test</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.t.471\">Native unit testing framework with isolated protected execution, structured assertions, custom <code>operator ==</code> support, millisecond timing, and automatic CLI detection on <code>*.test.krb</code> files and folders.</p>\n        </div>"
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge stde\" data-i18n=\"docs.t.468\">Std Core Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.469\">import Std ~Test;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.470\">Std.Test</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.t.471\">Native unit testing framework with isolated protected execution, structured assertions, custom <code>operator ==</code> support, millisecond timing, and automatic CLI detection on <code>*.test.krb</code> files and folders.</p>\n        </div>"
         },
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "import StdE ~Test;\n\nTest.run(\"addition works\", function~() then\n    Test.assertEq(2 + 2, 4);\n    Test.assertNotEq(2 + 2, 5);\nend);\n\nTest.run(\"division by zero throws\", function~() then\n    Test.assertThrows(function~() then\n        ivar x = 10 / 0;\n    end, \"Division by zero\");\nend);\n\nTest.summary();"
+          "code": "import Std ~Test;\n\nTest.run(\"addition works\", function~() then\n    Test.assertEq(2 + 2, 4);\n    Test.assertNotEq(2 + 2, 5);\nend);\n\nTest.run(\"division by zero throws\", function~() then\n    Test.assertThrows(function~() then\n        ivar x = 10 / 0;\n    end, \"Division by zero\");\nend);\n\nTest.summary();"
         },
         {
           "type": "h3",
@@ -1749,7 +1742,7 @@
         },
         {
           "type": "html",
-          "html": "<table class=\"doc-table\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Test.run(name, fn)</code></td>\n              <td><code>(ivar name: String, ivar fn: Function) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.477\">Runs <code>fn()</code> in protected mode, times execution in ms, prints colored <code>[PASS]</code> / <code>[FAIL]</code> + error diff, and updates test counters.</td>\n            </tr>\n            <tr>\n              <td><code>Test.assert(cond, [msg])</code></td>\n              <td><code>(ivar cond: Any, ivar msg?: String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.478\">Raises <code>AssertionError</code> if <code>cond</code> is falsey (<code>FALSE</code>, <code>0</code>, or <code>NULL</code>).</td>\n            </tr>\n            <tr>\n              <td><code>Test.assertEq(actual, expected, [msg])</code> / <code>Test.assertEqual(...)</code></td>\n              <td><code>(ivar actual: Any, ivar expected: Any, ivar msg?: String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.479\">Checks deep equality (including Lists and class <code>operator ==</code>). Prints <code>Expected: ... | Got: ...</code> diff on mismatch.</td>\n            </tr>\n            <tr>\n              <td><code>Test.assertNotEq(actual, unexpected, [msg])</code></td>\n              <td><code>(ivar actual: Any, ivar unexpected: Any, ivar msg?: String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.480\">Fails with <code>AssertionError</code> if <code>actual</code> equals <code>unexpected</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Test.assertThrows(fn, [substr])</code></td>\n              <td><code>(ivar fn: Function, ivar substr?: String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.481\">Runs <code>fn()</code> safely; fails if no error is thrown or if <code>substr</code> is not found in the error name/message.</td>\n            </tr>\n            <tr>\n              <td><code>Test.summary()</code></td>\n              <td><code>() -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.482\">Prints total passed/failed test counts and returns <code>TRUE</code> when zero tests failed.</td>\n            </tr>\n          </tbody>\n        </table>"
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Test.run(name, fn)</code></td>\n              <td><code>(ivar name: String, ivar fn: Function) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.477\">Runs <code>fn()</code> in protected mode, times execution in ms, prints colored <code>[PASS]</code> / <code>[FAIL]</code> + error diff, and updates test counters.</td>\n            </tr>\n            <tr>\n              <td><code>Test.assert(cond, [msg])</code></td>\n              <td><code>(ivar cond: Any, ivar msg?: String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.478\">Raises <code>AssertionError</code> if <code>cond</code> is falsey (<code>FALSE</code>, <code>0</code>, or <code>NULL</code>).</td>\n            </tr>\n            <tr>\n              <td><code>Test.assertEq(actual, expected, [msg])</code> / <code>Test.assertEqual(...)</code></td>\n              <td><code>(ivar actual: Any, ivar expected: Any, ivar msg?: String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.479\">Checks deep equality (including Lists and class <code>operator ==</code>). Prints <code>Expected: ... | Got: ...</code> diff on mismatch.</td>\n            </tr>\n            <tr>\n              <td><code>Test.assertNotEq(actual, unexpected, [msg])</code></td>\n              <td><code>(ivar actual: Any, ivar unexpected: Any, ivar msg?: String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.480\">Fails with <code>AssertionError</code> if <code>actual</code> equals <code>unexpected</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Test.assertThrows(fn, [substr])</code></td>\n              <td><code>(ivar fn: Function, ivar substr?: String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.481\">Runs <code>fn()</code> safely; fails if no error is thrown or if <code>substr</code> is not found in the error name/message.</td>\n            </tr>\n            <tr>\n              <td><code>Test.summary()</code></td>\n              <td><code>() -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.482\">Prints total passed/failed test counts and returns <code>TRUE</code> when zero tests failed.</td>\n            </tr>\n          </tbody>\n        </table>"
         }
       ]
     },
@@ -1867,7 +1860,7 @@
         {
           "type": "code",
           "lang": "shell",
-          "code": "[ImportError] Cannot import namespace 'Main'. 'Main' is the execution root.\n[ImportError] Circular import detected for namespace 'A'.\n[ImportError] Unknown package or namespace 'MissingPkg'. Create a '.krb' file with 'namespace MissingPkg then ... end' or import 'Std' / 'StdE'."
+          "code": "[ImportError] Cannot import namespace 'Main'. 'Main' is the execution root.\n[ImportError] Circular import detected for namespace 'A'.\n[ImportError] Unknown package or namespace 'MissingPkg'. Create a '.krb' file with 'namespace MissingPkg then ... end' or import 'Std' / 'Std'."
         },
         {
           "type": "h3",

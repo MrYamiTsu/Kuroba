@@ -3109,7 +3109,7 @@ static InterpretResult run(int minFrameCount)
                 subNames[i] = CURRENT_CHUNK.constants.values[sIdx].as.string;
             }
 
-            if (strcmp(pkgName, "Std") != 0 && strcmp(pkgName, "StdE") != 0)
+            if (strcmp(pkgName, "Std") != 0)
             {
                 bool alreadySatisfied = false;
                 KrbValue existingPkg;

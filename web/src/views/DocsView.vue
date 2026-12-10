@@ -388,7 +388,7 @@ onBeforeUnmount(() => {
             </a>
             <a v-else-if="activeScope === 'guide'" class="docs-nav-card next" href="#std-math" @click.prevent="setScope('libraries')">
               <span class="docs-nav-sub">{{ t('docs.nav.nextRealm', 'Next Realm →', null, 'docs') }}</span>
-              <span class="docs-nav-title">{{ t('docs.nav.exploreLibs', 'Explore Standard Libraries (Std & StdE)', null, 'docs') }}</span>
+              <span class="docs-nav-title">{{ t('docs.nav.exploreLibs', 'Explore Standard Libraries (Std)', null, 'docs') }}</span>
             </a>
             <RouterLink v-else class="docs-nav-card next" to="/playground">
               <span class="docs-nav-sub">{{ t('docs.nav.practiceIde', 'Practice in Interactive IDE →', null, 'docs') }}</span>

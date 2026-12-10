@@ -30,7 +30,7 @@
 
 - **Performance**: Pure C99 bytecode VM (`< 250 KB` standalone binary, zero external dependencies) with sub-millisecond startup and identical in-browser WebAssembly execution.
 - **Clarity & Safety**: Hybrid typing (`ivar`, `~Type` coercion, `~(Type)` non-nullability), counted & infinite sealed locks (`isealed`, `unlock(n)`, `lock(~)`), atomic swaps (`<->`), and structured `try / catch` diagnostics.
-- **Expressiveness**: Multi-value `switch` with `~` wildcards, chained comparisons (`1 <= x < 10`), ternary (`? :`), `for/while ... else`, C#-style OOP with operator overloading, native `hook`/`orig`, cooperative `async`/`await`/`yield` fibers, built-in `Std`/`StdE`, REPL, and `*.test.krb` test runner.
+- **Expressiveness**: Multi-value `switch` with `~` wildcards, chained comparisons (`1 <= x < 10`), ternary (`? :`), `for/while ... else`, pipe `|>`, control-flow expressions (`switch`/`if`/`for`), C#-style OOP with operator overloading, native `hook`/`orig`, cooperative `async`/`await`/`yield` fibers, unified `Std` library (plus upcoming `Web` & `App` packages), REPL, and `*.test.krb` test runner.
 
 ---
 
@@ -91,7 +91,7 @@ npm --prefix web run dev
 | :--- | :--- |
 | `.\krb.cmd` | Launch interactive multi-line REPL (`help()`, `clear()`, `exit()`) |
 | `.\krb.cmd <file.krb> [args...]` | Run script with CLI `args` (`List<String>`) |
-| `.\krb.cmd <file.test.krb \| dir>` | Auto-run `StdE.Test` unit tests with formatted report |
+| `.\krb.cmd <file.test.krb \| dir>` | Auto-run `Std.Test` unit tests with formatted report |
 | `.\krb.cmd -v` / `-h` | Show version / CLI help |
 
 ---
@@ -104,7 +104,7 @@ Source (.krb) ──▶ Scanner (UTF-8) ──▶ Single-Pass Compiler ──▶
 
 ```text
 Kuroba/
-├── engine/         # Pure C99 bytecode compiler, stack VM, event loop & native Std/StdE
+├── engine/         # Pure C99 bytecode compiler, stack VM, event loop & native Std
 ├── web/            # Vue 3 + Vite + Vue Router site, 52-lesson manual, playground & 5-lang i18n
 │   ├── src/        # Views, composables (useI18n, useKurobaWasm), shared highlighter & data
 │   └── public/     # Compiled WASM runtime (kuroba-engine.wasm) & lazy i18n bundles
@@ -147,6 +147,7 @@ Kuroba/
   - [x] Multi-return functions (`return x, y;` with `ivar a, b = getPos();`, single capture takes first value, extra variables copy last returned value)
 - [x] Compiler & Runtime Warnings / Recommendations:
   - [x] Non-fatal ANSI yellow warnings (`[Warning: Line X] ...`, suppressible via `--no-warnings`) for multi-return padding/truncation, invalid string coercion, Float→Int truncation, unreachable code, `switch` Redirect Rule / post-default `case`, empty `catch`, variable shadowing, infinite loops without exit, self-swap, non-sealed `unlock`/`lock`, `await` on non-`Task`, missing keys/properties, and recursion depth limit
+  - [x] Unified `Std` standard library (merged `StdE` into `Std` as part of Kuroba's 3-package architecture: `Std`, `Web`, `App`)
 - [x] Website Modernization & Internationalization:
   - [x] Vue 3 + Vite + Vue Router website migration & 5-language `i18n` (`EN`, `FR`, `ES`, `PT`, `DE`)
 
@@ -163,7 +164,7 @@ Kuroba/
   - [ ] Game / application loop hooks (`App.onUpdate`, `App.onDraw`)
   - [ ] Real-time input handling for games and desktop apps (`App.isKeyDown`, `App.mousePos`)
 - [ ] Universal Distribution, Tooling & Ecosystem:
-  - [ ] Single self-contained native binary (`engine/kuroba.exe` on Windows, `kuroba` on macOS/Linux) with bundled `Std`/`StdE` (zero external dependencies)
+  - [ ] Single self-contained native binary (`engine/kuroba.exe` on Windows, `kuroba` on macOS/Linux) with bundled `Std` / `Web` / `App` packages (zero external dependencies)
   - [ ] One-liner installation scripts (`irm ... | iex` on Windows PowerShell, `curl ... | bash` on macOS/Linux)
   - [ ] Official npm global distribution (`npm install -g kuroba`)
   - [ ] Package Manager & Developer Tooling (`kpm` / `krb install`, `krb publish`, `krb fmt`, VS Code LSP)

@@ -4,12 +4,12 @@
 #include "vm.h"
 
 /**
- * Initializes and registers the Kuroba standard library (Std, StdE, etc.)
+ * Initializes and registers the Kuroba standard library (Std, etc.)
  * into the VM's global scope.
  */
 void krb_init_stdlib(void);
 
-// StdE.Test counters (used by `krb test` runner)
+// Std.Test counters (used by `krb test` runner)
 int krb_test_get_passed(void);
 int krb_test_get_failed(void);
 void krb_test_reset(void);

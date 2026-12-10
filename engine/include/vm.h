@@ -101,7 +101,7 @@ void krb_define_native(const char* name, NativeFn function);
 // Bytecode execution
 InterpretResult krb_interpret_source(const char* source);
 
-// Protected execution & runtime helpers (used by StdE.Test)
+// Protected execution & runtime helpers (used by Std.Test)
 void krb_raise_error(const char* errorName, const char* message);
 bool krb_call_protected(KrbValue fnVal, char* errNameOut, size_t nameCap, char* errMsgOut, size_t msgCap);
 bool krb_values_equal_vm(KrbValue a, KrbValue b);

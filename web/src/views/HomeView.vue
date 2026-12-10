@@ -65,7 +65,11 @@ onMounted(() => {
       if (runId !== animRunId) return;
       if (charIndex < fullCode.length) {
         charIndex++;
-        if (codeContent) codeContent.innerHTML = highlightKuroba(fullCode.slice(0, charIndex));
+        if (codeContent) {
+          codeContent.innerHTML = highlightKuroba(fullCode.slice(0, charIndex));
+          const pre = codeContent.parentElement;
+          if (pre) pre.scrollTop = pre.scrollHeight;
+        }
         activeTimer = setTimeout(typeNext, getHumanDelay(fullCode[charIndex - 1], fullCode[charIndex]));
         return;
       }
@@ -136,7 +140,7 @@ onBeforeUnmount(() => {
           <a href="#/docs" class="btn-secondary" data-i18n="index.t.8">Read Docs</a>
         </div>
 
-        <CodeCard lang="shell" code="git clone https://github.com/MrYamiTsu/Kuroba.git && cd Kuroba" />
+        <CodeCard lang="shell" code="git clone https://github.com/MrYamiTsu/Kuroba.git" />
       </div>
 
       <!-- Interactive Hero Code Preview Card -->

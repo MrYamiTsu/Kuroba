@@ -11,7 +11,7 @@ export const CHAPTERS = [
   { id: 5, title: 'Exceptions & Fault Tolerance', shortTitle: '05 • Exceptions' },
   { id: 6, title: 'Functions, Closures & Hooks', shortTitle: '06 • Functions & Hooks' },
   { id: 7, title: 'Object-Oriented Programming', shortTitle: '07 • Classes & OOP' },
-  { id: 8, title: 'Modules & Standard Libraries', shortTitle: '08 • Modules & Std/StdE' }
+  { id: 8, title: 'Modules & Standard Libraries', shortTitle: '08 • Modules & Std' }
 ];
 
 const PART1 = [
@@ -2131,13 +2131,13 @@ end
     body: `
       <p>Use <code>import Pkg;</code> to bind a module's root members and all its submodules directly into scope, or <code>import Pkg ~Sub;</code> / <code>import Pkg ~(Sub1, Sub2);</code> to bind root members plus only the selected submodules:</p>
       <pre><code class="language-kuroba">import Std ~Math;
-import StdE ~(Path, Json);</code></pre>
-      <p><strong>Challenge:</strong> Import <code>Math</code> from <code>Std</code> and <code>Path</code> from <code>StdE</code>. Define a <code>namespace BillingMod</code> with <code>iconst tax = 15;</code> and <code>function roundCents(ivar v)</code> returning <code>Math.round(v)</code>, plus a submodule <code>namespace BillingMod ~Check</code> with <code>function isCsv(ivar f)</code> returning <code>Path.extname(f) == ".csv"</code>. Run <code>import BillingMod ~Check;</code>, then compute <code>finalBill = roundCents(Math.sqrt(200) * 10) + tax + [Int](Check.isCsv("report.csv"))</code> (<code>157</code>).</p>
+import Std ~(Path, Json);</code></pre>
+      <p><strong>Challenge:</strong> Import <code>Math</code> from <code>Std</code> and <code>Path</code> from <code>Std</code>. Define a <code>namespace BillingMod</code> with <code>iconst tax = 15;</code> and <code>function roundCents(ivar v)</code> returning <code>Math.round(v)</code>, plus a submodule <code>namespace BillingMod ~Check</code> with <code>function isCsv(ivar f)</code> returning <code>Path.extname(f) == ".csv"</code>. Run <code>import BillingMod ~Check;</code>, then compute <code>finalBill = roundCents(Math.sqrt(200) * 10) + tax + [Int](Check.isCsv("report.csv"))</code> (<code>157</code>).</p>
     `,
     starter: `~~ Import Math & Path\n\n~~ Define namespace BillingMod and submodule BillingMod ~Check\n\n~~ Import BillingMod ~Check and compute finalBill\n`,
     hint: 'Define namespace BillingMod then ... end and namespace BillingMod ~Check then ... end, then import BillingMod ~Check; (exposes root tax/roundCents + Check).',
     solution: `import Std ~Math;
-import StdE ~Path;
+import Std ~Path;
 
 namespace BillingMod then
     iconst tax = 15;
@@ -2235,24 +2235,24 @@ end
     id: 51,
     chapter: 8,
     isBoss: false,
-    title: 'Seeded ProcGen & JSON Persistence (Std / StdE)',
+    title: 'Seeded ProcGen & JSON Persistence (Std)',
     summary: 'Generate reproducible loot tables with Random.seed and round-trip state through Json.',
     body: `
-      <p><code>Std.Random</code> decouples deterministic game randomness from <code>Math</code>, while <code>StdE.Json</code> parses, validates, formats, and persists structured data:</p>
+      <p><code>Std.Random</code> decouples deterministic game randomness from <code>Math</code>, while <code>Std.Json</code> parses, validates, formats, and persists structured data:</p>
       <pre><code class="language-kuroba">import Std ~Random;
-import StdE ~Json;
+import Std ~Json;
 Random.seed(99);
 Json.isValid("{\"ok\":true}"); ~~ TRUE</code></pre>
-      <p><strong>Challenge:</strong> Import <code>Random</code> from <code>Std</code> and <code>Json</code> from <code>StdE</code>, and write <code>loadOrGenerateLoot(ivar rawJson, ivar seedVal)</code>:</p>
+      <p><strong>Challenge:</strong> Import <code>Random</code> from <code>Std</code> and <code>Json</code> from <code>Std</code>, and write <code>loadOrGenerateLoot(ivar rawJson, ivar seedVal)</code>:</p>
       <ul>
         <li>If <code>rawJson</code> is non-null and valid JSON (<code>Json.isValid</code>), return <code>Json.parse(rawJson)</code>.</li>
         <li>Otherwise seed the PRNG with <code>seedVal</code>, shuffle <code>["Ruby", "Sapphire", "Emerald", "Topaz"]</code> in place, roll <code>gold = Random.int(50, 150)</code>, and return <code>Json.stringify({ gold: gold, firstGem: deck[0] })</code>.</li>
       </ul>
     `,
-    starter: `~~ Import Random from Std and Json from StdE\n\n~~ Implement loadOrGenerateLoot(rawJson, seedVal)\n`,
+    starter: `~~ Import Random from Std and Json from Std\n\n~~ Implement loadOrGenerateLoot(rawJson, seedVal)\n`,
     hint: 'Test !(rawJson is NULL) && Json.isValid(rawJson) first; otherwise seed, shuffle the 4-gem list, roll gold, and stringify.',
     solution: `import Std ~Random;
-import StdE ~Json;
+import Std ~Json;
 
 function loadOrGenerateLoot(ivar rawJson, ivar seedVal) then
     if (!(rawJson is NULL) && Json.isValid(rawJson)) then
@@ -2279,7 +2279,7 @@ end
     body: `
       <p><strong>Final Boss Specification:</strong> Combine OOP, operator overloading, sealed security, exceptions, and standard libraries into a working save engine:</p>
       <ol>
-        <li>Declare sealed global <code>lastVaultDigest = "NONE"</code> and import <code>Path</code> and <code>Json</code> from <code>StdE</code>.</li>
+        <li>Declare sealed global <code>lastVaultDigest = "NONE"</code> and import <code>Path</code> and <code>Json</code> from <code>Std</code>.</li>
         <li><strong>Value Class <code>Shard(element, power)</code></strong>:
           <ul>
             <li>Typed fields <code>element</code> (<code>String</code>) and <code>power</code> (<code>Int</code>).</li>
@@ -2298,7 +2298,7 @@ end
     `,
     starter: `~~ Imports & sealed lastVaultDigest\n\n~~ Shard value class\n\n~~ exportVault(rawPath, shards, bonusFn = 0)\n`,
     hint: 'Start fused = shards[0] and loop 1..shards.count()-1 doing fused = fused + shards[i]. Annotate bonusFn as ivar~Function bonusFn = 0 so bonusFn() works uniformly, and unlock lastVaultDigest before writing.',
-    solution: `import StdE ~(Path, Json);
+    solution: `import Std ~(Path, Json);
 
 isealed lastVaultDigest = "NONE";
 
