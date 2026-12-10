@@ -698,6 +698,21 @@
           "type": "code",
           "lang": "kuroba",
           "code": "exit;       ~~ Exits immediately with status code 0 (success)\nexit(1);    ~~ Exits with non-zero Int status code (error)\n~~ exit();  ~~ Works (code 0), emits a warning for redundant empty parentheses"
+        },
+        {
+          "type": "h3",
+          "html": "Control-Flow Expressions (<code>switch</code>, <code>if</code>, <code>for</code>)",
+          "i18n": "docs.ctrlExpr.h"
+        },
+        {
+          "type": "p",
+          "html": "<code>switch</code>, <code>if / elif / else</code>, and <code>for ... in</code> can be used directly as value-producing expressions anywhere a value is expected. <code>switch</code> expressions support ranges, multi-value matching, and return <code>NULL</code> if no case matches without <code>case ~</code>. <code>if</code> expressions return <code>NULL</code> when <code>else</code> is omitted. <code>for</code> expressions collect each iteration's result into a <code>List</code> and support an optional <code>if</code> filter:",
+          "i18n": "docs.ctrlExpr.p"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "~~ 1. switch expression (ranges & multi-value supported, no break; needed)\nivar status = switch code then\n    case 200 then \"OK\" end\n    case 400..499 then \"Client Error\" end\n    case 500..~ then \"Server Error\" end\n    case ~ then \"Unknown\" end\nend;\n\n~~ 2. if / elif / else expression\nivar tier = if (score >= 90) then \"S\"\n    elif (score >= 70) then \"A\"\n    else \"B\"\nend;\n\n~~ 3. for expression (list comprehension with optional if filter)\nivar squares = for (ivar i in 1..5) then i * i end;                  ~~ [1, 4, 9, 16, 25]\nivar evens   = for (ivar i in 1..10) if (i % 2 == 0) then i end;     ~~ [2, 4, 6, 8, 10]"
         }
       ]
     },

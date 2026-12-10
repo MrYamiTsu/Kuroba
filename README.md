@@ -140,7 +140,7 @@ Kuroba/
   - [x] Range literals & conditions (`0..100`, open bounds `~..100` / `0..~`, `x in 0..100`, `for (ivar i in 0..10)` & infinite `0..~`, `switch` range cases `case ~..0`, `case 1..25`, `case 26..~`)
   - [x] Range-constrained numeric variables (`ivar~Int[0..100]`, `ivar~Int[~..100]`, `ivar~Int[0..~]`, constraint dropped on type cast / core change)
   - [x] Null-coalescing (`??`, `??=`) & Optional Chaining (`?.`) integrated with `~(Type)` non-nullability
-  - [ ] `switch` as an expression (`ivar label = switch x then case 1 then "A" case ~ then "B" end;`)
+  - [x] Control-flow expressions: `switch` (`ivar label = switch x then case 1 then "A" end case ~ then "B" end end;`), `if / elif / else`, and `for` list comprehensions (`for (ivar i in 1..10) if (i % 2 == 0) then i * i end`)
   - [x] Destructuring declarations for Lists, Tables & Instances (`ivar [head, ..tail] = list;`, `ivar [~, second = 0] = list;`, `ivar { name as pName, pos as [x, y], ..rest } = player;`)
   - [x] Pipe operator for chaining transformations (`x |> f`, implicit 1st arg `x |> f(a)`, explicit `~` placeholder `x |> f(a, ~)`, compile-time warnings for redundant `f()` / `f(~)` / `f(~, a)`)
   - [ ] Lua-style variadic functions (`function x(...)` / `function x(ivar head, ...args)` accepting any count and mix of argument types)

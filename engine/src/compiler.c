@@ -179,6 +179,8 @@ static void function_body(FunctionType type);
 static void block(void);
 static void begin_scope(void);
 static void end_scope(void);
+static void add_local(Token name, int kind);
+static void emit_closure(Compiler *compiler);
 static int resolve_local(Compiler *compiler, Token *name);
 
 static Chunk *current_chunk(void)
@@ -1531,6 +1533,268 @@ static void pipe_op(bool canAssign)
     emit_byte(OP_PIPE_POP);
 }
 
+static void if_expression(bool canAssign)
+{
+    (void)canAssign;
+    int exitJumps[64];
+    int exitJumpCount = 0;
+
+    do
+    {
+        expression();
+        consume(TOKEN_THEN, "Expected 'then' after 'if' condition.");
+        int falseJump = emit_jump(OP_JUMP_IF_FALSE);
+
+        expression();
+        match(TOKEN_SEMICOLON);
+        if (exitJumpCount < 64)
+            exitJumps[exitJumpCount++] = emit_jump(OP_JUMP);
+
+        patch_jump(falseJump);
+    } while (match(TOKEN_ELIF));
+
+    if (match(TOKEN_ELSE))
+    {
+        expression();
+        match(TOKEN_SEMICOLON);
+    }
+    else
+    {
+        emit_constant(krb_null());
+    }
+
+    consume(TOKEN_END, "Expected 'end' to close 'if' expression.");
+    for (int i = 0; i < exitJumpCount; i++)
+        patch_jump(exitJumps[i]);
+}
+
+static void switch_expression(bool canAssign)
+{
+    (void)canAssign;
+    int targetCount = 0;
+    do
+    {
+        expression();
+        targetCount++;
+        if (targetCount > 16)
+            error("Too many target values in 'switch' expression (max 16).");
+    } while (match(TOKEN_COMMA));
+
+    consume(TOKEN_THEN, "Expected 'then' after 'switch' expression.");
+
+    if (targetCount > 1)
+    {
+        emit_bytes(OP_BUILD_LIST, (uint8_t)targetCount);
+        emit_byte(OP_PIPE_PUSH);
+    }
+
+    int endJumps[128];
+    int endJumpCount = 0;
+    bool hasDefault = false;
+
+    while (match(TOKEN_CASE))
+    {
+        if (hasDefault)
+            krb_warn(parser.previous.line, "'case' after default 'case ~' is unreachable.");
+
+        bool universalDefault = false;
+        int missJumps[16];
+        int missCount = 0;
+
+        for (int i = 0; i < targetCount; i++)
+        {
+            if (match(TOKEN_TILDE))
+            {
+                if (i == 0 && check(TOKEN_THEN))
+                {
+                    universalDefault = true;
+                    break;
+                }
+                if (i < targetCount - 1)
+                    consume(TOKEN_COMMA, "Expected ',' between switch case patterns.");
+                continue;
+            }
+
+            if (targetCount == 1)
+            {
+                emit_byte(OP_DUP);
+            }
+            else
+            {
+                emit_byte(OP_PIPE_GET);
+                emit_constant(krb_int(i));
+                emit_byte(OP_GET_INDEX);
+            }
+            expression();
+            emit_byte(OP_MATCH);
+            missJumps[missCount++] = emit_jump(OP_JUMP_IF_FALSE);
+
+            if (i < targetCount - 1)
+                consume(TOKEN_COMMA, "Expected ',' between switch case patterns.");
+        }
+
+        consume(TOKEN_THEN, "Expected 'then' after 'case' pattern.");
+
+        if (targetCount > 1)
+            emit_byte(OP_PIPE_POP);
+        else
+            emit_byte(OP_POP);
+
+        expression();
+        match(TOKEN_SEMICOLON);
+        consume(TOKEN_END, "Expected 'end' to close 'case' branch.");
+
+        if (universalDefault)
+        {
+            hasDefault = true;
+        }
+        else
+        {
+            if (endJumpCount < 128)
+                endJumps[endJumpCount++] = emit_jump(OP_JUMP);
+            for (int m = 0; m < missCount; m++)
+                patch_jump(missJumps[m]);
+        }
+    }
+
+    consume(TOKEN_END, "Expected 'end' to close 'switch' expression.");
+
+    if (!hasDefault)
+    {
+        if (targetCount > 1)
+            emit_byte(OP_PIPE_POP);
+        else
+            emit_byte(OP_POP);
+        emit_constant(krb_null());
+    }
+
+    for (int i = 0; i < endJumpCount; i++)
+        patch_jump(endJumps[i]);
+}
+
+static void for_expression(bool canAssign)
+{
+    (void)canAssign;
+    Compiler sub;
+    init_compiler(&sub, TYPE_FUNCTION);
+    begin_scope();
+
+    emit_bytes(OP_BUILD_LIST, 0);
+    Token resTok = {TOKEN_IDENTIFIER, "$res", 4, parser.previous.line, 0};
+    add_local(resTok, false);
+    current->locals[current->localCount - 1].depth = current->scopeDepth;
+    int resSlot = current->localCount - 1;
+
+    consume(TOKEN_LEFT_PAREN, "Expected '(' after 'for' in expression.");
+    match(TOKEN_IVAR);
+    consume(TOKEN_IDENTIFIER, "Expected loop variable name in 'for' expression.");
+    Token var1 = parser.previous;
+    bool hasVar2 = false;
+    Token var2 = var1;
+    if (match(TOKEN_COMMA))
+    {
+        match(TOKEN_IVAR);
+        consume(TOKEN_IDENTIFIER, "Expected second loop variable name in 'for' expression.");
+        var2 = parser.previous;
+        hasVar2 = true;
+    }
+    consume(TOKEN_IN, "Expected 'in' in 'for' expression.");
+    expression();
+    consume(TOKEN_RIGHT_PAREN, "Expected ')' after iterable in 'for' expression.");
+
+    Token collTok = {TOKEN_IDENTIFIER, "$coll", 5, parser.previous.line, 0};
+    add_local(collTok, false);
+    current->locals[current->localCount - 1].depth = current->scopeDepth;
+    int collSlot = current->localCount - 1;
+
+    emit_constant(krb_int(0));
+    Token idxTok = {TOKEN_IDENTIFIER, "$idx", 4, parser.previous.line, 0};
+    add_local(idxTok, false);
+    current->locals[current->localCount - 1].depth = current->scopeDepth;
+    int idxSlot = current->localCount - 1;
+
+    emit_constant(krb_null());
+    add_local(var1, false);
+    current->locals[current->localCount - 1].depth = current->scopeDepth;
+    int v1Slot = current->localCount - 1;
+
+    int v2Slot = -1;
+    if (hasVar2)
+    {
+        emit_constant(krb_null());
+        add_local(var2, false);
+        current->locals[current->localCount - 1].depth = current->scopeDepth;
+        v2Slot = current->localCount - 1;
+    }
+
+    int loopStart = current_chunk()->count;
+    emit_bytes(OP_GET_LOCAL, (uint8_t)idxSlot);
+    emit_bytes(OP_GET_LOCAL, (uint8_t)collSlot);
+    uint16_t countConst = (uint16_t)krb_add_constant(current_chunk(), krb_string(_strdup("$iterCount")));
+    emit_op_16(OP_INVOKE, countConst);
+    emit_byte(0);
+    emit_byte(OP_LESS);
+    int exitJump = emit_jump(OP_JUMP_IF_FALSE);
+
+    if (!hasVar2)
+    {
+        emit_bytes(OP_GET_LOCAL, (uint8_t)collSlot);
+        emit_bytes(OP_GET_LOCAL, (uint8_t)idxSlot);
+        emit_byte(OP_ITER_VAL);
+        emit_bytes(OP_SET_LOCAL, (uint8_t)v1Slot);
+        emit_byte(OP_POP);
+    }
+    else
+    {
+        emit_bytes(OP_GET_LOCAL, (uint8_t)collSlot);
+        emit_bytes(OP_GET_LOCAL, (uint8_t)idxSlot);
+        emit_byte(OP_ITER_KEY);
+        emit_bytes(OP_SET_LOCAL, (uint8_t)v1Slot);
+        emit_byte(OP_POP);
+
+        emit_bytes(OP_GET_LOCAL, (uint8_t)collSlot);
+        emit_bytes(OP_GET_LOCAL, (uint8_t)idxSlot);
+        emit_byte(OP_ITER_VAL);
+        emit_bytes(OP_SET_LOCAL, (uint8_t)v2Slot);
+        emit_byte(OP_POP);
+    }
+
+    int skipJump = -1;
+    if (match(TOKEN_IF))
+    {
+        expression();
+        skipJump = emit_jump(OP_JUMP_IF_FALSE);
+    }
+
+    consume(TOKEN_THEN, "Expected 'then' in 'for' expression.");
+    emit_bytes(OP_GET_LOCAL, (uint8_t)resSlot);
+    expression();
+    match(TOKEN_SEMICOLON);
+    uint16_t pushConst = (uint16_t)krb_add_constant(current_chunk(), krb_string(_strdup("push")));
+    emit_op_16(OP_INVOKE, pushConst);
+    emit_byte(1);
+    emit_byte(OP_POP);
+
+    if (skipJump != -1)
+        patch_jump(skipJump);
+
+    emit_bytes(OP_GET_LOCAL, (uint8_t)idxSlot);
+    emit_constant(krb_int(1));
+    emit_byte(OP_ADD);
+    emit_bytes(OP_SET_LOCAL, (uint8_t)idxSlot);
+    emit_byte(OP_POP);
+    emit_loop(loopStart);
+
+    patch_jump(exitJump);
+    consume(TOKEN_END, "Expected 'end' to close 'for' expression.");
+
+    emit_bytes(OP_GET_LOCAL, (uint8_t)resSlot);
+    emit_byte(OP_RETURN);
+
+    emit_closure(&sub);
+    emit_bytes(OP_CALL, 0);
+}
+
 static void literal(bool canAssign)
 {
     (void)canAssign;
@@ -1737,14 +2001,14 @@ ParseRule rules[] = {
     [TOKEN_IVAR] = {NULL, NULL, PREC_NONE},
     [TOKEN_ICONST] = {NULL, NULL, PREC_NONE},
     [TOKEN_ISEALED] = {NULL, NULL, PREC_NONE},
-    [TOKEN_IF] = {NULL, NULL, PREC_NONE},
+    [TOKEN_IF] = {if_expression, NULL, PREC_NONE},
     [TOKEN_ELIF] = {NULL, NULL, PREC_NONE},
     [TOKEN_ELSE] = {NULL, NULL, PREC_NONE},
     [TOKEN_THEN] = {NULL, NULL, PREC_NONE},
     [TOKEN_END] = {NULL, NULL, PREC_NONE},
-    [TOKEN_SWITCH] = {NULL, NULL, PREC_NONE},
+    [TOKEN_SWITCH] = {switch_expression, NULL, PREC_NONE},
     [TOKEN_CASE] = {NULL, NULL, PREC_NONE},
-    [TOKEN_FOR] = {NULL, NULL, PREC_NONE},
+    [TOKEN_FOR] = {for_expression, NULL, PREC_NONE},
     [TOKEN_IN] = {NULL, in_expr, PREC_COMPARISON},
     [TOKEN_WHILE] = {NULL, NULL, PREC_NONE},
     [TOKEN_DO] = {NULL, NULL, PREC_NONE},
