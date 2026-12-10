@@ -41,7 +41,7 @@ watch(rev, () => {
         <div class="about-creator-info">
           <div class="about-creator-head">
             <h2>MrYamiTsu</h2>
-            <span class="about-creator-role" data-i18n="about.t.4">Creator &amp; Chief Feather-Wright</span>
+            <span class="about-creator-role" data-i18n="about.t.4">Creator &amp; Lead Maintainer</span>
           </div>
           <p data-i18n="about.t.5">
             Solo developer behind Kuroba. Built an entire language mostly to prove it could ship with zero external dependencies — and partially because existing languages didn't have a black feather as a logo.
@@ -81,14 +81,15 @@ watch(rev, () => {
       </section>
 
       <section class="about-cta-box">
-        <div>
-          <h3 data-i18n="about.t.24">Open Source under MIT License</h3>
-          <p data-i18n="about.t.25">Free to read, fork, break, and build upon. Follow the journey in the update log.</p>
+        <div class="about-cta-copy">
+          <span class="about-license-tag">MIT LICENSE</span>
+          <h3 data-i18n="about.t.24">Open Source &amp; Free to Use</h3>
+          <p data-i18n="about.t.25">Inspect the engine, follow every release, or try Kuroba directly in your browser.</p>
         </div>
         <div class="about-cta-actions">
           <a href="#/updates" class="btn-secondary" data-i18n="nav.updates">Update Log</a>
-          <a href="#/docs" class="btn-secondary" data-i18n="about.t.26">Read Docs</a>
-          <a href="#/playground" class="btn-primary" data-i18n="about.t.27">Open Playground ▶</a>
+          <a href="#/docs" class="btn-secondary" data-i18n="about.t.26">Documentation</a>
+          <a href="#/playground" class="btn-primary" data-i18n="about.t.27">Open Playground</a>
         </div>
       </section>
     </main>

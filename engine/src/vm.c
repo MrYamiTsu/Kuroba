@@ -14,6 +14,7 @@
 #include "../include/debug.h"
 #include "../include/compiler.h"
 #include "../include/stdlib_krb.h"
+#include "../include/io_loop.h"
 
 VM vm;
 bool krb_warnings_enabled = true;
@@ -284,6 +285,7 @@ void krb_init_vm(void)
     vm.pipeTop = 0;
     vm.nsDepth = 0;
     vm.activeTask = NULL;
+    krb_io_free();
     vm.activeTaskBaseFrame = 0;
     vm.activeTaskBaseStack = NULL;
     vm.activeTaskBaseTry = 0;
@@ -292,6 +294,7 @@ void krb_init_vm(void)
     vm.taskQueue = NULL;
     vm.taskQueueCount = 0;
     vm.taskQueueCap = 0;
+    krb_io_init();
     protected_depth = 0;
     protected_try_floor = 0;
     protected_caught = false;
@@ -331,7 +334,9 @@ void krb_free_vm(void)
     }
     vm.taskQueueCount = 0;
     vm.taskQueueCap = 0;
+    krb_io_init();
     vm.activeTask = NULL;
+    krb_io_free();
 
     Obj *object = vm.objects;
     while (object != NULL)
@@ -976,11 +981,30 @@ static void free_task_saved_state(ObjTask *task)
 
 static void settle_task_error(ObjTask *task, TaskState newState, const char *errName, const char *msg, int line)
 {
+    krb_io_cancel_for_task(task);
     free_task_saved_state(task);
     task->waitingOn = NULL;
     task->state = newState;
     task->result = make_error_table(errName, msg, line);
     wake_waiters(task);
+}
+
+void krb_task_resolve(ObjTask *task, KrbValue val)
+{
+    if (!task || (task->state != TASK_READY && task->state != TASK_SUSPENDED))
+        return;
+    free_task_saved_state(task);
+    task->waitingOn = NULL;
+    task->state = TASK_RESOLVED;
+    task->result = val;
+    wake_waiters(task);
+}
+
+void krb_task_reject(ObjTask *task, const char *errName, const char *msg)
+{
+    if (!task || (task->state != TASK_READY && task->state != TASK_SUSPENDED))
+        return;
+    settle_task_error(task, TASK_REJECTED, errName, msg, current_line());
 }
 
 static bool check_task_timeout(ObjTask *task)
@@ -1239,6 +1263,8 @@ static void drain_event_loop(ObjTask *waitTarget)
 {
     for (;;)
     {
+        krb_io_poll(0);
+        check_all_task_timeouts();
         if (waitTarget != NULL)
         {
             check_task_timeout(waitTarget);
@@ -1247,8 +1273,30 @@ static void drain_event_loop(ObjTask *waitTarget)
                 waitTarget->state == TASK_CANCELLED)
                 break;
         }
-        if (!step_next_ready_task())
+        if (step_next_ready_task())
+            continue;
+
+        if (!krb_io_has_pending())
             break;
+
+        /* Compute earliest deadline among waitTarget and queued tasks so timeouts fire on time */
+        int64_t now = krb_now_ms();
+        int64_t maxWait = 1000;
+        if (waitTarget != NULL && waitTarget->deadlineMs > 0)
+        {
+            int64_t rem = waitTarget->deadlineMs - now;
+            if (rem < maxWait) maxWait = rem < 0 ? 0 : rem;
+        }
+        for (int i = 0; i < vm.taskQueueCount; i++)
+        {
+            ObjTask *t = vm.taskQueue[i];
+            if (t && t->deadlineMs > 0 && (t->state == TASK_READY || t->state == TASK_SUSPENDED))
+            {
+                int64_t rem = t->deadlineMs - now;
+                if (rem < maxWait) maxWait = rem < 0 ? 0 : rem;
+            }
+        }
+        krb_io_poll(maxWait > 0 ? maxWait : 1);
     }
 }
 

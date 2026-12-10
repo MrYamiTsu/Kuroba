@@ -107,4 +107,8 @@ bool krb_call_protected(KrbValue fnVal, char* errNameOut, size_t nameCap, char* 
 bool krb_values_equal_vm(KrbValue a, KrbValue b);
 void krb_format_value(KrbValue v, char* buf, size_t bufSize);
 
+// Async task settlement helpers (used by io_loop reactor)
+void krb_task_resolve(ObjTask* task, KrbValue val);
+void krb_task_reject(ObjTask* task, const char* errName, const char* msg);
+
 #endif // KUROBA_VM_H

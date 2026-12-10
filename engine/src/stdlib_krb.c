@@ -20,6 +20,7 @@
 #endif
 
 #include "../include/stdlib_krb.h"
+#include "../include/io_loop.h"
 #include "../include/object.h"
 
 #define krb_obj(o) krb_obj_val((Obj *)(o))
@@ -404,6 +405,29 @@ static KrbValue time_now(int argCount, KrbValue *args)
     return krb_int(get_time_ms());
 }
 
+static KrbValue time_delay(int argCount, KrbValue *args)
+{
+    int64_t ms = 0;
+    if (argCount >= 1)
+    {
+        if (args[0].type == VAL_INT)
+            ms = args[0].as.integer;
+        else if (args[0].type == VAL_FLOAT)
+            ms = (int64_t)args[0].as.number;
+        else
+        {
+            krb_raise_error("TypeError", "Time.delay(ms) expects a numeric duration.");
+            return krb_null();
+        }
+        if (ms < 0)
+            ms = 0;
+    }
+    ObjTask *task = krb_new_task();
+    task->state = TASK_SUSPENDED;
+    krb_io_schedule_timer(task, ms);
+    return krb_obj((Obj *)task);
+}
+
 static KrbValue time_since(int argCount, KrbValue *args)
 {
     if (argCount < 1)
@@ -493,6 +517,32 @@ static KrbValue time_stopwatch(int argCount, KrbValue *args)
     table_set_fn(tbl, "elapsed", sw_elapsed);
     table_set_fn(tbl, "reset", sw_reset);
     return krb_obj((Obj *)tbl);
+}
+
+static KrbValue io_file_copy_async(int argCount, KrbValue *args)
+{
+    if (argCount < 1 || args[0].type != VAL_STRING)
+    {
+        krb_raise_error("TypeError", "IO.fileCopyAsync(path) expects a String path.");
+        return krb_null();
+    }
+    ObjTask *task = krb_new_task();
+    task->state = TASK_SUSPENDED;
+    krb_io_schedule_file_read(task, args[0].as.string);
+    return krb_obj((Obj *)task);
+}
+
+static KrbValue io_file_paste_async(int argCount, KrbValue *args)
+{
+    if (argCount < 2 || args[0].type != VAL_STRING || args[1].type != VAL_STRING)
+    {
+        krb_raise_error("TypeError", "IO.filePasteAsync(path, content) expects two String arguments.");
+        return krb_null();
+    }
+    ObjTask *task = krb_new_task();
+    task->state = TASK_SUSPENDED;
+    krb_io_schedule_file_write(task, args[0].as.string, args[1].as.string);
+    return krb_obj((Obj *)task);
 }
 
 static KrbValue io_file_write(int argCount, KrbValue *args, const char *mode, bool newline)
@@ -1390,14 +1440,15 @@ void krb_init_stdlib(void)
 
     static const NativeReg timeFns[] = {
         {"now", time_now}, {"since", time_since}, {"unix", time_unix}, {"perf", time_perf},
-        {"iso", time_iso}, {"clock", time_clock}, {"format", time_format}, {"stopwatch", time_stopwatch}
+        {"iso", time_iso}, {"clock", time_clock}, {"format", time_format}, {"stopwatch", time_stopwatch},
+        {"delay", time_delay}
     };
     REG_MOD("Time", stdTbl, timeFns);
 
     static const NativeReg ioFns[] = {
         {"filePaste", io_file_paste}, {"filePasteLn", io_file_paste_ln}, {"fileExists", io_file_exists},
         {"fileCopy", io_file_copy}, {"fileAppend", io_file_append}, {"fileAppendLn", io_file_paste_ln},
-        {"fileKill", io_file_kill}
+        {"fileKill", io_file_kill}, {"fileCopyAsync", io_file_copy_async}, {"filePasteAsync", io_file_paste_async}
     };
     REG_MOD("IO", stdTbl, ioFns);
 
