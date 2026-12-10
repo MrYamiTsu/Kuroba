@@ -1097,21 +1097,54 @@ static void save_task_state(ObjTask *task, int baseFrame, KrbValue *baseStack, i
     vm.try_count = baseTry;
 }
 
-static bool spawn_async_task(ObjClosure *closure, int argCount)
+static int prepare_call_args(ObjFunction *function, int *argCountPtr)
 {
-    ObjFunction *function = closure->function;
+    int argCount = *argCountPtr;
+    if (function->isVariadic)
+    {
+        if (argCount < function->minArity)
+        {
+            if (!runtime_error("Expected at least %d arguments but got %d.", function->minArity, argCount))
+                return -1;
+            return 0;
+        }
+        int fixedArity = function->arity - 1;
+        while (argCount < fixedArity)
+        {
+            krb_push(function->defaultValues[argCount]);
+            argCount++;
+        }
+        int extra = argCount - fixedArity;
+        ObjList *rest = krb_new_list();
+        KrbValue *extraStart = vm.stackTop - extra;
+        for (int i = 0; i < extra; i++)
+            krb_write_value_array(&rest->elements, extraStart[i]);
+        vm.stackTop -= extra;
+        krb_push(krb_obj_val((Obj *)rest));
+        *argCountPtr = function->arity;
+        return 1;
+    }
     if (argCount < function->minArity || argCount > function->arity)
     {
         if (!runtime_error("Expected between %d and %d arguments but got %d.", function->minArity, function->arity, argCount))
-            return false;
-        return true;
+            return -1;
+        return 0;
     }
-
     while (argCount < function->arity)
     {
         krb_push(function->defaultValues[argCount]);
         argCount++;
     }
+    *argCountPtr = argCount;
+    return 1;
+}
+
+static bool spawn_async_task(ObjClosure *closure, int argCount)
+{
+    ObjFunction *function = closure->function;
+    int prep = prepare_call_args(function, &argCount);
+    if (prep <= 0)
+        return prep == 0;
 
     ObjTask *task = krb_new_task();
     int sCount = argCount + 1;
@@ -1307,18 +1340,9 @@ static bool call(ObjClosure *closure, int argCount)
     {
         return spawn_async_task(closure, argCount);
     }
-    if (argCount < function->minArity || argCount > function->arity)
-    {
-        if (!runtime_error("Expected between %d and %d arguments but got %d.", function->minArity, function->arity, argCount))
-            return false;
-        return true;
-    }
-
-    while (argCount < function->arity)
-    {
-        krb_push(function->defaultValues[argCount]);
-        argCount++;
-    }
+    int prep = prepare_call_args(function, &argCount);
+    if (prep <= 0)
+        return prep == 0;
 
     if (vm.frameCount == FRAMES_MAX)
     {

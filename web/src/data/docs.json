@@ -979,6 +979,21 @@
         },
         {
           "type": "h3",
+          "html": "Variadic Functions (<code>...</code> &amp; <code>...name</code>)",
+          "i18n": "docs.variadic.h"
+        },
+        {
+          "type": "p",
+          "html": "Use <code>...name</code> as the last parameter of any function, lambda, class method, or <code>async function</code> to collect any number and mix of extra arguments into a <code>List</code>. Omitting the name (Lua-style <code>function f(...)</code>) automatically binds the list to <code>args</code>. Required and default fixed parameters may precede <code>...</code>:",
+          "i18n": "docs.variadic.p"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "~~ Named variadic rest parameter\nfunction sum(...nums) then\n    ivar total = 0;\n    for (ivar n in nums) then total += n; end\n    return total;\nend\npasteLn(sum(1, 2, 3, 4));    ~~ 10\npasteLn(sum());              ~~ 0\n\n~~ Fixed + variadic & anonymous Lua-style (...)\nfunction log(ivar tag, ...items) then\n    for (ivar x in items) then pasteLn(~\"[{tag}] {x}\"); end\nend\nfunction count(...) then return args.count(); end\npasteLn(count(\"a\", 42, TRUE)); ~~ 3"
+        },
+        {
+          "type": "h3",
           "html": "Anonymous Lambdas (<code>function ~</code>), <code>Function</code> Coercion &amp; Null Functions",
           "i18n": "docs.t.208"
         },

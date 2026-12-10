@@ -132,7 +132,7 @@ Kuroba/
   - [x] Event loop integration & cooperative coroutines / fibers in C (`async function`, `await expr`, `yield`)
   - [x] Non-blocking native I/O & timer reactor (`io_loop.c`: Windows IOCP / Linux `epoll` / macOS `kqueue`, `Std.Time.delay(ms)`, `Std.IO.fileCopyAsync`, `Std.IO.filePasteAsync`)
   - [x] Asynchronous exception handling and timeout cancellation within `try / catch` (`task.timeout(ms)` → `TimeoutError`, `task.cancel()` → `CancelledError`, unhandled rejection warning)
-- [ ] Expressive Syntax & Value Constraints:
+- [x] Expressive Syntax & Value Constraints:
   - [x] Multi-value `switch` with partial `~` wildcards & `for ... else` / `while ... else` loop clauses
   - [x] Counted & infinite `lock` / `unlock` modifiers (`unlock(n)`, `lock(n)`, `unlock(~)`, `lock(~)`)
   - [x] Ternary conditional operator (`cond ? exprTrue : exprFalse`)
@@ -143,7 +143,7 @@ Kuroba/
   - [x] Control-flow expressions: `switch` (`ivar label = switch x then case 1 then "A" end case ~ then "B" end end;`), `if / elif / else`, and `for` list comprehensions (`for (ivar i in 1..10) if (i % 2 == 0) then i * i end`)
   - [x] Destructuring declarations for Lists, Tables & Instances (`ivar [head, ..tail] = list;`, `ivar [~, second = 0] = list;`, `ivar { name as pName, pos as [x, y], ..rest } = player;`)
   - [x] Pipe operator for chaining transformations (`x |> f`, implicit 1st arg `x |> f(a)`, explicit `~` placeholder `x |> f(a, ~)`, compile-time warnings for redundant `f()` / `f(~)` / `f(~, a)`)
-  - [ ] Lua-style variadic functions (`function x(...)` / `function x(ivar head, ...args)` accepting any count and mix of argument types)
+  - [x] Lua-style variadic functions (`function f(...)` binding `args`, `function f(ivar head, ...items)`, works on lambdas, methods & `async function`)
   - [x] Multi-return functions (`return x, y;` with `ivar a, b = getPos();`, single capture takes first value, extra variables copy last returned value)
 - [x] Compiler & Runtime Warnings / Recommendations:
   - [x] Non-fatal ANSI yellow warnings (`[Warning: Line X] ...`, suppressible via `--no-warnings`) for multi-return padding/truncation, invalid string coercion, Float→Int truncation, unreachable code, `switch` Redirect Rule / post-default `case`, empty `catch`, variable shadowing, infinite loops without exit, self-swap, non-sealed `unlock`/`lock`, `await` on non-`Task`, missing keys/properties, and recursion depth limit

@@ -1964,6 +1964,7 @@ ParseRule rules[] = {
     [TOKEN_COMMA] = {NULL, NULL, PREC_NONE},
     [TOKEN_DOT] = {NULL, dot, PREC_CALL},
     [TOKEN_DOT_DOT] = {NULL, range_expr, PREC_RANGE},
+    [TOKEN_DOT_DOT_DOT] = {NULL, NULL, PREC_NONE},
     [TOKEN_SEMICOLON] = {NULL, NULL, PREC_NONE},
     [TOKEN_COLON] = {NULL, NULL, PREC_NONE},
     [TOKEN_QUESTION] = {NULL, ternary, PREC_TERNARY},
@@ -3104,6 +3105,32 @@ static void function_body_ex(FunctionType type, bool isAsync)
         do
         {
             match(TOKEN_IVAR);
+            if (match(TOKEN_DOT_DOT_DOT))
+            {
+                Token paramTok;
+                if (match(TOKEN_IDENTIFIER))
+                {
+                    paramTok = parser.previous;
+                }
+                else
+                {
+                    paramTok.type = TOKEN_IDENTIFIER;
+                    paramTok.start = "args";
+                    paramTok.length = 4;
+                    paramTok.line = parser.previous.line;
+                    paramTok.col = parser.previous.col;
+                }
+                current->function->arity++;
+                if (current->function->arity > 255)
+                    error_at_current("Cannot have more than 255 parameters.");
+                current->function->isVariadic = true;
+                declare_variable_named(&paramTok, false);
+                current->locals[current->localCount - 1].depth = current->scopeDepth;
+                if (check(TOKEN_COMMA))
+                    error_at_current("Variadic parameter '...' must be the last parameter.");
+                break;
+            }
+
             bool isNonNull = false;
             char typeName[64] = "";
             parse_type_annotation(&isNonNull, typeName, sizeof(typeName));

@@ -37,6 +37,7 @@ ObjFunction *krb_new_function(void)
     function->upvalueCount = 0;
     function->hasValueReturn = false;
     function->isAsync = false;
+    function->isVariadic = false;
     for (int i = 0; i < 16; i++)
         function->defaultValues[i] = krb_null();
     function->name = NULL;

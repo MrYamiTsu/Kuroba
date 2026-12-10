@@ -42,6 +42,7 @@ typedef struct {
     int upvalueCount;
     bool hasValueReturn;
     bool isAsync;
+    bool isVariadic;
     KrbValue defaultValues[16];
     Chunk chunk;
     char* name;
