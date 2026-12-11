@@ -332,28 +332,13 @@
         },
         {
           "type": "p",
-          "html": "A sealed variable sits between a mutable variable (<code>ivar</code>) and an immutable constant (<code>iconst</code>). It is locked by default: direct reassignment is rejected with a runtime <code>[TypeError]</code> unless explicitly unlocked beforehand, and automatically re-seals right after one mutation:",
+          "html": "A sealed variable sits between a mutable variable (<code>ivar</code>) and an immutable constant (<code>iconst</code>). It is locked by default: direct reassignment is rejected with a runtime <code>[TypeError]</code> unless explicitly unlocked beforehand, and it automatically re-seals right after one mutation. You can <code>unlock</code> and <code>lock</code> an <code>isealed</code> variable as many times as needed throughout its lifetime:",
           "i18n": "docs.t.65"
         },
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "isealed secret = 100;\n~~ secret = 200;            ~~ [TypeError] Cannot modify or hook sealed target 'secret'. Use unlock first.\n\n~~ 1. Inspect lock state at runtime with 'is lock' / 'is unlock':\npasteLn(secret is lock);    ~~ TRUE  (locked by default)\npasteLn(secret is unlock);  ~~ FALSE\n\n~~ 2. Temporarily unlock to mutate once:\nunlock secret;\npasteLn(secret is unlock);  ~~ TRUE\nsecret = 200;               ~~ Mutation succeeds and immediately auto-reseals!\npasteLn(secret is lock);    ~~ TRUE\n\n~~ 3. Manual re-lock without mutation:\nunlock secret;\nlock secret;                ~~ Re-locks immediately\n\n~~ Note: 'ivar' always evaluates TRUE on 'is unlock', and 'iconst' always evaluates TRUE on 'is lock'."
-        },
-        {
-          "type": "h3",
-          "html": "Variable Destruction (<code>kill</code>)",
-          "i18n": "docs.t.66"
-        },
-        {
-          "type": "p",
-          "html": "The <code>kill</code> statement explicitly purges a variable from memory and active scope. Constants cannot be killed. If an inner shadowed variable is killed, the outer variable becomes visible again:",
-          "i18n": "docs.t.67"
-        },
-        {
-          "type": "code",
-          "lang": "kuroba",
-          "code": "ivar buffer = [1, 2, 3, 4, 5];\npasteLn(buffer.count()); ~~ 5\n\nkill buffer;             ~~ Releases variable and frees its scope entry\npasteLn(buffer);         ~~ [ReferenceError] Variable 'buffer' is not defined."
+          "code": "isealed secret = 100;\n~~ secret = 200;            ~~ [TypeError] Cannot modify or hook sealed target 'secret'. Use unlock first.\n\n~~ 1. Inspect lock state at runtime with 'is lock' / 'is unlock':\npasteLn(secret is lock);    ~~ TRUE  (locked by default)\npasteLn(secret is unlock);  ~~ FALSE\n\n~~ 2. Temporarily unlock to mutate once (can be repeated as many times as needed):\nunlock secret;\npasteLn(secret is unlock);  ~~ TRUE\nsecret = 200;               ~~ Mutation succeeds and immediately auto-reseals!\npasteLn(secret is lock);    ~~ TRUE\n\n~~ 3. Manual re-lock without mutation:\nunlock secret;\nlock secret;                ~~ Re-locks immediately\n\n~~ Note: 'ivar' always evaluates TRUE on 'is unlock', and 'iconst' always evaluates TRUE on 'is lock'."
         },
         {
           "type": "h4",
@@ -369,6 +354,21 @@
           "type": "code",
           "lang": "kuroba",
           "code": "isealed score = 0;\n\nunlock(3) score;     ~~ Allows 3 writes before auto-relock\nscore = 10; score = 20; score = 30;\n\nlock(3) score;       ~~ Requires 3 unlocks (or unlock(3))\nunlock(3) score;\nscore = 40;\n\nunlock(~) score;     ~~ Infinite writes (behaves like ivar until manual lock)\nscore = 50; score = 60;\nlock score;          ~~ Re-locks back to 1 layer\n\nlock(~) score;       ~~ Infinite lock (only unlock(~) can lift it)"
+        },
+        {
+          "type": "h3",
+          "html": "Variable Destruction (<code>kill</code>)",
+          "i18n": "docs.t.66"
+        },
+        {
+          "type": "p",
+          "html": "The <code>kill</code> statement explicitly purges a variable from memory and active scope. Constants (<code>iconst</code>) cannot be killed and throw <code>[TypeError]</code>. Sealed variables (<code>isealed</code>) <strong>can</strong> be killed at any time — even while locked, without calling <code>unlock</code> first — removing both the variable and its seal state. If an inner shadowed variable is killed, the outer variable becomes visible again:",
+          "i18n": "docs.t.67"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "ivar buffer = [1, 2, 3, 4, 5];\npasteLn(buffer.count()); ~~ 5\n\nkill buffer;             ~~ Releases variable and frees its scope entry\npasteLn(buffer);         ~~ [ReferenceError] Variable 'buffer' is not defined.\n\nisealed token = \"abc\";\nkill token;              ~~ Allowed even while locked (purges value and seal state)"
         },
         {
           "type": "h3",
@@ -400,7 +400,7 @@
         },
         {
           "type": "html",
-          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.70\">Type</th>\n              <th data-i18n=\"docs.t.71\">Kind</th>\n              <th data-i18n=\"docs.t.72\">Example Literal</th>\n              <th data-i18n=\"docs.t.73\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Int</code></td>\n              <td data-i18n=\"docs.t.74\">Primitive</td>\n              <td><code>42</code>, <code>-10</code></td>\n              <td data-i18n=\"docs.t.75\">64-bit integer numbers</td>\n            </tr>\n            <tr>\n              <td><code>Float</code></td>\n              <td data-i18n=\"docs.t.76\">Primitive</td>\n              <td><code>3.14159</code>, <code>-0.05</code></td>\n              <td data-i18n=\"docs.t.77\">Floating-point numbers</td>\n            </tr>\n            <tr>\n              <td><code>String</code></td>\n              <td data-i18n=\"docs.t.78\">Primitive</td>\n              <td><code>\"Kuroba\"</code>, <code>\"\"</code></td>\n              <td data-i18n=\"docs.t.79\">UTF-8 text strings</td>\n            </tr>\n            <tr>\n              <td><code>Bool</code></td>\n              <td data-i18n=\"docs.t.80\">Primitive</td>\n              <td><code>TRUE</code>, <code>FALSE</code></td>\n              <td data-i18n-html=\"docs.t.81\">Boolean truth values (<code>1 == TRUE</code>, <code>0 == FALSE</code>)</td>\n            </tr>\n            <tr>\n              <td><code>NULL</code></td>\n              <td data-i18n=\"docs.t.82\">Primitive</td>\n              <td><code>NULL</code></td>\n              <td data-i18n=\"docs.t.83\">Intentional absence of a value</td>\n            </tr>\n            <tr>\n              <td><code>List&lt;T&gt;</code></td>\n              <td data-i18n=\"docs.t.84\">Compound</td>\n              <td><code>[1, 2, 3]</code></td>\n              <td data-i18n=\"docs.t.85\">Dynamic, 0-indexed ordered array</td>\n            </tr>\n            <tr>\n              <td><code>Stack&lt;T&gt;</code></td>\n              <td data-i18n=\"docs.t.86\">Compound</td>\n              <td><code>[10, 20]</code></td>\n              <td data-i18n=\"docs.t.87\">LIFO (Last In, First Out) stack</td>\n            </tr>\n            <tr>\n              <td><code>Queue&lt;T&gt;</code></td>\n              <td data-i18n=\"docs.t.88\">Compound</td>\n              <td><code>[\"A\", \"B\"]</code></td>\n              <td data-i18n=\"docs.t.89\">FIFO (First In, First Out) queue</td>\n            </tr>\n            <tr>\n              <td><code>Table</code></td>\n              <td data-i18n=\"docs.t.90\">Compound</td>\n              <td><code>{ name: \"Kuroba\", hp: 100 }</code></td>\n              <td data-i18n=\"docs.t.91\">Key-value associative dictionary with typed fields</td>\n            </tr>\n            <tr>\n              <td><code>Function</code></td>\n              <td data-i18n=\"docs.t.92\">First-Class</td>\n              <td><code>function f(...) then ... end</code></td>\n              <td data-i18n=\"docs.t.93\">Named or anonymous callable closure</td>\n            </tr>\n          </tbody>\n        </table>"
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.70\">Type</th>\n              <th data-i18n=\"docs.t.71\">Kind</th>\n              <th data-i18n=\"docs.t.72\">Example Literal</th>\n              <th data-i18n=\"docs.t.73\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Int</code></td>\n              <td data-i18n=\"docs.t.74\">Primitive</td>\n              <td><code>42</code>, <code>-10</code></td>\n              <td data-i18n=\"docs.t.75\">64-bit integer numbers</td>\n            </tr>\n            <tr>\n              <td><code>Float</code></td>\n              <td data-i18n=\"docs.t.76\">Primitive</td>\n              <td><code>3.14159</code>, <code>-0.05</code></td>\n              <td data-i18n=\"docs.t.77\">Floating-point numbers</td>\n            </tr>\n            <tr>\n              <td><code>String</code></td>\n              <td data-i18n=\"docs.t.78\">Primitive</td>\n              <td><code>\"Kuroba\"</code>, <code>\"\"</code></td>\n              <td data-i18n=\"docs.t.79\">UTF-8 text strings</td>\n            </tr>\n            <tr>\n              <td><code>Bool</code></td>\n              <td data-i18n=\"docs.t.80\">Primitive</td>\n              <td><code>TRUE</code>, <code>FALSE</code></td>\n              <td data-i18n-html=\"docs.t.81\">Boolean truth values — <strong>strictly uppercase</strong> (<code>TRUE == 1</code>, <code>FALSE == 0</code>, but <code>1</code>/<code>0</code> remain <code>Int</code>, not <code>Bool</code>)</td>\n            </tr>\n            <tr>\n              <td><code>NULL</code></td>\n              <td data-i18n=\"docs.t.82\">Primitive</td>\n              <td><code>NULL</code></td>\n              <td data-i18n-html=\"docs.t.83\">Intentional absence of a value — <strong>strictly uppercase</strong> (<code>null</code> is not a keyword)</td>\n            </tr>\n            <tr>\n              <td><code>List&lt;T&gt;</code></td>\n              <td data-i18n=\"docs.t.84\">Compound</td>\n              <td><code>[1, 2, 3]</code></td>\n              <td data-i18n=\"docs.t.85\">Dynamic, 0-indexed ordered array</td>\n            </tr>\n            <tr>\n              <td><code>Stack&lt;T&gt;</code></td>\n              <td data-i18n=\"docs.t.86\">Compound</td>\n              <td><code>[10, 20]</code></td>\n              <td data-i18n=\"docs.t.87\">LIFO (Last In, First Out) stack</td>\n            </tr>\n            <tr>\n              <td><code>Queue&lt;T&gt;</code></td>\n              <td data-i18n=\"docs.t.88\">Compound</td>\n              <td><code>[\"A\", \"B\"]</code></td>\n              <td data-i18n=\"docs.t.89\">FIFO (First In, First Out) queue</td>\n            </tr>\n            <tr>\n              <td><code>Table</code></td>\n              <td data-i18n=\"docs.t.90\">Compound</td>\n              <td><code>{ name: \"Kuroba\", hp: 100 }</code></td>\n              <td data-i18n=\"docs.t.91\">Key-value associative dictionary with typed fields</td>\n            </tr>\n            <tr>\n              <td><code>Function</code></td>\n              <td data-i18n=\"docs.t.92\">First-Class</td>\n              <td><code>function f(...) then ... end</code></td>\n              <td data-i18n=\"docs.t.93\">Named or anonymous callable closure</td>\n            </tr>\n          </tbody>\n        </table>"
         },
         {
           "type": "h3",
@@ -464,13 +464,13 @@
         },
         {
           "type": "p",
-          "html": "The <code>is</code> operator evaluates to a strict boolean verifying whether a value matches a native type (<code>Int</code>, <code>Float</code>, <code>String</code>, <code>Bool</code>, <code>List</code>, <code>Stack</code>, <code>Queue</code>, <code>Table</code>, <code>Function</code>), a class or interface in its inheritance chain, an <code>enum</code>, <code>NULL</code>, or variable lock state (<code>is lock</code> / <code>is unlock</code>):",
+          "html": "The <code>is</code> operator evaluates to a strict boolean verifying whether a value matches a native type (<code>Int</code>, <code>Float</code>, <code>String</code>, <code>Bool</code>, <code>List</code>, <code>Stack</code>, <code>Queue</code>, <code>Table</code>, <code>Function</code>), a class or interface in its inheritance chain, an <code>enum</code>, <code>NULL</code>, a strict boolean value (<code>is TRUE</code> / <code>is FALSE</code>), or variable lock state (<code>is lock</code> / <code>is unlock</code>). Unlike <code>==</code>, <code>is</code> performs no numeric-boolean coercion:",
           "i18n": "docs.t.102"
         },
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "ivar items = [10, 20, 30];\npasteLn(items is List);      ~~ TRUE\npasteLn(items is List<Int>); ~~ TRUE\npasteLn(!(5 is String));     ~~ TRUE\n\nivar~Function noop = function ~() then end;\npasteLn(noop is Function);   ~~ TRUE\npasteLn(noop is NULL);       ~~ TRUE (0-arg function with no value return)\npasteLn(noop == NULL);       ~~ TRUE"
+          "code": "ivar items = [10, 20, 30];\npasteLn(items is List);      ~~ TRUE\npasteLn(items is List<Int>); ~~ TRUE\npasteLn(!(5 is String));     ~~ TRUE\n\n~~ '==' coerces Bool/Int, whereas 'is' checks the strict runtime type & value:\npasteLn(TRUE == 1);          ~~ TRUE\npasteLn(FALSE == 0);         ~~ TRUE\npasteLn(1 is TRUE);          ~~ FALSE (1 is Int, not Bool)\npasteLn(0 is FALSE);         ~~ FALSE (0 is Int, not Bool)\npasteLn(TRUE is TRUE);       ~~ TRUE  (strict Bool == TRUE)\npasteLn(FALSE is FALSE);     ~~ TRUE  (strict Bool == FALSE)\n\nivar~Function noop = function ~() then end;\npasteLn(noop is Function);   ~~ TRUE\npasteLn(noop is NULL);       ~~ TRUE (0-arg function with no value return)\npasteLn(noop == NULL);       ~~ TRUE"
         },
         {
           "type": "h3",

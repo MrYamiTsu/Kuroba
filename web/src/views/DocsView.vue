@@ -26,6 +26,32 @@ const activeSection = computed(() =>
   docsData.sections.find(s => s.id === activeId.value) || docsData.sections[0]
 );
 
+const activeGroupLabel = computed(() => {
+  const groups = activeScope.value === 'guide' ? docsData.guideGroups : docsData.libraryGroups;
+  const g = groups.find(gr => gr.items.some(it => it.id === activeId.value));
+  if (!g) return '';
+  return stripHtml(g.i18n ? t(g.i18n, g.label, null, 'docs') : g.label);
+});
+
+const sectionToc = computed(() => {
+  void rev.value;
+  const sec = activeSection.value;
+  if (!sec || !sec.blocks) return [];
+  const items = [];
+  sec.blocks.forEach((blk, bi) => {
+    if (blk.type === 'h3') {
+      const text = stripHtml(blk.i18n ? t(blk.i18n, blk.html, null, 'docs') : blk.html);
+      if (text) items.push({ text, blockIdx: bi });
+    }
+  });
+  return items;
+});
+
+function scrollToBlock(bi) {
+  const el = articleRef.value?.querySelector(`[data-block-idx="${bi}"]`);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 const currentGroups = computed(() =>
   activeScope.value === 'guide' ? docsData.guideGroups : docsData.libraryGroups
 );
@@ -225,7 +251,7 @@ function onKeyDown(e) {
   }
 
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  if (k === 'a' || k === 'w' || k === 'ArrowUp' || k === 'ArrowLeft') {
+  if (k === 'a' || k === 'w' || k === 'ArrowUp' || k === 'ArrowLeft' || k === 'Backspace') {
     if (prevSection.value) {
       e.preventDefault();
       showSection(prevSection.value.id);
@@ -365,7 +391,15 @@ onBeforeUnmount(() => {
     </aside>
 
     <main class="docs-content">
+      <div class="docs-main-wrap">
       <article ref="articleRef" class="docs-article-body" v-if="activeSection">
+        <div class="docs-breadcrumb">
+          <span>{{ activeScope === 'libraries' ? t('docs.t.4', 'Libraries', null, 'docs') : t('docs.t.3', 'Guide', null, 'docs') }}</span>
+          <template v-if="activeGroupLabel">
+            <span class="docs-breadcrumb-sep">/</span>
+            <span>{{ activeGroupLabel }}</span>
+          </template>
+        </div>
         <section :id="activeSection.id">
           <h2 v-if="activeSection.scope !== 'libraries'" v-html="activeSection.titleI18n ? tHtml(activeSection.titleI18n, activeSection.title, 'docs') : activeSection.title"></h2>
 
@@ -415,6 +449,20 @@ onBeforeUnmount(() => {
           </nav>
         </section>
       </article>
+
+      <aside v-if="sectionToc.length >= 2" class="docs-toc" aria-label="On this page">
+        <div class="docs-toc-title">On this page</div>
+        <nav class="docs-toc-list">
+          <a
+            v-for="item in sectionToc"
+            :key="item.blockIdx"
+            href="#"
+            class="docs-toc-link"
+            @click.prevent="scrollToBlock(item.blockIdx)"
+          >{{ item.text }}</a>
+        </nav>
+      </aside>
+      </div>
     </main>
   </div>
 </template>

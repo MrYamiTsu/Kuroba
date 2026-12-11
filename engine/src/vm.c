@@ -563,6 +563,10 @@ static void format_range_str(ObjRange *r, char *buf, size_t cap)
 
 static bool eval_is_check(KrbValue val, const char *spec)
 {
+    if (strcmp(spec, ":true") == 0)
+        return (val.type == VAL_BOOL && val.as.boolean);
+    if (strcmp(spec, ":false") == 0)
+        return (val.type == VAL_BOOL && !val.as.boolean);
     const char *lockSpec = (spec[0] == ':') ? (spec + 1) : spec;
     if (strcmp(lockSpec, "lock") == 0 || strcmp(lockSpec, "unlock") == 0)
     {

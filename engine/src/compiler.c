@@ -1822,6 +1822,14 @@ static void is_expression(bool canAssign)
     {
         strcpy(typeBuf, "NULL");
     }
+    else if (match(TOKEN_TRUE))
+    {
+        strcpy(typeBuf, ":true");
+    }
+    else if (match(TOKEN_FALSE))
+    {
+        strcpy(typeBuf, ":false");
+    }
     else if (match(TOKEN_LOCK))
     {
         strcpy(typeBuf, ":lock");
