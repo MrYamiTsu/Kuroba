@@ -39,30 +39,14 @@ function toggleAll() {
       <p class="roadmap-hero-lead">
         {{ t('updates.t.3', 'Chronological release history and engine changelog. Every syntax addition, runtime enhancement, and bug fix documented directly from the codebase.', null, 'updates') }}
       </p>
-    </div>
-
-    <section class="roadmap-overview-card">
-      <div class="roadmap-stats-row">
-        <div class="roadmap-stat-group">
-          <div class="roadmap-stat-item">
-            <span class="roadmap-stat-value moss">{{ KUROBA_V_VERSION }}</span>
-            <span class="roadmap-stat-label">{{ t('updates.t.5', 'Current Version', null, 'updates') }}</span>
-          </div>
-          <div class="roadmap-stat-item">
-            <span class="roadmap-stat-value">{{ updatesData.releases.length }} {{ t('updates.t.6', '11 Releases', null, 'updates').replace(/^\d+\s*/, '') }}</span>
-            <span class="roadmap-stat-label">{{ t('updates.t.7', 'Shipped Cycles', null, 'updates') }}</span>
-          </div>
-          <div class="roadmap-stat-item">
-            <span class="roadmap-stat-value sand">{{ t('updates.t.8', 'Native C', null, 'updates') }}</span>
-            <span class="roadmap-stat-label">{{ t('updates.t.9', 'Compiled Standalone CLI', null, 'updates') }}</span>
-          </div>
-          <div class="roadmap-stat-item">
-            <span class="roadmap-stat-value">{{ t('updates.t.10', 'C + Web', null, 'updates') }}</span>
-            <span class="roadmap-stat-label">{{ t('updates.t.11', 'Dual Runtime Architecture', null, 'updates') }}</span>
-          </div>
-        </div>
+      <div class="roadmap-meta-strip">
+        <span class="roadmap-meta-pill active"><span class="badge-dot"></span>{{ KUROBA_V_VERSION }}</span>
+        <span class="roadmap-meta-sep">·</span>
+        <span>{{ updatesData.releases.length }} {{ t('updates.t.6', '11 Releases', null, 'updates').replace(/^\d+\s*/, '') }}</span>
+        <span class="roadmap-meta-sep">·</span>
+        <span>{{ t('updates.t.8', 'Native C', null, 'updates') }} &amp; WebAssembly</span>
       </div>
-    </section>
+    </div>
 
     <div class="roadmap-controls">
       <div class="roadmap-filters" role="group">
@@ -102,17 +86,21 @@ function toggleAll() {
         </div>
 
         <div class="roadmap-card-body">
-          <div v-if="rel.tags.length" class="log-tag-list">
-            <span v-for="(tag, ti) in rel.tags" :key="ti" class="log-tag" :class="tag.kind">
-              {{ tag.i18n ? t(tag.i18n, tag.text, null, 'updates') : tag.text }}
-            </span>
+          <div v-if="rel.tags?.length" class="log-tag-list">
+            <span
+              v-for="(tag, ti) in rel.tags"
+              :key="ti"
+              class="log-tag"
+              :class="tag.kind"
+              v-html="tag.i18n ? tHtml(tag.i18n, tag.text, 'updates') : tag.text"
+            ></span>
           </div>
 
-          <div v-if="rel.paragraphs.length" class="log-narrative">
+          <div v-if="rel.paragraphs?.length" class="log-narrative">
             <p v-for="(p, pi) in rel.paragraphs" :key="pi" v-html="p.i18n ? tHtml(p.i18n, p.html, 'updates') : p.html"></p>
           </div>
 
-          <div v-if="rel.features.length" class="log-features-grid">
+          <div v-if="rel.features?.length" class="log-features-grid">
             <div v-for="(feat, fi) in rel.features" :key="fi" class="log-feature-item">
               <span class="log-feature-title" v-html="feat.titleI18n ? tHtml(feat.titleI18n, feat.title, 'updates') : feat.title"></span>
               <p v-html="feat.descI18n ? tHtml(feat.descI18n, feat.desc, 'updates') : feat.desc"></p>

@@ -214,9 +214,27 @@ function showSection(id, targetBlockIdx = null) {
 }
 
 function onKeyDown(e) {
-  if (e.key === '/' && document.activeElement !== searchInputRef.value && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+  const tag = document.activeElement?.tagName;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable) return;
+
+  if (e.key === '/') {
     e.preventDefault();
     searchInputRef.value?.focus();
+    return;
+  }
+
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (k === 'a' || k === 'w' || k === 'ArrowUp' || k === 'ArrowLeft') {
+    if (prevSection.value) {
+      e.preventDefault();
+      showSection(prevSection.value.id);
+    }
+  } else if (k === 'd' || k === 's' || k === 'ArrowDown' || k === 'ArrowRight' || k === ' ') {
+    if (nextSection.value) {
+      e.preventDefault();
+      showSection(nextSection.value.id);
+    }
   }
 }
 

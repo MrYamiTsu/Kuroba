@@ -50,13 +50,17 @@
       "badgeClass": "active",
       "badgeI18n": "updates.t.18",
       "tags": [
-        { "kind": "feat", "text": "★ Pipe |> &amp; Control Expressions" },
+        { "kind": "feat", "text": "★ Pipe |> & Control Expressions" },
         { "kind": "feat", "text": "Async / Await + IOCP/epoll/kqueue" },
-        { "kind": "feat", "text": "Variadic (...args) &amp; Multi-Return" },
-        { "kind": "feat", "text": "Destructuring, Ranges &amp; ?? / ?." },
-        { "kind": "feat", "text": "Unified Std &amp; Diagnostics" }
+        { "kind": "feat", "text": "Variadic (...args) & Multi-Return" },
+        { "kind": "feat", "text": "Destructuring, Ranges & ?? / ?." },
+        { "kind": "feat", "text": "Unified Std & Diagnostics" }
       ],
-      "intro": "A major Phase 11 milestone completing native async fibers with a cross-platform non-blocking I/O reactor (IOCP / epoll / kqueue), modern expressive syntax (pipe operator, control-flow expressions, variadic functions, destructuring, null-coalescing, ranges, multi-return), unified Std library, a full warning system, and a Vue 3 + 5-language website overhaul.",
+      "paragraphs": [
+        {
+          "html": "A major Phase 11 milestone completing native async fibers with a cross-platform non-blocking I/O reactor (IOCP / epoll / kqueue), modern expressive syntax (pipe operator, control-flow expressions, variadic functions, destructuring, null-coalescing, ranges, multi-return), unified <code>Std</code> library, a full warning system, and a Vue 3 + 5-language website overhaul."
+        }
+      ],
       "features": [
         {
           "kind": "feat",
