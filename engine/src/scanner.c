@@ -165,6 +165,31 @@ static bool is_alpha(char c)
 
 static Token string(void)
 {
+    if (peek() == '"' && peek_next() == '"')
+    {
+        advance();
+        advance();
+        while (!is_at_end())
+        {
+            if (peek() == '"' && peek_next() == '"' && scanner.current[2] == '"')
+            {
+                advance();
+                advance();
+                advance();
+                return make_token(TOKEN_STRING);
+            }
+            if (peek() == '\n')
+            {
+                scanner.line++;
+                scanner.col = 1;
+            }
+            if (peek() == '\\' && peek_next() != '\0')
+                advance();
+            advance();
+        }
+        return error_token("Unterminated multi-line string literal.");
+    }
+
     while (peek() != '"' && !is_at_end())
     {
         if (peek() == '\n')
@@ -188,6 +213,29 @@ static Token string(void)
 
 static Token interpolated_string(void)
 {
+    if (peek() == '"' && peek_next() == '"')
+    {
+        advance();
+        advance();
+        while (!is_at_end())
+        {
+            if (peek() == '"' && peek_next() == '"' && scanner.current[2] == '"' && scanner.current[-1] != '\\')
+            {
+                advance();
+                advance();
+                advance();
+                return make_token(TOKEN_INTERPOLATION);
+            }
+            if (peek() == '\n')
+            {
+                scanner.line++;
+                scanner.col = 1;
+            }
+            advance();
+        }
+        return error_token("Unterminated multi-line interpolated string.");
+    }
+
     while (!is_at_end())
     {
         if (peek() == '"' && scanner.current[-1] != '\\')

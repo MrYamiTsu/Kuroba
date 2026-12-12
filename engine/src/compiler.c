@@ -441,9 +441,87 @@ static void number(bool canAssign)
     }
 }
 
+static char *dedent_multiline(const char *src, int len, int *outLen)
+{
+    const char *start = src;
+    const char *end = src + len;
+    if (start < end && *start == '\r')
+        start++;
+    if (start < end && *start == '\n')
+        start++;
+
+    /* Trim trailing whitespace-only line before closing """ */
+    const char *p = end;
+    while (p > start && (p[-1] == ' ' || p[-1] == '\t'))
+        p--;
+    if (p > start && p[-1] == '\n')
+    {
+        end = p - 1;
+        if (end > start && end[-1] == '\r')
+            end--;
+    }
+
+    int minIndent = -1;
+    p = start;
+    while (p < end)
+    {
+        int indent = 0;
+        while (p < end && (*p == ' ' || *p == '\t'))
+        {
+            indent++;
+            p++;
+        }
+        if (p < end && *p != '\n' && *p != '\r')
+        {
+            if (minIndent < 0 || indent < minIndent)
+                minIndent = indent;
+        }
+        while (p < end && *p != '\n')
+            p++;
+        if (p < end && *p == '\n')
+            p++;
+    }
+    if (minIndent < 0)
+        minIndent = 0;
+
+    char *out = (char *)malloc((size_t)(end - start) + 1);
+    int w = 0;
+    p = start;
+    while (p < end)
+    {
+        int skip = minIndent;
+        while (p < end && skip > 0 && (*p == ' ' || *p == '\t'))
+        {
+            p++;
+            skip--;
+        }
+        while (p < end && *p != '\n')
+        {
+            if (*p != '\r')
+                out[w++] = *p;
+            p++;
+        }
+        if (p < end && *p == '\n')
+        {
+            out[w++] = '\n';
+            p++;
+        }
+    }
+    out[w] = '\0';
+    if (outLen)
+        *outLen = w;
+    return out;
+}
+
 static void string(bool canAssign)
 {
     (void)canAssign;
+    if (parser.previous.length >= 6 && memcmp(parser.previous.start, "\"\"\"", 3) == 0)
+    {
+        char *chars = dedent_multiline(parser.previous.start + 3, parser.previous.length - 6, NULL);
+        emit_constant(krb_string(chars));
+        return;
+    }
     int len = parser.previous.length - 2;
     char *chars = (char *)malloc(len + 1);
     memcpy(chars, parser.previous.start + 1, len);
@@ -1889,8 +1967,21 @@ static void interpolated_string_expr(bool canAssign)
 {
     (void)canAssign;
     Token token = parser.previous;
-    const char *p = token.start + 2;
-    const char *end = token.start + token.length - 1;
+    char *dedented = NULL;
+    const char *p;
+    const char *end;
+    if (token.length >= 7 && memcmp(token.start, "~\"\"\"", 4) == 0)
+    {
+        int dLen = 0;
+        dedented = dedent_multiline(token.start + 4, token.length - 7, &dLen);
+        p = dedented;
+        end = dedented + dLen;
+    }
+    else
+    {
+        p = token.start + 2;
+        end = token.start + token.length - 1;
+    }
 
     emit_constant(krb_string(_strdup("")));
 

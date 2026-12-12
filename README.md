@@ -168,6 +168,9 @@ Kuroba/
   - [ ] One-liner installation scripts (`irm ... | iex` on Windows PowerShell, `curl ... | bash` on macOS/Linux)
   - [ ] Official npm global distribution (`npm install -g kuroba`)
   - [ ] Package Manager & Developer Tooling (`kpm` / `krb install`, `krb publish`, `krb fmt`, VS Code LSP)
+- [ ] Language Ergonomics & Performance:
+  - [ ] Lazy imports (`import ?Mod;`, `import Mod~(?Sub);`, `import ?Mod~(?SMod1, SMod2);` — defer loading until first access)
+  - [ ] Multi-line triple-quoted strings (`"""..."""` & `~"""..."""` with automatic dedent and unescaped quotes)
 - [ ] Additional features to be announced (more coming in Phase 12)
 
 ---
