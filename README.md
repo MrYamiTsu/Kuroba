@@ -87,12 +87,12 @@ clang -O2 -Wall -Wextra engine/main.c engine/src/*.c -Iengine/include -o engine/
 npm --prefix web run dev
 ```
 
-| Flag / Command | Description |
-| :--- | :--- |
-| `.\krb.cmd` | Launch interactive multi-line REPL (`help()`, `clear()`, `exit()`) |
-| `.\krb.cmd <file.krb> [args...]` | Run script with CLI `args` (`List<String>`) |
-| `.\krb.cmd <file.test.krb \| dir>` | Auto-run `Std.Test` unit tests with formatted report |
-| `.\krb.cmd -v` / `-h` | Show version / CLI help |
+| Flag / Command                     | Description                                                        |
+| :--------------------------------- | :----------------------------------------------------------------- |
+| `.\krb.cmd`                        | Launch interactive multi-line REPL (`help()`, `clear()`, `exit()`) |
+| `.\krb.cmd <file.krb> [args...]`   | Run script with CLI `args` (`List<String>`)                        |
+| `.\krb.cmd <file.test.krb \| dir>` | Auto-run `Std.Test` unit tests with formatted report               |
+| `.\krb.cmd -v` / `-h`              | Show version / CLI help                                            |
 
 ---
 
@@ -166,9 +166,9 @@ Kuroba/
   - [ ] One-liner installation scripts (`irm ... | iex` on Windows PowerShell, `curl ... | bash` on macOS/Linux)
   - [ ] Official npm global distribution (`npm install -g kuroba`)
   - [ ] Package Manager & Developer Tooling (`kpm` / `krb install`, `krb publish`, `krb fmt`, VS Code LSP)
-- [ ] Language Ergonomics & Performance:
-  - [ ] Lazy imports (`import ?Mod;`, `import Mod~(?Sub);`, `import ?Mod~(?SMod1, SMod2);` — defer loading until first access)
-  - [ ] Multi-line triple-quoted strings (`"""..."""` & `~"""..."""` with automatic dedent and unescaped quotes)
+- [x] Language Ergonomics & Performance:
+  - [x] Lazy imports (`import ?Mod;`, `import Mod~(?Sub);`, `import ?Mod~(?SMod1, SMod2);` — defer loading until first access)
+  - [x] Multi-line triple-quoted strings (`"""..."""` & `~"""..."""` with automatic dedent and unescaped quotes)
 - [ ] Additional features to be announced (more coming in Phase 12)
 
 ---

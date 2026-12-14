@@ -29,6 +29,18 @@ typedef struct {
     int pipe_top;
 } KrbTryHandler;
 
+typedef struct {
+    char* pkgName;
+    Table* targetScope;
+    bool pkgLoaded;
+    int subCount;
+    char* subNames[64];
+    bool subLazy[64];
+    bool subLoaded[64];
+} LazyImportEntry;
+
+#define LAZY_IMPORTS_MAX 64
+
 /**
  * The Kuroba Virtual Machine (VM) maintaining execution state, stack, and globals.
  */
@@ -58,6 +70,8 @@ typedef struct {
     int nsDepth;
     Table loadedModules;
     Table loadingModules;
+    LazyImportEntry lazyImports[LAZY_IMPORTS_MAX];
+    int lazyImportCount;
 
     ObjTask* activeTask;
     int activeTaskBaseFrame;

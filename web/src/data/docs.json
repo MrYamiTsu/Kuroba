@@ -1475,7 +1475,7 @@
               "i18n": "docs.t.282"
             },
             {
-              "html": "<strong>Built-in Standard Libraries:</strong> Kuroba ships with two built-in native C packages: <code>Std</code> (Core modules: <code>Math</code>, <code>Time</code>, <code>String</code>, <code>IO</code>, <code>Random</code>) and <code>Std</code> (Standard Extended modules: <code>Json</code>, <code>Path</code>, <code>Term</code>, <code>Process</code>, <code>Test</code>).",
+              "html": "<strong>Built-in Standard Library:</strong> Kuroba ships with a unified native C standard package <code>Std</code> providing 10 built-in modules: <code>Math</code>, <code>Time</code>, <code>String</code>, <code>IO</code>, <code>Random</code>, <code>Json</code>, <code>Path</code>, <code>Term</code>, <code>Process</code>, and <code>Test</code>.",
               "i18n": "docs.t.283"
             },
             {
@@ -1483,7 +1483,7 @@
               "i18n": "docs.t.284"
             },
             {
-              "html": "<strong>Qualified Paths &amp; Typing:</strong> Qualified dotted paths can be used in inheritance (<code>class Warrior from Entities.Player</code>), instance checks (<code>w is Entities.Player</code>), and type annotations (<code>ivar ~Entities.Player p = ...</code>).",
+              "html": "<strong>Qualified Paths &amp; Typing:</strong> Qualified dotted paths can be used in inheritance (<code>class Warrior from Entities.Player</code>), instance checks (<code>w is Entities.Player</code>), and type annotations (<code>ivar~Entities.Player p = ...</code>).",
               "i18n": "docs.t.285"
             },
             {
@@ -1500,7 +1500,22 @@
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "~~ 1. Entire package (exposes root members + all submodules directly into scope)\nimport Std;\npasteLn(Math.PI);\n\n~~ 2. Single submodule import (parentheses optional; also exposes root members of the package)\nimport Std ~Math;\npasteLn(Math.PI);\n\n~~ 3. Multiple selective submodules (exposes root members + only the listed submodules)\nimport Std ~(Math, Time, String, IO);\npasteLn(Math.sqrt(16));\n\n~~ 4. Standard & Extended Libraries (Std)\nimport Std ~Random;\nimport Std ~(Json, Test);\nRandom.seed(42);\nivar roll = Random.int(1, 20);\nivar json = Json.stringify({ level: 10, ready: TRUE });\n\n~~ 5. Importing your own project files (e.g. game.krb & sub/combat.krb)\n~~ game.krb:       namespace Game then iconst VERSION = \"1.0\"; function start() then return \"GO\"; end end\n~~ sub/combat.krb: namespace Game ~Combat then function crit(ivar d) then return d * 2; end end\nimport Game ~Combat;        ~~ Exposes root VERSION, start() + submodule Combat\npasteLn(start());           ~~ \"GO\"\npasteLn(Combat.crit(10));   ~~ 20\n\n~~ 6. Namespace Class Modules & Qualified Paths\n~~ entities/player.krb:\n~~   namespace Entities ~class Player then\n~~       ivar name = \"Hero\";\n~~   end\nimport Entities ~Player;\nivar ~Player p = Player();\n\nclass Warrior from Entities.Player then\n    ivar power = 100;\nend\nivar w = Warrior();\npasteLn(w is Entities.Player); ~~ TRUE"
+          "code": "~~ 1. Entire package (exposes root members + all submodules directly into scope)\nimport Std;\npasteLn(Math.PI);\n\n~~ 2. Single submodule import (parentheses optional; also exposes root members of the package)\nimport Std ~Math;\npasteLn(Math.PI);\n\n~~ 3. Multiple selective submodules (exposes root members + only the listed submodules)\nimport Std ~(Math, Time, String, IO);\npasteLn(Math.sqrt(16));\n\n~~ 4. Standard Library Modules (Std)\nimport Std ~Random;\nimport Std ~(Json, Test);\nRandom.seed(42);\nivar roll = Random.int(1, 20);\nivar json = Json.stringify({ level: 10, ready: TRUE });\n\n~~ 5. Importing your own project files (e.g. game.krb & sub/combat.krb)\n~~ game.krb:       namespace Game then iconst VERSION = \"1.0\"; function start() then return \"GO\"; end end\n~~ sub/combat.krb: namespace Game ~Combat then function crit(ivar d) then return d * 2; end end\nimport Game ~Combat;        ~~ Exposes root VERSION, start() + submodule Combat\npasteLn(start());           ~~ \"GO\"\npasteLn(Combat.crit(10));   ~~ 20\n\n~~ 6. Namespace Class Modules & Qualified Paths\n~~ entities/player.krb:\n~~   namespace Entities ~class Player then\n~~       ivar name = \"Hero\";\n~~   end\nimport Entities ~Player;\nivar~Player p = Player();\n\nclass Warrior from Entities.Player then\n    ivar power = 100;\nend\nivar w = Warrior();\npasteLn(w is Entities.Player); ~~ TRUE"
+        },
+        {
+          "type": "h3",
+          "html": "Lazy Imports (<code>?</code>)",
+          "i18n": "docs.lazyImport.h"
+        },
+        {
+          "type": "p",
+          "html": "Prefix a module or submodule with <code>?</code> to defer loading until its first runtime access. Marking the module itself (<code>import ?Mod;</code>) defers everything; marking individual submodules (<code>import Mod~(?A, B);</code>) loads the root and non-lazy submodules immediately while deferring <code>?A</code>. Combining both (<code>import ?Mod~(?S1, S2, ?S3);</code>) loads nothing at import time — the first access to <code>S1</code> loads the root of <code>Mod</code>, all non-lazy submodules (<code>S2</code>), and <code>S1</code>, while <code>?S3</code> stays unloaded until accessed:",
+          "i18n": "docs.lazyImport.p"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "~~ Defer an entire module or Std submodule until first use\nimport ?Std ~Json;\nimport ?Game ~(Combat, Audio);\n\n~~ Load root + Eager immediately, defer Heavy until first call\nimport Engine ~(?Heavy, Eager);\n\n~~ Defer everything; calling S1 loads Mod root + S2 + S1, keeping S3 unloaded\nimport ?Mod ~(?S1, S2, ?S3);\nS1.run();  ~~ Loads Mod root, S2, and S1 (S3 still unloaded)\nS3.run();  ~~ Now loads S3 on demand"
         },
         {
           "type": "h3",

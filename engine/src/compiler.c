@@ -4205,11 +4205,13 @@ static void lock_or_unlock_statement(bool isUnlock)
 
 static void import_statement(void)
 {
+    uint8_t pkgLazy = match(TOKEN_QUESTION) ? 1 : 0;
     consume(TOKEN_IDENTIFIER, "Expected module name after 'import'.");
     Token pkg = parser.previous;
     uint16_t pkgConst = identifier_constant(&pkg);
 
     uint16_t subConsts[64];
+    uint8_t subLazy[64];
     uint8_t subCount = 0;
 
     if (match(TOKEN_TILDE))
@@ -4218,10 +4220,15 @@ static void import_statement(void)
         {
             while (!check(TOKEN_RIGHT_PAREN) && !check(TOKEN_EOF))
             {
+                uint8_t isLazySub = match(TOKEN_QUESTION) ? 1 : 0;
                 consume(TOKEN_IDENTIFIER, "Expected submodule name.");
                 Token sub = parser.previous;
                 if (subCount < 64)
-                    subConsts[subCount++] = identifier_constant(&sub);
+                {
+                    subConsts[subCount] = identifier_constant(&sub);
+                    subLazy[subCount] = isLazySub;
+                    subCount++;
+                }
 
                 if (!check(TOKEN_RIGHT_PAREN))
                 {
@@ -4232,19 +4239,24 @@ static void import_statement(void)
         }
         else
         {
+            uint8_t isLazySub = match(TOKEN_QUESTION) ? 1 : 0;
             consume(TOKEN_IDENTIFIER, "Expected submodule name or '(' after '~'.");
             Token sub = parser.previous;
-            subConsts[subCount++] = identifier_constant(&sub);
+            subConsts[subCount] = identifier_constant(&sub);
+            subLazy[subCount] = isLazySub;
+            subCount++;
         }
     }
 
     consume(TOKEN_SEMICOLON, "Expected ';' after 'import'.");
 
     emit_op_16(OP_IMPORT_MODULE, pkgConst);
+    emit_byte(pkgLazy);
     emit_byte(subCount);
     for (uint8_t i = 0; i < subCount; i++)
     {
         emit_short(subConsts[i]);
+        emit_byte(subLazy[i]);
     }
 }
 

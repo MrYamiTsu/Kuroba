@@ -307,6 +307,7 @@ void krb_init_vm(void)
     krb_init_table(&vm.varRanges);
     krb_init_table(&vm.loadedModules);
     krb_init_table(&vm.loadingModules);
+    vm.lazyImportCount = 0;
 
     krb_define_native("len", native_len);
     krb_define_native("type", native_type);
@@ -326,6 +327,13 @@ void krb_free_vm(void)
     krb_free_table(&vm.varRanges);
     krb_free_table(&vm.loadedModules);
     krb_free_table(&vm.loadingModules);
+    for (int i = 0; i < vm.lazyImportCount; i++)
+    {
+        free(vm.lazyImports[i].pkgName);
+        for (int j = 0; j < vm.lazyImports[i].subCount; j++)
+            free(vm.lazyImports[i].subNames[j]);
+    }
+    vm.lazyImportCount = 0;
 
     if (vm.taskQueue)
     {
@@ -1848,6 +1856,224 @@ static bool load_namespace_files(const char *pkgName, const char **subs, int sub
     return ok;
 }
 
+static bool execute_module_import(const char *pkgName, const char **subNames, int subCount, bool exposeAllIfZero, Table *targetScope, bool *didThrow)
+{
+    *didThrow = false;
+    if (strcmp(pkgName, "Std") != 0)
+    {
+        bool alreadySatisfied = false;
+        KrbValue existingPkg;
+        if (subCount > 0 && krb_table_get(&vm.globals, pkgName, (int)strlen(pkgName), &existingPkg) && IS_TABLE(existingPkg))
+        {
+            alreadySatisfied = true;
+            ObjTable *et = AS_TABLE(existingPkg);
+            for (int i = 0; i < subCount; i++)
+            {
+                KrbValue dummy;
+                if (!krb_table_get(&et->fields, subNames[i], (int)strlen(subNames[i]), &dummy))
+                {
+                    alreadySatisfied = false;
+                    break;
+                }
+            }
+        }
+        if (!alreadySatisfied)
+        {
+            int loadCount = (subCount == 0 && !exposeAllIfZero) ? -1 : subCount;
+            if (!load_namespace_files(pkgName, subNames, loadCount))
+                return false;
+        }
+    }
+
+    KrbValue pkgVal;
+    if (!krb_table_get(&vm.globals, pkgName, (int)strlen(pkgName), &pkgVal) || !IS_TABLE(pkgVal))
+    {
+        *didThrow = true;
+        return trigger_runtime_error("ImportError", "Module '%s' not found.", pkgName);
+    }
+
+    ObjTable *pkgTbl = AS_TABLE(pkgVal);
+
+    if (subCount == 0 && exposeAllIfZero)
+    {
+        for (int i = 0; i < pkgTbl->fields.capacity; i++)
+        {
+            if (pkgTbl->fields.entries[i].key != NULL)
+            {
+                const char *k = pkgTbl->fields.entries[i].key;
+                krb_table_set(targetScope, k, (int)strlen(k), pkgTbl->fields.entries[i].value, false);
+            }
+        }
+        return true;
+    }
+
+    for (int i = 0; i < pkgTbl->fields.capacity; i++)
+    {
+        if (pkgTbl->fields.entries[i].key != NULL)
+        {
+            KrbValue v = pkgTbl->fields.entries[i].value;
+            bool isSub = (IS_TABLE(v) && AS_TABLE(v)->isModule) || IS_CLASS(v);
+            if (!isSub)
+            {
+                const char *k = pkgTbl->fields.entries[i].key;
+                krb_table_set(targetScope, k, (int)strlen(k), v, false);
+            }
+        }
+    }
+
+    for (int i = 0; i < subCount; i++)
+    {
+        const char *sName = subNames[i];
+        KrbValue subVal;
+        if (!krb_table_get(&pkgTbl->fields, sName, (int)strlen(sName), &subVal))
+        {
+            *didThrow = true;
+            return trigger_runtime_error("ImportError", "Submodule '%s' not found in module '%s'.", sName, pkgName);
+        }
+        bool isSub = (IS_TABLE(subVal) && AS_TABLE(subVal)->isModule) || IS_CLASS(subVal);
+        if (!isSub)
+        {
+            *didThrow = true;
+            return trigger_runtime_error("ImportError", "'%s' in '%s' is not a submodule. Use 'import %s;' to import root members.", sName, pkgName, pkgName);
+        }
+        krb_table_set(targetScope, sName, (int)strlen(sName), subVal, false);
+    }
+    return true;
+}
+
+static void register_lazy_import(const char *pkgName, Table *targetScope, bool pkgLoaded, const char **subNames, const bool *subLazy, const bool *subLoaded, int subCount)
+{
+    if (vm.lazyImportCount >= LAZY_IMPORTS_MAX)
+        return;
+    LazyImportEntry *e = &vm.lazyImports[vm.lazyImportCount++];
+    e->pkgName = _strdup(pkgName);
+    e->targetScope = targetScope;
+    e->pkgLoaded = pkgLoaded;
+    e->subCount = subCount;
+    for (int i = 0; i < subCount; i++)
+    {
+        e->subNames[i] = _strdup(subNames[i]);
+        e->subLazy[i] = subLazy[i];
+        e->subLoaded[i] = subLoaded[i];
+    }
+}
+
+static bool trigger_lazy_entry(LazyImportEntry *e, int targetSubIdx, bool *didThrow)
+{
+    *didThrow = false;
+    if (!e->pkgLoaded)
+    {
+        e->pkgLoaded = true;
+        if (e->subCount == 0)
+        {
+            return execute_module_import(e->pkgName, NULL, 0, true, e->targetScope, didThrow);
+        }
+        const char *toLoad[64];
+        int toLoadCount = 0;
+        for (int j = 0; j < e->subCount; j++)
+        {
+            if (!e->subLazy[j] || j == targetSubIdx)
+            {
+                toLoad[toLoadCount++] = e->subNames[j];
+                e->subLoaded[j] = true;
+            }
+        }
+        return execute_module_import(e->pkgName, toLoad, toLoadCount, false, e->targetScope, didThrow);
+    }
+    if (targetSubIdx >= 0 && targetSubIdx < e->subCount && !e->subLoaded[targetSubIdx])
+    {
+        e->subLoaded[targetSubIdx] = true;
+        const char *one = e->subNames[targetSubIdx];
+        return execute_module_import(e->pkgName, &one, 1, false, e->targetScope, didThrow);
+    }
+    return true;
+}
+
+static bool resolve_lazy_global(const char *gName, int gLen, KrbValue *outVal, bool *foundOut, bool *didThrow)
+{
+    *foundOut = false;
+    *didThrow = false;
+
+    for (int i = 0; i < vm.lazyImportCount; i++)
+    {
+        LazyImportEntry *e = &vm.lazyImports[i];
+        if (!e->pkgLoaded && strcmp(e->pkgName, gName) == 0)
+        {
+            if (!trigger_lazy_entry(e, -1, didThrow))
+                return false;
+            if (*didThrow)
+                return true;
+            if (krb_table_get(e->targetScope, gName, gLen, outVal) || krb_table_get(&vm.globals, gName, gLen, outVal))
+            {
+                *foundOut = true;
+                return true;
+            }
+        }
+        for (int j = 0; j < e->subCount; j++)
+        {
+            if (!e->subLoaded[j] && strcmp(e->subNames[j], gName) == 0)
+            {
+                if (!trigger_lazy_entry(e, j, didThrow))
+                    return false;
+                if (*didThrow)
+                    return true;
+                if (krb_table_get(e->targetScope, gName, gLen, outVal) || krb_table_get(&vm.globals, gName, gLen, outVal))
+                {
+                    *foundOut = true;
+                    return true;
+                }
+            }
+        }
+    }
+
+    for (int i = 0; i < vm.lazyImportCount; i++)
+    {
+        LazyImportEntry *e = &vm.lazyImports[i];
+        if (!e->pkgLoaded)
+        {
+            if (!trigger_lazy_entry(e, -1, didThrow))
+                return false;
+            if (*didThrow)
+                return true;
+            if (krb_table_get(e->targetScope, gName, gLen, outVal) || krb_table_get(&vm.globals, gName, gLen, outVal))
+            {
+                *foundOut = true;
+                return true;
+            }
+        }
+    }
+    return true;
+}
+
+static bool resolve_lazy_property(ObjTable *table, const char *propName, int propLen, KrbValue *outVal, bool *foundOut, bool *didThrow)
+{
+    *foundOut = false;
+    *didThrow = false;
+    for (int i = 0; i < vm.lazyImportCount; i++)
+    {
+        LazyImportEntry *e = &vm.lazyImports[i];
+        KrbValue pkgVal;
+        if (!krb_table_get(&vm.globals, e->pkgName, (int)strlen(e->pkgName), &pkgVal) || !IS_TABLE(pkgVal) || AS_TABLE(pkgVal) != table)
+            continue;
+        for (int j = 0; j < e->subCount; j++)
+        {
+            if (!e->subLoaded[j] && strcmp(e->subNames[j], propName) == 0)
+            {
+                if (!trigger_lazy_entry(e, j, didThrow))
+                    return false;
+                if (*didThrow)
+                    return true;
+                if (krb_table_get(&table->fields, propName, propLen, outVal))
+                {
+                    *foundOut = true;
+                    return true;
+                }
+            }
+        }
+    }
+    return true;
+}
+
 static InterpretResult run(int minFrameCount)
 {
     CallFrame *frame = &vm.frames[vm.frameCount - 1];
@@ -1976,6 +2202,15 @@ static InterpretResult run(int minFrameCount)
             }
             if (!found && krb_table_get(&vm.globals, gName, gLen, &val))
                 found = true;
+            if (!found && vm.lazyImportCount > 0)
+            {
+                bool didThrow = false;
+                if (!resolve_lazy_global(gName, gLen, &val, &found, &didThrow))
+                    return INTERPRET_RUNTIME_ERROR;
+                frame = &vm.frames[vm.frameCount - 1];
+                if (didThrow)
+                    break;
+            }
             if (!found)
             {
                 if (!trigger_runtime_error("ReferenceError", "Undefined variable '%s'.", gName))
@@ -2354,7 +2589,18 @@ static InterpretResult run(int minFrameCount)
             {
                 ObjTable *table = AS_TABLE(target);
                 KrbValue val;
-                if (!krb_table_get(&table->fields, propName.as.string, (int)strlen(propName.as.string), &val))
+                int propLen = (int)strlen(propName.as.string);
+                bool found = krb_table_get(&table->fields, propName.as.string, propLen, &val);
+                if (!found && vm.lazyImportCount > 0)
+                {
+                    bool didThrow = false;
+                    if (!resolve_lazy_property(table, propName.as.string, propLen, &val, &found, &didThrow))
+                        return INTERPRET_RUNTIME_ERROR;
+                    frame = &vm.frames[vm.frameCount - 1];
+                    if (didThrow)
+                        break;
+                }
+                if (!found)
                 {
                     krb_warn(current_line(), "Key '%s' not found in Table; returning NULL.", propName.as.string);
                     krb_push(krb_null());
@@ -3177,99 +3423,48 @@ static InterpretResult run(int minFrameCount)
         {
             uint16_t pkgIdx = READ_SHORT();
             const char *pkgName = CURRENT_CHUNK.constants.values[pkgIdx].as.string;
+            bool pkgLazy = (*frame->ip++) != 0;
             uint8_t subCount = *frame->ip++;
             const char *subNames[64];
+            bool subLazy[64];
+            bool subLoaded[64];
+            const char *eagerSubs[64];
+            int eagerCount = 0;
+            bool hasLazySub = false;
+
             for (uint8_t i = 0; i < subCount; i++)
             {
                 uint16_t sIdx = READ_SHORT();
                 subNames[i] = CURRENT_CHUNK.constants.values[sIdx].as.string;
+                subLazy[i] = (*frame->ip++) != 0;
+                subLoaded[i] = false;
+                if (subLazy[i])
+                    hasLazySub = true;
+                else
+                    eagerSubs[eagerCount++] = subNames[i];
             }
 
-            if (strcmp(pkgName, "Std") != 0)
-            {
-                bool alreadySatisfied = false;
-                KrbValue existingPkg;
-                if (subCount > 0 && krb_table_get(&vm.globals, pkgName, (int)strlen(pkgName), &existingPkg) && IS_TABLE(existingPkg))
-                {
-                    alreadySatisfied = true;
-                    ObjTable *et = AS_TABLE(existingPkg);
-                    for (uint8_t i = 0; i < subCount; i++)
-                    {
-                        KrbValue dummy;
-                        if (!krb_table_get(&et->fields, subNames[i], (int)strlen(subNames[i]), &dummy))
-                        {
-                            alreadySatisfied = false;
-                            break;
-                        }
-                    }
-                }
-                if (!alreadySatisfied)
-                {
-                    if (!load_namespace_files(pkgName, subNames, (int)subCount))
-                        return INTERPRET_RUNTIME_ERROR;
-                    frame = &vm.frames[vm.frameCount - 1];
-                }
-            }
+            Table *targetScope = (vm.nsDepth > 0) ? &vm.nsStack[vm.nsDepth - 1]->fields : &vm.globals;
 
-            KrbValue pkgVal;
-            if (!krb_table_get(&vm.globals, pkgName, (int)strlen(pkgName), &pkgVal) || !IS_TABLE(pkgVal))
+            if (pkgLazy)
             {
-                if (!trigger_runtime_error("ImportError", "Module '%s' not found.", pkgName))
-                    return INTERPRET_RUNTIME_ERROR;
-                frame = &vm.frames[vm.frameCount - 1];
+                register_lazy_import(pkgName, targetScope, false, subNames, subLazy, subLoaded, (int)subCount);
                 break;
             }
 
-            ObjTable *pkgTbl = AS_TABLE(pkgVal);
-            Table *targetScope = (vm.nsDepth > 0) ? &vm.nsStack[vm.nsDepth - 1]->fields : &vm.globals;
+            bool didThrow = false;
+            bool exposeAll = (subCount == 0);
+            if (!execute_module_import(pkgName, eagerSubs, eagerCount, exposeAll, targetScope, &didThrow))
+                return INTERPRET_RUNTIME_ERROR;
+            frame = &vm.frames[vm.frameCount - 1];
+            if (didThrow)
+                break;
 
-            if (subCount == 0)
+            if (hasLazySub)
             {
-                for (int i = 0; i < pkgTbl->fields.capacity; i++)
-                {
-                    if (pkgTbl->fields.entries[i].key != NULL)
-                    {
-                        const char *k = pkgTbl->fields.entries[i].key;
-                        krb_table_set(targetScope, k, (int)strlen(k), pkgTbl->fields.entries[i].value, false);
-                    }
-                }
-            }
-            else
-            {
-                for (int i = 0; i < pkgTbl->fields.capacity; i++)
-                {
-                    if (pkgTbl->fields.entries[i].key != NULL)
-                    {
-                        KrbValue v = pkgTbl->fields.entries[i].value;
-                        bool isSub = (IS_TABLE(v) && AS_TABLE(v)->isModule) || IS_CLASS(v);
-                        if (!isSub)
-                        {
-                            const char *k = pkgTbl->fields.entries[i].key;
-                            krb_table_set(targetScope, k, (int)strlen(k), v, false);
-                        }
-                    }
-                }
                 for (uint8_t i = 0; i < subCount; i++)
-                {
-                    const char *sName = subNames[i];
-                    KrbValue subVal;
-                    if (!krb_table_get(&pkgTbl->fields, sName, (int)strlen(sName), &subVal))
-                    {
-                        if (!trigger_runtime_error("ImportError", "Submodule '%s' not found in module '%s'.", sName, pkgName))
-                            return INTERPRET_RUNTIME_ERROR;
-                        frame = &vm.frames[vm.frameCount - 1];
-                        break;
-                    }
-                    bool isSub = (IS_TABLE(subVal) && AS_TABLE(subVal)->isModule) || IS_CLASS(subVal);
-                    if (!isSub)
-                    {
-                        if (!trigger_runtime_error("ImportError", "'%s' in '%s' is not a submodule. Use 'import %s;' to import root members.", sName, pkgName, pkgName))
-                            return INTERPRET_RUNTIME_ERROR;
-                        frame = &vm.frames[vm.frameCount - 1];
-                        break;
-                    }
-                    krb_table_set(targetScope, sName, (int)strlen(sName), subVal, false);
-                }
+                    subLoaded[i] = !subLazy[i];
+                register_lazy_import(pkgName, targetScope, true, subNames, subLazy, subLoaded, (int)subCount);
             }
             break;
         }
