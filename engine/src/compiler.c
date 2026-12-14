@@ -2377,8 +2377,13 @@ static bool parse_type_annotation_ex(bool *outNonNull, char *typeBuf, size_t buf
         *outHasDynRange = false;
     if (typeBuf && bufSize > 0)
         typeBuf[0] = '\0';
-    if (!match(TOKEN_TILDE))
+    if (!check(TOKEN_TILDE))
         return false;
+    if (parser.current.start != parser.previous.start + parser.previous.length)
+        error_at_current("No whitespace allowed before '~' in type annotation (attach '~Type' directly to declarator).");
+    advance();
+    if (parser.current.start != parser.previous.start + 1)
+        error_at_current("No whitespace allowed after '~' in type annotation.");
 
     bool nonNull = match(TOKEN_LEFT_PAREN);
     if (outNonNull)
