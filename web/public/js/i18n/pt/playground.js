@@ -22,5 +22,7 @@ window.__krbI18nRegister('pt', 'playground', {
   "playground.editing": "Editando: {file} (Executar roda {entry})",
   "playground.wasmReady": ">> Motor WebAssembly C nativo do Kuroba (v1.1.1) pronto.",
   "playground.running": "Executando...",
-  "playground.cleared": "Saída do terminal limpa. Pronto para execução."
+  "playground.cleared": "Saída do terminal limpa. Pronto para execução.",
+  "playground.load": "Carregar",
+  "playground.save": "Salvar"
 });

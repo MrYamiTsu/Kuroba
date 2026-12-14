@@ -2,7 +2,7 @@ window.__krbI18nRegister('pt', 'about', {
   "page.title": "Sobre — Kuroba",
   "about.t.1": "SOBRE O KUROBA",
   "about.t.2": "Por que criar uma linguagem do zero?",
-  "about.t.3": "<strong>Kuroba</strong> (literalmente <em>\"Pena Negra\"</em>) começou como um desafio simples: criar uma linguagem de programação de verdade sem puxar metade da internet para uma pasta de dependências. O que era um experimento de fim de semana virou uma engine C independente, um runtime WebAssembly no navegador, uma extensão para VS Code, quatro jogos de terminal e madrugadas demais negociando com ponteiros.",
+  "about.t.3": "<strong>Kuroba</strong> (literalmente <em>\"Pena Negra\"</em>) começou como um desafio simples: criar uma linguagem de programação de verdade sem puxar metade da internet para uma pasta de dependências. O que era um experimento de fim de semana virou uma engine C independente, um runtime WebAssembly no navegador e madrugadas demais negociando com ponteiros.",
   "about.t.4": "Criador e mantenedor",
   "about.t.5": "Desenvolvedor solo por trás do Kuroba. Construiu uma linguagem inteira principalmente para provar que dá para fazer com zero dependências externas — e em parte porque as linguagens existentes não tinham uma pena negra como logo.",
   "about.t.6": "Dar um oi / Reportar bug ↗",

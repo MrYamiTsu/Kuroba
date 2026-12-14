@@ -22,5 +22,7 @@ window.__krbI18nRegister('de', 'playground', {
   "playground.editing": "Bearbeite: {file} (Ausführen startet {entry})",
   "playground.wasmReady": ">> Kuroba Native C WebAssembly Engine (v1.1.1) bereit.",
   "playground.running": "Wird ausgeführt...",
-  "playground.cleared": "Terminalausgabe geleert. Bereit zur Ausführung."
+  "playground.cleared": "Terminalausgabe geleert. Bereit zur Ausführung.",
+  "playground.load": "Laden",
+  "playground.save": "Speichern"
 });

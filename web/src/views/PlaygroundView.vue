@@ -1,9 +1,10 @@
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue';
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from '../composables/useI18n.js';
 import { useKurobaWasm } from '../composables/useKurobaWasm.js';
 import { KUROBA_V_VERSION } from '../utils/version.js';
+import { highlightKuroba, escHtml } from '../utils/highlight.js';
 
 const route = useRoute();
 const { t } = useI18n();
@@ -26,7 +27,44 @@ const termLines = ref([
 
 const editorRef = ref(null);
 const gutterRef = ref(null);
+const highlightRef = ref(null);
 const termRef = ref(null);
+const fileInputRef = ref(null);
+const workspaceRef = ref(null);
+
+const splitPct = ref(50);
+const isDraggingSplit = ref(false);
+
+function startSplitDrag(e) {
+  e.preventDefault();
+  isDraggingSplit.value = true;
+  document.body.style.cursor = 'col-resize';
+  document.body.style.userSelect = 'none';
+  window.addEventListener('pointermove', onSplitMove);
+  window.addEventListener('pointerup', stopSplitDrag);
+}
+
+function onSplitMove(e) {
+  const el = workspaceRef.value;
+  if (!el) return;
+  const rect = el.getBoundingClientRect();
+  const pct = ((e.clientX - rect.left) / rect.width) * 100;
+  splitPct.value = Math.min(75, Math.max(25, pct));
+}
+
+function stopSplitDrag() {
+  isDraggingSplit.value = false;
+  document.body.style.cursor = '';
+  document.body.style.userSelect = '';
+  window.removeEventListener('pointermove', onSplitMove);
+  window.removeEventListener('pointerup', stopSplitDrag);
+}
+
+const highlightedHtml = computed(() => {
+  const src = activeCode.value;
+  const rendered = activeFile.value.endsWith('.json') ? escHtml(src) : highlightKuroba(src);
+  return rendered + '\n';
+});
 
 const activeCode = computed({
   get: () => files.value[activeFile.value] ?? '',
@@ -132,13 +170,47 @@ function updateCursor() {
 }
 
 function syncScroll() {
-  if (gutterRef.value && editorRef.value) {
-    gutterRef.value.scrollTop = editorRef.value.scrollTop;
+  if (!editorRef.value) return;
+  if (gutterRef.value) gutterRef.value.scrollTop = editorRef.value.scrollTop;
+  if (highlightRef.value) {
+    highlightRef.value.scrollTop = editorRef.value.scrollTop;
+    highlightRef.value.scrollLeft = editorRef.value.scrollLeft;
   }
 }
 
 function clearEditor() {
   activeCode.value = '';
+}
+
+function saveActiveFile() {
+  const blob = new Blob([activeCode.value], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = activeFile.value;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function triggerLoadFile() {
+  fileInputRef.value?.click();
+}
+
+async function handleFileLoad(e) {
+  const picked = Array.from(e.target.files || []);
+  e.target.value = '';
+  if (!picked.length) return;
+  let lastLoaded = activeFile.value;
+  for (const file of picked) {
+    const clean = file.name.trim().replace(/[^a-zA-Z0-9_.-]/g, '') || ENTRY_FILE;
+    const text = await file.text();
+    files.value[clean] = text;
+    if (!fileOrder.value.includes(clean)) fileOrder.value.push(clean);
+    lastLoaded = clean;
+  }
+  activeFile.value = lastLoaded;
+  pendingDelete.value = null;
+  saveWorkspace();
 }
 
 function clearTerminal() {
@@ -198,6 +270,9 @@ function handleEditorKeydown(e) {
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
     e.preventDefault();
     runCode();
+  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+    e.preventDefault();
+    saveActiveFile();
   } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l') {
     e.preventDefault();
     clearTerminal();
@@ -221,16 +296,33 @@ onMounted(() => {
     });
   });
 });
+onUnmounted(() => {
+  stopSplitDrag();
+});
 </script>
 
 <template>
-  <main class="playground-fullscreen">
+  <main
+    ref="workspaceRef"
+    class="playground-fullscreen"
+    :style="{ '--split-x': splitPct + '%' }"
+  >
     <div class="ide-panel ide-panel-editor">
       <div class="ide-toolbar">
         <div class="ide-toolbar-left">
           <span class="ide-toolbar-title">{{ t('playground.t.1', 'Editor', null, 'playground') }}</span>
         </div>
         <div class="ide-toolbar-right">
+          <input
+            ref="fileInputRef"
+            type="file"
+            accept=".krb,.txt,.json"
+            multiple
+            style="display: none"
+            @change="handleFileLoad"
+          />
+          <button class="ide-btn" @click="triggerLoadFile">{{ t('playground.load', 'Load', null, 'playground') }}</button>
+          <button class="ide-btn" @click="saveActiveFile">{{ t('playground.save', 'Save', null, 'playground') }}</button>
           <button class="ide-btn" @click="clearEditor">{{ t('playground.t.3', 'Clear', null, 'playground') }}</button>
           <button class="ide-btn ide-btn-run" :disabled="isRunning || !isReady" @click="runCode">
             {{ isRunning ? t('playground.running', 'Running...', null, 'playground') : t('playground.t.7', 'Run main.krb ▶', null, 'playground') }}
@@ -277,17 +369,20 @@ onMounted(() => {
         <div ref="gutterRef" class="ide-line-numbers">
           <div v-for="n in lineCount" :key="n">{{ n }}</div>
         </div>
-        <textarea
-          ref="editorRef"
-          v-model="activeCode"
-          class="ide-textarea"
-          spellcheck="false"
-          :placeholder="t('playground.attr.10', 'Write Kuroba (.krb) code here...', null, 'playground')"
-          @scroll="syncScroll"
-          @click="updateCursor"
-          @keyup="updateCursor"
-          @keydown="handleEditorKeydown"
-        ></textarea>
+        <div class="ide-code-stack">
+          <pre ref="highlightRef" class="ide-highlight-layer" aria-hidden="true" v-html="highlightedHtml"></pre>
+          <textarea
+            ref="editorRef"
+            v-model="activeCode"
+            class="ide-textarea"
+            spellcheck="false"
+            :placeholder="t('playground.attr.10', 'Write Kuroba (.krb) code here...', null, 'playground')"
+            @scroll="syncScroll"
+            @click="updateCursor"
+            @keyup="updateCursor"
+            @keydown="handleEditorKeydown"
+          ></textarea>
+        </div>
       </div>
 
       <div class="ide-statusbar">
@@ -299,9 +394,17 @@ onMounted(() => {
           }}
         </span>
         <span class="ide-status-item">Ln {{ cursorLine }}, Col {{ cursorCol }}</span>
-        <span class="ide-status-item ide-shortcuts-hint">[Ctrl+Enter] Run • [Ctrl+L] Clear</span>
+        <span class="ide-status-item ide-shortcuts-hint">[Ctrl+Enter] Run • [Ctrl+S] Save • [Ctrl+L] Clear</span>
       </div>
     </div>
+
+    <div
+      class="split-handle split-handle-v"
+      :class="{ dragging: isDraggingSplit }"
+      title="Drag to resize • Double-click to reset"
+      @pointerdown="startSplitDrag"
+      @dblclick="splitPct = 50"
+    ></div>
 
     <div class="ide-panel ide-panel-terminal">
       <div class="ide-toolbar">

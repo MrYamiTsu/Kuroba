@@ -108,8 +108,6 @@ Kuroba/
 ├── web/            # Vue 3 + Vite + Vue Router site, 52-lesson manual, playground & 5-lang i18n
 │   ├── src/        # Views, composables (useI18n, useKurobaWasm), shared highlighter & data
 │   └── public/     # Compiled WASM runtime (kuroba-engine.wasm) & lazy i18n bundles
-├── extension/      # VS Code syntax highlighting & ~~~ / ~~! doc-comment support
-├── examples/       # Playable terminal games (casino, deckbuilder, dungeon, rpg)
 └── tools/          # build-wasm.js, sync-version.js, check-i18n.js
 ```
 
@@ -122,7 +120,7 @@ Kuroba/
 
 - **v1.0.0 – v1.0.3 (Phases 0–3)**: Core expressions, `ivar`/`iconst`, `switch`/`case`, `<->` swap, `Int`/`Float`/`NULL`/`~(Type)` non-nullability, `[Type]` casting, loops (`for`/`while`/`do-while`/`skip`), `copyKey()`, `List`/`Stack`/`Queue`/`Table`, block scoping.
 - **v1.0.4 – v1.0.7 (Phases 4–7)**: `try`/`catch`/`finally`/`throw`, `kill`, `is`, functions & lexical closures, C#-style OOP (`class`, `interface`, `enum`, `from`/`base`, access modifiers, getters/setters), `for ... in`, `hook`/`orig`, `isealed`/`unlock`/`lock`, `~"..."` interpolation, `args`, interactive REPL.
-- **v1.0.8 – v1.1.1 (Phases 8–10)**: Pure C99 bytecode VM + Emscripten WASM runtime, native `Std` (`Math`, `Time`, `String`, `IO`, `Random`) & `StdE` (`Json`, `Path`, `Term`, `Process`, `Test`), `toString()`, operator overloading (`+`, `-`, `*`, `/`, `%`, `==`, `<`, `>`), `~Function` null-function coercion, multi-file `namespace`/`import`, CLI `*.test.krb` runner, 50+ interactive lessons, VS Code extension.
+- **v1.0.8 – v1.1.1 (Phases 8–10)**: Pure C99 bytecode VM + Emscripten WASM runtime, native `Std` (`Math`, `Time`, `String`, `IO`, `Random`) & `StdE` (`Json`, `Path`, `Term`, `Process`, `Test`), `toString()`, operator overloading (`+`, `-`, `*`, `/`, `%`, `==`, `<`, `>`), `~Function` null-function coercion, multi-file `namespace`/`import`, CLI `*.test.krb` runner, 50+ interactive lessons.
 
 </details>
 

@@ -1,8 +1,38 @@
 <script setup>
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useI18n } from '../composables/useI18n.js';
 import { KUROBA_V_VERSION } from '../utils/version.js';
 
 const { lang, supported, setLang, t } = useI18n();
+const langMenuOpen = ref(false);
+const langWrapRef = ref(null);
+
+const currentLangObj = computed(() => supported.find(l => l.code === lang.value) || supported[0]);
+
+function pickLang(code) {
+  setLang(code);
+  langMenuOpen.value = false;
+}
+
+function onDocClick(e) {
+  if (langMenuOpen.value && langWrapRef.value && !langWrapRef.value.contains(e.target)) {
+    langMenuOpen.value = false;
+  }
+}
+
+function onDocKey(e) {
+  if (e.key === 'Escape' && langMenuOpen.value) langMenuOpen.value = false;
+}
+
+onMounted(() => {
+  document.addEventListener('click', onDocClick);
+  document.addEventListener('keydown', onDocKey);
+});
+
+onUnmounted(() => {
+  document.removeEventListener('click', onDocClick);
+  document.removeEventListener('keydown', onDocKey);
+});
 </script>
 
 <template>
@@ -53,17 +83,35 @@ const { lang, supported, setLang, t } = useI18n();
       <div class="footer-bottom">
         <span>{{ t('footer.copy', 'Kuroba (KRB) • Created by MrYamiTsu • MIT Licensed') }}</span>
         <span class="footer-bottom-meta">{{ t('footer.meta', 'Native C Engine & Web VM • Zero External Dependencies') }}</span>
-        <select
-          id="krb-lang-switcher"
-          class="lang-switcher"
-          aria-label="Language"
-          :value="lang"
-          @change="setLang($event.target.value)"
-        >
-          <option v-for="l in supported" :key="l.code" :value="l.code">
-            {{ l.label }} · {{ l.name }}
-          </option>
-        </select>
+        <div ref="langWrapRef" class="lang-dropdown">
+          <button
+            id="krb-lang-switcher"
+            type="button"
+            class="lang-switcher lang-dropdown-btn"
+            aria-haspopup="listbox"
+            :aria-expanded="langMenuOpen"
+            @click="langMenuOpen = !langMenuOpen"
+          >
+            <span>{{ currentLangObj.label }} · {{ currentLangObj.name }}</span>
+            <span class="lang-dropdown-caret" :class="{ open: langMenuOpen }">▴</span>
+          </button>
+          <div v-if="langMenuOpen" class="lang-dropdown-menu" role="listbox">
+            <button
+              v-for="l in supported"
+              :key="l.code"
+              type="button"
+              role="option"
+              class="lang-dropdown-item"
+              :class="{ active: l.code === lang }"
+              :aria-selected="l.code === lang"
+              @click="pickLang(l.code)"
+            >
+              <span class="lang-dropdown-code">{{ l.label }}</span>
+              <span class="lang-dropdown-name">{{ l.name }}</span>
+              <span v-if="l.code === lang" class="lang-dropdown-check">✓</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </footer>

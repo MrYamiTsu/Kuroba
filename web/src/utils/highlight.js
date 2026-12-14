@@ -35,18 +35,28 @@ export function highlightKuroba(code) {
     }
     if ((code[i] === '~' && code[i + 1] === '"') || code[i] === '"') {
       const start = i;
-      i += code[i] === '~' ? 2 : 1;
-      while (i < code.length && code[i] !== '"') {
-        if (code[i] === '\\' && i + 1 < code.length) i += 2;
-        else i++;
+      const isInterp = code[i] === '~';
+      i += isInterp ? 2 : 1;
+      if (code[i] === '"' && code[i + 1] === '"') {
+        i += 2;
+        while (i < code.length && !(code[i] === '"' && code[i + 1] === '"' && code[i + 2] === '"' && code[i - 1] !== '\\')) {
+          i++;
+        }
+        if (i < code.length) i += 3;
+      } else {
+        while (i < code.length && code[i] !== '"') {
+          if (code[i] === '\\' && i + 1 < code.length) i += 2;
+          else i++;
+        }
+        if (i < code.length) i++;
       }
-      if (i < code.length) i++;
       html += `<span style="color:#E6D3B3;">${escHtml(code.slice(start, i))}</span>`;
       continue;
     }
-    if (code.slice(i, i + 3) === '<->') {
-      html += `<span style="color:#C9B8A3;">&lt;-&gt;</span>`;
-      i += 3;
+    if (code.slice(i, i + 3) === '<->' || code.slice(i, i + 2) === '|>') {
+      const len = code[i] === '<' ? 3 : 2;
+      html += `<span style="color:#C9B8A3;">${escHtml(code.slice(i, i + len))}</span>`;
+      i += len;
       continue;
     }
     if (/[a-zA-Z_]/.test(code[i])) {

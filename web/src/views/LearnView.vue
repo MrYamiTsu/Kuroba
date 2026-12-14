@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue';
 import { CHAPTERS, LESSONS } from '../data/lessons.js';
 import { highlightKuroba } from '../utils/highlight.js';
 import { useI18n } from '../composables/useI18n.js';
@@ -26,8 +26,53 @@ const termLines = ref([]);
 
 const editorRef = ref(null);
 const gutterRef = ref(null);
+const highlightRef = ref(null);
 const termRef = ref(null);
 const bodyRef = ref(null);
+const workspaceRef = ref(null);
+const idePaneRef = ref(null);
+
+const splitX = ref(45);
+const splitY = ref(60);
+const dragAxis = ref(null);
+
+function startLearnDrag(axis, e) {
+  e.preventDefault();
+  dragAxis.value = axis;
+  document.body.style.cursor = axis === 'x' ? 'col-resize' : 'row-resize';
+  document.body.style.userSelect = 'none';
+  window.addEventListener('pointermove', onLearnDragMove);
+  window.addEventListener('pointerup', stopLearnDrag);
+}
+
+function onLearnDragMove(e) {
+  if (dragAxis.value === 'x' && workspaceRef.value) {
+    const rect = workspaceRef.value.getBoundingClientRect();
+    splitX.value = Math.min(68, Math.max(26, ((e.clientX - rect.left) / rect.width) * 100));
+  } else if (dragAxis.value === 'y' && idePaneRef.value) {
+    const rect = idePaneRef.value.getBoundingClientRect();
+    splitY.value = Math.min(80, Math.max(28, ((e.clientY - rect.top) / rect.height) * 100));
+  }
+}
+
+function stopLearnDrag() {
+  dragAxis.value = null;
+  document.body.style.cursor = '';
+  document.body.style.userSelect = '';
+  window.removeEventListener('pointermove', onLearnDragMove);
+  window.removeEventListener('pointerup', stopLearnDrag);
+}
+
+function syncEditorScroll() {
+  if (!editorRef.value) return;
+  if (gutterRef.value) gutterRef.value.scrollTop = editorRef.value.scrollTop;
+  if (highlightRef.value) {
+    highlightRef.value.scrollTop = editorRef.value.scrollTop;
+    highlightRef.value.scrollLeft = editorRef.value.scrollLeft;
+  }
+}
+
+const highlightedHtml = computed(() => highlightKuroba(activeCode.value) + '\n');
 
 const rawLesson = computed(() => LESSONS.find(l => l.id === currentId.value) || LESSONS[0]);
 const locLesson = computed(() => {
@@ -310,6 +355,9 @@ onMounted(() => {
     appendTerm(t('learn.wasmReady', '>> Kuroba Native C99 WebAssembly Engine ready.', null, 'learn'), 'ok');
   });
 });
+onUnmounted(() => {
+  stopLearnDrag();
+});
 </script>
 
 <template>
@@ -378,7 +426,11 @@ onMounted(() => {
     </div>
   </div>
 
-  <main class="learn-workspace">
+  <main
+    ref="workspaceRef"
+    class="learn-workspace"
+    :style="{ '--learn-split-x': splitX + '%' }"
+  >
     <section class="learn-pane-guide">
       <div class="learn-guide-scroll">
         <div class="learn-meta-row">
@@ -458,8 +510,16 @@ onMounted(() => {
       </div>
     </section>
 
-    <section class="learn-pane-ide">
-      <div class="ide-panel ide-panel-editor" style="flex: 1 1 60%; border-right: none;">
+    <div
+      class="split-handle split-handle-v"
+      :class="{ dragging: dragAxis === 'x' }"
+      title="Drag to resize • Double-click to reset"
+      @pointerdown="startLearnDrag('x', $event)"
+      @dblclick="splitX = 45"
+    ></div>
+
+    <section ref="idePaneRef" class="learn-pane-ide">
+      <div class="ide-panel ide-panel-editor" :style="{ flex: `0 0 ${splitY}%`, borderRight: 'none' }">
         <div class="ide-toolbar">
           <div class="ide-toolbar-left">
             <template v-if="Object.keys(currentFiles).length <= 1">
@@ -486,16 +546,19 @@ onMounted(() => {
           <div ref="gutterRef" class="ide-line-numbers">
             <div v-for="n in lineCount" :key="n">{{ n }}</div>
           </div>
-          <textarea
-            ref="editorRef"
-            v-model="activeCode"
-            class="ide-textarea"
-            spellcheck="false"
-            @scroll="gutterRef && (gutterRef.scrollTop = editorRef.scrollTop)"
-            @click="updateCursor"
-            @keyup="updateCursor"
-            @keydown="handleKeydown"
-          ></textarea>
+          <div class="ide-code-stack">
+            <pre ref="highlightRef" class="ide-highlight-layer" aria-hidden="true" v-html="highlightedHtml"></pre>
+            <textarea
+              ref="editorRef"
+              v-model="activeCode"
+              class="ide-textarea"
+              spellcheck="false"
+              @scroll="syncEditorScroll"
+              @click="updateCursor"
+              @keyup="updateCursor"
+              @keydown="handleKeydown"
+            ></textarea>
+          </div>
         </div>
 
         <div class="ide-statusbar">
@@ -507,7 +570,15 @@ onMounted(() => {
         </div>
       </div>
 
-      <div class="ide-panel ide-panel-terminal" style="flex: 0 0 40%; border-top: 1px solid var(--border-subtle);">
+      <div
+        class="split-handle split-handle-h"
+        :class="{ dragging: dragAxis === 'y' }"
+        title="Drag to resize • Double-click to reset"
+        @pointerdown="startLearnDrag('y', $event)"
+        @dblclick="splitY = 60"
+      ></div>
+
+      <div class="ide-panel ide-panel-terminal" style="flex: 1 1 0; min-height: 0;">
         <div class="ide-toolbar">
           <div class="ide-toolbar-left">
             <span class="ide-toolbar-title">{{ t('learn.t.34', 'Console & Grading Output', null, 'learn') }}</span>

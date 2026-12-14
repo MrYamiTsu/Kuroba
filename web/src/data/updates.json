@@ -148,7 +148,7 @@
       ],
       "paragraphs": [
         {
-          "html": "Kuroba <code>v1.1.1</code> completes Phase 10 with major ergonomic, object-oriented, and developer-experience upgrades across the native C engine, WebAssembly runtime, documentation, and VS Code extension. Classes now support custom <code>toString()</code> formatting and native operator overloading (<code>operator +</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code>, <code>==</code>, <code>&lt;</code>, <code>&gt;</code>), while first-class <code>Function</code> typing and null-function coercion make higher-order patterns effortless.",
+          "html": "Kuroba <code>v1.1.1</code> completes Phase 10 with major ergonomic, object-oriented, and developer-experience upgrades across the native C engine, WebAssembly runtime, and documentation. Classes now support custom <code>toString()</code> formatting and native operator overloading (<code>operator +</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code>, <code>==</code>, <code>&lt;</code>, <code>&gt;</code>), while first-class <code>Function</code> typing and null-function coercion make higher-order patterns effortless.",
           "i18n": "updates.t.27"
         },
         {
@@ -190,7 +190,7 @@
         {
           "title": "100% Native Std/StdE &amp; Doc-Comments",
           "titleI18n": "updates.t.39",
-          "desc": "Moved <code>Random</code> into Core <code>Std</code> (5 Core + 5 Extended modules), removed legacy <code>lib/*.krb</code> files, and added <code>~~~</code> (item) &amp; <code>~~!</code> (module/namespace) doc-comments with Hover, Autocomplete, and Signature Help in VS Code.",
+          "desc": "Moved <code>Random</code> into Core <code>Std</code> (5 Core + 5 Extended modules), removed legacy <code>lib/*.krb</code> files, and added <code>~~~</code> (item) &amp; <code>~~!</code> (module/namespace) doc-comments.",
           "descI18n": "updates.t.40"
         }
       ],

@@ -2,7 +2,7 @@ window.__krbI18nRegister('fr', 'about', {
   "page.title": "À propos — Kuroba",
   "about.t.1": "À PROPOS DE KUROBA",
   "about.t.2": "Pourquoi créer un langage de zéro ?",
-  "about.t.3": "<strong>Kuroba</strong> (littéralement <em>« Plume noire »</em>) a commencé comme un défi tout simple : créer un vrai langage de programmation sans embarquer la moitié d'Internet dans un dossier de dépendances. Ce qui devait être un projet de week-end a tranquillement fait boule de neige jusqu'à devenir un moteur C autonome, un runtime WebAssembly dans le navigateur, une extension VS Code, quatre jeux en terminal et un nombre suspect de nuits passées à négocier avec des pointeurs.",
+  "about.t.3": "<strong>Kuroba</strong> (littéralement <em>« Plume noire »</em>) a commencé comme un défi tout simple : créer un vrai langage de programmation sans embarquer la moitié d'Internet dans un dossier de dépendances. Ce qui devait être un projet de week-end a tranquillement fait boule de neige jusqu'à devenir un moteur C autonome, un runtime WebAssembly dans le navigateur et un nombre suspect de nuits passées à négocier avec des pointeurs.",
   "about.t.4": "Créateur &amp; Mainteneur",
   "about.t.5": "Développeur solo derrière Kuroba. J'ai monté ce langage-là surtout pour prouver que ça se fait sans aucune dépendance externe — pis un peu parce que les autres langages avaient pas de plume noire comme logo. (Oui, ce bout-là est écrit en québécois parce que je le suis.)",
   "about.t.6": "Dire coucou / Signaler un bug ↗",

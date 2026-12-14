@@ -22,5 +22,7 @@ window.__krbI18nRegister('fr', 'playground', {
   "playground.editing": "Édition : {file} (Exécuter lance {entry})",
   "playground.wasmReady": ">> Moteur WebAssembly C natif Kuroba (v1.1.1) prêt.",
   "playground.running": "Exécution...",
-  "playground.cleared": "Sortie du terminal effacée. Prêt pour l’exécution."
+  "playground.cleared": "Sortie du terminal effacée. Prêt pour l’exécution.",
+  "playground.load": "Charger",
+  "playground.save": "Sauvegarder"
 });

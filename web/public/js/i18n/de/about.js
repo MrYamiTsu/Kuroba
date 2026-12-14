@@ -2,7 +2,7 @@ window.__krbI18nRegister('de', 'about', {
   "page.title": "Über — Kuroba",
   "about.t.1": "ÜBER KUROBA",
   "about.t.2": "Warum eine Sprache von Grund auf bauen?",
-  "about.t.3": "<strong>Kuroba</strong> (wörtlich <em>„Schwarze Feder“</em>) begann als simple Wette: eine echte Programmiersprache von Grund auf bauen, ohne das halbe Internet in einen Abhängigkeitsordner zu ziehen. Aus einem Wochenendprojekt wurden nach und nach eine eigenständige C-Engine, eine WebAssembly-Runtime im Browser, eine VS-Code-Erweiterung, vier Terminal-Spiele und verdächtig viele lange Nächte voller Verhandlungen mit Pointern.",
+  "about.t.3": "<strong>Kuroba</strong> (wörtlich <em>„Schwarze Feder“</em>) begann als simple Wette: eine echte Programmiersprache von Grund auf bauen, ohne das halbe Internet in einen Abhängigkeitsordner zu ziehen. Aus einem Wochenendprojekt wurden nach und nach eine eigenständige C-Engine, eine WebAssembly-Runtime im Browser und verdächtig viele lange Nächte voller Verhandlungen mit Pointern.",
   "about.t.4": "Erfinder &amp; Maintainer",
   "about.t.5": "Solo-Entwickler hinter Kuroba. Hat eine ganze Sprache gebaut, hauptsächlich um zu beweisen, dass es ohne externe Abhängigkeiten geht — und ein bisschen, weil bestehende Sprachen keine schwarze Feder als Logo hatten.",
   "about.t.6": "Hallo sagen / Bug melden ↗",

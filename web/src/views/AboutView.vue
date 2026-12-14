@@ -26,7 +26,7 @@ watch(rev, () => {
         <div class="section-label" data-i18n="about.t.1">ABOUT KUROBA</div>
         <h1 data-i18n="about.t.2">Why build a language from scratch?</h1>
         <p data-i18n-html="about.t.3">
-          <strong>Kuroba</strong> (literally <em>"Black Feather"</em>) started as a simple dare: build a real programming language from scratch without pulling half the internet into a dependency folder. What began as a weekend experiment quietly snowballed into a standalone C engine, a browser WebAssembly runtime, a VS Code extension, four terminal games, and a suspicious number of late nights negotiating with pointers.
+          <strong>Kuroba</strong> (literally <em>"Black Feather"</em>) started as a simple dare: build a real programming language from scratch without pulling half the internet into a dependency folder. What began as a weekend experiment quietly snowballed into a standalone C engine, a browser WebAssembly runtime, and a suspicious number of late nights negotiating with pointers.
         </p>
       </section>
 
