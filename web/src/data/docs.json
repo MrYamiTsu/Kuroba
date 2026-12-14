@@ -1519,6 +1519,21 @@
         },
         {
           "type": "h3",
+          "html": "File-Level Namespaces &amp; Selective Exports (<code>export</code>)",
+          "i18n": "docs.export.h"
+        },
+        {
+          "type": "p",
+          "html": "End a namespace header with <code>;</code> (<code>namespace Routes;</code> or <code>namespace Routes ~Auth;</code>) to apply it to the entire file without <code>then ... end</code> indentation. Without <code>export</code>, every symbol in the namespace is exposed. Add <code>export ~name;</code> or <code>export ~(a, b);</code> to expose only specific symbols while keeping helpers, constants, and internal imports private (still accessible inside exported functions). Exporting an undefined symbol or using <code>export</code> outside a namespace raises an <code>[ExportError]</code>:",
+          "i18n": "docs.export.p"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "~~ routes/auth.krb\nnamespace Routes ~Auth;\n\nimport Std ~String;\n\niconst SECRET = \"dev-key\";              ~~ Private to this module\nfunction hash(ivar s) then              ~~ Private helper\n    return String.upper(s) + \":\" + SECRET;\nend\n\nfunction login(ivar user) then\n    return hash(user);                  ~~ Can still call private helpers\nend\n\nfunction logout(ivar user) then\n    return \"bye:\" + user;\nend\n\nexport ~(login, logout);                ~~ Or single: export ~login;\n\n~~ main.krb\nimport Routes ~Auth;\npasteLn(Auth.login(\"yami\"));            ~~ \"YAMI:dev-key\"\npasteLn(Auth.SECRET);                   ~~ NULL (private)"
+        },
+        {
+          "type": "h3",
           "html": "Documentation Comments (<code>~~~</code> &amp; <code>~~!</code>)",
           "i18n": "docs.t.288"
         },

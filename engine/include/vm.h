@@ -67,7 +67,11 @@ typedef struct {
     int pipeTop;
 
     ObjTable* nsStack[32];
+    ObjTable* nsPublicStack[32];
+    Table nsExportLists[32];
+    bool nsHasExports[32];
     int nsDepth;
+    int nsFloor;
     Table loadedModules;
     Table loadingModules;
     LazyImportEntry lazyImports[LAZY_IMPORTS_MAX];

@@ -12,6 +12,7 @@ typedef struct
     Token previous;
     bool hadError;
     bool panicMode;
+    bool fileNamespaceOpen;
 } Parser;
 
 typedef enum
@@ -2136,6 +2137,7 @@ ParseRule rules[] = {
     [TOKEN_ENUM] = {NULL, NULL, PREC_NONE},
     [TOKEN_NAMESPACE] = {NULL, NULL, PREC_NONE},
     [TOKEN_IMPORT] = {NULL, NULL, PREC_NONE},
+    [TOKEN_EXPORT] = {NULL, NULL, PREC_NONE},
     [TOKEN_PASTE] = {NULL, NULL, PREC_NONE},
     [TOKEN_PASTELN] = {NULL, NULL, PREC_NONE},
     [TOKEN_THIS] = {this_, NULL, PREC_NONE},
@@ -2380,7 +2382,7 @@ static bool parse_type_annotation_ex(bool *outNonNull, char *typeBuf, size_t buf
     if (!check(TOKEN_TILDE))
         return false;
     if (parser.current.start != parser.previous.start + parser.previous.length)
-        error_at_current("No whitespace allowed before '~' in type annotation (attach '~Type' directly to declarator).");
+        error_at_current("No whitespace allowed before '~' (use 'ivar~Type', 'iconst~Type', or 'isealed~Type').");
     advance();
     if (parser.current.start != parser.previous.start + 1)
         error_at_current("No whitespace allowed after '~' in type annotation.");
@@ -4265,6 +4267,43 @@ static void import_statement(void)
     }
 }
 
+static void export_statement(void)
+{
+    consume(TOKEN_TILDE, "Expected '~' after 'export' (use 'export ~name;' or 'export ~(a, b);').");
+
+    uint16_t symConsts[64];
+    uint8_t symCount = 0;
+
+    if (match(TOKEN_LEFT_PAREN))
+    {
+        while (!check(TOKEN_RIGHT_PAREN) && !check(TOKEN_EOF))
+        {
+            consume(TOKEN_IDENTIFIER, "Expected symbol name to export.");
+            Token sym = parser.previous;
+            if (symCount < 64)
+                symConsts[symCount++] = identifier_constant(&sym);
+            if (!check(TOKEN_RIGHT_PAREN))
+                consume(TOKEN_COMMA, "Expected ',' between exported symbols.");
+        }
+        consume(TOKEN_RIGHT_PAREN, "Expected ')' to close export list.");
+    }
+    else
+    {
+        consume(TOKEN_IDENTIFIER, "Expected symbol name or '(' after '~'.");
+        Token sym = parser.previous;
+        symConsts[symCount++] = identifier_constant(&sym);
+    }
+
+    consume(TOKEN_SEMICOLON, "Expected ';' after 'export'.");
+
+    emit_byte(OP_EXPORT_SYMBOLS);
+    emit_byte(symCount);
+    for (uint8_t i = 0; i < symCount; i++)
+    {
+        emit_short(symConsts[i]);
+    }
+}
+
 static void namespace_declaration(void)
 {
     consume(TOKEN_IDENTIFIER, "Expected namespace name after 'namespace'.");
@@ -4283,7 +4322,16 @@ static void namespace_declaration(void)
         consume(TOKEN_IDENTIFIER, "Expected submodule name or 'class' after '~'.");
         Token subTok = parser.previous;
         uint16_t subConst = identifier_constant(&subTok);
-        consume(TOKEN_THEN, "Expected 'then' after submodule name.");
+        if (match(TOKEN_SEMICOLON))
+        {
+            if (parser.fileNamespaceOpen)
+                emit_byte(OP_EXIT_NAMESPACE);
+            emit_op_16(OP_ENTER_SUBNAMESPACE, nsConst);
+            emit_short(subConst);
+            parser.fileNamespaceOpen = true;
+            return;
+        }
+        consume(TOKEN_THEN, "Expected 'then' or ';' after submodule name.");
         emit_op_16(OP_ENTER_SUBNAMESPACE, nsConst);
         emit_short(subConst);
         while (!check(TOKEN_END) && !check(TOKEN_EOF))
@@ -4295,7 +4343,16 @@ static void namespace_declaration(void)
         return;
     }
 
-    consume(TOKEN_THEN, "Expected 'then' after namespace name.");
+    if (match(TOKEN_SEMICOLON))
+    {
+        if (parser.fileNamespaceOpen)
+            emit_byte(OP_EXIT_NAMESPACE);
+        emit_op_16(OP_ENTER_NAMESPACE, nsConst);
+        parser.fileNamespaceOpen = true;
+        return;
+    }
+
+    consume(TOKEN_THEN, "Expected 'then' or ';' after namespace name.");
     emit_op_16(OP_ENTER_NAMESPACE, nsConst);
     while (!check(TOKEN_END) && !check(TOKEN_EOF))
     {
@@ -4580,6 +4637,10 @@ static void statement(void)
     {
         import_statement();
     }
+    else if (match(TOKEN_EXPORT))
+    {
+        export_statement();
+    }
     else if (match(TOKEN_BREAK))
     {
         break_statement();
@@ -4669,6 +4730,10 @@ static void declaration(void)
     {
         import_statement();
     }
+    else if (match(TOKEN_EXPORT))
+    {
+        export_statement();
+    }
     else
     {
         statement();
@@ -4683,11 +4748,18 @@ ObjFunction *krb_compile(const char *source)
 
     parser.hadError = false;
     parser.panicMode = false;
+    parser.fileNamespaceOpen = false;
 
     advance();
     while (!match(TOKEN_EOF))
     {
         declaration();
+    }
+
+    if (parser.fileNamespaceOpen)
+    {
+        emit_byte(OP_EXIT_NAMESPACE);
+        parser.fileNamespaceOpen = false;
     }
 
     ObjFunction *function = end_compiler();

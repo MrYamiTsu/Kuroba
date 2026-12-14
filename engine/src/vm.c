@@ -284,6 +284,7 @@ void krb_init_vm(void)
     vm.try_count = 0;
     vm.pipeTop = 0;
     vm.nsDepth = 0;
+    vm.nsFloor = 0;
     vm.activeTask = NULL;
     krb_io_free();
     vm.activeTaskBaseFrame = 0;
@@ -327,6 +328,13 @@ void krb_free_vm(void)
     krb_free_table(&vm.varRanges);
     krb_free_table(&vm.loadedModules);
     krb_free_table(&vm.loadingModules);
+    for (int i = 0; i < vm.nsDepth; i++)
+    {
+        krb_free_table(&vm.nsExportLists[i]);
+        vm.nsHasExports[i] = false;
+    }
+    vm.nsDepth = 0;
+    vm.nsFloor = 0;
     for (int i = 0; i < vm.lazyImportCount; i++)
     {
         free(vm.lazyImports[i].pkgName);
@@ -1820,13 +1828,15 @@ static bool load_namespace_files(const char *pkgName, const char **subs, int sub
         int baseFrames = vm.frameCount;
         KrbValue *savedTop = vm.stackTop;
         int savedNsDepth = vm.nsDepth;
-        vm.nsDepth = 0;
+        int savedNsFloor = vm.nsFloor;
+        vm.nsFloor = vm.nsDepth;
 
         ObjFunction *fn = krb_compile(src);
         free(src);
         if (fn == NULL)
         {
             vm.nsDepth = savedNsDepth;
+            vm.nsFloor = savedNsFloor;
             vm.stackTop = savedTop;
             vm.frameCount = baseFrames;
             ok = trigger_runtime_error("ImportError", "Failed to compile module file '%s'.", path);
@@ -1839,7 +1849,13 @@ static bool load_namespace_files(const char *pkgName, const char **subs, int sub
         krb_push(krb_obj_val((Obj *)cl));
         call(cl, 0);
         InterpretResult res = run(baseFrames);
-        vm.nsDepth = savedNsDepth;
+        while (vm.nsDepth > savedNsDepth)
+        {
+            vm.nsDepth--;
+            krb_free_table(&vm.nsExportLists[vm.nsDepth]);
+            vm.nsHasExports[vm.nsDepth] = false;
+        }
+        vm.nsFloor = savedNsFloor;
         vm.stackTop = savedTop;
         vm.frameCount = baseFrames;
         if (res != INTERPRET_OK)
@@ -2162,7 +2178,7 @@ static InterpretResult run(int minFrameCount)
                     krb_table_set(&vm.sealedGlobals, key, keyLen, krb_bool(true), false);
                 break;
             }
-            if (vm.nsDepth > 0)
+            if (vm.nsDepth > vm.nsFloor)
             {
                 ObjTable *ns = vm.nsStack[vm.nsDepth - 1];
                 bool isConst = (instruction == OP_DEFINE_CONST);
@@ -2190,9 +2206,12 @@ static InterpretResult run(int minFrameCount)
             int gLen = (int)strlen(gName);
             KrbValue val;
             bool found = false;
-            for (int d = vm.nsDepth - 1; d >= 0 && !found; d--)
+            for (int d = vm.nsDepth - 1; d >= vm.nsFloor && !found; d--)
             {
                 if (krb_table_get(&vm.nsStack[d]->fields, gName, gLen, &val))
+                    found = true;
+                else if (vm.nsPublicStack[d] != NULL &&
+                         krb_table_get(&vm.nsPublicStack[d]->fields, gName, gLen, &val))
                     found = true;
             }
             if (!found && frame->closure->function->homeNs != NULL)
@@ -2242,9 +2261,12 @@ static InterpretResult run(int minFrameCount)
             if (guard == 0)
                 break;
             bool assigned = false;
-            for (int d = vm.nsDepth - 1; d >= 0 && !assigned; d--)
+            for (int d = vm.nsDepth - 1; d >= vm.nsFloor && !assigned; d--)
             {
                 if (krb_table_assign(&vm.nsStack[d]->fields, gName, gLen, val))
+                    assigned = true;
+                else if (vm.nsPublicStack[d] != NULL &&
+                         krb_table_assign(&vm.nsPublicStack[d]->fields, gName, gLen, val))
                     assigned = true;
             }
             if (!assigned && frame->closure->function->homeNs != NULL)
@@ -2989,7 +3011,7 @@ static InterpretResult run(int minFrameCount)
         {
             uint16_t fnConst = READ_SHORT();
             ObjFunction *function = AS_FUNCTION(CURRENT_CHUNK.constants.values[fnConst]);
-            if (vm.nsDepth > 0 && function->homeNs == NULL)
+            if (vm.nsDepth > vm.nsFloor && function->homeNs == NULL)
                 function->homeNs = vm.nsStack[vm.nsDepth - 1];
             ObjClosure *closure = krb_new_closure(function);
             krb_push(krb_obj_val((Obj *)closure));
@@ -3397,8 +3419,15 @@ static InterpretResult run(int minFrameCount)
             uint16_t nameIdx = READ_SHORT();
             const char *nsName = CURRENT_CHUNK.constants.values[nameIdx].as.string;
             ObjTable *nsTbl = ensure_namespace_table(&vm.globals, nsName);
+            ObjTable *localTbl = krb_new_obj_table();
             if (vm.nsDepth < 32)
-                vm.nsStack[vm.nsDepth++] = nsTbl;
+            {
+                int d = vm.nsDepth++;
+                vm.nsStack[d] = localTbl;
+                vm.nsPublicStack[d] = nsTbl;
+                krb_init_table(&vm.nsExportLists[d]);
+                vm.nsHasExports[d] = false;
+            }
             break;
         }
         case OP_ENTER_SUBNAMESPACE:
@@ -3409,14 +3438,107 @@ static InterpretResult run(int minFrameCount)
             const char *subName = CURRENT_CHUNK.constants.values[subIdx].as.string;
             ObjTable *parentTbl = ensure_namespace_table(&vm.globals, parentName);
             ObjTable *subTbl = ensure_namespace_table(&parentTbl->fields, subName);
+            ObjTable *localTbl = krb_new_obj_table();
             if (vm.nsDepth < 32)
-                vm.nsStack[vm.nsDepth++] = subTbl;
+            {
+                int d = vm.nsDepth++;
+                vm.nsStack[d] = localTbl;
+                vm.nsPublicStack[d] = subTbl;
+                krb_init_table(&vm.nsExportLists[d]);
+                vm.nsHasExports[d] = false;
+            }
+            break;
+        }
+        case OP_EXPORT_SYMBOLS:
+        {
+            uint8_t symCount = *frame->ip++;
+            uint16_t symIdx[64];
+            for (uint8_t i = 0; i < symCount; i++)
+                symIdx[i] = READ_SHORT();
+
+            if (vm.nsDepth <= vm.nsFloor)
+            {
+                if (!trigger_runtime_error("ExportError", "'export' can only be used inside a namespace."))
+                    return INTERPRET_RUNTIME_ERROR;
+                frame = &vm.frames[vm.frameCount - 1];
+                break;
+            }
+
+            int d = vm.nsDepth - 1;
+            vm.nsHasExports[d] = true;
+            for (uint8_t i = 0; i < symCount; i++)
+            {
+                const char *symName = CURRENT_CHUNK.constants.values[symIdx[i]].as.string;
+                krb_table_set(&vm.nsExportLists[d], symName, (int)strlen(symName), krb_bool(true), false);
+            }
             break;
         }
         case OP_EXIT_NAMESPACE:
         {
-            if (vm.nsDepth > 0)
-                vm.nsDepth--;
+            if (vm.nsDepth > vm.nsFloor)
+            {
+                int d = --vm.nsDepth;
+                ObjTable *localTbl = vm.nsStack[d];
+                ObjTable *publicTbl = vm.nsPublicStack[d];
+                if (!vm.nsHasExports[d])
+                {
+                    for (int i = 0; i < localTbl->fields.capacity; i++)
+                    {
+                        Entry *e = &localTbl->fields.entries[i];
+                        if (e->key != NULL)
+                        {
+                            krb_table_set(&publicTbl->fields, e->key, e->length, e->value, e->isConst);
+                        }
+                    }
+                }
+                else
+                {
+                    const char *missingSym = NULL;
+                    for (int i = 0; i < vm.nsExportLists[d].capacity; i++)
+                    {
+                        Entry *exp = &vm.nsExportLists[d].entries[i];
+                        if (exp->key == NULL)
+                            continue;
+                        KrbValue val;
+                        bool foundConst = false;
+                        bool foundSym = false;
+                        for (int j = 0; j < localTbl->fields.capacity; j++)
+                        {
+                            Entry *le = &localTbl->fields.entries[j];
+                            if (le->key != NULL && le->length == exp->length &&
+                                memcmp(le->key, exp->key, (size_t)exp->length) == 0)
+                            {
+                                val = le->value;
+                                foundConst = le->isConst;
+                                foundSym = true;
+                                break;
+                            }
+                        }
+                        if (!foundSym && krb_table_get(&publicTbl->fields, exp->key, exp->length, &val))
+                            foundSym = true;
+
+                        if (!foundSym)
+                        {
+                            missingSym = exp->key;
+                            break;
+                        }
+                        krb_table_set(&publicTbl->fields, exp->key, exp->length, val, foundConst);
+                    }
+                    if (missingSym != NULL)
+                    {
+                        char errSym[128];
+                        snprintf(errSym, sizeof(errSym), "%s", missingSym);
+                        krb_free_table(&vm.nsExportLists[d]);
+                        vm.nsHasExports[d] = false;
+                        if (!trigger_runtime_error("ExportError", "Cannot export undefined symbol '%s'.", errSym))
+                            return INTERPRET_RUNTIME_ERROR;
+                        frame = &vm.frames[vm.frameCount - 1];
+                        break;
+                    }
+                }
+                krb_free_table(&vm.nsExportLists[d]);
+                vm.nsHasExports[d] = false;
+            }
             break;
         }
         case OP_IMPORT_MODULE:
@@ -3444,7 +3566,7 @@ static InterpretResult run(int minFrameCount)
                     eagerSubs[eagerCount++] = subNames[i];
             }
 
-            Table *targetScope = (vm.nsDepth > 0) ? &vm.nsStack[vm.nsDepth - 1]->fields : &vm.globals;
+            Table *targetScope = (vm.nsDepth > vm.nsFloor) ? &vm.nsStack[vm.nsDepth - 1]->fields : &vm.globals;
 
             if (pkgLazy)
             {

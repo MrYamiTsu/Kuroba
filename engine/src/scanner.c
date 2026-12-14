@@ -380,6 +380,8 @@ static TokenType identifier_type(void)
                         return check_keyword(3, 6, "lusive", TOKEN_EXCLUSIVE);
                     case 'i':
                         return check_keyword(3, 1, "t", TOKEN_EXIT);
+                    case 'p':
+                        return check_keyword(3, 3, "ort", TOKEN_EXPORT);
                     }
                 }
                 break;

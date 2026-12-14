@@ -94,6 +94,7 @@ typedef enum {
     OP_PIPE_PUSH,        // Pop top of value stack and push onto VM pipe stack
     OP_PIPE_GET,         // Push top of VM pipe stack onto value stack
     OP_PIPE_POP,         // Discard top of VM pipe stack
+    OP_EXPORT_SYMBOLS,   // Register explicit exported symbols for current namespace
     OP_RETURN,           // Return from function or exit script
 } OpCode;
 

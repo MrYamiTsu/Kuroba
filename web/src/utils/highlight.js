@@ -2,7 +2,7 @@ const FLOW_KEYWORDS = new Set([
   'if', 'elif', 'else', 'then', 'end', 'switch', 'case', 'break', 'skip',
   'for', 'in', 'while', 'do', 'try', 'catch', 'finally', 'throw',
   'function', 'operator', 'return', 'async', 'await', 'yield',
-  'hook', 'this', 'import', 'namespace', 'class', 'interface', 'enum', 'as',
+  'hook', 'this', 'import', 'export', 'namespace', 'class', 'interface', 'enum', 'as',
   'public', 'protected', 'private', 'isolated', 'exclusive',
   'from', 'base', 'orig', 'shared', 'get', 'set', 'is',
   'TRUE', 'FALSE', 'NULL', 'unlock', 'lock', 'kill'
