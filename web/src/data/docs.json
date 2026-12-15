@@ -1830,7 +1830,7 @@
         {
           "type": "code",
           "lang": "shell",
-          "code": "[SyntaxError: Line 2, Col 1] at end of file : Expected ';' after expression.\n[SyntaxError: Line 4, Col 12] at '}' : Expected ')' after expression.\n[SyntaxError: Line 10, Col 5] at 'return' : Cannot use 'return' at top-level script scope."
+          "code": "[SyntaxError: Line 2, Col 1] at end of file : Expected ';' after expression.\n[SyntaxError: Line 4, Col 12] at '}' : Expected ')' after expression.\n[SyntaxError: Line 6, Col 6] at '~' : No whitespace allowed before '~' (use 'ivar~Type', 'iconst~Type', or 'isealed~Type').\n[SyntaxError: Line 8, Col 8] at '\"./auth.krb\"' : Path imports cannot use '~'. Use 'export ~(...)' in the target file instead.\n[SyntaxError: Line 10, Col 5] at 'return' : Cannot use 'return' at top-level script scope."
         },
         {
           "type": "h3",
@@ -1920,7 +1920,7 @@
         {
           "type": "code",
           "lang": "shell",
-          "code": "[ImportError] Cannot import namespace 'Main'. 'Main' is the execution root.\n[ImportError] Circular import detected for namespace 'A'.\n[ImportError] Unknown package or namespace 'MissingPkg'. Create a '.krb' file with 'namespace MissingPkg then ... end' or import 'Std'."
+          "code": "[ImportError] Cannot import namespace 'Main'. 'Main' is the execution root.\n[ImportError] Circular import detected for module 'A'.\n[ImportError] Module 'MissingPkg' not found.\n[ImportError] File not found for path import './routes/missing.krb'.\n[ImportError] File './utils.krb' must declare a namespace to be imported.\n[ImportError] File './multi.krb' declares multiple namespaces. Path imports require exactly one namespace."
         },
         {
           "type": "h3",
@@ -1981,6 +1981,66 @@
           "type": "code",
           "lang": "shell",
           "code": "[TimeoutError] Task timed out after 100ms.\n[CancelledError] Task was cancelled."
+        },
+        {
+          "type": "h3",
+          "html": "12. KeyError",
+          "i18n": "docs.err.key.h"
+        },
+        {
+          "type": "p",
+          "html": "Raised when destructuring a required key or property that does not exist on a <code>Table</code> or class instance (without a default value):",
+          "i18n": "docs.err.key.p"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "[KeyError] Key 'age' not found in Table during destructuring.\n[KeyError] Property 'hp' not found on 'Player' instance during destructuring."
+        },
+        {
+          "type": "h3",
+          "html": "13. ValueError",
+          "i18n": "docs.err.value.h"
+        },
+        {
+          "type": "p",
+          "html": "Raised when a function or built-in method receives a right-typed argument with an invalid value (e.g. negative timeout or invalid input):",
+          "i18n": "docs.err.value.p"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "[ValueError] Task.timeout(ms) duration cannot be negative."
+        },
+        {
+          "type": "h3",
+          "html": "14. AssertionError",
+          "i18n": "docs.err.assert.h"
+        },
+        {
+          "type": "p",
+          "html": "Raised by <code>Std.Test</code> when an assertion (<code>Test.assert</code>, <code>Test.assertEq</code>, <code>Test.assertThrows</code>) fails:",
+          "i18n": "docs.err.assert.p"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "[AssertionError] Assertion failed.\n[AssertionError] Expected: 42 | Got: 0"
+        },
+        {
+          "type": "h3",
+          "html": "15. RuntimeError",
+          "i18n": "docs.err.runtime.h"
+        },
+        {
+          "type": "p",
+          "html": "General execution errors such as undefined methods, async deadlocks, exceeded pipe depth, or uncaught custom <code>throw</code> values:",
+          "i18n": "docs.err.runtime.p"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "[RuntimeError] Undefined method 'fly'.\n[RuntimeError] Deadlock: a task cannot await itself.\n[RuntimeError] Pipe nesting depth exceeded (max 64)."
         }
       ]
     }
