@@ -338,8 +338,14 @@ void krb_free_vm(void)
     for (int i = 0; i < vm.lazyImportCount; i++)
     {
         free(vm.lazyImports[i].pkgName);
+        if (vm.lazyImports[i].pkgAlias)
+            free(vm.lazyImports[i].pkgAlias);
         for (int j = 0; j < vm.lazyImports[i].subCount; j++)
+        {
             free(vm.lazyImports[i].subNames[j]);
+            if (vm.lazyImports[i].subAliases[j])
+                free(vm.lazyImports[i].subAliases[j]);
+        }
     }
     vm.lazyImportCount = 0;
 
@@ -1872,7 +1878,271 @@ static bool load_namespace_files(const char *pkgName, const char **subs, int sub
     return ok;
 }
 
-static bool execute_module_import(const char *pkgName, const char **subNames, int subCount, bool exposeAllIfZero, Table *targetScope, bool *didThrow)
+static int extract_single_namespace(const char *src, char *outPkg, size_t pkgCap, char *outSub, size_t subCap)
+{
+    outPkg[0] = '\0';
+    outSub[0] = '\0';
+    int count = 0;
+    const char *p = src;
+    while (*p)
+    {
+        while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')
+            p++;
+        if (p[0] == '~' && p[1] == '~')
+        {
+            if (p[2] == '{' && p[3] == '{')
+            {
+                p += 4;
+                while (*p && !(p[0] == '}' && p[1] == '}'))
+                    p++;
+                if (*p)
+                    p += 2;
+                continue;
+            }
+            while (*p && *p != '\n')
+                p++;
+            continue;
+        }
+        if (strncmp(p, "namespace", 9) == 0 && (p[9] == ' ' || p[9] == '\t'))
+        {
+            p += 9;
+            while (*p == ' ' || *p == '\t')
+                p++;
+            const char *idStart = p;
+            while (*p && (isalnum((unsigned char)*p) || *p == '_'))
+                p++;
+            size_t idLen = (size_t)(p - idStart);
+            if (idLen > 0)
+            {
+                count++;
+                if (count == 1)
+                {
+                    size_t cpy = idLen < pkgCap - 1 ? idLen : pkgCap - 1;
+                    memcpy(outPkg, idStart, cpy);
+                    outPkg[cpy] = '\0';
+                    while (*p == ' ' || *p == '\t')
+                        p++;
+                    if (*p == '~')
+                    {
+                        p++;
+                        while (*p == ' ' || *p == '\t')
+                            p++;
+                        const char *subStart = p;
+                        while (*p && (isalnum((unsigned char)*p) || *p == '_'))
+                            p++;
+                        size_t subLen = (size_t)(p - subStart);
+                        if (subLen == 5 && strncmp(subStart, "class", 5) == 0)
+                        {
+                            while (*p == ' ' || *p == '\t')
+                                p++;
+                            subStart = p;
+                            while (*p && (isalnum((unsigned char)*p) || *p == '_'))
+                                p++;
+                            subLen = (size_t)(p - subStart);
+                        }
+                        if (subLen > 0)
+                        {
+                            size_t scpy = subLen < subCap - 1 ? subLen : subCap - 1;
+                            memcpy(outSub, subStart, scpy);
+                            outSub[scpy] = '\0';
+                        }
+                    }
+                }
+            }
+        }
+        while (*p && *p != '\n')
+            p++;
+    }
+    return count;
+}
+
+static bool resolve_import_path(const char *relPath, char *outPath, size_t outCap)
+{
+    char joined[1024];
+    bool isAbs = (relPath[0] == '/' || relPath[0] == '\\' ||
+                  (isalpha((unsigned char)relPath[0]) && relPath[1] == ':'));
+    if (isAbs)
+    {
+        snprintf(joined, sizeof(joined), "%s", relPath);
+    }
+    else
+    {
+        const char *rp = relPath;
+        if (rp[0] == '.' && (rp[1] == '/' || rp[1] == '\\'))
+            rp += 2;
+#ifdef _WIN32
+        snprintf(joined, sizeof(joined), "%s\\%s", vm_base_dir, rp);
+#else
+        snprintf(joined, sizeof(joined), "%s/%s", vm_base_dir, rp);
+#endif
+    }
+    for (char *c = joined; *c; c++)
+    {
+#ifdef _WIN32
+        if (*c == '/')
+            *c = '\\';
+#else
+        if (*c == '\\')
+            *c = '/';
+#endif
+    }
+
+    char candidate[1024];
+    snprintf(candidate, sizeof(candidate), "%s", joined);
+    FILE *f = fopen(candidate, "rb");
+    if (!f && !has_krb_ext(candidate))
+    {
+        snprintf(candidate, sizeof(candidate), "%s.krb", joined);
+        f = fopen(candidate, "rb");
+    }
+    if (!f)
+        return false;
+    fclose(f);
+
+#ifdef _WIN32
+    if (_fullpath(outPath, candidate, outCap) != NULL)
+        return true;
+#endif
+    snprintf(outPath, outCap, "%s", candidate);
+    return true;
+}
+
+static bool execute_path_import(const char *relPath, const char *alias, Table *targetScope, bool *didThrow)
+{
+    *didThrow = false;
+    char fullPath[1024];
+    if (!resolve_import_path(relPath, fullPath, sizeof(fullPath)))
+    {
+        *didThrow = true;
+        return trigger_runtime_error("ImportError", "File not found for path import '%s'.", relPath);
+    }
+
+    char *src = vm_read_file(fullPath);
+    if (!src)
+    {
+        *didThrow = true;
+        return trigger_runtime_error("ImportError", "Could not read file '%s'.", relPath);
+    }
+
+    char nsPkg[128];
+    char nsSub[128];
+    int nsCount = extract_single_namespace(src, nsPkg, sizeof(nsPkg), nsSub, sizeof(nsSub));
+    if (nsCount == 0)
+    {
+        free(src);
+        *didThrow = true;
+        return trigger_runtime_error("ImportError", "File '%s' must declare a namespace to be imported.", relPath);
+    }
+    if (nsCount > 1)
+    {
+        free(src);
+        *didThrow = true;
+        return trigger_runtime_error("ImportError", "File '%s' declares multiple namespaces. Path imports require exactly one namespace.", relPath);
+    }
+    if (strcmp(nsPkg, "Main") == 0)
+    {
+        free(src);
+        *didThrow = true;
+        return trigger_runtime_error("ImportError", "Cannot import namespace 'Main'. 'Main' is the execution root.");
+    }
+
+    int plen = (int)strlen(fullPath);
+    KrbValue dummy;
+    if (krb_table_get(&vm.loadingModules, fullPath, plen, &dummy))
+    {
+        free(src);
+        *didThrow = true;
+        return trigger_runtime_error("ImportError", "Circular import detected for file '%s'.", relPath);
+    }
+
+    if (!krb_table_get(&vm.loadedModules, fullPath, plen, &dummy))
+    {
+        krb_table_set(&vm.loadedModules, _strdup(fullPath), plen, krb_bool(true), false);
+        krb_table_set(&vm.loadingModules, _strdup(fullPath), plen, krb_bool(true), false);
+
+        char savedBaseDir[1024];
+        snprintf(savedBaseDir, sizeof(savedBaseDir), "%s", vm_base_dir);
+        char fileDir[1024];
+        snprintf(fileDir, sizeof(fileDir), "%s", fullPath);
+        char *lastSep = strrchr(fileDir, '\\');
+        char *lastFwd = strrchr(fileDir, '/');
+        if (lastFwd && (!lastSep || lastFwd > lastSep))
+            lastSep = lastFwd;
+        if (lastSep)
+        {
+            *lastSep = '\0';
+            snprintf(vm_base_dir, sizeof(vm_base_dir), "%s", fileDir);
+        }
+
+        int baseFrames = vm.frameCount;
+        KrbValue *savedTop = vm.stackTop;
+        int savedNsDepth = vm.nsDepth;
+        int savedNsFloor = vm.nsFloor;
+        vm.nsFloor = vm.nsDepth;
+
+        ObjFunction *fn = krb_compile(src);
+        free(src);
+        if (fn == NULL)
+        {
+            snprintf(vm_base_dir, sizeof(vm_base_dir), "%s", savedBaseDir);
+            krb_table_delete(&vm.loadingModules, fullPath, plen);
+            vm.nsDepth = savedNsDepth;
+            vm.nsFloor = savedNsFloor;
+            vm.stackTop = savedTop;
+            vm.frameCount = baseFrames;
+            *didThrow = true;
+            return trigger_runtime_error("ImportError", "Failed to compile module file '%s'.", relPath);
+        }
+
+        krb_push(krb_obj_val((Obj *)fn));
+        ObjClosure *cl = krb_new_closure(fn);
+        krb_pop();
+        krb_push(krb_obj_val((Obj *)cl));
+        call(cl, 0);
+        InterpretResult res = run(baseFrames);
+        while (vm.nsDepth > savedNsDepth)
+        {
+            vm.nsDepth--;
+            krb_free_table(&vm.nsExportLists[vm.nsDepth]);
+            vm.nsHasExports[vm.nsDepth] = false;
+        }
+        vm.nsFloor = savedNsFloor;
+        vm.stackTop = savedTop;
+        vm.frameCount = baseFrames;
+        snprintf(vm_base_dir, sizeof(vm_base_dir), "%s", savedBaseDir);
+        krb_table_delete(&vm.loadingModules, fullPath, plen);
+        if (res != INTERPRET_OK)
+            return false;
+    }
+    else
+    {
+        free(src);
+    }
+
+    KrbValue pkgVal;
+    if (!krb_table_get(&vm.globals, nsPkg, (int)strlen(nsPkg), &pkgVal) || !IS_TABLE(pkgVal))
+    {
+        *didThrow = true;
+        return trigger_runtime_error("ImportError", "Namespace '%s' was not initialized by '%s'.", nsPkg, relPath);
+    }
+
+    KrbValue targetVal = pkgVal;
+    if (nsSub[0] != '\0')
+    {
+        ObjTable *pkgTbl = AS_TABLE(pkgVal);
+        if (!krb_table_get(&pkgTbl->fields, nsSub, (int)strlen(nsSub), &targetVal))
+        {
+            *didThrow = true;
+            return trigger_runtime_error("ImportError", "Submodule '%s' was not initialized by '%s'.", nsSub, relPath);
+        }
+    }
+
+    const char *exposeName = (alias && alias[0]) ? alias : (nsSub[0] ? nsSub : nsPkg);
+    krb_table_set(targetScope, _strdup(exposeName), (int)strlen(exposeName), targetVal, false);
+    return true;
+}
+
+static bool execute_module_import(const char *pkgName, const char *pkgAlias, const char **subNames, const char **subAliases, int subCount, bool exposeAllIfZero, Table *targetScope, bool *didThrow)
 {
     *didThrow = false;
     if (strcmp(pkgName, "Std") != 0)
@@ -1912,6 +2182,11 @@ static bool execute_module_import(const char *pkgName, const char **subNames, in
 
     if (subCount == 0 && exposeAllIfZero)
     {
+        if (pkgAlias && pkgAlias[0])
+        {
+            krb_table_set(targetScope, _strdup(pkgAlias), (int)strlen(pkgAlias), pkgVal, false);
+            return true;
+        }
         for (int i = 0; i < pkgTbl->fields.capacity; i++)
         {
             if (pkgTbl->fields.entries[i].key != NULL)
@@ -1952,23 +2227,27 @@ static bool execute_module_import(const char *pkgName, const char **subNames, in
             *didThrow = true;
             return trigger_runtime_error("ImportError", "'%s' in '%s' is not a submodule. Use 'import %s;' to import root members.", sName, pkgName, pkgName);
         }
-        krb_table_set(targetScope, sName, (int)strlen(sName), subVal, false);
+        const char *exposeName = (subAliases && subAliases[i] && subAliases[i][0]) ? subAliases[i] : sName;
+        krb_table_set(targetScope, _strdup(exposeName), (int)strlen(exposeName), subVal, false);
     }
     return true;
 }
 
-static void register_lazy_import(const char *pkgName, Table *targetScope, bool pkgLoaded, const char **subNames, const bool *subLazy, const bool *subLoaded, int subCount)
+static void register_lazy_import(const char *pkgName, const char *pkgAlias, bool isPath, Table *targetScope, bool pkgLoaded, const char **subNames, const char **subAliases, const bool *subLazy, const bool *subLoaded, int subCount)
 {
     if (vm.lazyImportCount >= LAZY_IMPORTS_MAX)
         return;
     LazyImportEntry *e = &vm.lazyImports[vm.lazyImportCount++];
     e->pkgName = _strdup(pkgName);
+    e->pkgAlias = (pkgAlias && pkgAlias[0]) ? _strdup(pkgAlias) : NULL;
+    e->isPath = isPath;
     e->targetScope = targetScope;
     e->pkgLoaded = pkgLoaded;
     e->subCount = subCount;
     for (int i = 0; i < subCount; i++)
     {
         e->subNames[i] = _strdup(subNames[i]);
+        e->subAliases[i] = (subAliases && subAliases[i] && subAliases[i][0]) ? _strdup(subAliases[i]) : NULL;
         e->subLazy[i] = subLazy[i];
         e->subLoaded[i] = subLoaded[i];
     }
@@ -1977,30 +2256,43 @@ static void register_lazy_import(const char *pkgName, Table *targetScope, bool p
 static bool trigger_lazy_entry(LazyImportEntry *e, int targetSubIdx, bool *didThrow)
 {
     *didThrow = false;
+    if (e->isPath)
+    {
+        if (!e->pkgLoaded)
+        {
+            e->pkgLoaded = true;
+            return execute_path_import(e->pkgName, e->pkgAlias, e->targetScope, didThrow);
+        }
+        return true;
+    }
     if (!e->pkgLoaded)
     {
         e->pkgLoaded = true;
         if (e->subCount == 0)
         {
-            return execute_module_import(e->pkgName, NULL, 0, true, e->targetScope, didThrow);
+            return execute_module_import(e->pkgName, e->pkgAlias, NULL, NULL, 0, true, e->targetScope, didThrow);
         }
         const char *toLoad[64];
+        const char *toAliases[64];
         int toLoadCount = 0;
         for (int j = 0; j < e->subCount; j++)
         {
             if (!e->subLazy[j] || j == targetSubIdx)
             {
-                toLoad[toLoadCount++] = e->subNames[j];
+                toLoad[toLoadCount] = e->subNames[j];
+                toAliases[toLoadCount] = e->subAliases[j];
+                toLoadCount++;
                 e->subLoaded[j] = true;
             }
         }
-        return execute_module_import(e->pkgName, toLoad, toLoadCount, false, e->targetScope, didThrow);
+        return execute_module_import(e->pkgName, NULL, toLoad, toAliases, toLoadCount, false, e->targetScope, didThrow);
     }
     if (targetSubIdx >= 0 && targetSubIdx < e->subCount && !e->subLoaded[targetSubIdx])
     {
         e->subLoaded[targetSubIdx] = true;
         const char *one = e->subNames[targetSubIdx];
-        return execute_module_import(e->pkgName, &one, 1, false, e->targetScope, didThrow);
+        const char *oneAlias = e->subAliases[targetSubIdx];
+        return execute_module_import(e->pkgName, NULL, &one, &oneAlias, 1, false, e->targetScope, didThrow);
     }
     return true;
 }
@@ -2013,7 +2305,8 @@ static bool resolve_lazy_global(const char *gName, int gLen, KrbValue *outVal, b
     for (int i = 0; i < vm.lazyImportCount; i++)
     {
         LazyImportEntry *e = &vm.lazyImports[i];
-        if (!e->pkgLoaded && strcmp(e->pkgName, gName) == 0)
+        const char *pkgKey = e->pkgAlias ? e->pkgAlias : (e->isPath ? NULL : e->pkgName);
+        if (!e->pkgLoaded && pkgKey != NULL && strcmp(pkgKey, gName) == 0)
         {
             if (!trigger_lazy_entry(e, -1, didThrow))
                 return false;
@@ -2027,7 +2320,8 @@ static bool resolve_lazy_global(const char *gName, int gLen, KrbValue *outVal, b
         }
         for (int j = 0; j < e->subCount; j++)
         {
-            if (!e->subLoaded[j] && strcmp(e->subNames[j], gName) == 0)
+            const char *subKey = e->subAliases[j] ? e->subAliases[j] : e->subNames[j];
+            if (!e->subLoaded[j] && strcmp(subKey, gName) == 0)
             {
                 if (!trigger_lazy_entry(e, j, didThrow))
                     return false;
@@ -3545,12 +3839,22 @@ static InterpretResult run(int minFrameCount)
         {
             uint16_t pkgIdx = READ_SHORT();
             const char *pkgName = CURRENT_CHUNK.constants.values[pkgIdx].as.string;
-            bool pkgLazy = (*frame->ip++) != 0;
+            uint8_t pkgFlags = *frame->ip++;
+            bool pkgLazy = (pkgFlags & 0x01) != 0;
+            bool isPath = (pkgFlags & 0x02) != 0;
+            const char *pkgAlias = NULL;
+            if (pkgFlags & 0x04)
+            {
+                uint16_t aliasIdx = READ_SHORT();
+                pkgAlias = CURRENT_CHUNK.constants.values[aliasIdx].as.string;
+            }
             uint8_t subCount = *frame->ip++;
             const char *subNames[64];
+            const char *subAliases[64];
             bool subLazy[64];
             bool subLoaded[64];
             const char *eagerSubs[64];
+            const char *eagerAliases[64];
             int eagerCount = 0;
             bool hasLazySub = false;
 
@@ -3558,25 +3862,50 @@ static InterpretResult run(int minFrameCount)
             {
                 uint16_t sIdx = READ_SHORT();
                 subNames[i] = CURRENT_CHUNK.constants.values[sIdx].as.string;
-                subLazy[i] = (*frame->ip++) != 0;
+                uint8_t sf = *frame->ip++;
+                subLazy[i] = (sf & 0x01) != 0;
+                subAliases[i] = NULL;
+                if (sf & 0x02)
+                {
+                    uint16_t saIdx = READ_SHORT();
+                    subAliases[i] = CURRENT_CHUNK.constants.values[saIdx].as.string;
+                }
                 subLoaded[i] = false;
                 if (subLazy[i])
                     hasLazySub = true;
                 else
-                    eagerSubs[eagerCount++] = subNames[i];
+                {
+                    eagerSubs[eagerCount] = subNames[i];
+                    eagerAliases[eagerCount] = subAliases[i];
+                    eagerCount++;
+                }
             }
 
             Table *targetScope = (vm.nsDepth > vm.nsFloor) ? &vm.nsStack[vm.nsDepth - 1]->fields : &vm.globals;
 
+            if (isPath)
+            {
+                if (pkgLazy)
+                {
+                    register_lazy_import(pkgName, pkgAlias, true, targetScope, false, NULL, NULL, NULL, NULL, 0);
+                    break;
+                }
+                bool didThrow = false;
+                if (!execute_path_import(pkgName, pkgAlias, targetScope, &didThrow))
+                    return INTERPRET_RUNTIME_ERROR;
+                frame = &vm.frames[vm.frameCount - 1];
+                break;
+            }
+
             if (pkgLazy)
             {
-                register_lazy_import(pkgName, targetScope, false, subNames, subLazy, subLoaded, (int)subCount);
+                register_lazy_import(pkgName, pkgAlias, false, targetScope, false, subNames, subAliases, subLazy, subLoaded, (int)subCount);
                 break;
             }
 
             bool didThrow = false;
             bool exposeAll = (subCount == 0);
-            if (!execute_module_import(pkgName, eagerSubs, eagerCount, exposeAll, targetScope, &didThrow))
+            if (!execute_module_import(pkgName, pkgAlias, eagerSubs, eagerAliases, eagerCount, exposeAll, targetScope, &didThrow))
                 return INTERPRET_RUNTIME_ERROR;
             frame = &vm.frames[vm.frameCount - 1];
             if (didThrow)
@@ -3586,7 +3915,7 @@ static InterpretResult run(int minFrameCount)
             {
                 for (uint8_t i = 0; i < subCount; i++)
                     subLoaded[i] = !subLazy[i];
-                register_lazy_import(pkgName, targetScope, true, subNames, subLazy, subLoaded, (int)subCount);
+                register_lazy_import(pkgName, pkgAlias, false, targetScope, true, subNames, subAliases, subLazy, subLoaded, (int)subCount);
             }
             break;
         }

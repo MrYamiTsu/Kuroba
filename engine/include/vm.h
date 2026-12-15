@@ -31,10 +31,13 @@ typedef struct {
 
 typedef struct {
     char* pkgName;
+    char* pkgAlias;
     Table* targetScope;
+    bool isPath;
     bool pkgLoaded;
     int subCount;
     char* subNames[64];
+    char* subAliases[64];
     bool subLazy[64];
     bool subLoaded[64];
 } LazyImportEntry;

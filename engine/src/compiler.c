@@ -4212,13 +4212,48 @@ static void lock_or_unlock_statement(bool isUnlock)
 
 static void import_statement(void)
 {
-    uint8_t pkgLazy = match(TOKEN_QUESTION) ? 1 : 0;
-    consume(TOKEN_IDENTIFIER, "Expected module name after 'import'.");
+    uint8_t pkgFlags = match(TOKEN_QUESTION) ? 0x01 : 0x00;
+    uint16_t pkgConst = 0;
+    uint16_t pkgAliasConst = 0;
+
+    if (match(TOKEN_STRING))
+    {
+        pkgFlags |= 0x02; /* isPath */
+        Token pathTok = parser.previous;
+        int rawLen = pathTok.length - 2;
+        if (rawLen < 0) rawLen = 0;
+        char *pathStr = (char *)malloc((size_t)rawLen + 1);
+        memcpy(pathStr, pathTok.start + 1, (size_t)rawLen);
+        pathStr[rawLen] = '\0';
+        pkgConst = (uint16_t)krb_add_constant(current_chunk(), krb_string(pathStr));
+
+        if (check(TOKEN_TILDE))
+        {
+            error("Path imports cannot use '~'. Use 'export ~(...)' in the target file instead.");
+        }
+        if (match(TOKEN_AS))
+        {
+            consume(TOKEN_IDENTIFIER, "Expected alias name after 'as'.");
+            pkgAliasConst = identifier_constant(&parser.previous);
+            pkgFlags |= 0x04; /* hasPkgAlias */
+        }
+        consume(TOKEN_SEMICOLON, "Expected ';' after 'import'.");
+
+        emit_op_16(OP_IMPORT_MODULE, pkgConst);
+        emit_byte(pkgFlags);
+        if (pkgFlags & 0x04)
+            emit_short(pkgAliasConst);
+        emit_byte(0);
+        return;
+    }
+
+    consume(TOKEN_IDENTIFIER, "Expected module name or file path after 'import'.");
     Token pkg = parser.previous;
-    uint16_t pkgConst = identifier_constant(&pkg);
+    pkgConst = identifier_constant(&pkg);
 
     uint16_t subConsts[64];
-    uint8_t subLazy[64];
+    uint8_t subFlags[64];
+    uint16_t subAliasConsts[64];
     uint8_t subCount = 0;
 
     if (match(TOKEN_TILDE))
@@ -4227,13 +4262,21 @@ static void import_statement(void)
         {
             while (!check(TOKEN_RIGHT_PAREN) && !check(TOKEN_EOF))
             {
-                uint8_t isLazySub = match(TOKEN_QUESTION) ? 1 : 0;
+                uint8_t sf = match(TOKEN_QUESTION) ? 0x01 : 0x00;
                 consume(TOKEN_IDENTIFIER, "Expected submodule name.");
                 Token sub = parser.previous;
+                uint16_t saConst = 0;
+                if (match(TOKEN_AS))
+                {
+                    consume(TOKEN_IDENTIFIER, "Expected alias name after 'as'.");
+                    saConst = identifier_constant(&parser.previous);
+                    sf |= 0x02;
+                }
                 if (subCount < 64)
                 {
                     subConsts[subCount] = identifier_constant(&sub);
-                    subLazy[subCount] = isLazySub;
+                    subFlags[subCount] = sf;
+                    subAliasConsts[subCount] = saConst;
                     subCount++;
                 }
 
@@ -4246,24 +4289,42 @@ static void import_statement(void)
         }
         else
         {
-            uint8_t isLazySub = match(TOKEN_QUESTION) ? 1 : 0;
+            uint8_t sf = match(TOKEN_QUESTION) ? 0x01 : 0x00;
             consume(TOKEN_IDENTIFIER, "Expected submodule name or '(' after '~'.");
             Token sub = parser.previous;
+            uint16_t saConst = 0;
+            if (match(TOKEN_AS))
+            {
+                consume(TOKEN_IDENTIFIER, "Expected alias name after 'as'.");
+                saConst = identifier_constant(&parser.previous);
+                sf |= 0x02;
+            }
             subConsts[subCount] = identifier_constant(&sub);
-            subLazy[subCount] = isLazySub;
+            subFlags[subCount] = sf;
+            subAliasConsts[subCount] = saConst;
             subCount++;
         }
+    }
+    else if (match(TOKEN_AS))
+    {
+        consume(TOKEN_IDENTIFIER, "Expected alias name after 'as'.");
+        pkgAliasConst = identifier_constant(&parser.previous);
+        pkgFlags |= 0x04; /* hasPkgAlias */
     }
 
     consume(TOKEN_SEMICOLON, "Expected ';' after 'import'.");
 
     emit_op_16(OP_IMPORT_MODULE, pkgConst);
-    emit_byte(pkgLazy);
+    emit_byte(pkgFlags);
+    if (pkgFlags & 0x04)
+        emit_short(pkgAliasConst);
     emit_byte(subCount);
     for (uint8_t i = 0; i < subCount; i++)
     {
         emit_short(subConsts[i]);
-        emit_byte(subLazy[i]);
+        emit_byte(subFlags[i]);
+        if (subFlags[i] & 0x02)
+            emit_short(subAliasConsts[i]);
     }
 }
 

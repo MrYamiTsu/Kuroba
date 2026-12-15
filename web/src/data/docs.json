@@ -1534,6 +1534,21 @@
         },
         {
           "type": "h3",
+          "html": "Import Aliases (<code>as</code>) &amp; Relative Path Imports",
+          "i18n": "docs.importAliasPath.h"
+        },
+        {
+          "type": "p",
+          "html": "Use <code>as</code> to alias a package (<code>import Std as S;</code> exposes only <code>S</code> without dumping submodules into scope) or individual submodules (<code>import Std ~(Json as J, ?String as Str);</code>). To load a specific file directly without scanning directories, pass a relative path string (<code>import \"./routes/auth.krb\";</code> — <code>.krb</code> optional, compatible with <code>?</code> lazy and <code>as</code>). Path-imported files must declare <strong>exactly one</strong> <code>namespace</code>: without <code>as</code>, the module is exposed under that namespace's name, and <code>~(...)</code> is not used on path imports since the target file's <code>export</code> already controls visibility:",
+          "i18n": "docs.importAliasPath.p"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "~~ Package & submodule aliases (avoid name collisions)\nimport Std as S;\nimport Routes ~Users as UserRoutes;\nimport Std ~(Json as J, ?Time as T);\npasteLn(S.Math.PI);\n\n~~ Direct relative path imports (1 namespace per file)\nimport \"./middlewares/cors.krb\";        ~~ Exposes 'Cors' (from 'namespace Cors;')\nimport \"./routes/auth.krb\";             ~~ Exposes 'Auth' (from 'namespace Routes ~Auth;')\nimport \"./routes/auth\" as AuthRoutes;   ~~ Optional .krb + custom alias\nimport ?\"./heavy.krb\" as Heavy;         ~~ Lazy relative path import"
+        },
+        {
+          "type": "h3",
           "html": "Documentation Comments (<code>~~~</code> &amp; <code>~~!</code>)",
           "i18n": "docs.t.288"
         },
@@ -1905,7 +1920,7 @@
         {
           "type": "code",
           "lang": "shell",
-          "code": "[ImportError] Cannot import namespace 'Main'. 'Main' is the execution root.\n[ImportError] Circular import detected for namespace 'A'.\n[ImportError] Unknown package or namespace 'MissingPkg'. Create a '.krb' file with 'namespace MissingPkg then ... end' or import 'Std' / 'Std'."
+          "code": "[ImportError] Cannot import namespace 'Main'. 'Main' is the execution root.\n[ImportError] Circular import detected for namespace 'A'.\n[ImportError] Unknown package or namespace 'MissingPkg'. Create a '.krb' file with 'namespace MissingPkg then ... end' or import 'Std'."
         },
         {
           "type": "h3",
@@ -1921,6 +1936,51 @@
           "type": "code",
           "lang": "shell",
           "code": "[RecursionError] Maximum recursion depth (1024) exceeded in function 'infiniteLoop'."
+        },
+        {
+          "type": "h3",
+          "html": "9. ExportError",
+          "i18n": "docs.err.export.h"
+        },
+        {
+          "type": "p",
+          "html": "Raised when exporting an undefined symbol or using <code>export</code> outside of a <code>namespace</code>:",
+          "i18n": "docs.err.export.p"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "[ExportError] 'export' can only be used inside a namespace.\n[ExportError] Cannot export undefined symbol 'missingFn'."
+        },
+        {
+          "type": "h3",
+          "html": "10. RangeError",
+          "i18n": "docs.err.range.h"
+        },
+        {
+          "type": "p",
+          "html": "Raised when assigning a value outside a numeric range constraint (<code>ivar~Int[0..100]</code>):",
+          "i18n": "docs.err.range.p"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "[RangeError] Value 150 is out of range [0..100] for variable 'hp'."
+        },
+        {
+          "type": "h3",
+          "html": "11. TimeoutError &amp; CancelledError",
+          "i18n": "docs.err.async.h"
+        },
+        {
+          "type": "p",
+          "html": "Raised when awaiting an <code>async</code> task that exceeded <code>task.timeout(ms)</code> or was aborted with <code>task.cancel()</code>:",
+          "i18n": "docs.err.async.p"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "[TimeoutError] Task timed out after 100ms.\n[CancelledError] Task was cancelled."
         }
       ]
     }
