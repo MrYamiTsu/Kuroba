@@ -19,7 +19,59 @@
 VM vm;
 bool krb_warnings_enabled = true;
 static bool trace_execution = false;
-static char vm_base_dir[1024] = ".";
+static char vm_project_root[1024] = ".";
+static char vm_current_dir[1024] = ".";
+
+typedef struct {
+    char *pkg;
+    char *sub;
+    char *path;
+} NsIndexEntry;
+
+static NsIndexEntry *ns_index = NULL;
+static int ns_index_count = 0;
+static int ns_index_cap = 0;
+static bool ns_index_built = false;
+
+static void ns_index_clear(void)
+{
+    for (int i = 0; i < ns_index_count; i++)
+    {
+        free(ns_index[i].pkg);
+        if (ns_index[i].sub)
+            free(ns_index[i].sub);
+        free(ns_index[i].path);
+    }
+    free(ns_index);
+    ns_index = NULL;
+    ns_index_count = 0;
+    ns_index_cap = 0;
+    ns_index_built = false;
+}
+
+static void ns_index_push(const char *pkg, size_t pkgLen, const char *sub, size_t subLen, const char *path)
+{
+    if (ns_index_count >= ns_index_cap)
+    {
+        ns_index_cap = ns_index_cap ? ns_index_cap * 2 : 16;
+        ns_index = (NsIndexEntry *)realloc(ns_index, (size_t)ns_index_cap * sizeof(NsIndexEntry));
+    }
+    NsIndexEntry *e = &ns_index[ns_index_count++];
+    e->pkg = (char *)malloc(pkgLen + 1);
+    memcpy(e->pkg, pkg, pkgLen);
+    e->pkg[pkgLen] = '\0';
+    if (sub && subLen > 0)
+    {
+        e->sub = (char *)malloc(subLen + 1);
+        memcpy(e->sub, sub, subLen);
+        e->sub[subLen] = '\0';
+    }
+    else
+    {
+        e->sub = NULL;
+    }
+    e->path = _strdup(path);
+}
 
 void krb_warn(int line, const char *fmt, ...)
 {
@@ -35,16 +87,23 @@ void krb_warn(int line, const char *fmt, ...)
 
 void krb_set_base_dir(const char *dir)
 {
-    if (dir && dir[0] != '\0')
-        snprintf(vm_base_dir, sizeof(vm_base_dir), "%s", dir);
-    else
-        snprintf(vm_base_dir, sizeof(vm_base_dir), ".");
+    const char *d = (dir && dir[0] != '\0') ? dir : ".";
+    snprintf(vm_project_root, sizeof(vm_project_root), "%s", d);
+    snprintf(vm_current_dir, sizeof(vm_current_dir), "%s", d);
+    ns_index_clear();
 }
 
 void krb_mark_loaded_file(const char *path)
 {
     if (path && path[0] != '\0')
+    {
         krb_table_set(&vm.loadedModules, _strdup(path), (int)strlen(path), krb_bool(true), false);
+#ifdef _WIN32
+        char canon[1024];
+        if (_fullpath(canon, path, sizeof(canon)) != NULL && strcmp(canon, path) != 0)
+            krb_table_set(&vm.loadedModules, _strdup(canon), (int)strlen(canon), krb_bool(true), false);
+#endif
+    }
 }
 
 static int protected_depth = 0;
@@ -309,6 +368,7 @@ void krb_init_vm(void)
     krb_init_table(&vm.loadedModules);
     krb_init_table(&vm.loadingModules);
     vm.lazyImportCount = 0;
+    ns_index_clear();
 
     krb_define_native("len", native_len);
     krb_define_native("type", native_type);
@@ -348,6 +408,7 @@ void krb_free_vm(void)
         }
     }
     vm.lazyImportCount = 0;
+    ns_index_clear();
 
     if (vm.taskQueue)
     {
@@ -1611,10 +1672,11 @@ static ObjTable *ensure_namespace_table(Table *parent, const char *name)
 
 static bool vm_should_skip_dir(const char *name)
 {
-    return strcmp(name, ".") == 0 || strcmp(name, "..") == 0 ||
-           strcmp(name, ".git") == 0 || strcmp(name, "node_modules") == 0 ||
-           strcmp(name, "engine") == 0 || strcmp(name, "web") == 0 ||
-           strcmp(name, "extension") == 0 || strcmp(name, ".vscode") == 0;
+    return name[0] == '.' ||
+           strcmp(name, "node_modules") == 0 ||
+           strcmp(name, "dist") == 0 ||
+           strcmp(name, "build") == 0 ||
+           strcmp(name, "target") == 0;
 }
 
 static char *vm_read_file(const char *path)
@@ -1642,17 +1704,58 @@ static char *vm_read_file(const char *path)
     return buf;
 }
 
-static bool file_matches_namespace(const char *src, const char *pkgName, const char **subs, int subCount)
+typedef void (*NsScanCallback)(const char *pkg, size_t pkgLen, const char *sub, size_t subLen, void *ctx);
+
+static void scan_namespaces_in_source(const char *src, NsScanCallback cb, void *ctx)
 {
     const char *p = src;
-    size_t pkgLen = strlen(pkgName);
     while (*p)
     {
         while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')
             p++;
+        if (!*p)
+            break;
         if (p[0] == '~' && p[1] == '~')
         {
+            if (p[2] == '{' && p[3] == '{')
+            {
+                p += 4;
+                while (*p && !(p[0] == '}' && p[1] == '}'))
+                    p++;
+                if (*p)
+                    p += 2;
+                continue;
+            }
             while (*p && *p != '\n')
+                p++;
+            continue;
+        }
+        if ((p[0] == '"' && p[1] == '"' && p[2] == '"') ||
+            (p[0] == '~' && p[1] == '"' && p[2] == '"' && p[3] == '"'))
+        {
+            p += (p[0] == '~') ? 4 : 3;
+            while (*p && !(p[0] == '"' && p[1] == '"' && p[2] == '"'))
+            {
+                if (*p == '\\' && p[1])
+                    p += 2;
+                else
+                    p++;
+            }
+            if (*p)
+                p += 3;
+            continue;
+        }
+        if (p[0] == '"' || (p[0] == '~' && p[1] == '"'))
+        {
+            p += (p[0] == '~') ? 2 : 1;
+            while (*p && *p != '"')
+            {
+                if (*p == '\\' && p[1])
+                    p += 2;
+                else
+                    p++;
+            }
+            if (*p)
                 p++;
             continue;
         }
@@ -1665,8 +1768,10 @@ static bool file_matches_namespace(const char *src, const char *pkgName, const c
             while (*p && (isalnum((unsigned char)*p) || *p == '_'))
                 p++;
             size_t idLen = (size_t)(p - idStart);
-            if (idLen == pkgLen && strncmp(idStart, pkgName, pkgLen) == 0)
+            if (idLen > 0)
             {
+                const char *subStart = NULL;
+                size_t subLen = 0;
                 while (*p == ' ' || *p == '\t')
                     p++;
                 if (*p == '~')
@@ -1674,10 +1779,10 @@ static bool file_matches_namespace(const char *src, const char *pkgName, const c
                     p++;
                     while (*p == ' ' || *p == '\t')
                         p++;
-                    const char *subStart = p;
+                    subStart = p;
                     while (*p && (isalnum((unsigned char)*p) || *p == '_'))
                         p++;
-                    size_t subLen = (size_t)(p - subStart);
+                    subLen = (size_t)(p - subStart);
                     if (subLen == 5 && strncmp(subStart, "class", 5) == 0)
                     {
                         while (*p == ' ' || *p == '\t')
@@ -1687,24 +1792,16 @@ static bool file_matches_namespace(const char *src, const char *pkgName, const c
                             p++;
                         subLen = (size_t)(p - subStart);
                     }
-                    if (subCount == 0)
-                        return true;
-                    for (int i = 0; i < subCount; i++)
-                    {
-                        if (strlen(subs[i]) == subLen && strncmp(subStart, subs[i], subLen) == 0)
-                            return true;
-                    }
                 }
-                else
-                {
-                    return true;
-                }
+                cb(idStart, idLen, subStart, subLen, ctx);
             }
+            while (*p && *p != '\n')
+                p++;
+            continue;
         }
-        while (*p && *p != '\n')
-            p++;
+        /* Skip to end of token/line while respecting strings/block comments */
+        p++;
     }
-    return false;
 }
 
 typedef struct {
@@ -1713,8 +1810,13 @@ typedef struct {
     int cap;
 } ModFileList;
 
-static void mfl_push(ModFileList *list, const char *path)
+static void mfl_push_unique(ModFileList *list, const char *path)
 {
+    for (int i = 0; i < list->count; i++)
+    {
+        if (strcmp(list->items[i], path) == 0)
+            return;
+    }
     if (list->count >= list->cap)
     {
         list->cap = list->cap ? list->cap * 2 : 8;
@@ -1729,7 +1831,13 @@ static bool has_krb_ext(const char *name)
     return len > 4 && strcmp(name + len - 4, ".krb") == 0;
 }
 
-static void discover_namespace_files(const char *dir, const char *pkgName, const char **subs, int subCount, ModFileList *out)
+static void index_file_cb(const char *pkg, size_t pkgLen, const char *sub, size_t subLen, void *ctx)
+{
+    const char *path = (const char *)ctx;
+    ns_index_push(pkg, pkgLen, sub, subLen, path);
+}
+
+static void index_project_dir(const char *dir)
 {
 #ifdef _WIN32
     char pattern[1024];
@@ -1747,20 +1855,18 @@ static void discover_namespace_files(const char *dir, const char *pkgName, const
                 continue;
             char sub[1024];
             snprintf(sub, sizeof(sub), "%s\\%s", dir, name);
-            discover_namespace_files(sub, pkgName, subs, subCount, out);
+            index_project_dir(sub);
         }
         else if (has_krb_ext(name))
         {
             char full[1024];
+            char canon[1024];
             snprintf(full, sizeof(full), "%s\\%s", dir, name);
-            KrbValue dummy;
-            if (krb_table_get(&vm.loadedModules, full, (int)strlen(full), &dummy))
-                continue;
-            char *src = vm_read_file(full);
+            const char *usePath = (_fullpath(canon, full, sizeof(canon)) != NULL) ? canon : full;
+            char *src = vm_read_file(usePath);
             if (src)
             {
-                if (file_matches_namespace(src, pkgName, subs, subCount))
-                    mfl_push(out, full);
+                scan_namespaces_in_source(src, index_file_cb, (void *)usePath);
                 free(src);
             }
         }
@@ -1782,24 +1888,79 @@ static void discover_namespace_files(const char *dir, const char *pkgName, const
         if (S_ISDIR(st.st_mode))
         {
             if (!vm_should_skip_dir(name))
-                discover_namespace_files(full, pkgName, subs, subCount, out);
+                index_project_dir(full);
         }
         else if (has_krb_ext(name))
         {
-            KrbValue dummy;
-            if (krb_table_get(&vm.loadedModules, full, (int)strlen(full), &dummy))
-                continue;
             char *src = vm_read_file(full);
             if (src)
             {
-                if (file_matches_namespace(src, pkgName, subs, subCount))
-                    mfl_push(out, full);
+                scan_namespaces_in_source(src, index_file_cb, (void *)full);
                 free(src);
             }
         }
     }
     closedir(d);
 #endif
+}
+
+static void discover_namespace_files(const char *pkgName, const char **subs, int subCount, ModFileList *out)
+{
+    if (!ns_index_built)
+    {
+        index_project_dir(vm_project_root);
+        ns_index_built = true;
+    }
+
+    for (int i = 0; i < ns_index_count; i++)
+    {
+        NsIndexEntry *e = &ns_index[i];
+        if (strcmp(e->pkg, pkgName) != 0)
+            continue;
+
+        bool match = false;
+        if (e->sub == NULL)
+        {
+            match = true;
+        }
+        else if (subCount == 0)
+        {
+            match = true;
+        }
+        else
+        {
+            for (int j = 0; j < subCount; j++)
+            {
+                if (strcmp(e->sub, subs[j]) == 0)
+                {
+                    match = true;
+                    break;
+                }
+            }
+        }
+        if (!match)
+            continue;
+
+        KrbValue dummy;
+        if (krb_table_get(&vm.loadedModules, e->path, (int)strlen(e->path), &dummy))
+            continue;
+        mfl_push_unique(out, e->path);
+    }
+}
+
+static void vm_set_dir_from_file(const char *filePath)
+{
+    char fileDir[1024];
+    snprintf(fileDir, sizeof(fileDir), "%s", filePath);
+    char *lastSep = strrchr(fileDir, '\\');
+    char *lastFwd = strrchr(fileDir, '/');
+    if (lastFwd && (!lastSep || lastFwd > lastSep))
+        lastSep = lastFwd;
+    if (lastSep)
+    {
+        *lastSep = '\0';
+        snprintf(vm_current_dir, sizeof(vm_current_dir), "%s", fileDir);
+    }
 }
 
 static bool load_namespace_files(const char *pkgName, const char **subs, int subCount)
@@ -1812,7 +1973,7 @@ static bool load_namespace_files(const char *pkgName, const char **subs, int sub
     }
 
     ModFileList files = {NULL, 0, 0};
-    discover_namespace_files(vm_base_dir, pkgName, subs, subCount, &files);
+    discover_namespace_files(pkgName, subs, subCount, &files);
     if (files.count == 0)
         return true;
 
@@ -1831,6 +1992,10 @@ static bool load_namespace_files(const char *pkgName, const char **subs, int sub
         if (!src)
             continue;
 
+        char savedCurDir[1024];
+        snprintf(savedCurDir, sizeof(savedCurDir), "%s", vm_current_dir);
+        vm_set_dir_from_file(path);
+
         int baseFrames = vm.frameCount;
         KrbValue *savedTop = vm.stackTop;
         int savedNsDepth = vm.nsDepth;
@@ -1841,6 +2006,7 @@ static bool load_namespace_files(const char *pkgName, const char **subs, int sub
         free(src);
         if (fn == NULL)
         {
+            snprintf(vm_current_dir, sizeof(vm_current_dir), "%s", savedCurDir);
             vm.nsDepth = savedNsDepth;
             vm.nsFloor = savedNsFloor;
             vm.stackTop = savedTop;
@@ -1864,6 +2030,7 @@ static bool load_namespace_files(const char *pkgName, const char **subs, int sub
         vm.nsFloor = savedNsFloor;
         vm.stackTop = savedTop;
         vm.frameCount = baseFrames;
+        snprintf(vm_current_dir, sizeof(vm_current_dir), "%s", savedCurDir);
         if (res != INTERPRET_OK)
         {
             ok = false;
@@ -1878,82 +2045,39 @@ static bool load_namespace_files(const char *pkgName, const char **subs, int sub
     return ok;
 }
 
+typedef struct {
+    char *outPkg;
+    size_t pkgCap;
+    char *outSub;
+    size_t subCap;
+    int count;
+} SingleNsCtx;
+
+static void single_ns_cb(const char *pkg, size_t pkgLen, const char *sub, size_t subLen, void *ctx)
+{
+    SingleNsCtx *s = (SingleNsCtx *)ctx;
+    s->count++;
+    if (s->count == 1)
+    {
+        size_t cpy = pkgLen < s->pkgCap - 1 ? pkgLen : s->pkgCap - 1;
+        memcpy(s->outPkg, pkg, cpy);
+        s->outPkg[cpy] = '\0';
+        if (sub && subLen > 0)
+        {
+            size_t scpy = subLen < s->subCap - 1 ? subLen : s->subCap - 1;
+            memcpy(s->outSub, sub, scpy);
+            s->outSub[scpy] = '\0';
+        }
+    }
+}
+
 static int extract_single_namespace(const char *src, char *outPkg, size_t pkgCap, char *outSub, size_t subCap)
 {
     outPkg[0] = '\0';
     outSub[0] = '\0';
-    int count = 0;
-    const char *p = src;
-    while (*p)
-    {
-        while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')
-            p++;
-        if (p[0] == '~' && p[1] == '~')
-        {
-            if (p[2] == '{' && p[3] == '{')
-            {
-                p += 4;
-                while (*p && !(p[0] == '}' && p[1] == '}'))
-                    p++;
-                if (*p)
-                    p += 2;
-                continue;
-            }
-            while (*p && *p != '\n')
-                p++;
-            continue;
-        }
-        if (strncmp(p, "namespace", 9) == 0 && (p[9] == ' ' || p[9] == '\t'))
-        {
-            p += 9;
-            while (*p == ' ' || *p == '\t')
-                p++;
-            const char *idStart = p;
-            while (*p && (isalnum((unsigned char)*p) || *p == '_'))
-                p++;
-            size_t idLen = (size_t)(p - idStart);
-            if (idLen > 0)
-            {
-                count++;
-                if (count == 1)
-                {
-                    size_t cpy = idLen < pkgCap - 1 ? idLen : pkgCap - 1;
-                    memcpy(outPkg, idStart, cpy);
-                    outPkg[cpy] = '\0';
-                    while (*p == ' ' || *p == '\t')
-                        p++;
-                    if (*p == '~')
-                    {
-                        p++;
-                        while (*p == ' ' || *p == '\t')
-                            p++;
-                        const char *subStart = p;
-                        while (*p && (isalnum((unsigned char)*p) || *p == '_'))
-                            p++;
-                        size_t subLen = (size_t)(p - subStart);
-                        if (subLen == 5 && strncmp(subStart, "class", 5) == 0)
-                        {
-                            while (*p == ' ' || *p == '\t')
-                                p++;
-                            subStart = p;
-                            while (*p && (isalnum((unsigned char)*p) || *p == '_'))
-                                p++;
-                            subLen = (size_t)(p - subStart);
-                        }
-                        if (subLen > 0)
-                        {
-                            size_t scpy = subLen < subCap - 1 ? subLen : subCap - 1;
-                            memcpy(outSub, subStart, scpy);
-                            outSub[scpy] = '\0';
-                        }
-                    }
-                }
-            }
-        }
-        while (*p && *p != '\n')
-            p++;
-    }
-    return count;
+    SingleNsCtx ctx = {outPkg, pkgCap, outSub, subCap, 0};
+    scan_namespaces_in_source(src, single_ns_cb, &ctx);
+    return ctx.count;
 }
 
 static bool resolve_import_path(const char *relPath, char *outPath, size_t outCap)
@@ -1971,9 +2095,9 @@ static bool resolve_import_path(const char *relPath, char *outPath, size_t outCa
         if (rp[0] == '.' && (rp[1] == '/' || rp[1] == '\\'))
             rp += 2;
 #ifdef _WIN32
-        snprintf(joined, sizeof(joined), "%s\\%s", vm_base_dir, rp);
+        snprintf(joined, sizeof(joined), "%s\\%s", vm_current_dir, rp);
 #else
-        snprintf(joined, sizeof(joined), "%s/%s", vm_base_dir, rp);
+        snprintf(joined, sizeof(joined), "%s/%s", vm_current_dir, rp);
 #endif
     }
     for (char *c = joined; *c; c++)
@@ -2060,19 +2184,9 @@ static bool execute_path_import(const char *relPath, const char *alias, Table *t
         krb_table_set(&vm.loadedModules, _strdup(fullPath), plen, krb_bool(true), false);
         krb_table_set(&vm.loadingModules, _strdup(fullPath), plen, krb_bool(true), false);
 
-        char savedBaseDir[1024];
-        snprintf(savedBaseDir, sizeof(savedBaseDir), "%s", vm_base_dir);
-        char fileDir[1024];
-        snprintf(fileDir, sizeof(fileDir), "%s", fullPath);
-        char *lastSep = strrchr(fileDir, '\\');
-        char *lastFwd = strrchr(fileDir, '/');
-        if (lastFwd && (!lastSep || lastFwd > lastSep))
-            lastSep = lastFwd;
-        if (lastSep)
-        {
-            *lastSep = '\0';
-            snprintf(vm_base_dir, sizeof(vm_base_dir), "%s", fileDir);
-        }
+        char savedCurDir[1024];
+        snprintf(savedCurDir, sizeof(savedCurDir), "%s", vm_current_dir);
+        vm_set_dir_from_file(fullPath);
 
         int baseFrames = vm.frameCount;
         KrbValue *savedTop = vm.stackTop;
@@ -2084,7 +2198,7 @@ static bool execute_path_import(const char *relPath, const char *alias, Table *t
         free(src);
         if (fn == NULL)
         {
-            snprintf(vm_base_dir, sizeof(vm_base_dir), "%s", savedBaseDir);
+            snprintf(vm_current_dir, sizeof(vm_current_dir), "%s", savedCurDir);
             krb_table_delete(&vm.loadingModules, fullPath, plen);
             vm.nsDepth = savedNsDepth;
             vm.nsFloor = savedNsFloor;
@@ -2109,7 +2223,7 @@ static bool execute_path_import(const char *relPath, const char *alias, Table *t
         vm.nsFloor = savedNsFloor;
         vm.stackTop = savedTop;
         vm.frameCount = baseFrames;
-        snprintf(vm_base_dir, sizeof(vm_base_dir), "%s", savedBaseDir);
+        snprintf(vm_current_dir, sizeof(vm_current_dir), "%s", savedCurDir);
         krb_table_delete(&vm.loadingModules, fullPath, plen);
         if (res != INTERPRET_OK)
             return false;
