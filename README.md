@@ -149,14 +149,22 @@ Kuroba/
 - [x] Website Modernization & Internationalization:
   - [x] Vue 3 + Vite + Vue Router website migration & 5-language `i18n` (`EN`, `FR`, `ES`, `PT`, `DE`)
 
-### Phase 12: Full-Stack Web, Native 2D Engine & Universal Distribution
+### Phase 12: Full-Stack Web & Modern Module System
 
+- [x] Language Ergonomics & Modern Module System:
+  - [x] Lazy imports (`import ?Mod;`, `import Mod~(?Sub);`, `import ?Mod~(?SMod1, SMod2);` — defer loading until first access)
+  - [x] File-level namespace headers (`namespace Routes;`, `namespace Routes ~Auth;`) & selective exports (`export ~name;`, `export ~(a, b);`)
+  - [x] Import aliases (`import Std as S;`, `import Std ~(Json as J, ?Time as T);`) & direct relative path imports (`import "./routes/auth.krb";`)
+  - [x] Multi-line triple-quoted strings (`"""..."""` & `~"""..."""` with automatic dedent and unescaped quotes)
 - [ ] Full-Stack `Web` Package (Native HTTP & Networking):
   - [ ] High-performance HTTP Client (`Web.fetch`, `Web.get`, `Web.post` with query params, headers, JSON conversion)
   - [ ] Native HTTP Server (`Web.serve`, `Web.listen`) with request routing (`req.method`, `req.url`, `req.headers`, `req.body`, `req.query`)
   - [ ] Server Response & Middleware Pipeline (`res.status`, `res.json`, `res.text`, `res.header`, `res.sendFile`, route dispatching)
   - [ ] Static asset serving for HTML/CSS/JS with sub-millisecond response times
-- [ ] Built-in `App` Package (Native 2D Game Engine):
+
+### Phase 13: Built-in `App` Package (Native 2D Engine) & Universal Distribution
+
+- [ ] Built-in `App` Package (Native 2D Engine):
   - [ ] Native window creation with framerate and resolution control (`App.window`, `App.fps`)
   - [ ] 2D Canvas & graphical rendering (shapes, colors, sprites, text rendering style Raylib / SDL)
   - [ ] Game / application loop hooks (`App.onUpdate`, `App.onDraw`)
@@ -166,10 +174,7 @@ Kuroba/
   - [ ] One-liner installation scripts (`irm ... | iex` on Windows PowerShell, `curl ... | bash` on macOS/Linux)
   - [ ] Official npm global distribution (`npm install -g kuroba`)
   - [ ] Package Manager & Developer Tooling (`kpm` / `krb install`, `krb publish`, `krb fmt`, VS Code LSP)
-- [x] Language Ergonomics & Performance:
-  - [x] Lazy imports (`import ?Mod;`, `import Mod~(?Sub);`, `import ?Mod~(?SMod1, SMod2);` — defer loading until first access)
-  - [x] Multi-line triple-quoted strings (`"""..."""` & `~"""..."""` with automatic dedent and unescaped quotes)
-- [ ] Additional features to be announced (more coming in Phase 12)
+- [ ] Additional features to be announced (more coming in Phase 13)
 
 ---
 
