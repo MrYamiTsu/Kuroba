@@ -815,23 +815,35 @@ static KrbValue parse_json_value(void)
     return krb_null();
 }
 
+char *krb_json_stringify_alloc(KrbValue val, int indent)
+{
+    char buffer[65536];
+    buffer[0] = '\0';
+    serialize_json(val, buffer, sizeof(buffer), indent, 0);
+    return _strdup(buffer);
+}
+
+KrbValue krb_json_parse_str(const char *str)
+{
+    if (!str)
+        return krb_null();
+    json_ptr = str;
+    return parse_json_value();
+}
+
 static KrbValue json_stringify(int argCount, KrbValue *args)
 {
     if (argCount < 1)
         return krb_string("");
     int indent = (argCount >= 2 && args[1].type == VAL_INT) ? (int)args[1].as.integer : 0;
-    char buffer[16384];
-    buffer[0] = '\0';
-    serialize_json(args[0], buffer, sizeof(buffer), indent, 0);
-    return krb_string(_strdup(buffer));
+    return krb_string(krb_json_stringify_alloc(args[0], indent));
 }
 
 static KrbValue json_parse(int argCount, KrbValue *args)
 {
     if (argCount < 1 || args[0].type != VAL_STRING)
         return krb_null();
-    json_ptr = args[0].as.string;
-    return parse_json_value();
+    return krb_json_parse_str(args[0].as.string);
 }
 
 static KrbValue json_is_valid(int argCount, KrbValue *args)

@@ -1147,9 +1147,20 @@ static void emit_member_assign(TokenType assignType, bool isIndex, uint16_t prop
     else emit_op_16(OP_SET_PROPERTY, propName);
 }
 
+static void consume_property_name(const char *message)
+{
+    if (parser.current.type == TOKEN_IDENTIFIER ||
+        (parser.current.type >= TOKEN_IVAR && parser.current.type <= TOKEN_EXIT))
+    {
+        advance();
+        return;
+    }
+    error_at_current(message);
+}
+
 static void dot(bool canAssign)
 {
-    consume(TOKEN_IDENTIFIER, "Expected property name after '.'.");
+    consume_property_name("Expected property name after '.'.");
     uint16_t name = identifier_constant(&parser.previous);
 
     if (canAssign && match_assign_op())
@@ -1186,7 +1197,7 @@ static void optional_chain(bool canAssign)
     }
     else
     {
-        consume(TOKEN_IDENTIFIER, "Expected property name, '[', or '(' after '?.'.");
+        consume_property_name("Expected property name, '[', or '(' after '?.'.");
         uint16_t name = identifier_constant(&parser.previous);
         if (match(TOKEN_LEFT_PAREN))
         {

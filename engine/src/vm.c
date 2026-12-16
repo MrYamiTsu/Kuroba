@@ -14,6 +14,7 @@
 #include "../include/debug.h"
 #include "../include/compiler.h"
 #include "../include/stdlib_krb.h"
+#include "../include/web_krb.h"
 #include "../include/io_loop.h"
 
 VM vm;
@@ -376,6 +377,7 @@ void krb_init_vm(void)
     krb_define_native("pop", native_pop);
 
     krb_init_stdlib();
+    krb_init_web();
 }
 
 void krb_free_vm(void)
@@ -2259,7 +2261,7 @@ static bool execute_path_import(const char *relPath, const char *alias, Table *t
 static bool execute_module_import(const char *pkgName, const char *pkgAlias, const char **subNames, const char **subAliases, int subCount, bool exposeAllIfZero, Table *targetScope, bool *didThrow)
 {
     *didThrow = false;
-    if (strcmp(pkgName, "Std") != 0)
+    if (strcmp(pkgName, "Std") != 0 && strcmp(pkgName, "Web") != 0)
     {
         bool alreadySatisfied = false;
         KrbValue existingPkg;

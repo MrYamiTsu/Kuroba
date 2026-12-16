@@ -17,4 +17,8 @@ void krb_test_reset(void);
 // Monotonic/wall-clock milliseconds helper (reused by VM async timeouts)
 int64_t krb_now_ms(void);
 
+// Reusable JSON helpers (shared with Web package)
+char* krb_json_stringify_alloc(KrbValue val, int indent);
+KrbValue krb_json_parse_str(const char* str);
+
 #endif // KUROBA_STDLIB_H

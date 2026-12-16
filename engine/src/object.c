@@ -97,6 +97,8 @@ ObjTable *krb_new_obj_table(void)
     ObjTable *table = ALLOCATE_OBJ(ObjTable, OBJ_TABLE);
     krb_init_table(&table->fields);
     table->isModule = false;
+    table->nativeData = NULL;
+    table->nativeFree = NULL;
     return table;
 }
 
@@ -332,6 +334,8 @@ void krb_free_object(Obj *object)
     case OBJ_TABLE:
     {
         ObjTable *table = (ObjTable *)object;
+        if (table->nativeData && table->nativeFree)
+            table->nativeFree(table->nativeData);
         krb_free_table(&table->fields);
         free(table);
         break;
