@@ -103,7 +103,7 @@
       "items": [
         {
           "id": "errors",
-          "label": "Error Diagnostics (All 8 Classes)",
+          "label": "Error Diagnostics (All 15 Classes)",
           "i18n": "docs.t.25"
         }
       ]
@@ -164,6 +164,18 @@
           "id": "stde-test",
           "label": "Std.Test (Unit Testing)",
           "i18n": "docs.t.37"
+        }
+      ]
+    },
+    {
+      "id": "web-pkg",
+      "label": "Web Package (<code>Web</code>)",
+      "i18n": "docs.web.nav",
+      "items": [
+        {
+          "id": "web-store",
+          "label": "Web.Store (Key-Value &amp; TTL)",
+          "i18n": "docs.web.store.nav"
         }
       ]
     }
@@ -834,13 +846,13 @@
         },
         {
           "type": "p",
-          "html": "Captures a single keypress immediately in raw terminal mode without waiting for the Enter key. Pressing <code>Ctrl+C</code> cleanly exits:",
+          "html": "Captures a single keypress immediately in raw terminal mode without waiting for the Enter key. Accepts an optional prompt string displayed before reading (e.g. <code>copyKey(\"Proceed? \")</code>). Pressing <code>Ctrl+C</code> cleanly exits:",
           "i18n": "docs.t.179"
         },
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "paste(\"Proceed with update? (y/n): \");\nivar key = copyKey();\npasteLn(\"\");\n\nif (key == \"y\" || key == \"Y\") then\n    pasteLn(\"Update starting...\");\nend"
+          "code": "ivar key = copyKey(\"Proceed with update? (y/n): \");\npasteLn(\"\");\n\nif (key == \"y\" || key == \"Y\") then\n    pasteLn(\"Update starting...\");\nend"
         },
         {
           "type": "h3",
@@ -1807,9 +1819,35 @@
       ]
     },
     {
+      "id": "web-store",
+      "scope": "libraries",
+      "title": "Web.Store",
+      "titleI18n": "docs.web.store.title",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge\" data-i18n=\"docs.web.badge\">Web Package</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.web.store.imp\">import Web ~Store;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.web.store.title\">Web.Store</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.web.store.desc\">Built-in key-value store for sessions, caching, rate-limiting counters, and lightweight JSON persistence. <code>Store.create()</code> and <code>Store.open(path)</code> return a <code>Table</code> instance (typeable as <code>ivar~Table</code>) with automatic TTL expiration.</p>\n        </div>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Std ~(Time, Json);\nimport Web ~Store;\n\n~~ In-memory cache with chaining & TTL\nivar~Table cache = Store.create();\ncache.set(\"app\", \"Kuroba\").set(\"session\", \"tok_xyz\", 5000);\npasteLn(cache.get(\"app\"));                  ~~ \"Kuroba\"\npasteLn(cache.get(\"missing\", \"fallback\"));  ~~ \"fallback\"\npasteLn(cache.ttl(\"session\"));              ~~ ~5000 (ms left)\n\n~~ Atomic counter (great for rate-limiting) & Table snapshot\ncache.incr(\"hits\");                         ~~ 1\ncache.incr(\"hits\", 4);                      ~~ 5\npasteLn(Json.stringify(cache.toTable()));\n\n~~ JSON file persistence\nivar~Table db = Store.open(\"users.json\");\ndb.set(\"yami\", { role: \"admin\" });\ndb.save();"
+        },
+        {
+          "type": "h3",
+          "html": "API Reference",
+          "i18n": "docs.t.473"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Store.create()</code></td>\n              <td><code>() -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.store.m1\">Creates a new in-memory key-value store.</td>\n            </tr>\n            <tr>\n              <td><code>Store.open(path)</code></td>\n              <td><code>(ivar path: String) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.store.m2\">Opens a store backed by a JSON file (loads existing entries if present, or starts empty).</td>\n            </tr>\n            <tr>\n              <td><code>s.set(key, val, [ttlMs])</code></td>\n              <td><code>(String, Any, Int?) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.store.m3\">Stores <code>val</code> under <code>key</code> with an optional TTL in milliseconds. Returns <code>s</code> for chaining.</td>\n            </tr>\n            <tr>\n              <td><code>s.get(key, [default])</code></td>\n              <td><code>(String, Any?) -&gt; Any</code></td>\n              <td data-i18n-html=\"docs.web.store.m4\">Returns the value if present and not expired, otherwise <code>default</code> (or <code>NULL</code>).</td>\n            </tr>\n            <tr>\n              <td><code>s.has(key)</code></td>\n              <td><code>(String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.web.store.m5\">Returns <code>TRUE</code> if the key exists and has not expired.</td>\n            </tr>\n            <tr>\n              <td><code>s.delete(key)</code></td>\n              <td><code>(String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.web.store.m6\">Removes a key and returns <code>TRUE</code> if it existed.</td>\n            </tr>\n            <tr>\n              <td><code>s.incr(key, [by])</code></td>\n              <td><code>(String, Int|Float?) -&gt; Int|Float</code></td>\n              <td data-i18n-html=\"docs.web.store.m7\">Increments a numeric key (default <code>+1</code>, initializes from <code>0</code> if missing) while preserving its existing TTL.</td>\n            </tr>\n            <tr>\n              <td><code>s.ttl(key)</code></td>\n              <td><code>(String) -&gt; Int</code></td>\n              <td data-i18n-html=\"docs.web.store.m8\">Returns remaining milliseconds (<code>&gt; 0</code>), <code>-1</code> if no expiration, or <code>0</code> if missing/expired.</td>\n            </tr>\n            <tr>\n              <td><code>s.keys()</code> / <code>s.size()</code></td>\n              <td><code>() -&gt; List / Int</code></td>\n              <td data-i18n-html=\"docs.web.store.m9\">Purges expired entries and returns active keys as a <code>List</code> or active entry count.</td>\n            </tr>\n            <tr>\n              <td><code>s.toTable()</code></td>\n              <td><code>() -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.store.m10\">Returns a plain <code>Table</code> snapshot of all active key-value pairs.</td>\n            </tr>\n            <tr>\n              <td><code>s.clear()</code></td>\n              <td><code>() -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.store.m11\">Removes all entries and expirations. Returns <code>s</code>.</td>\n            </tr>\n            <tr>\n              <td><code>s.save([path])</code></td>\n              <td><code>(String?) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.web.store.m12\">Writes active entries as formatted JSON to disk (uses <code>Store.open</code> path or provided path; raises <code>IOError</code> on failure).</td>\n            </tr>\n          </tbody>\n        </table>"
+        }
+      ]
+    },
+    {
       "id": "errors",
       "scope": "guide",
-      "title": "Error Diagnostics (All 8 Classes)",
+      "title": "Error Diagnostics (All 15 Classes)",
       "titleI18n": "docs.t.483",
       "blocks": [
         {
