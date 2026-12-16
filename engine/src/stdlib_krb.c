@@ -20,6 +20,7 @@
 #endif
 
 #include "../include/stdlib_krb.h"
+#include "../include/memory.h"
 #include "../include/io_loop.h"
 #include "../include/object.h"
 
@@ -93,14 +94,6 @@ static KrbValue math_abs(int argCount, KrbValue *args)
     if (args[0].type == VAL_FLOAT)
         return krb_float(fabs(args[0].as.number));
     return krb_int(0);
-}
-
-static char *krb_strndup(const char *s, size_t n)
-{
-    char *copy = (char *)malloc(n + 1);
-    memcpy(copy, s, n);
-    copy[n] = '\0';
-    return copy;
 }
 
 static KrbValue math_minmax(int argCount, KrbValue *args, bool isMax)
@@ -200,7 +193,7 @@ static KrbValue str_map_case(int argCount, KrbValue *args, int (*fn)(int))
     for (size_t i = 0; i < len; i++)
         copy[i] = (char)fn((unsigned char)s[i]);
     copy[len] = '\0';
-    return krb_string(copy);
+    return krb_heap_string_take(copy);
 }
 
 static KrbValue str_upper(int argCount, KrbValue *args) { return str_map_case(argCount, args, toupper); }
@@ -216,7 +209,7 @@ static KrbValue str_trim(int argCount, KrbValue *args)
     size_t len = strlen(s);
     while (len > 0 && isspace((unsigned char)s[len - 1]))
         len--;
-    return krb_string(krb_strndup(s, len));
+    return krb_heap_string_copy(s, len);
 }
 
 static KrbValue str_contains(int argCount, KrbValue *args)
@@ -263,7 +256,7 @@ static KrbValue str_replace(int argCount, KrbValue *args)
     const char *repl = args[2].as.string;
     size_t tLen = strlen(target);
     if (tLen == 0)
-        return krb_string(orig);
+        return args[0];
 
     char buffer[4096];
     buffer[0] = '\0';
@@ -276,7 +269,7 @@ static KrbValue str_replace(int argCount, KrbValue *args)
         p = match + tLen;
     }
     strcat(buffer, p);
-    return krb_string(_strdup(buffer));
+    return krb_heap_string_copy(buffer, strlen(buffer));
 }
 
 static KrbValue str_repeat(int argCount, KrbValue *args)
@@ -291,7 +284,7 @@ static KrbValue str_repeat(int argCount, KrbValue *args)
     res[0] = '\0';
     for (int i = 0; i < count; i++)
         strcat(res, args[0].as.string);
-    return krb_string(res);
+    return krb_heap_string_take(res);
 }
 
 static KrbValue str_reverse(int argCount, KrbValue *args)
@@ -303,7 +296,7 @@ static KrbValue str_reverse(int argCount, KrbValue *args)
     for (size_t i = 0; i < len; i++)
         res[i] = args[0].as.string[len - 1 - i];
     res[len] = '\0';
-    return krb_string(res);
+    return krb_heap_string_take(res);
 }
 
 static KrbValue str_slice(int argCount, KrbValue *args)
@@ -323,10 +316,7 @@ static KrbValue str_slice(int argCount, KrbValue *args)
     if (start >= end)
         return krb_string("");
     int subLen = end - start;
-    char *res = (char *)malloc(subLen + 1);
-    memcpy(res, s + start, subLen);
-    res[subLen] = '\0';
-    return krb_string(res);
+    return krb_heap_string_copy(s + start, (size_t)subLen);
 }
 
 static KrbValue str_count(int argCount, KrbValue *args)
@@ -350,7 +340,7 @@ static KrbValue str_split(int argCount, KrbValue *args)
         for (size_t i = 0; i < strlen(s); i++)
         {
             char ch[2] = {s[i], '\0'};
-            krb_write_value_array(&list->elements, krb_string(_strdup(ch)));
+            krb_write_value_array(&list->elements, krb_heap_string_copy(ch, 1));
         }
         return krb_obj((Obj *)list);
     }
@@ -360,13 +350,10 @@ static KrbValue str_split(int argCount, KrbValue *args)
     while ((match = strstr(p, sep)) != NULL)
     {
         size_t partLen = match - p;
-        char *part = (char *)malloc(partLen + 1);
-        memcpy(part, p, partLen);
-        part[partLen] = '\0';
-        krb_write_value_array(&list->elements, krb_string(part));
+        krb_write_value_array(&list->elements, krb_heap_string_copy(p, partLen));
         p = match + sepLen;
     }
-    krb_write_value_array(&list->elements, krb_string(_strdup(p)));
+    krb_write_value_array(&list->elements, krb_heap_string_copy(p, strlen(p)));
     return krb_obj((Obj *)list);
 }
 
@@ -395,7 +382,7 @@ static KrbValue str_join(int argCount, KrbValue *args)
             strcat(buffer, num);
         }
     }
-    return krb_string(_strdup(buffer));
+    return krb_heap_string_copy(buffer, strlen(buffer));
 }
 
 static KrbValue time_now(int argCount, KrbValue *args)
@@ -460,7 +447,7 @@ static KrbValue time_iso(int argCount, KrbValue *args)
     snprintf(buf, sizeof(buf), "%04d-%02d-%02dT%02d:%02d:%02d",
              t->tm_year + 1900, t->tm_mon + 1, t->tm_mday,
              t->tm_hour, t->tm_min, t->tm_sec);
-    return krb_string(_strdup(buf));
+    return krb_heap_string_copy(buf, strlen(buf));
 }
 
 static KrbValue time_clock(int argCount, KrbValue *args)
@@ -490,7 +477,7 @@ static KrbValue time_format(int argCount, KrbValue *args)
     int64_t secs = totalSec % 60;
     char buf[16];
     snprintf(buf, sizeof(buf), "%02lld:%02lld", (long long)mins, (long long)secs);
-    return krb_string(_strdup(buf));
+    return krb_heap_string_copy(buf, strlen(buf));
 }
 
 static int64_t stopwatch_start = 0;
@@ -591,7 +578,7 @@ static KrbValue io_file_copy(int argCount, KrbValue *args)
     fread(buf, 1, size, f);
     buf[size] = '\0';
     fclose(f);
-    return krb_string(buf);
+    return krb_heap_string_take(buf);
 }
 
 static KrbValue io_file_kill(int argCount, KrbValue *args)
@@ -720,12 +707,9 @@ static KrbValue parse_json_value(void)
             json_ptr++;
         }
         size_t len = json_ptr - start;
-        char *str = (char *)malloc(len + 1);
-        memcpy(str, start, len);
-        str[len] = '\0';
         if (*json_ptr == '"')
             json_ptr++;
-        return krb_string(str);
+        return krb_heap_string_copy(start, len);
     }
     if (isdigit((unsigned char)*json_ptr) || *json_ptr == '-')
     {
@@ -786,16 +770,14 @@ static KrbValue parse_json_value(void)
             while (*json_ptr && *json_ptr != '"')
                 json_ptr++;
             size_t kLen = json_ptr - kStart;
-            char *key = (char *)malloc(kLen + 1);
-            memcpy(key, kStart, kLen);
-            key[kLen] = '\0';
+            char *key = krb_copy_str(kStart, kLen);
             if (*json_ptr == '"')
                 json_ptr++;
             skip_json_ws();
             if (*json_ptr == ':')
                 json_ptr++;
             KrbValue val = parse_json_value();
-            krb_table_set(&t->fields, key, (int)kLen, val, false);
+            krb_table_set_key(&t->fields, key, (int)kLen, val, false, true);
             skip_json_ws();
             if (*json_ptr == ',')
             {
@@ -841,7 +823,7 @@ static KrbValue json_stringify(int argCount, KrbValue *args)
     if (argCount < 1)
         return krb_string("");
     int indent = (argCount >= 2 && args[1].type == VAL_INT) ? (int)args[1].as.integer : 0;
-    return krb_string(krb_json_stringify_alloc(args[0], indent));
+    return krb_heap_string_take(krb_json_stringify_alloc(args[0], indent));
 }
 
 static KrbValue json_parse(int argCount, KrbValue *args)
@@ -1009,7 +991,7 @@ static KrbValue random_uuid(int argCount, KrbValue *args)
         }
     }
     buf[36] = '\0';
-    return krb_string(_strdup(buf));
+    return krb_heap_string_copy(buf, 36);
 }
 
 static KrbValue random_token(int argCount, KrbValue *args)
@@ -1022,7 +1004,7 @@ static KrbValue random_token(int argCount, KrbValue *args)
         buf[i] = chars[(int)(next_random() * 62)];
     }
     buf[len] = '\0';
-    return krb_string(buf);
+    return krb_heap_string_take(buf);
 }
 
 static KrbValue path_join(int argCount, KrbValue *args)
@@ -1040,7 +1022,7 @@ static KrbValue path_join(int argCount, KrbValue *args)
             strcat(buf, args[i].as.string);
         }
     }
-    return krb_string(_strdup(buf));
+    return krb_heap_string_copy(buf, strlen(buf));
 }
 
 static KrbValue path_extname(int argCount, KrbValue *args)
@@ -1050,7 +1032,7 @@ static KrbValue path_extname(int argCount, KrbValue *args)
     const char *dot = strrchr(args[0].as.string, '.');
     if (!dot)
         return krb_string("");
-    return krb_string(_strdup(dot));
+    return krb_heap_string_copy(dot, strlen(dot));
 }
 
 static KrbValue path_basename(int argCount, KrbValue *args)
@@ -1062,8 +1044,8 @@ static KrbValue path_basename(int argCount, KrbValue *args)
     const char *bslash = strrchr(s, '\\');
     const char *start = slash > bslash ? slash : bslash;
     if (start)
-        return krb_string(_strdup(start + 1));
-    return krb_string(_strdup(s));
+        return krb_heap_string_copy(start + 1, strlen(start + 1));
+    return krb_heap_string_copy(s, strlen(s));
 }
 
 static KrbValue path_dirname(int argCount, KrbValue *args)
@@ -1077,10 +1059,7 @@ static KrbValue path_dirname(int argCount, KrbValue *args)
     if (!last)
         return krb_string(".");
     size_t len = last - s;
-    char *buf = (char *)malloc(len + 1);
-    memcpy(buf, s, len);
-    buf[len] = '\0';
-    return krb_string(buf);
+    return krb_heap_string_copy(s, len);
 }
 
 static KrbValue path_is_absolute(int argCount, KrbValue *args)
@@ -1103,7 +1082,7 @@ static KrbValue path_resolve(int argCount, KrbValue *args)
 #ifdef _WIN32
     if (_fullpath(full, args[0].as.string, MAX_PATH) != NULL)
     {
-        return krb_string(_strdup(full));
+        return krb_heap_string_copy(full, strlen(full));
     }
 #endif
     return args[0];
@@ -1128,14 +1107,11 @@ static KrbValue path_parse(int argCount, KrbValue *args)
     const char *b = base.as.string;
     const char *e = ext.as.string;
     size_t nLen = strlen(b) - strlen(e);
-    char *name = (char *)malloc(nLen + 1);
-    memcpy(name, b, nLen);
-    name[nLen] = '\0';
 
     table_set_val(tbl, "base", base);
     table_set_val(tbl, "ext", ext);
     table_set_val(tbl, "dir", dir);
-    table_set_val(tbl, "name", krb_string(name));
+    table_set_val(tbl, "name", krb_heap_string_copy(b, nLen));
     table_set_val(tbl, "root", krb_string(""));
     return krb_obj((Obj *)tbl);
 }
@@ -1147,7 +1123,7 @@ static KrbValue proc_cwd(int argCount, KrbValue *args)
     char buf[1024];
     if (getcwd(buf, sizeof(buf)) != NULL)
     {
-        return krb_string(_strdup(buf));
+        return krb_heap_string_copy(buf, strlen(buf));
     }
     return krb_string(".");
 }
@@ -1187,7 +1163,7 @@ static KrbValue proc_get_env(int argCount, KrbValue *args)
     {
         return (argCount >= 2) ? args[1] : krb_null();
     }
-    return krb_string(_strdup(val));
+    return krb_heap_string_copy(val, strlen(val));
 }
 
 static KrbValue term_wrap(int argCount, KrbValue *args, const char *prefix, const char *suffix)
@@ -1196,7 +1172,7 @@ static KrbValue term_wrap(int argCount, KrbValue *args, const char *prefix, cons
         return krb_string("");
     char buf[1024];
     snprintf(buf, sizeof(buf), "%s%s%s", prefix, args[0].as.string, suffix);
-    return krb_string(_strdup(buf));
+    return krb_heap_string_copy(buf, strlen(buf));
 }
 
 static KrbValue term_green(int argCount, KrbValue *args) { return term_wrap(argCount, args, "\x1b[32m", "\x1b[39m"); }
@@ -1265,11 +1241,11 @@ static KrbValue native_copy(int argCount, KrbValue *args)
     }
     char line[1024];
     if (fgets(line, sizeof(line), stdin) == NULL)
-        return krb_string(_strdup(""));
+        return krb_string("");
     size_t len = strlen(line);
     while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r'))
         line[--len] = '\0';
-    return krb_string(_strdup(line));
+    return krb_heap_string_copy(line, len);
 }
 
 static KrbValue native_copy_key(int argCount, KrbValue *args)
@@ -1284,7 +1260,7 @@ static KrbValue native_copy_key(int argCount, KrbValue *args)
 #else
     char str[2] = {(char)getchar(), '\0'};
 #endif
-    return krb_string(_strdup(str));
+    return krb_heap_string_copy(str, 1);
 }
 
 static int krb_test_passed_count = 0;

@@ -11,6 +11,7 @@
 #endif
 
 #include "../include/web_krb.h"
+#include "../include/memory.h"
 #include "../include/stdlib_krb.h"
 
 typedef struct {
@@ -64,6 +65,14 @@ static void owned_table_free_all(Table *tbl)
             free((void *)tbl->entries[i].key);
     }
     krb_free_table(tbl);
+}
+
+static void store_trace(void *ptr)
+{
+    KrbStoreData *st = (KrbStoreData *)ptr;
+    if (!st)
+        return;
+    krb_mark_table(&st->data);
 }
 
 static void store_free(void *ptr)
@@ -318,7 +327,7 @@ static KrbValue store_keys(int argCount, KrbValue *args)
     {
         Entry *e = &st->data.entries[i];
         if (e->key != NULL)
-            krb_write_value_array(&list->elements, krb_string(_strdup(e->key)));
+            krb_write_value_array(&list->elements, krb_heap_string_copy(e->key, (size_t)e->length));
     }
     return krb_obj_val((Obj *)list);
 }
@@ -347,7 +356,7 @@ static ObjTable *store_build_snapshot_table(KrbStoreData *st)
     {
         Entry *e = &st->data.entries[i];
         if (e->key != NULL)
-            krb_table_set(&snap->fields, _strdup(e->key), e->length, e->value, false);
+            krb_table_set_key(&snap->fields, krb_copy_str(e->key, (size_t)e->length), e->length, e->value, false, true);
     }
     return snap;
 }
@@ -424,6 +433,7 @@ static ObjTable *make_store_instance(const char *filePath)
     st->filePath = (filePath && filePath[0]) ? _strdup(filePath) : NULL;
     tbl->nativeData = st;
     tbl->nativeFree = store_free;
+    tbl->nativeTrace = store_trace;
 
     web_set_fn(tbl, "set", store_set);
     web_set_fn(tbl, "get", store_get);
@@ -564,7 +574,7 @@ static KrbValue url_encode(int argCount, KrbValue *args)
         krb_raise_error("TypeError", "Url.encode(str) expects a String.");
         return krb_null();
     }
-    return krb_string(url_encode_alloc(args[0].as.string));
+    return krb_heap_string_take(url_encode_alloc(args[0].as.string));
 }
 
 static KrbValue url_decode(int argCount, KrbValue *args)
@@ -575,7 +585,7 @@ static KrbValue url_decode(int argCount, KrbValue *args)
         return krb_null();
     }
     const char *s = args[0].as.string;
-    return krb_string(url_decode_alloc(s, strlen(s)));
+    return krb_heap_string_take(url_decode_alloc(s, strlen(s)));
 }
 
 static void value_to_str_buf(KrbValue v, char *buf, size_t cap)
@@ -636,7 +646,7 @@ static KrbValue url_query(int argCount, KrbValue *args)
         free(ek);
         free(ev);
     }
-    return krb_string(out);
+    return krb_heap_string_take(out);
 }
 
 static void parse_query_into_table(const char *q, size_t qLen, ObjTable *outTbl)
@@ -655,14 +665,18 @@ static void parse_query_into_table(const char *q, size_t qLen, ObjTable *outTbl)
             {
                 size_t kLen = (size_t)(eq - (q + start));
                 size_t vLen = partLen - kLen - 1;
-                char *dk = url_decode_alloc(q + start, kLen);
+                char *dkTmp = url_decode_alloc(q + start, kLen);
+                char *dk = krb_copy_str(dkTmp, strlen(dkTmp));
+                free(dkTmp);
                 char *dv = url_decode_alloc(eq + 1, vLen);
-                krb_table_set(&outTbl->fields, dk, (int)strlen(dk), krb_string(dv), false);
+                krb_table_set_key(&outTbl->fields, dk, (int)strlen(dk), krb_heap_string_take(dv), false, true);
             }
             else
             {
-                char *dk = url_decode_alloc(q + start, partLen);
-                krb_table_set(&outTbl->fields, dk, (int)strlen(dk), krb_string(_strdup("")), false);
+                char *dkTmp = url_decode_alloc(q + start, partLen);
+                char *dk = krb_copy_str(dkTmp, strlen(dkTmp));
+                free(dkTmp);
+                krb_table_set_key(&outTbl->fields, dk, (int)strlen(dk), krb_string(""), false, true);
             }
         }
         i++;
@@ -689,10 +703,7 @@ static KrbValue url_parse(int argCount, KrbValue *args)
     if (schemeEnd != NULL)
     {
         size_t sLen = (size_t)(schemeEnd - p);
-        char *proto = (char *)malloc(sLen + 1);
-        memcpy(proto, p, sLen);
-        proto[sLen] = '\0';
-        protoVal = krb_string(proto);
+        protoVal = krb_heap_string_copy(p, sLen);
         p = schemeEnd + 3;
 
         const char *hostEnd = p;
@@ -714,20 +725,14 @@ static KrbValue url_parse(int argCount, KrbValue *args)
         if (colon)
         {
             size_t hLen = (size_t)(colon - p);
-            char *host = (char *)malloc(hLen + 1);
-            memcpy(host, p, hLen);
-            host[hLen] = '\0';
-            hostVal = krb_string(host);
+            hostVal = krb_heap_string_copy(p, hLen);
             if (colon + 1 < hostEnd)
                 portVal = krb_int(strtoll(colon + 1, NULL, 10));
         }
         else if (hostEnd > p)
         {
             size_t hLen = (size_t)(hostEnd - p);
-            char *host = (char *)malloc(hLen + 1);
-            memcpy(host, p, hLen);
-            host[hLen] = '\0';
-            hostVal = krb_string(host);
+            hostVal = krb_heap_string_copy(p, hLen);
         }
         p = hostEnd;
     }
@@ -735,22 +740,12 @@ static KrbValue url_parse(int argCount, KrbValue *args)
     const char *hashPtr = strchr(p, '#');
     const char *endBeforeHash = hashPtr ? hashPtr : (p + strlen(p));
     if (hashPtr)
-        hashVal = krb_string(_strdup(hashPtr + 1));
+        hashVal = krb_heap_string_copy(hashPtr + 1, strlen(hashPtr + 1));
 
     const char *qPtr = (const char *)memchr(p, '?', (size_t)(endBeforeHash - p));
     const char *pathEnd = qPtr ? qPtr : endBeforeHash;
     size_t pathLen = (size_t)(pathEnd - p);
-    char *pathStr;
-    if (pathLen == 0)
-    {
-        pathStr = _strdup("/");
-    }
-    else
-    {
-        pathStr = (char *)malloc(pathLen + 1);
-        memcpy(pathStr, p, pathLen);
-        pathStr[pathLen] = '\0';
-    }
+    KrbValue pathVal = (pathLen == 0) ? krb_string("/") : krb_heap_string_copy(p, pathLen);
 
     if (qPtr && qPtr + 1 < endBeforeHash)
         parse_query_into_table(qPtr + 1, (size_t)(endBeforeHash - (qPtr + 1)), queryTbl);
@@ -758,7 +753,7 @@ static KrbValue url_parse(int argCount, KrbValue *args)
     krb_table_set(&res->fields, "protocol", 8, protoVal, false);
     krb_table_set(&res->fields, "host", 4, hostVal, false);
     krb_table_set(&res->fields, "port", 4, portVal, false);
-    krb_table_set(&res->fields, "path", 4, krb_string(pathStr), false);
+    krb_table_set(&res->fields, "path", 4, pathVal, false);
     krb_table_set(&res->fields, "query", 5, krb_obj_val((Obj *)queryTbl), false);
     krb_table_set(&res->fields, "hash", 4, hashVal, false);
     return krb_obj_val((Obj *)res);
@@ -1062,7 +1057,7 @@ static KrbValue sec_sha256(int argCount, KrbValue *args)
     const char *s = args[0].as.string;
     uint8_t digest[32];
     sha256_raw((const uint8_t *)s, strlen(s), digest);
-    return krb_string(bytes_to_hex_alloc(digest, 32));
+    return krb_heap_string_take(bytes_to_hex_alloc(digest, 32));
 }
 
 static KrbValue sec_hmac_sha256(int argCount, KrbValue *args)
@@ -1076,7 +1071,7 @@ static KrbValue sec_hmac_sha256(int argCount, KrbValue *args)
     const char *msg = args[1].as.string;
     uint8_t digest[32];
     hmac_sha256_raw((const uint8_t *)secret, strlen(secret), (const uint8_t *)msg, strlen(msg), digest);
-    return krb_string(bytes_to_hex_alloc(digest, 32));
+    return krb_heap_string_take(bytes_to_hex_alloc(digest, 32));
 }
 
 /* --- Security.Password --- */
@@ -1098,7 +1093,7 @@ static KrbValue sec_pwd_hash(int argCount, KrbValue *args)
     sprintf(res, "pbkdf2$10000$%s$%s", saltHex, dkHex);
     free(saltHex);
     free(dkHex);
-    return krb_string(res);
+    return krb_heap_string_take(res);
 }
 
 static KrbValue sec_pwd_verify(int argCount, KrbValue *args)
@@ -1143,7 +1138,7 @@ static KrbValue sec_b64_encode(int argCount, KrbValue *args)
         return krb_null();
     }
     const char *s = args[0].as.string;
-    return krb_string(b64_encode_alloc((const uint8_t *)s, strlen(s), false));
+    return krb_heap_string_take(b64_encode_alloc((const uint8_t *)s, strlen(s), false));
 }
 
 static KrbValue sec_b64_decode(int argCount, KrbValue *args)
@@ -1157,7 +1152,7 @@ static KrbValue sec_b64_decode(int argCount, KrbValue *args)
     char *decoded = b64_decode_alloc(s, strlen(s), NULL);
     if (!decoded)
         return krb_null();
-    return krb_string(decoded);
+    return krb_heap_string_take(decoded);
 }
 
 /* --- Security.Jwt (HS256) --- */
@@ -1216,7 +1211,7 @@ static KrbValue sec_jwt_sign(int argCount, KrbValue *args)
     free(p64);
     free(signingInput);
     free(s64);
-    return krb_string(jwt);
+    return krb_heap_string_take(jwt);
 }
 
 static KrbValue sec_jwt_verify(int argCount, KrbValue *args)
@@ -1295,7 +1290,7 @@ static KrbValue sec_random_token(int argCount, KrbValue *args)
     }
     uint8_t buf[256];
     csprng_bytes(buf, (size_t)bytes);
-    return krb_string(bytes_to_hex_alloc(buf, (size_t)bytes));
+    return krb_heap_string_take(bytes_to_hex_alloc(buf, (size_t)bytes));
 }
 
 static KrbValue sec_timing_safe_equal(int argCount, KrbValue *args)
@@ -1338,7 +1333,7 @@ static KrbValue sec_escape_html(int argCount, KrbValue *args)
         }
     }
     out[j] = '\0';
-    return krb_string(out);
+    return krb_heap_string_take(out);
 }
 
 void krb_init_web(void)

@@ -16,6 +16,7 @@ typedef struct {
     KrbValue value;
     bool isConst;
     bool isOccupied;
+    bool keyIsHeap;
 } Entry;
 
 /**
@@ -32,6 +33,7 @@ typedef struct {
 void krb_init_table(Table* table);
 void krb_free_table(Table* table);
 bool krb_table_set(Table* table, const char* key, int length, KrbValue value, bool isConst);
+bool krb_table_set_key(Table* table, const char* key, int length, KrbValue value, bool isConst, bool keyIsHeap);
 bool krb_table_get(Table* table, const char* key, int length, KrbValue* value);
 bool krb_table_assign(Table* table, const char* key, int length, KrbValue value);
 bool krb_table_delete(Table* table, const char* key, int length);

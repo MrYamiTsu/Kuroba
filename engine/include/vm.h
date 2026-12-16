@@ -62,6 +62,10 @@ typedef struct {
     Table varRanges;          // Global variables with dynamic ObjRange constraints
     ObjUpvalue* openUpvalues; // Intrusive linked list of open upvalues on the stack
     Obj* objects;             // Intrusive linked list of all heap-allocated objects for GC
+    struct KrbStrHeader* heapStrings; // Intrusive linked list of GC-managed runtime strings
+    size_t bytesAllocated;
+    size_t nextGC;
+    int gcPauseDepth;
 
     KrbTryHandler try_stack[256];
     int try_count;

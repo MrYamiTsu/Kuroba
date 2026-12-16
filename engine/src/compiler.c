@@ -4814,6 +4814,7 @@ static void declaration(void)
 
 ObjFunction *krb_compile(const char *source)
 {
+    vm.gcPauseDepth++;
     krb_init_scanner(source);
     Compiler compiler;
     init_compiler(&compiler, TYPE_SCRIPT);
@@ -4835,5 +4836,6 @@ ObjFunction *krb_compile(const char *source)
     }
 
     ObjFunction *function = end_compiler();
+    vm.gcPauseDepth--;
     return parser.hadError ? NULL : function;
 }

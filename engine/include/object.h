@@ -87,6 +87,7 @@ struct ObjTable {
     bool isModule;
     void* nativeData;
     void (*nativeFree)(void*);
+    void (*nativeTrace)(void*);
 };
 
 // 4. Object-Oriented Model (Classes & Instances)

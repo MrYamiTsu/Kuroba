@@ -13,6 +13,7 @@
 #include "../include/vm.h"
 #include "../include/debug.h"
 #include "../include/compiler.h"
+#include "../include/memory.h"
 #include "../include/stdlib_krb.h"
 #include "../include/web_krb.h"
 #include "../include/io_loop.h"
@@ -146,8 +147,8 @@ static int current_line(void)
 static KrbValue make_error_table(const char *errorName, const char *message, int line)
 {
     ObjTable *errTable = krb_new_obj_table();
-    krb_table_set(&errTable->fields, "eName", 5, krb_string(_strdup(errorName)), false);
-    krb_table_set(&errTable->fields, "eContext", 8, krb_string(_strdup(message)), false);
+    krb_table_set(&errTable->fields, "eName", 5, krb_heap_string_copy(errorName, strlen(errorName)), false);
+    krb_table_set(&errTable->fields, "eContext", 8, krb_heap_string_copy(message, strlen(message)), false);
     krb_table_set(&errTable->fields, "eTime", 5, krb_bool(false), false);
     krb_table_set(&errTable->fields, "eLine", 5, krb_int(line), false);
     krb_table_set(&errTable->fields, "eCol", 4, krb_int(1), false);
@@ -340,6 +341,10 @@ void krb_init_vm(void)
 {
     reset_stack();
     vm.objects = NULL;
+    vm.heapStrings = NULL;
+    vm.bytesAllocated = 0;
+    vm.nextGC = 1024 * 1024;
+    vm.gcPauseDepth = 0;
     vm.openUpvalues = NULL;
     vm.try_count = 0;
     vm.pipeTop = 0;
@@ -431,6 +436,8 @@ void krb_free_vm(void)
         object = next;
     }
     vm.objects = NULL;
+    krb_free_all_heap_strings();
+    vm.bytesAllocated = 0;
 }
 
 static ObjUpvalue *capture_upvalue(KrbValue *local)
@@ -914,11 +921,15 @@ static bool binary_op(char op, CallFrame **frameOut)
         const char *strB = format_concat_side(b, bufB, sizeof(bufB));
         size_t lenA = strlen(strA);
         size_t lenB = strlen(strB);
-        char *combined = (char *)malloc(lenA + lenB + 1);
+        char *combined = krb_alloc_str(lenA + lenB);
         memcpy(combined, strA, lenA);
         memcpy(combined + lenA, strB, lenB);
         combined[lenA + lenB] = '\0';
-        krb_push(krb_string(combined));
+        KrbValue cVal;
+        cVal.type = VAL_STRING;
+        cVal.isHeapStr = true;
+        cVal.as.string = combined;
+        krb_push(cVal);
         return true;
     }
 
@@ -2829,6 +2840,8 @@ static InterpretResult run(int minFrameCount)
             uint16_t offset = (uint16_t)(frame->ip[0] << 8 | frame->ip[1]);
             frame->ip += 2;
             frame->ip -= offset;
+            if (vm.bytesAllocated >= vm.nextGC && vm.gcPauseDepth == 0)
+                krb_collect_garbage();
             break;
         }
         case OP_CALL:
@@ -2901,7 +2914,7 @@ static InterpretResult run(int minFrameCount)
                     break;
                 }
                 char ch[2] = {target.as.string[idx], '\0'};
-                krb_push(krb_string(_strdup(ch)));
+                krb_push(krb_heap_string_copy(ch, 1));
             }
             else if (IS_TABLE(target) && index.type == VAL_STRING)
             {
@@ -2949,7 +2962,7 @@ static InterpretResult run(int minFrameCount)
             else if (IS_TABLE(target) && index.type == VAL_STRING)
             {
                 ObjTable *table = AS_TABLE(target);
-                krb_table_set(&table->fields, index.as.string, (int)strlen(index.as.string), val, false);
+                krb_table_set_key(&table->fields, index.as.string, (int)strlen(index.as.string), val, false, index.isHeapStr);
                 krb_push(val);
             }
             else
@@ -3554,12 +3567,14 @@ static InterpretResult run(int minFrameCount)
                             break;
                         }
                         char buf[128];
-                        krb_push(krb_string(_strdup(format_concat_side(instVal, buf, sizeof(buf)))));
+                        const char *s = format_concat_side(instVal, buf, sizeof(buf));
+                        krb_push(krb_heap_string_copy(s, strlen(s)));
                     }
                     else if (top.type == VAL_INT || top.type == VAL_FLOAT || top.type == VAL_BOOL)
                     {
                         char buf[128];
-                        *(vm.stackTop - 1) = krb_string(_strdup(format_concat_side(top, buf, sizeof(buf))));
+                        const char *s = format_concat_side(top, buf, sizeof(buf));
+                        *(vm.stackTop - 1) = krb_heap_string_copy(s, strlen(s));
                     }
                 }
                 else if (strcmp(targetType, "Bool") == 0)
@@ -3740,7 +3755,7 @@ static InterpretResult run(int minFrameCount)
                     {
                         if (currentIdx == idx)
                         {
-                            result = wantKey ? krb_string(_strdup(table->fields.entries[i].key)) : table->fields.entries[i].value;
+                            result = wantKey ? krb_heap_string_copy(table->fields.entries[i].key, (size_t)table->fields.entries[i].length) : table->fields.entries[i].value;
                             break;
                         }
                         currentIdx++;
@@ -4466,6 +4481,8 @@ static InterpretResult run(int minFrameCount)
 
             vm.stackTop = frame->slots;
             krb_push(result);
+            if (vm.bytesAllocated >= vm.nextGC && vm.gcPauseDepth == 0)
+                krb_collect_garbage();
             if (minFrameCount > 0 && vm.frameCount <= minFrameCount)
             {
                 return INTERPRET_OK;

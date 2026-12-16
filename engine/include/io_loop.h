@@ -16,6 +16,7 @@
 
 void krb_io_init(void);
 void krb_io_free(void);
+void krb_io_mark_roots(void);
 bool krb_io_has_pending(void);
 
 void krb_io_schedule_timer(ObjTask *task, int64_t delayMs);

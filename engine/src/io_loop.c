@@ -16,6 +16,7 @@
 
 #include "../include/io_loop.h"
 #include "../include/vm.h"
+#include "../include/memory.h"
 #include "../include/stdlib_krb.h"
 
 typedef enum {
@@ -86,6 +87,15 @@ void krb_io_free(void)
 #elif (defined(__APPLE__) || defined(__FreeBSD__)) && !defined(__EMSCRIPTEN__)
     if (ioLoop.kqFd > 0) { close(ioLoop.kqFd); ioLoop.kqFd = -1; }
 #endif
+}
+
+void krb_io_mark_roots(void)
+{
+    for (int i = 0; i < ioLoop.count; i++)
+    {
+        if (ioLoop.ops[i].task)
+            krb_mark_object((Obj *)ioLoop.ops[i].task);
+    }
 }
 
 bool krb_io_has_pending(void)
@@ -182,7 +192,7 @@ static void complete_op(KrbIoOp *op)
             size_t n = fread(buf, 1, (size_t)sz, f);
             buf[n] = '\0';
             fclose(f);
-            krb_task_resolve(task, krb_string(buf));
+            krb_task_resolve(task, krb_heap_string_take(buf));
         }
     }
     else if (op->kind == IO_OP_FILE_WRITE)

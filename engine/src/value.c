@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "../include/value.h"
 #include "../include/memory.h"
@@ -8,6 +9,7 @@ KrbValue krb_null(void)
 {
     KrbValue val;
     val.type = VAL_NULL;
+    val.isHeapStr = false;
     val.as.integer = 0;
     return val;
 }
@@ -16,6 +18,7 @@ KrbValue krb_bool(bool value)
 {
     KrbValue val;
     val.type = VAL_BOOL;
+    val.isHeapStr = false;
     val.as.boolean = value;
     return val;
 }
@@ -24,6 +27,7 @@ KrbValue krb_int(int64_t value)
 {
     KrbValue val;
     val.type = VAL_INT;
+    val.isHeapStr = false;
     val.as.integer = value;
     return val;
 }
@@ -32,6 +36,7 @@ KrbValue krb_float(double value)
 {
     KrbValue val;
     val.type = VAL_FLOAT;
+    val.isHeapStr = false;
     val.as.number = value;
     return val;
 }
@@ -40,7 +45,27 @@ KrbValue krb_string(const char *value)
 {
     KrbValue val;
     val.type = VAL_STRING;
+    val.isHeapStr = false;
     val.as.string = value;
+    return val;
+}
+
+KrbValue krb_heap_string_copy(const char *src, size_t len)
+{
+    KrbValue val;
+    val.type = VAL_STRING;
+    val.isHeapStr = true;
+    val.as.string = krb_copy_str(src ? src : "", len);
+    return val;
+}
+
+KrbValue krb_heap_string_take(char *ownedMallocPtr)
+{
+    if (!ownedMallocPtr)
+        return krb_heap_string_copy("", 0);
+    size_t len = strlen(ownedMallocPtr);
+    KrbValue val = krb_heap_string_copy(ownedMallocPtr, len);
+    free(ownedMallocPtr);
     return val;
 }
 

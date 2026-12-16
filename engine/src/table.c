@@ -61,6 +61,7 @@ static void adjust_capacity(Table *table, int capacity)
         entries[i].hash = 0;
         entries[i].isOccupied = false;
         entries[i].isConst = false;
+        entries[i].keyIsHeap = false;
     }
 
     table->count = 0;
@@ -77,6 +78,7 @@ static void adjust_capacity(Table *table, int capacity)
         dest->value = entry->value;
         dest->isConst = entry->isConst;
         dest->isOccupied = true;
+        dest->keyIsHeap = entry->keyIsHeap;
         table->count++;
     }
 
@@ -85,7 +87,7 @@ static void adjust_capacity(Table *table, int capacity)
     table->capacity = capacity;
 }
 
-bool krb_table_set(Table *table, const char *key, int length, KrbValue value, bool isConst)
+bool krb_table_set_key(Table *table, const char *key, int length, KrbValue value, bool isConst, bool keyIsHeap)
 {
     if (table->count + 1 > table->capacity * TABLE_MAX_LOAD)
     {
@@ -98,16 +100,28 @@ bool krb_table_set(Table *table, const char *key, int length, KrbValue value, bo
     bool isNewKey = !entry->isOccupied;
 
     if (isNewKey)
+    {
         table->count++;
+        entry->key = key;
+        entry->length = length;
+        entry->hash = hash;
+        entry->keyIsHeap = keyIsHeap;
+    }
+    else if (!entry->keyIsHeap && !keyIsHeap)
+    {
+        entry->key = key;
+    }
 
-    entry->key = key;
-    entry->length = length;
-    entry->hash = hash;
     entry->value = value;
     entry->isConst = isConst;
     entry->isOccupied = true;
 
     return isNewKey;
+}
+
+bool krb_table_set(Table *table, const char *key, int length, KrbValue value, bool isConst)
+{
+    return krb_table_set_key(table, key, length, value, isConst, false);
 }
 
 bool krb_table_get(Table *table, const char *key, int length, KrbValue *value)
@@ -154,6 +168,7 @@ bool krb_table_delete(Table *table, const char *key, int length)
 
     entry->isOccupied = false;
     entry->key = NULL;
+    entry->keyIsHeap = false;
     table->count--;
 
     uint32_t idx = (uint32_t)(entry - table->entries);

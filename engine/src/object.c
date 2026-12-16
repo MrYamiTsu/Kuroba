@@ -14,6 +14,7 @@ static Obj *allocate_object(size_t size, ObjType type)
 
     object->next = vm.objects;
     vm.objects = object;
+    vm.bytesAllocated += size;
 
     return object;
 }
@@ -25,6 +26,7 @@ KrbValue krb_obj_val(Obj *obj)
 {
     KrbValue val;
     val.type = VAL_OBJ;
+    val.isHeapStr = false;
     val.as.obj = obj;
     return val;
 }
@@ -99,6 +101,7 @@ ObjTable *krb_new_obj_table(void)
     table->isModule = false;
     table->nativeData = NULL;
     table->nativeFree = NULL;
+    table->nativeTrace = NULL;
     return table;
 }
 

@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <stddef.h>
 
 /**
  * Tagged union representing runtime value types in Kuroba.
@@ -35,6 +36,7 @@ typedef union {
  */
 typedef struct {
     ValueType type;
+    bool isHeapStr;
     ValueAs as;
 } KrbValue;
 
@@ -44,6 +46,8 @@ KrbValue krb_bool(bool value);
 KrbValue krb_int(int64_t value);
 KrbValue krb_float(double value);
 KrbValue krb_string(const char* value);
+KrbValue krb_heap_string_copy(const char* src, size_t len);
+KrbValue krb_heap_string_take(char* ownedMallocPtr);
 
 // Value operations & display
 void krb_print_value(KrbValue value);
