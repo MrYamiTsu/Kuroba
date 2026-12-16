@@ -817,10 +817,15 @@ static KrbValue parse_json_value(void)
 
 char *krb_json_stringify_alloc(KrbValue val, int indent)
 {
-    char buffer[65536];
+    size_t cap = 65536;
+    char *buffer = (char *)malloc(cap);
+    if (!buffer)
+        return _strdup("");
     buffer[0] = '\0';
-    serialize_json(val, buffer, sizeof(buffer), indent, 0);
-    return _strdup(buffer);
+    serialize_json(val, buffer, cap, indent, 0);
+    char *res = _strdup(buffer);
+    free(buffer);
+    return res;
 }
 
 KrbValue krb_json_parse_str(const char *str)

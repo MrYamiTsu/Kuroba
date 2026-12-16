@@ -156,11 +156,14 @@ Kuroba/
   - [x] File-level namespace headers (`namespace Routes;`, `namespace Routes ~Auth;`) & selective exports (`export ~name;`, `export ~(a, b);`)
   - [x] Import aliases (`import Std as S;`, `import Std ~(Json as J, ?Time as T);`) & direct relative path imports (`import "./routes/auth.krb";`)
   - [x] Multi-line triple-quoted strings (`"""..."""` & `~"""..."""` with automatic dedent and unescaped quotes)
-- [ ] Full-Stack `Web` Package (Native HTTP & Networking):
-  - [ ] High-performance HTTP Client (`Web.fetch`, `Web.get`, `Web.post` with query params, headers, JSON conversion)
-  - [ ] Native HTTP Server (`Web.serve`, `Web.listen`) with request routing (`req.method`, `req.url`, `req.headers`, `req.body`, `req.query`)
-  - [ ] Server Response & Middleware Pipeline (`res.status`, `res.json`, `res.text`, `res.header`, `res.sendFile`, route dispatching)
-  - [ ] Static asset serving for HTML/CSS/JS with sub-millisecond response times
+- [ ] Full-Stack `Web` Package (Native HTTP, Security & Real-Time — 7 submodules):
+  - [x] `Web.Store` — Key-value & session store (`create`, `open`, `set`/`get`/`incr` with TTL expiration, JSON persistence)
+  - [x] `Web.Url` — URL & query string utilities (`parse`, `encode`, `decode`, `query`)
+  - [x] `Web.Security` — Native C99 cryptography & web security (`Hash`, `Password` PBKDF2, `Jwt` HS256, `Base64`, `randomToken`, `timingSafeEqual`, `escapeHtml`)
+  - [ ] `Web.Route` — Modular router (`get`/`post`/`put`/`patch`/`delete`, `:params`, `use` middlewares, `mount`)
+  - [ ] `Web.Server` — Native HTTP/1.1 server (`req` with `params`/`query`/`headers`/`cookies`/`body`/`json()`, `res` with `status`/`header`/`cookie`/`text`/`html`/`json`/`redirect`/`sendFile`, `static`, CORS)
+  - [ ] `Web.Client` — High-performance HTTP client (`fetch`, `get`, `post`, `put`, `patch`, `delete` with query params, headers & JSON)
+  - [ ] `Web.Ws` — Native WebSockets for real-time apps (chat, live updates, multiplayer)
 
 ### Phase 13: Built-in `App` Package (Native 2D Engine) & Universal Distribution
 
