@@ -1147,14 +1147,21 @@ static void emit_member_assign(TokenType assignType, bool isIndex, uint16_t prop
     else emit_op_16(OP_SET_PROPERTY, propName);
 }
 
-static void consume_property_name(const char *message)
+static bool match_property_name(void)
 {
     if (parser.current.type == TOKEN_IDENTIFIER ||
         (parser.current.type >= TOKEN_IVAR && parser.current.type <= TOKEN_EXIT))
     {
         advance();
-        return;
+        return true;
     }
+    return false;
+}
+
+static void consume_property_name(const char *message)
+{
+    if (match_property_name())
+        return;
     error_at_current(message);
 }
 
@@ -1341,7 +1348,7 @@ static void table_literal(bool canAssign)
                 chars[len] = '\0';
                 emit_constant(krb_string(chars));
             }
-            else if (match(TOKEN_IDENTIFIER))
+            else if (match_property_name())
             {
                 char *chars = (char *)malloc(parser.previous.length + 1);
                 memcpy(chars, parser.previous.start, parser.previous.length);
@@ -2606,10 +2613,18 @@ static void compile_destruct_pattern(int kind)
             }
             else
             {
-                consume(TOKEN_IDENTIFIER, "Expected property name or '..' in table destructuring.");
+                consume_property_name("Expected property name or '..' in table destructuring.");
                 keyTok = parser.previous;
                 keyConst = identifier_constant(&keyTok);
-                hasAs = match(TOKEN_AS);
+                if (keyTok.type != TOKEN_IDENTIFIER)
+                {
+                    consume(TOKEN_AS, "Expected 'as' after keyword key in destructuring.");
+                    hasAs = true;
+                }
+                else
+                {
+                    hasAs = match(TOKEN_AS);
+                }
             }
 
             if (exclCount < 64)
