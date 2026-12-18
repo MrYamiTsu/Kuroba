@@ -81,7 +81,7 @@ cd Kuroba
 .\krb.cmd path/to/suite.test.krb
 
 # Build native engine from source (0 warnings)
-clang -O2 -Wall -Wextra engine/main.c engine/src/*.c -Iengine/include -o engine/kuroba.exe
+clang -O2 -Wall -Wextra engine/main.c engine/src/*.c -Iengine/include -lws2_32 -o engine/kuroba.exe
 
 # Run the Vue 3 website locally
 npm --prefix web run dev
@@ -156,14 +156,15 @@ Kuroba/
   - [x] File-level namespace headers (`namespace Routes;`, `namespace Routes ~Auth;`) & selective exports (`export ~name;`, `export ~(a, b);`)
   - [x] Import aliases (`import Std as S;`, `import Std ~(Json as J, ?Time as T);`) & direct relative path imports (`import "./routes/auth.krb";`)
   - [x] Multi-line triple-quoted strings (`"""..."""` & `~"""..."""` with automatic dedent and unescaped quotes)
-- [ ] Full-Stack `Web` Package (Native HTTP, Security & Real-Time — 7 submodules):
+- [ ] Full-Stack `Web` Package (Native HTTP, Security, Real-Time & Browser DOM — 8 submodules):
   - [x] `Web.Store` — Key-value & session store (`create`, `open`, `set`/`get`/`incr` with TTL expiration, JSON persistence)
   - [x] `Web.Url` — URL & query string utilities (`parse`, `encode`, `decode`, `query`)
   - [x] `Web.Security` — Native C99 cryptography & web security (`Hash`, `Password` PBKDF2, `Jwt` HS256, `Base64`, `randomToken`, `timingSafeEqual`, `escapeHtml`)
-  - [ ] `Web.Route` — Modular router (`get`/`post`/`put`/`patch`/`delete`, `:params`, `use` middlewares, `mount`)
-  - [ ] `Web.Server` — Native HTTP/1.1 server (`req` with `params`/`query`/`headers`/`cookies`/`body`/`json()`, `res` with `status`/`header`/`cookie`/`text`/`html`/`json`/`redirect`/`sendFile`, `static`, CORS)
-  - [ ] `Web.Client` — High-performance HTTP client (`fetch`, `get`, `post`, `put`, `patch`, `delete` with query params, headers & JSON)
+  - [x] `Web.Route` — Modular router (`get`/`post`/`put`/`patch`/`delete`, `:params`, `use` middlewares, `mount`)
+  - [x] `Web.Server` — Native HTTP/1.1 server (default port `4056`, `req` with `params`/`query`/`headers`/`cookies`/`body`/`json()`, `res` with `status`/`header`/`cookie`/`text`/`html`/`json`/`redirect`/`sendFile`, `static`, CORS)
+  - [x] `Web.Client` — High-performance HTTP/1.1 client (`fetch`, `get`, `post`, `put`, `patch`, `delete` with query params, headers, chunked decoding & auto-JSON)
   - [ ] `Web.Ws` — Native WebSockets for real-time apps (chat, live updates, multiplayer)
+  - [ ] `Web.Dom` — Browser DOM bridge via WASM (`select`, `create`, `text`, `html`, `attr`, `style`, `addClass`/`removeClass`, `append`, `remove`, `on` events)
 
 ### Phase 13: Built-in `App` Package (Native 2D Engine) & Universal Distribution
 

@@ -149,6 +149,84 @@
       ]
     },
     {
+      "id": "web-route",
+      "scope": "libraries",
+      "title": "Web.Route",
+      "titleI18n": "docs.web.route.title",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge\" data-i18n=\"docs.web.badge\">Web Package</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.web.route.imp\">import Web ~Route;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.web.route.title\">Web.Route</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.web.route.desc\">Modular HTTP router designed to pair with Kuroba <code>namespace</code> and <code>export</code>. Supports dynamic <code>:params</code>, <code>*</code> wildcards, router-level middlewares via <code>use()</code>, and per-route middleware chains (stop automatically once <code>res</code> sends a response).</p>\n        </div>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "~~ routes/users.krb\nnamespace Routes ~Users;\nimport Web ~(Route, Store, Security);\n\nivar db = Store.create();\nivar router = Route.create();\n\nfunction requireAdmin(ivar req, ivar res) then\n    ivar claims = Security.Jwt.verify(req.headers.authorization ?? \"\", \"secret\");\n    if (claims == NULL || claims.role != \"admin\") then\n        res.status(403).json({ error: \"Admin required\" }); ~~ Stops chain here\n        return;\n    end\n    req.user = claims;\nend\n\nrouter.get(\"/:id\", function ~(ivar req, ivar res) then\n    res.json({ id: req.params.id, filter: req.query.filter ?? \"all\" });\nend);\n\nrouter.delete(\"/:id\", requireAdmin, function ~(ivar req, ivar res) then\n    db.delete(req.params.id);\n    res.json({ deleted: req.params.id, by: req.user.sub });\nend);\n\nexport ~router;"
+        },
+        {
+          "type": "h3",
+          "html": "API Reference",
+          "i18n": "docs.t.473"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Route.create()</code></td>\n              <td><code>() -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.route.m1\">Creates a new modular router instance mountable via <code>app.mount(prefix, router)</code>.</td>\n            </tr>\n            <tr>\n              <td><code>r.get / post / put / patch / delete / all(path, ...fns)</code></td>\n              <td><code>(String, ...Function) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.route.m2\">Registers one or more middlewares + handler for the given HTTP method and pattern (<code>:param</code>, <code>*</code>).</td>\n            </tr>\n            <tr>\n              <td><code>r.use(...mws)</code></td>\n              <td><code>(...Function) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.route.m3\">Attaches middleware functions executed before every matched route in this router.</td>\n            </tr>\n          </tbody>\n        </table>"
+        }
+      ]
+    },
+    {
+      "id": "web-server",
+      "scope": "libraries",
+      "title": "Web.Server",
+      "titleI18n": "docs.web.srv.title",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge\" data-i18n=\"docs.web.badge\">Web Package</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.web.srv.imp\">import Web ~Server;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.web.srv.title\">Web.Server</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.web.srv.desc\">Zero-dependency native HTTP/1.1 server built on WinSock2 / POSIX sockets. Supports direct routes, mounted <code>Web.Route</code> routers, global middlewares, CORS, static file serving with MIME detection &amp; path-traversal protection, cookies, and automatic GC between requests.</p>\n        </div>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Web ~Server;\nimport \"./routes/users.krb\";\n\nivar app = Server.create();\napp.cors();\napp.static(\"/\", \"./public\");\napp.mount(\"/api/users\", Users.router);\n\napp.get(\"/health\", function ~(ivar req, ivar res) then\n    res.json({ ok: TRUE });\nend);\n\n~~ Port defaults to 4056 (KURB) when omitted\napp.listen(function ~() then\n    pasteLn(\"Server listening on http://localhost:4056\");\nend);"
+        },
+        {
+          "type": "h3",
+          "html": "API Reference",
+          "i18n": "docs.t.473"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method / Property</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Server.create()</code></td>\n              <td><code>() -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.srv.m1\">Creates a new HTTP/1.1 server instance (also supports all <code>Route</code> methods: <code>get/post/put/patch/delete/all/use</code>).</td>\n            </tr>\n            <tr>\n              <td><code>app.mount(prefix, router)</code></td>\n              <td><code>(String, Table) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.srv.m2\">Mounts a <code>Web.Route</code> instance under <code>prefix</code> (e.g. <code>\"/api/users\"</code>).</td>\n            </tr>\n            <tr>\n              <td><code>app.static(prefix, dir)</code></td>\n              <td><code>(String, String) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.srv.m3\">Serves static files from <code>dir</code> with automatic MIME types and <code>..</code> traversal blocking.</td>\n            </tr>\n            <tr>\n              <td><code>app.cors([origin])</code></td>\n              <td><code>(String?) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.srv.m4\">Enables CORS headers (default <code>\"*\"</code>) and automatic <code>204</code> preflight <code>OPTIONS</code> handling.</td>\n            </tr>\n            <tr>\n              <td><code>app.listen([port], [onReady])</code> / <code>app.close()</code></td>\n              <td><code>(Int?, Function?) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.web.srv.m5\">Starts listening on TCP <code>port</code> (defaults to <code>4056</code>, calling optional <code>onReady</code>) or gracefully stops the server.</td>\n            </tr>\n            <tr>\n              <td><code>req</code></td>\n              <td><code>method, url, path, params, query, headers, cookies, body, json()</code></td>\n              <td data-i18n-html=\"docs.web.srv.m6\">Incoming HTTP request object (header keys are lowercased; <code>req.json()</code> parses the JSON body).</td>\n            </tr>\n            <tr>\n              <td><code>res</code></td>\n              <td><code>status, header, cookie, text, html, json, redirect, sendFile, sent</code></td>\n              <td data-i18n-html=\"docs.web.srv.m7\">Chainable response builder (<code>res.status(201).cookie(\"sid\", \"1\", { httpOnly: TRUE }).json({...})</code>).</td>\n            </tr>\n          </tbody>\n        </table>"
+        }
+      ]
+    },
+    {
+      "id": "web-client",
+      "scope": "libraries",
+      "title": "Web.Client",
+      "titleI18n": "docs.web.cli.title",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge\" data-i18n=\"docs.web.badge\">Web Package</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.web.cli.imp\">import Web ~Client;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.web.cli.title\">Web.Client</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.web.cli.desc\">Zero-dependency native HTTP/1.1 client for consuming APIs. Supports custom headers, automatic query string encoding, automatic JSON serialization when passing a <code>Table</code>/<code>List</code> body, chunked transfer decoding, and configurable timeouts.</p>\n        </div>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Web ~Client;\n\n~~ GET with query parameters Table\nivar res = Client.get(\"http://localhost:4056/api/users\", { query: { role: \"admin\" } });\nif (res.ok) then\n    pasteLn(res.json());\nend\n\n~~ POST with automatic JSON serialization + custom headers\nivar created = Client.post(\"http://localhost:4056/api/users\", { name: \"Kenji\" }, {\n    headers: { Authorization: \"Bearer my-token\" },\n    timeout: 5000\n});\npasteLn(created.status); ~~ 201"
+        },
+        {
+          "type": "h3",
+          "html": "API Reference",
+          "i18n": "docs.t.473"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method / Property</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Client.fetch(url, [opts])</code></td>\n              <td><code>(String, Table?) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.cli.m1\">Sends an HTTP/1.1 request with optional <code>{ method, headers, query, body, timeout }</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Client.get(url, [opts])</code> / <code>delete(url, [opts])</code></td>\n              <td><code>(String, Table?) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.cli.m2\">Shorthand helpers for <code>GET</code> and <code>DELETE</code> requests.</td>\n            </tr>\n            <tr>\n              <td><code>Client.post / put / patch(url, [body], [opts])</code></td>\n              <td><code>(String, String|Table?, Table?) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.cli.m3\">Sends <code>POST</code>/<code>PUT</code>/<code>PATCH</code>; automatically serializes <code>Table</code>/<code>List</code> bodies as JSON.</td>\n            </tr>\n            <tr>\n              <td><code>Response</code></td>\n              <td><code>status, ok, headers, body, json()</code></td>\n              <td data-i18n-html=\"docs.web.cli.m4\">Returned response <code>Table</code> (<code>ok</code> is <code>TRUE</code> for 2xx; <code>json()</code> parses <code>body</code>).</td>\n            </tr>\n          </tbody>\n        </table>"
+        }
+      ]
+    },
+    {
       "id": "errors",
       "label": "Diagnostics &amp; Conventions",
       "i18n": "docs.t.24",
@@ -238,6 +316,21 @@
           "id": "web-security",
           "label": "Web.Security (Hash, Password, JWT)",
           "i18n": "docs.web.sec.nav"
+        },
+        {
+          "id": "web-route",
+          "label": "Web.Route (Modular Router)",
+          "i18n": "docs.web.route.nav"
+        },
+        {
+          "id": "web-server",
+          "label": "Web.Server (Native HTTP/1.1)",
+          "i18n": "docs.web.srv.nav"
+        },
+        {
+          "id": "web-client",
+          "label": "Web.Client (HTTP Client)",
+          "i18n": "docs.web.cli.nav"
         }
       ]
     }
@@ -1955,6 +2048,84 @@
         {
           "type": "html",
           "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Security.Hash.sha256(str)</code></td>\n              <td><code>(String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m1\">Computes the lowercase 64-character hex SHA-256 digest of <code>str</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Hash.hmacSha256(secret, msg)</code></td>\n              <td><code>(String, String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m2\">Computes the lowercase hex HMAC-SHA256 authentication code.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Password.hash(pwd)</code></td>\n              <td><code>(String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m3\">Generates a 16-byte CSPRNG salt and derives a <code>pbkdf2$10000$&lt;salt&gt;$&lt;hash&gt;</code> string.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Password.verify(pwd, hash)</code></td>\n              <td><code>(String, String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.web.sec.m4\">Verifies a password against a stored PBKDF2 hash in constant time.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Jwt.sign(payload, secret, [ttlSec])</code></td>\n              <td><code>(Table, String, Int?) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m5\">Signs an HS256 JWT (automatically sets <code>iat</code> and optional <code>exp</code>).</td>\n            </tr>\n            <tr>\n              <td><code>Security.Jwt.verify(token, secret)</code></td>\n              <td><code>(String, String) -&gt; Table?</code></td>\n              <td data-i18n-html=\"docs.web.sec.m6\">Validates HS256 header, constant-time HMAC signature, and <code>exp</code>; returns claims <code>Table</code> or <code>NULL</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Base64.encode(str)</code> / <code>decode(str)</code></td>\n              <td><code>(String) -&gt; String?</code></td>\n              <td data-i18n-html=\"docs.web.sec.m7\">Encodes or decodes standard Base64 strings (returns <code>NULL</code> on malformed input).</td>\n            </tr>\n            <tr>\n              <td><code>Security.randomToken([bytes])</code></td>\n              <td><code>(Int?) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m8\">Generates a CSPRNG hex token (1–256 bytes, default <code>32</code> → 64 hex chars).</td>\n            </tr>\n            <tr>\n              <td><code>Security.timingSafeEqual(a, b)</code></td>\n              <td><code>(String, String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.web.sec.m9\">Compares two strings in constant time to prevent timing attacks.</td>\n            </tr>\n            <tr>\n              <td><code>Security.escapeHtml(str)</code></td>\n              <td><code>(String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m10\">Escapes <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>\"</code>, and <code>'</code> to prevent XSS injection.</td>\n            </tr>\n          </tbody>\n        </table>"
+        }
+      ]
+    },
+    {
+      "id": "web-route",
+      "scope": "libraries",
+      "title": "Web.Route",
+      "titleI18n": "docs.web.route.title",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge\" data-i18n=\"docs.web.badge\">Web Package</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.web.route.imp\">import Web ~Route;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.web.route.title\">Web.Route</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.web.route.desc\">Modular HTTP router designed to pair with Kuroba <code>namespace</code> and <code>export</code>. Supports dynamic <code>:params</code>, <code>*</code> wildcards, router-level middlewares via <code>use()</code>, and per-route middleware chains (stop automatically once <code>res</code> sends a response).</p>\n        </div>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "~~ routes/users.krb\nnamespace Routes ~Users;\nimport Web ~(Route, Store, Security);\n\nivar db = Store.create();\nivar router = Route.create();\n\nfunction requireAdmin(ivar req, ivar res) then\n    ivar claims = Security.Jwt.verify(req.headers.authorization ?? \"\", \"secret\");\n    if (claims == NULL || claims.role != \"admin\") then\n        res.status(403).json({ error: \"Admin required\" }); ~~ Stops chain here\n        return;\n    end\n    req.user = claims;\nend\n\nrouter.get(\"/:id\", function ~(ivar req, ivar res) then\n    res.json({ id: req.params.id, filter: req.query.filter ?? \"all\" });\nend);\n\nrouter.delete(\"/:id\", requireAdmin, function ~(ivar req, ivar res) then\n    db.delete(req.params.id);\n    res.json({ deleted: req.params.id, by: req.user.sub });\nend);\n\nexport ~router;"
+        },
+        {
+          "type": "h3",
+          "html": "API Reference",
+          "i18n": "docs.t.473"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Route.create()</code></td>\n              <td><code>() -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.route.m1\">Creates a new modular router instance mountable via <code>app.mount(prefix, router)</code>.</td>\n            </tr>\n            <tr>\n              <td><code>r.get / post / put / patch / delete / all(path, ...fns)</code></td>\n              <td><code>(String, ...Function) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.route.m2\">Registers one or more middlewares + handler for the given HTTP method and pattern (<code>:param</code>, <code>*</code>).</td>\n            </tr>\n            <tr>\n              <td><code>r.use(...mws)</code></td>\n              <td><code>(...Function) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.route.m3\">Attaches middleware functions executed before every matched route in this router.</td>\n            </tr>\n          </tbody>\n        </table>"
+        }
+      ]
+    },
+    {
+      "id": "web-server",
+      "scope": "libraries",
+      "title": "Web.Server",
+      "titleI18n": "docs.web.srv.title",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge\" data-i18n=\"docs.web.badge\">Web Package</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.web.srv.imp\">import Web ~Server;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.web.srv.title\">Web.Server</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.web.srv.desc\">Zero-dependency native HTTP/1.1 server built on WinSock2 / POSIX sockets. Supports direct routes, mounted <code>Web.Route</code> routers, global middlewares, CORS, static file serving with MIME detection &amp; path-traversal protection, cookies, and automatic GC between requests.</p>\n        </div>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Web ~Server;\nimport \"./routes/users.krb\";\n\nivar app = Server.create();\napp.cors();\napp.static(\"/\", \"./public\");\napp.mount(\"/api/users\", Users.router);\n\napp.get(\"/health\", function ~(ivar req, ivar res) then\n    res.json({ ok: TRUE });\nend);\n\n~~ Port defaults to 4056 (KURB) when omitted\napp.listen(function ~() then\n    pasteLn(\"Server listening on http://localhost:4056\");\nend);"
+        },
+        {
+          "type": "h3",
+          "html": "API Reference",
+          "i18n": "docs.t.473"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method / Property</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Server.create()</code></td>\n              <td><code>() -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.srv.m1\">Creates a new HTTP/1.1 server instance (also supports all <code>Route</code> methods: <code>get/post/put/patch/delete/all/use</code>).</td>\n            </tr>\n            <tr>\n              <td><code>app.mount(prefix, router)</code></td>\n              <td><code>(String, Table) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.srv.m2\">Mounts a <code>Web.Route</code> instance under <code>prefix</code> (e.g. <code>\"/api/users\"</code>).</td>\n            </tr>\n            <tr>\n              <td><code>app.static(prefix, dir)</code></td>\n              <td><code>(String, String) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.srv.m3\">Serves static files from <code>dir</code> with automatic MIME types and <code>..</code> traversal blocking.</td>\n            </tr>\n            <tr>\n              <td><code>app.cors([origin])</code></td>\n              <td><code>(String?) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.srv.m4\">Enables CORS headers (default <code>\"*\"</code>) and automatic <code>204</code> preflight <code>OPTIONS</code> handling.</td>\n            </tr>\n            <tr>\n              <td><code>app.listen([port], [onReady])</code> / <code>app.close()</code></td>\n              <td><code>(Int?, Function?) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.web.srv.m5\">Starts listening on TCP <code>port</code> (defaults to <code>4056</code>, calling optional <code>onReady</code>) or gracefully stops the server.</td>\n            </tr>\n            <tr>\n              <td><code>req</code></td>\n              <td><code>method, url, path, params, query, headers, cookies, body, json()</code></td>\n              <td data-i18n-html=\"docs.web.srv.m6\">Incoming HTTP request object (header keys are lowercased; <code>req.json()</code> parses the JSON body).</td>\n            </tr>\n            <tr>\n              <td><code>res</code></td>\n              <td><code>status, header, cookie, text, html, json, redirect, sendFile, sent</code></td>\n              <td data-i18n-html=\"docs.web.srv.m7\">Chainable response builder (<code>res.status(201).cookie(\"sid\", \"1\", { httpOnly: TRUE }).json({...})</code>).</td>\n            </tr>\n          </tbody>\n        </table>"
+        }
+      ]
+    },
+    {
+      "id": "web-client",
+      "scope": "libraries",
+      "title": "Web.Client",
+      "titleI18n": "docs.web.cli.title",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge\" data-i18n=\"docs.web.badge\">Web Package</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.web.cli.imp\">import Web ~Client;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.web.cli.title\">Web.Client</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.web.cli.desc\">Zero-dependency native HTTP/1.1 client for consuming APIs. Supports custom headers, automatic query string encoding, automatic JSON serialization when passing a <code>Table</code>/<code>List</code> body, chunked transfer decoding, and configurable timeouts.</p>\n        </div>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Web ~Client;\n\n~~ GET with query parameters Table\nivar res = Client.get(\"http://localhost:4056/api/users\", { query: { role: \"admin\" } });\nif (res.ok) then\n    pasteLn(res.json());\nend\n\n~~ POST with automatic JSON serialization + custom headers\nivar created = Client.post(\"http://localhost:4056/api/users\", { name: \"Kenji\" }, {\n    headers: { Authorization: \"Bearer my-token\" },\n    timeout: 5000\n});\npasteLn(created.status); ~~ 201"
+        },
+        {
+          "type": "h3",
+          "html": "API Reference",
+          "i18n": "docs.t.473"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method / Property</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Client.fetch(url, [opts])</code></td>\n              <td><code>(String, Table?) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.cli.m1\">Sends an HTTP/1.1 request with optional <code>{ method, headers, query, body, timeout }</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Client.get(url, [opts])</code> / <code>delete(url, [opts])</code></td>\n              <td><code>(String, Table?) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.cli.m2\">Shorthand helpers for <code>GET</code> and <code>DELETE</code> requests.</td>\n            </tr>\n            <tr>\n              <td><code>Client.post / put / patch(url, [body], [opts])</code></td>\n              <td><code>(String, String|Table?, Table?) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.cli.m3\">Sends <code>POST</code>/<code>PUT</code>/<code>PATCH</code>; automatically serializes <code>Table</code>/<code>List</code> bodies as JSON.</td>\n            </tr>\n            <tr>\n              <td><code>Response</code></td>\n              <td><code>status, ok, headers, body, json()</code></td>\n              <td data-i18n-html=\"docs.web.cli.m4\">Returned response <code>Table</code> (<code>ok</code> is <code>TRUE</code> for 2xx; <code>json()</code> parses <code>body</code>).</td>\n            </tr>\n          </tbody>\n        </table>"
         }
       ]
     },

@@ -20,7 +20,7 @@ typedef struct {
     char *filePath;
 } KrbStoreData;
 
-static void web_set_fn(ObjTable *tbl, const char *name, NativeFn fn)
+void web_set_fn(ObjTable *tbl, const char *name, NativeFn fn)
 {
     ObjNative *nat = krb_new_native(fn, name);
     krb_table_set(&tbl->fields, name, (int)strlen(name), krb_obj_val((Obj *)nat), false);
@@ -536,7 +536,7 @@ static char *url_encode_alloc(const char *s)
     return out;
 }
 
-static char *url_decode_alloc(const char *s, size_t len)
+char *web_url_decode_alloc(const char *s, size_t len)
 {
     char *out = (char *)malloc(len + 1);
     size_t j = 0;
@@ -585,7 +585,7 @@ static KrbValue url_decode(int argCount, KrbValue *args)
         return krb_null();
     }
     const char *s = args[0].as.string;
-    return krb_heap_string_take(url_decode_alloc(s, strlen(s)));
+    return krb_heap_string_take(web_url_decode_alloc(s, strlen(s)));
 }
 
 static void value_to_str_buf(KrbValue v, char *buf, size_t cap)
@@ -610,14 +610,8 @@ static void value_to_str_buf(KrbValue v, char *buf, size_t cap)
     }
 }
 
-static KrbValue url_query(int argCount, KrbValue *args)
+char *web_url_query_alloc(ObjTable *tbl)
 {
-    if (argCount < 1 || !IS_TABLE(args[0]))
-    {
-        krb_raise_error("TypeError", "Url.query(table) expects a Table.");
-        return krb_null();
-    }
-    ObjTable *tbl = AS_TABLE(args[0]);
     size_t cap = 256;
     size_t len = 0;
     char *out = (char *)malloc(cap);
@@ -646,10 +640,20 @@ static KrbValue url_query(int argCount, KrbValue *args)
         free(ek);
         free(ev);
     }
-    return krb_heap_string_take(out);
+    return out;
 }
 
-static void parse_query_into_table(const char *q, size_t qLen, ObjTable *outTbl)
+static KrbValue url_query(int argCount, KrbValue *args)
+{
+    if (argCount < 1 || !IS_TABLE(args[0]))
+    {
+        krb_raise_error("TypeError", "Url.query(table) expects a Table.");
+        return krb_null();
+    }
+    return krb_heap_string_take(web_url_query_alloc(AS_TABLE(args[0])));
+}
+
+void web_parse_query_into_table(const char *q, size_t qLen, ObjTable *outTbl)
 {
     size_t i = 0;
     while (i < qLen)
@@ -665,15 +669,15 @@ static void parse_query_into_table(const char *q, size_t qLen, ObjTable *outTbl)
             {
                 size_t kLen = (size_t)(eq - (q + start));
                 size_t vLen = partLen - kLen - 1;
-                char *dkTmp = url_decode_alloc(q + start, kLen);
+                char *dkTmp = web_url_decode_alloc(q + start, kLen);
                 char *dk = krb_copy_str(dkTmp, strlen(dkTmp));
                 free(dkTmp);
-                char *dv = url_decode_alloc(eq + 1, vLen);
+                char *dv = web_url_decode_alloc(eq + 1, vLen);
                 krb_table_set_key(&outTbl->fields, dk, (int)strlen(dk), krb_heap_string_take(dv), false, true);
             }
             else
             {
-                char *dkTmp = url_decode_alloc(q + start, partLen);
+                char *dkTmp = web_url_decode_alloc(q + start, partLen);
                 char *dk = krb_copy_str(dkTmp, strlen(dkTmp));
                 free(dkTmp);
                 krb_table_set_key(&outTbl->fields, dk, (int)strlen(dk), krb_string(""), false, true);
@@ -748,7 +752,7 @@ static KrbValue url_parse(int argCount, KrbValue *args)
     KrbValue pathVal = (pathLen == 0) ? krb_string("/") : krb_heap_string_copy(p, pathLen);
 
     if (qPtr && qPtr + 1 < endBeforeHash)
-        parse_query_into_table(qPtr + 1, (size_t)(endBeforeHash - (qPtr + 1)), queryTbl);
+        web_parse_query_into_table(qPtr + 1, (size_t)(endBeforeHash - (qPtr + 1)), queryTbl);
 
     krb_table_set(&res->fields, "protocol", 8, protoVal, false);
     krb_table_set(&res->fields, "host", 4, hostVal, false);
@@ -1387,4 +1391,6 @@ void krb_init_web(void)
     krb_table_set(&secTbl->fields, "Base64", 6, krb_obj_val((Obj *)b64Tbl), false);
 
     krb_table_set(&webTbl->fields, "Security", 8, krb_obj_val((Obj *)secTbl), false);
+
+    krb_init_web_http(webTbl);
 }

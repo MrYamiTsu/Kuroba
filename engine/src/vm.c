@@ -4540,7 +4540,7 @@ InterpretResult krb_interpret_source(const char *source)
     return result;
 }
 
-bool krb_call_protected(KrbValue fnVal, char *errNameOut, size_t nameCap, char *errMsgOut, size_t msgCap)
+bool krb_call_protected_args(KrbValue fnVal, int argCount, KrbValue *args, char *errNameOut, size_t nameCap, char *errMsgOut, size_t msgCap)
 {
     if (!IS_CLOSURE(fnVal) && !IS_FUNCTION(fnVal) && !IS_NATIVE(fnVal))
     {
@@ -4569,8 +4569,10 @@ bool krb_call_protected(KrbValue fnVal, char *errNameOut, size_t nameCap, char *
     protected_err_msg[0] = '\0';
 
     krb_push(fnVal);
+    for (int i = 0; i < argCount; i++)
+        krb_push(args[i]);
     InterpretResult res = INTERPRET_OK;
-    if (!call_value(fnVal, 0))
+    if (!call_value(fnVal, argCount))
     {
         res = INTERPRET_RUNTIME_ERROR;
     }
@@ -4600,6 +4602,11 @@ bool krb_call_protected(KrbValue fnVal, char *errNameOut, size_t nameCap, char *
     memcpy(protected_err_msg, prevMsg, sizeof(prevMsg));
 
     return ok;
+}
+
+bool krb_call_protected(KrbValue fnVal, char *errNameOut, size_t nameCap, char *errMsgOut, size_t msgCap)
+{
+    return krb_call_protected_args(fnVal, 0, NULL, errNameOut, nameCap, errMsgOut, msgCap);
 }
 
 bool krb_values_equal_vm(KrbValue a, KrbValue b)
