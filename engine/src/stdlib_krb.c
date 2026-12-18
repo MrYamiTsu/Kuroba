@@ -1193,13 +1193,26 @@ static KrbValue native_clear(int argCount, KrbValue *args)
 {
     if (argCount == 0)
     {
-        printf("\x1b[2J\x1b[0;0H");
+        fputs("\x1b[2J\x1b[H", stdout);
         fflush(stdout);
         return krb_null();
     }
     if (args[0].type == VAL_NULL)
     {
-        printf("\x1b[3J\x1b[2J\x1b[0;0H");
+#ifdef _WIN32
+        HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+        CONSOLE_SCREEN_BUFFER_INFO csbi;
+        if (hOut != INVALID_HANDLE_VALUE && hOut != NULL && GetConsoleScreenBufferInfo(hOut, &csbi))
+        {
+            DWORD cellCount = (DWORD)csbi.dwSize.X * (DWORD)csbi.dwSize.Y;
+            COORD home = {0, 0};
+            DWORD written = 0;
+            FillConsoleOutputCharacterA(hOut, ' ', cellCount, home, &written);
+            FillConsoleOutputAttribute(hOut, csbi.wAttributes, cellCount, home, &written);
+            SetConsoleCursorPosition(hOut, home);
+        }
+#endif
+        fputs("\x1b[2J\x1b[3J\x1b[H", stdout);
         fflush(stdout);
         return krb_null();
     }
@@ -1207,8 +1220,8 @@ static KrbValue native_clear(int argCount, KrbValue *args)
     {
         int64_t lines = args[0].as.integer;
         for (int64_t i = 0; i < lines; i++)
-            printf("\x1b[1A\x1b[2K");
-        printf("\r");
+            fputs("\x1b[1A\x1b[2K", stdout);
+        fputs("\r", stdout);
         fflush(stdout);
         return krb_null();
     }

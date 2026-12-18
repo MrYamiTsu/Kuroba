@@ -5,8 +5,8 @@
  */
 
 #ifdef _WIN32
-__declspec(dllimport) int __stdcall SetConsoleOutputCP(unsigned int wCodePageID);
-__declspec(dllimport) int __stdcall SetConsoleCP(unsigned int wCodePageID);
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
 #endif
 #include "include/cli.h"
 
@@ -15,6 +15,13 @@ int main(int argc, char *argv[])
 #ifdef _WIN32
     SetConsoleOutputCP(65001);
     SetConsoleCP(65001);
+    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+    if (hOut != INVALID_HANDLE_VALUE && hOut != NULL)
+    {
+        DWORD mode = 0;
+        if (GetConsoleMode(hOut, &mode))
+            SetConsoleMode(hOut, mode | 0x0004); /* ENABLE_VIRTUAL_TERMINAL_PROCESSING */
+    }
 #endif
     return krb_cli_run(argc, argv);
 }
