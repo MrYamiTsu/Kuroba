@@ -21,4 +21,7 @@ int64_t krb_now_ms(void);
 char* krb_json_stringify_alloc(KrbValue val, int indent);
 KrbValue krb_json_parse_str(const char* str);
 
+// Advanced Math extensions (engine/src/math_ext.c)
+void krb_init_math_ext(ObjTable* mathTbl);
+
 #endif // KUROBA_STDLIB_H

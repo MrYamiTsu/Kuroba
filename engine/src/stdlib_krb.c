@@ -1435,6 +1435,9 @@ void krb_init_stdlib(void)
     table_set_val(mathTbl, "PI", krb_float(3.141592653589793));
     table_set_val(mathTbl, "TAU", krb_float(6.283185307179586));
     table_set_val(mathTbl, "E", krb_float(2.718281828459045));
+    table_set_val(mathTbl, "PHI", krb_float(1.618033988749895));
+    table_set_val(mathTbl, "INF", krb_float(INFINITY));
+    krb_init_math_ext(mathTbl);
 
     static const NativeReg strFns[] = {
         {"upper", str_upper}, {"lower", str_lower}, {"trim", str_trim}, {"contains", str_contains},

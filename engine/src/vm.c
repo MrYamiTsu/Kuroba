@@ -787,6 +787,19 @@ static bool call_fn_val(KrbValue fnVal, int argCount)
         return call(AS_CLOSURE(fnVal), argCount);
     if (IS_FUNCTION(fnVal))
         return call(krb_new_closure(AS_FUNCTION(fnVal)), argCount);
+    if (IS_NATIVE(fnVal))
+    {
+        NativeFn native = AS_NATIVE(fnVal)->function;
+        KrbValue result = native(argCount, vm.stackTop - argCount);
+        if (native_error_pending)
+        {
+            native_error_pending = false;
+            return trigger_runtime_error(native_err_name, "%s", native_err_msg);
+        }
+        vm.stackTop -= argCount + 1;
+        krb_push(result);
+        return true;
+    }
     return false;
 }
 
@@ -811,6 +824,23 @@ static int eval_instance_to_string(ObjInstance *inst, KrbValue *outVal)
     KrbValue methodVal;
     if (!find_class_method(inst->klass, "toString", &methodVal))
         return 0;
+
+    if (IS_NATIVE(methodVal))
+    {
+        krb_push(krb_obj_val((Obj *)inst));
+        NativeFn native = AS_NATIVE(methodVal)->function;
+        KrbValue res = native(0, vm.stackTop);
+        krb_pop();
+        if (native_error_pending)
+        {
+            native_error_pending = false;
+            if (!trigger_runtime_error(native_err_name, "%s", native_err_msg))
+                return -1;
+            return 2;
+        }
+        *outVal = res;
+        return 1;
+    }
 
     int baseFrames = vm.frameCount;
     uint8_t *savedIp = (baseFrames > 0) ? vm.frames[baseFrames - 1].ip : NULL;
@@ -3314,6 +3344,14 @@ static InterpretResult run(int minFrameCount)
                         frame = &vm.frames[vm.frameCount - 1];
                         break;
                     }
+                    else if (IS_CLASS(methodVal))
+                    {
+                        *(vm.stackTop - argCount - 1) = methodVal;
+                        if (!call_value(methodVal, argCount))
+                            return INTERPRET_RUNTIME_ERROR;
+                        frame = &vm.frames[vm.frameCount - 1];
+                        break;
+                    }
                 }
                 if (strcmp(mName, "count") == 0)
                 {
@@ -4540,8 +4578,9 @@ InterpretResult krb_interpret_source(const char *source)
     return result;
 }
 
-bool krb_call_protected_args(KrbValue fnVal, int argCount, KrbValue *args, char *errNameOut, size_t nameCap, char *errMsgOut, size_t msgCap)
+bool krb_call_val(KrbValue fnVal, int argCount, KrbValue *args, KrbValue *outVal, char *errNameOut, size_t nameCap, char *errMsgOut, size_t msgCap)
 {
+    if (outVal) *outVal = krb_null();
     if (!IS_CLOSURE(fnVal) && !IS_FUNCTION(fnVal) && !IS_NATIVE(fnVal))
     {
         if (errNameOut && nameCap > 0)
@@ -4582,6 +4621,8 @@ bool krb_call_protected_args(KrbValue fnVal, int argCount, KrbValue *args, char 
     }
 
     bool ok = (res == INTERPRET_OK && !protected_caught);
+    if (ok && outVal && vm.stackTop > savedStackTop)
+        *outVal = *(vm.stackTop - 1);
     if (!ok)
     {
         if (errNameOut && nameCap > 0)
@@ -4604,6 +4645,11 @@ bool krb_call_protected_args(KrbValue fnVal, int argCount, KrbValue *args, char 
     return ok;
 }
 
+bool krb_call_protected_args(KrbValue fnVal, int argCount, KrbValue *args, char *errNameOut, size_t nameCap, char *errMsgOut, size_t msgCap)
+{
+    return krb_call_val(fnVal, argCount, args, NULL, errNameOut, nameCap, errMsgOut, msgCap);
+}
+
 bool krb_call_protected(KrbValue fnVal, char *errNameOut, size_t nameCap, char *errMsgOut, size_t msgCap)
 {
     return krb_call_protected_args(fnVal, 0, NULL, errNameOut, nameCap, errMsgOut, msgCap);
@@ -4620,7 +4666,7 @@ bool krb_values_equal_vm(KrbValue a, KrbValue b)
             KrbValue *savedTop = vm.stackTop;
             krb_push(a);
             krb_push(b);
-            if (call_fn_val(opEq, 1) && run(baseFrames) == INTERPRET_OK)
+            if (call_fn_val(opEq, 1) && (vm.frameCount == baseFrames || run(baseFrames) == INTERPRET_OK))
             {
                 KrbValue res = krb_pop();
                 return !is_falsey(res);
