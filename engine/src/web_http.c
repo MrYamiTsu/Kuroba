@@ -1219,6 +1219,17 @@ static KrbValue server_listen(int argCount, KrbValue *args)
         krb_sock_t client = accept(srv->listenSock, NULL, NULL);
         if (client == KRB_INVALID_SOCK)
             continue;
+#ifdef _WIN32
+        DWORD clientTimeout = 5000;
+        setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, (const char *)&clientTimeout, sizeof(clientTimeout));
+        setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, (const char *)&clientTimeout, sizeof(clientTimeout));
+#else
+        struct timeval ctv;
+        ctv.tv_sec = 5;
+        ctv.tv_usec = 0;
+        setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &ctv, sizeof(ctv));
+        setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, &ctv, sizeof(ctv));
+#endif
         handle_client_socket(srv, client);
         krb_close_sock(client);
     }
@@ -1508,7 +1519,8 @@ static KrbValue client_do_request(const char *urlStr, const char *defaultMethod,
         return krb_null();
     }
 
-    /* Read full HTTP response until EOF */
+    /* Read full HTTP response until EOF (capped at 32 MB) */
+    const size_t maxRespBytes = 32 * 1024 * 1024;
     size_t rCap = 4096;
     size_t rLen = 0;
     char *raw = (char *)malloc(rCap);
@@ -1516,6 +1528,13 @@ static KrbValue client_do_request(const char *urlStr, const char *defaultMethod,
     {
         if (rLen + 2048 > rCap)
         {
+            if (rCap >= maxRespBytes)
+            {
+                free(raw);
+                krb_close_sock(sock);
+                krb_raise_error("IOError", "HTTP response exceeded maximum size limit (32MB).");
+                return krb_null();
+            }
             rCap *= 2;
             raw = (char *)realloc(raw, rCap);
         }
