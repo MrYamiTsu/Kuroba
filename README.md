@@ -165,7 +165,7 @@ Kuroba/
   - [x] `Web.Server` — Native HTTP/1.1 server (default port `4056`, `req` with `params`/`query`/`headers`/`cookies`/`body`/`json()`, `res` with `status`/`header`/`cookie`/`text`/`html`/`json`/`redirect`/`sendFile`, `static`, CORS)
   - [x] `Web.Client` — High-performance HTTP/1.1 client (`fetch`, `get`, `post`, `put`, `patch`, `delete` with query params, headers, chunked decoding & auto-JSON)
   - [ ] `Web.Ws` — Native WebSockets for real-time apps (chat, live updates, multiplayer)
-  - [ ] `Web.Dom` — Browser DOM bridge via WASM (`select`, `create`, `text`, `html`, `attr`, `style`, `addClass`/`removeClass`, `append`, `remove`, `on` events)
+  - [x] `Web.Dom` — Browser DOM bridge via WASM + native Virtual DOM (`select`, `selectAll`, `byId`, declarative `create(tag, props?, children?)`, `mount`, `fetch`, chainable `text`/`html`/`val`/`attr`/`style`/`addClass`/`removeClass`/`toggleClass`/`show`/`hide`/`append`/`remove`/`on`/`off`/`trigger`/`render`)
 
 ### Phase 13: Built-in `App` Package (Native 2D Engine) & Universal Distribution
 

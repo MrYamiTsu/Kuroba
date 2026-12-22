@@ -24,4 +24,11 @@ KrbValue krb_json_parse_str(const char* str);
 // Advanced Math extensions (engine/src/math_ext.c)
 void krb_init_math_ext(ObjTable* mathTbl);
 
+// Web.Dom browser WASM + native Virtual DOM (engine/src/web_dom.c)
+void krb_init_web_dom(ObjTable* webTbl);
+void krb_dom_mark_roots(void);
+void krb_dom_reset(void);
+void krb_dom_dispatch_event(int handlerId, const char* type, const char* key, const char* val);
+void krb_dom_dispatch_fetch(int cbId, int ok, int status, const char* body);
+
 #endif // KUROBA_STDLIB_H

@@ -665,5 +665,18 @@ window.__krbI18nRegister('es', 'docs', {
   "docs.web.sec.h1": "<code>Security.Hash</code> &mdash; SHA-256 y HMAC",
   "docs.web.sec.h2": "<code>Security.Password</code> &mdash; Hashing PBKDF2 con sal",
   "docs.web.sec.h3": "<code>Security.Jwt</code> &mdash; JSON Web Tokens HS256",
-  "docs.web.sec.h4": "<code>Security.Base64</code> &mdash; Codificación Base64"
+  "docs.web.sec.h4": "<code>Security.Base64</code> &mdash; Codificación Base64",
+  "docs.web.dom.nav": "Web.Dom (DOM Navegador y WASM)",
+  "docs.web.dom.title": "Web.Dom",
+  "docs.web.dom.imp": "import Web ~Dom;",
+  "docs.web.dom.desc": "Puente DOM declarativo y encadenable vía WebAssembly (con Virtual DOM nativo en C99 para pruebas CLI y SSR). Crea frontends interactivos en 100 % Kuroba puro sin boilerplate de JavaScript.",
+  "docs.web.dom.m1": "Crea un elemento de forma declarativa con props opcionales (<code>text</code>, <code>html</code>, <code>class</code>, <code>id</code>, <code>value</code>, <code>style</code>, <code>attrs</code>, <code>onClick</code>/<code>onInput</code>/...) y lista de hijos.",
+  "docs.web.dom.m2": "Consulta elementos del DOM por selector CSS o ID (devuelve <code>NULL</code> si no existe).",
+  "docs.web.dom.m3": "Accede a <code>document.body</code>, lee/cambia el título de la página o limpia <code>target</code> y monta un nodo o lista.",
+  "docs.web.dom.m4": "Puente asíncrono a <code>fetch()</code> del navegador; invoca <code>callback({ ok, status, body, data })</code> con JSON autoparseado en <code>data</code>.",
+  "docs.web.dom.m5": "Lee o asigna <code>textContent</code>, <code>innerHTML</code> o <code>value</code> de formulario (encadenable al escribir).",
+  "docs.web.dom.m6": "Lee/asigna atributos HTML o estilos CSS en línea (también acepta una <code>Table</code> para cambios en lote).",
+  "docs.web.dom.m7": "Gestiona clases CSS y visibilidad con encadenamiento de métodos.",
+  "docs.web.dom.m8": "Modifica o consulta el subárbol del elemento.",
+  "docs.web.dom.m9": "Registra/elimina/dispara eventos DOM (el callback recibe <code>{ type, key, value, target }</code>) o serializa a HTML con <code>render()</code>."
 });

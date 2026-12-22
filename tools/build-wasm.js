@@ -38,9 +38,10 @@ const cmd = [
     cFiles.map(f => `"${f}"`).join(' '),
     '-O2',
     '-sWASM=1',
+    '-sSTACK_SIZE=2097152',
     '-sALLOW_MEMORY_GROWTH=1',
     '-sFORCE_FILESYSTEM=1',
-    '-sEXPORTED_FUNCTIONS=_krb_wasm_init,_krb_wasm_run,_krb_wasm_reset,_malloc,_free',
+    '-sEXPORTED_FUNCTIONS=_krb_wasm_init,_krb_wasm_run,_krb_wasm_reset,_krb_wasm_dom_dispatch,_krb_wasm_dom_fetch_done,_malloc,_free',
     '-sEXPORTED_RUNTIME_METHODS=ccall,cwrap,UTF8ToString,stringToUTF8,FS',
     `-o "${outFile}"`
 ].join(' ');

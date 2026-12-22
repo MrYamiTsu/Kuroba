@@ -42,10 +42,27 @@ int krb_wasm_run(const char *source)
 WASM_EXPORT
 void krb_wasm_reset(void)
 {
+    krb_dom_reset();
     if (wasm_vm_initialized)
     {
         krb_free_vm();
         wasm_vm_initialized = false;
     }
     krb_wasm_init();
+}
+
+WASM_EXPORT
+void krb_wasm_dom_dispatch(int handlerId, const char *type, const char *key, const char *val)
+{
+    krb_dom_dispatch_event(handlerId, type, key, val);
+    fflush(stdout);
+    fflush(stderr);
+}
+
+WASM_EXPORT
+void krb_wasm_dom_fetch_done(int cbId, int ok, int status, const char *body)
+{
+    krb_dom_dispatch_fetch(cbId, ok, status, body);
+    fflush(stdout);
+    fflush(stderr);
 }

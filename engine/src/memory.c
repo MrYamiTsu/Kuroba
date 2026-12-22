@@ -5,6 +5,7 @@
 #include "../include/object.h"
 #include "../include/vm.h"
 #include "../include/io_loop.h"
+#include "../include/stdlib_krb.h"
 
 #define GC_HEAP_GROW_FACTOR 2
 #define GC_MIN_THRESHOLD (1024 * 1024)
@@ -246,6 +247,7 @@ static void mark_roots(void)
         krb_mark_object((Obj *)vm.taskQueue[i]);
 
     krb_io_mark_roots();
+    krb_dom_mark_roots();
 }
 
 static void trace_references(void)

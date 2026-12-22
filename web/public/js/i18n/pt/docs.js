@@ -665,5 +665,18 @@ window.__krbI18nRegister('pt', 'docs', {
   "docs.web.sec.h1": "<code>Security.Hash</code> &mdash; SHA-256 e HMAC",
   "docs.web.sec.h2": "<code>Security.Password</code> &mdash; Hashing PBKDF2 com sal",
   "docs.web.sec.h3": "<code>Security.Jwt</code> &mdash; JSON Web Tokens HS256",
-  "docs.web.sec.h4": "<code>Security.Base64</code> &mdash; Codificação Base64"
+  "docs.web.sec.h4": "<code>Security.Base64</code> &mdash; Codificação Base64",
+  "docs.web.dom.nav": "Web.Dom (DOM Navegador & WASM)",
+  "docs.web.dom.title": "Web.Dom",
+  "docs.web.dom.imp": "import Web ~Dom;",
+  "docs.web.dom.desc": "Ponte DOM declarativa e encadeável via WebAssembly (com Virtual DOM nativo em C99 para testes CLI e SSR). Crie frontends interativos em 100% Kuroba puro sem boilerplate JavaScript.",
+  "docs.web.dom.m1": "Cria um elemento declarativamente com props opcionais (<code>text</code>, <code>html</code>, <code>class</code>, <code>id</code>, <code>value</code>, <code>style</code>, <code>attrs</code>, <code>onClick</code>/<code>onInput</code>/...) e lista de filhos.",
+  "docs.web.dom.m2": "Consulta elementos do DOM por seletor CSS ou ID (retorna <code>NULL</code> se não encontrado).",
+  "docs.web.dom.m3": "Acessa <code>document.body</code>, lê/define o título da página ou limpa <code>target</code> e monta um nó ou lista.",
+  "docs.web.dom.m4": "Ponte assíncrona para <code>fetch()</code> do navegador; chama <code>callback({ ok, status, body, data })</code> com JSON autoparseado em <code>data</code>.",
+  "docs.web.dom.m5": "Lê ou define <code>textContent</code>, <code>innerHTML</code> ou <code>value</code> de formulário (encadeável ao definir).",
+  "docs.web.dom.m6": "Lê/define atributos HTML ou estilos CSS inline (também aceita uma <code>Table</code> para atualizações em lote).",
+  "docs.web.dom.m7": "Gerencia classes CSS e visibilidade com encadeamento de métodos.",
+  "docs.web.dom.m8": "Modifica ou consulta a subárvore do elemento.",
+  "docs.web.dom.m9": "Registra/remove/dispara eventos DOM (callback recebe <code>{ type, key, value, target }</code>) ou serializa em HTML via <code>render()</code>."
 });

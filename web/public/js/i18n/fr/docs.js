@@ -665,5 +665,18 @@ window.__krbI18nRegister('fr', 'docs', {
   "docs.math.calc.m4": "Résout le système linéaire <code>Ax = b</code> par élimination de Gauss avec pivot partiel (retourne <code>NULL</code> si singulier).",
   "docs.math.stats.h": "<code>Math.Stats</code> &mdash; Statistiques descriptives &amp; Régression linéaire",
   "docs.math.stats.m1": "Moyenne arithmétique, médiane, variance de population et écart-type d'une <code>List</code> numérique.",
-  "docs.math.stats.m2": "Régression linéaire par moindres carrés retournant <code>{ slope, intercept, r2 }</code>."
+  "docs.math.stats.m2": "Régression linéaire par moindres carrés retournant <code>{ slope, intercept, r2 }</code>.",
+  "docs.web.dom.nav": "Web.Dom (DOM Navigateur & WASM)",
+  "docs.web.dom.title": "Web.Dom",
+  "docs.web.dom.imp": "import Web ~Dom;",
+  "docs.web.dom.desc": "Bridge DOM navigateur déclaratif et chaînable via WebAssembly (avec Virtual DOM natif C99 intégré pour les tests CLI et le SSR). Créez des frontends interactifs en 100 % Kuroba pur sans boilerplate JavaScript.",
+  "docs.web.dom.m1": "Crée un élément de façon déclarative avec props optionnelles (<code>text</code>, <code>html</code>, <code>class</code>, <code>id</code>, <code>value</code>, <code>style</code>, <code>attrs</code>, <code>onClick</code>/<code>onInput</code>/...) et liste d'enfants.",
+  "docs.web.dom.m2": "Sélectionne des éléments par sélecteur CSS ou ID (retourne <code>NULL</code> si introuvable).",
+  "docs.web.dom.m3": "Accède à <code>document.body</code>, lit/modifie le titre de la page, ou vide <code>target</code> et y monte un nœud ou une liste.",
+  "docs.web.dom.m4": "Bridge asynchrone vers <code>fetch()</code> du navigateur ; appelle <code>callback({ ok, status, body, data })</code> avec JSON auto-parsé dans <code>data</code>.",
+  "docs.web.dom.m5": "Lit ou modifie <code>textContent</code>, <code>innerHTML</code> ou la <code>value</code> d'un champ (chaînable en écriture).",
+  "docs.web.dom.m6": "Lit/modifie attributs HTML ou styles CSS inline (accepte aussi une <code>Table</code> pour plusieurs propriétés).",
+  "docs.web.dom.m7": "Gère classes CSS et visibilité proprement avec chaînage.",
+  "docs.web.dom.m8": "Modifie ou interroge le sous-arbre DOM de l'élément.",
+  "docs.web.dom.m9": "Attache/retire/déclenche des événements DOM (reçoit <code>{ type, key, value, target }</code>) ou sérialise en HTML avec <code>render()</code>."
 });

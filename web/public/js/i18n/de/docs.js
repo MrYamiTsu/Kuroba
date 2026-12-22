@@ -665,5 +665,18 @@ window.__krbI18nRegister('de', 'docs', {
   "docs.web.sec.h1": "<code>Security.Hash</code> &mdash; SHA-256 &amp; HMAC",
   "docs.web.sec.h2": "<code>Security.Password</code> &mdash; Gesalzenes PBKDF2-Hashing",
   "docs.web.sec.h3": "<code>Security.Jwt</code> &mdash; HS256 JSON Web Tokens",
-  "docs.web.sec.h4": "<code>Security.Base64</code> &mdash; Base64-Kodierung"
+  "docs.web.sec.h4": "<code>Security.Base64</code> &mdash; Base64-Kodierung",
+  "docs.web.dom.nav": "Web.Dom (Browser-DOM & WASM)",
+  "docs.web.dom.title": "Web.Dom",
+  "docs.web.dom.imp": "import Web ~Dom;",
+  "docs.web.dom.desc": "Deklarative, verkettbare Browser-DOM-Brücke über WebAssembly (mit eingebautem nativem C99-Virtual-DOM für CLI-Tests und SSR). Baue interaktive Frontends in 100 % reinem Kuroba ohne JavaScript-Boilerplate.",
+  "docs.web.dom.m1": "Erstellt ein Element deklarativ mit optionalen Props (<code>text</code>, <code>html</code>, <code>class</code>, <code>id</code>, <code>value</code>, <code>style</code>, <code>attrs</code>, <code>onClick</code>/<code>onInput</code>/...) und Kindliste.",
+  "docs.web.dom.m2": "Sucht DOM-Elemente per CSS-Selektor oder ID (gibt <code>NULL</code> zurück, falls nicht gefunden).",
+  "docs.web.dom.m3": "Greift auf <code>document.body</code> zu, liest/setzt den Seitentitel oder leert <code>target</code> und hängt Knoten ein.",
+  "docs.web.dom.m4": "Asynchrone Browser-<code>fetch()</code>-Brücke; ruft <code>callback({ ok, status, body, data })</code> mit automatisch geparstem JSON in <code>data</code> auf.",
+  "docs.web.dom.m5": "Liest oder setzt <code>textContent</code>, <code>innerHTML</code> oder Formular-<code>value</code> (beim Setzen verkettbar).",
+  "docs.web.dom.m6": "Liest/setzt HTML-Attribute oder Inline-CSS-Stile (akzeptiert auch eine <code>Table</code> für mehrere Werte).",
+  "docs.web.dom.m7": "Verwaltet CSS-Klassen und Sichtbarkeit sauber mit Methodenverkettung.",
+  "docs.web.dom.m8": "Verändert oder durchsucht den Teilbaum des Elements.",
+  "docs.web.dom.m9": "Bindet/entfernt/löst DOM-Events aus (Callback erhält <code>{ type, key, value, target }</code>) oder serialisiert per <code>render()</code> zu HTML."
 });

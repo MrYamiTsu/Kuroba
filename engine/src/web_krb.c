@@ -1393,4 +1393,5 @@ void krb_init_web(void)
     krb_table_set(&webTbl->fields, "Security", 8, krb_obj_val((Obj *)secTbl), false);
 
     krb_init_web_http(webTbl);
+    krb_init_web_dom(webTbl);
 }

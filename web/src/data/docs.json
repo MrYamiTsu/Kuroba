@@ -274,6 +274,32 @@
       ]
     },
     {
+      "id": "web-dom",
+      "scope": "libraries",
+      "title": "Web.Dom",
+      "titleI18n": "docs.web.dom.title",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge\" data-i18n=\"docs.web.badge\">Web Package</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.web.dom.imp\">import Web ~Dom;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.web.dom.title\">Web.Dom</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.web.dom.desc\">Declarative, chainable Browser DOM bridge via WebAssembly (with a built-in native C99 Virtual DOM for CLI testing and SSR). Build interactive frontends in 100% pure Kuroba without writing JavaScript DOM boilerplate.</p>\n        </div>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Web ~Dom;\n\nivar count = 0;\nivar card = Dom.create(\"div\", {\n    class: \"card\",\n    style: { padding: \"16px\", borderRadius: \"12px\" }\n}, [\n    Dom.create(\"h3\", { text: \"Kuroba WASM Counter\" }),\n    Dom.create(\"button\", {\n        class: \"btn\",\n        text: \"Clicks: 0\",\n        onClick: function ~(ivar e) then\n            count++;\n            e.target.text(~\"Clicks: {count}\");\n        end\n    })\n]);\n\nDom.mount(\"#app\", card);"
+        },
+        {
+          "type": "h3",
+          "html": "API Reference",
+          "i18n": "docs.t.473"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method / Property</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Dom.create(tag, [props], [children])</code></td>\n              <td><code>(String, Table?, List?) -&gt; Element</code></td>\n              <td data-i18n-html=\"docs.web.dom.m1\">Declaratively creates an element with optional props (<code>text</code>, <code>html</code>, <code>class</code>, <code>id</code>, <code>value</code>, <code>style</code>, <code>attrs</code>, <code>onClick</code>/<code>onInput</code>/...) and child list.</td>\n            </tr>\n            <tr>\n              <td><code>Dom.select(css)</code> / <code>selectAll(css)</code> / <code>byId(id)</code></td>\n              <td><code>(String) -&gt; Element | List</code></td>\n              <td data-i18n-html=\"docs.web.dom.m2\">Queries DOM elements by CSS selector or ID (returns <code>NULL</code> if not found).</td>\n            </tr>\n            <tr>\n              <td><code>Dom.body()</code> / <code>Dom.title([str])</code> / <code>Dom.mount(target, node)</code></td>\n              <td><code>(...) -&gt; Element | String</code></td>\n              <td data-i18n-html=\"docs.web.dom.m3\">Accesses <code>document.body</code>, gets/sets page title, or clears <code>target</code> and mounts a node or list of nodes.</td>\n            </tr>\n            <tr>\n              <td><code>Dom.fetch(url, callback)</code></td>\n              <td><code>(String, Fn) -&gt; NULL</code></td>\n              <td data-i18n-html=\"docs.web.dom.m4\">Async browser <code>fetch()</code> bridge; invokes <code>callback({ ok, status, body, data })</code> with auto-parsed JSON in <code>data</code>.</td>\n            </tr>\n            <tr>\n              <td><code>el.text(s?)</code> / <code>el.html(s?)</code> / <code>el.val(s?)</code></td>\n              <td><code>(String?) -&gt; String | Element</code></td>\n              <td data-i18n-html=\"docs.web.dom.m5\">Gets or sets <code>textContent</code>, <code>innerHTML</code>, or form <code>value</code> (chainable when setting).</td>\n            </tr>\n            <tr>\n              <td><code>el.attr(k, v?)</code> / <code>removeAttr(k)</code> / <code>style(k, v?)</code></td>\n              <td><code>(String|Table, String?) -&gt; Element</code></td>\n              <td data-i18n-html=\"docs.web.dom.m6\">Gets/sets HTML attributes or inline CSS styles (also accepts a <code>Table</code> for batch updates).</td>\n            </tr>\n            <tr>\n              <td><code>addClass</code> / <code>removeClass</code> / <code>toggleClass</code> / <code>hasClass</code> / <code>show</code> / <code>hide</code></td>\n              <td><code>(String?) -&gt; Element | Bool</code></td>\n              <td data-i18n-html=\"docs.web.dom.m7\">Manages CSS classes and visibility cleanly with method chaining.</td>\n            </tr>\n            <tr>\n              <td><code>append</code> / <code>prepend</code> / <code>clear</code> / <code>remove</code> / <code>replace</code> / <code>select</code> / <code>focus</code></td>\n              <td><code>(...) -&gt; Element</code></td>\n              <td data-i18n-html=\"docs.web.dom.m8\">Mutates or queries the element subtree.</td>\n            </tr>\n            <tr>\n              <td><code>el.on(ev, fn)</code> / <code>el.off(ev)</code> / <code>el.trigger(ev, [data])</code> / <code>el.render()</code></td>\n              <td><code>(...) -&gt; Element | String</code></td>\n              <td data-i18n-html=\"docs.web.dom.m9\">Binds/removes/triggers DOM events (callback receives <code>{ type, key, value, target }</code>) or serializes to HTML via <code>render()</code>.</td>\n            </tr>\n          </tbody>\n        </table>"
+        }
+      ]
+    },
+    {
       "id": "errors",
       "label": "Diagnostics &amp; Conventions",
       "i18n": "docs.t.24",
@@ -378,6 +404,11 @@
           "id": "web-client",
           "label": "Web.Client (HTTP Client)",
           "i18n": "docs.web.cli.nav"
+        },
+        {
+          "id": "web-dom",
+          "label": "Web.Dom (Browser DOM & WASM)",
+          "i18n": "docs.web.dom.nav"
         }
       ]
     }
@@ -2272,6 +2303,32 @@
         {
           "type": "html",
           "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method / Property</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Client.fetch(url, [opts])</code></td>\n              <td><code>(String, Table?) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.cli.m1\">Sends an HTTP/1.1 request with optional <code>{ method, headers, query, body, timeout }</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Client.get(url, [opts])</code> / <code>delete(url, [opts])</code></td>\n              <td><code>(String, Table?) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.cli.m2\">Shorthand helpers for <code>GET</code> and <code>DELETE</code> requests.</td>\n            </tr>\n            <tr>\n              <td><code>Client.post / put / patch(url, [body], [opts])</code></td>\n              <td><code>(String, String|Table?, Table?) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.cli.m3\">Sends <code>POST</code>/<code>PUT</code>/<code>PATCH</code>; automatically serializes <code>Table</code>/<code>List</code> bodies as JSON.</td>\n            </tr>\n            <tr>\n              <td><code>Response</code></td>\n              <td><code>status, ok, headers, body, json()</code></td>\n              <td data-i18n-html=\"docs.web.cli.m4\">Returned response <code>Table</code> (<code>ok</code> is <code>TRUE</code> for 2xx; <code>json()</code> parses <code>body</code>).</td>\n            </tr>\n          </tbody>\n        </table>"
+        }
+      ]
+    },
+    {
+      "id": "web-dom",
+      "scope": "libraries",
+      "title": "Web.Dom",
+      "titleI18n": "docs.web.dom.title",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge\" data-i18n=\"docs.web.badge\">Web Package</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.web.dom.imp\">import Web ~Dom;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.web.dom.title\">Web.Dom</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.web.dom.desc\">Declarative, chainable Browser DOM bridge via WebAssembly (with a built-in native C99 Virtual DOM for CLI testing and SSR). Build interactive frontends in 100% pure Kuroba without writing JavaScript DOM boilerplate.</p>\n        </div>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Web ~Dom;\n\nivar count = 0;\nivar card = Dom.create(\"div\", {\n    class: \"card\",\n    style: { padding: \"16px\", borderRadius: \"12px\" }\n}, [\n    Dom.create(\"h3\", { text: \"Kuroba WASM Counter\" }),\n    Dom.create(\"button\", {\n        class: \"btn\",\n        text: \"Clicks: 0\",\n        onClick: function ~(ivar e) then\n            count++;\n            e.target.text(~\"Clicks: {count}\");\n        end\n    })\n]);\n\nDom.mount(\"#app\", card);"
+        },
+        {
+          "type": "h3",
+          "html": "API Reference",
+          "i18n": "docs.t.473"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method / Property</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Dom.create(tag, [props], [children])</code></td>\n              <td><code>(String, Table?, List?) -&gt; Element</code></td>\n              <td data-i18n-html=\"docs.web.dom.m1\">Declaratively creates an element with optional props (<code>text</code>, <code>html</code>, <code>class</code>, <code>id</code>, <code>value</code>, <code>style</code>, <code>attrs</code>, <code>onClick</code>/<code>onInput</code>/...) and child list.</td>\n            </tr>\n            <tr>\n              <td><code>Dom.select(css)</code> / <code>selectAll(css)</code> / <code>byId(id)</code></td>\n              <td><code>(String) -&gt; Element | List</code></td>\n              <td data-i18n-html=\"docs.web.dom.m2\">Queries DOM elements by CSS selector or ID (returns <code>NULL</code> if not found).</td>\n            </tr>\n            <tr>\n              <td><code>Dom.body()</code> / <code>Dom.title([str])</code> / <code>Dom.mount(target, node)</code></td>\n              <td><code>(...) -&gt; Element | String</code></td>\n              <td data-i18n-html=\"docs.web.dom.m3\">Accesses <code>document.body</code>, gets/sets page title, or clears <code>target</code> and mounts a node or list of nodes.</td>\n            </tr>\n            <tr>\n              <td><code>Dom.fetch(url, callback)</code></td>\n              <td><code>(String, Fn) -&gt; NULL</code></td>\n              <td data-i18n-html=\"docs.web.dom.m4\">Async browser <code>fetch()</code> bridge; invokes <code>callback({ ok, status, body, data })</code> with auto-parsed JSON in <code>data</code>.</td>\n            </tr>\n            <tr>\n              <td><code>el.text(s?)</code> / <code>el.html(s?)</code> / <code>el.val(s?)</code></td>\n              <td><code>(String?) -&gt; String | Element</code></td>\n              <td data-i18n-html=\"docs.web.dom.m5\">Gets or sets <code>textContent</code>, <code>innerHTML</code>, or form <code>value</code> (chainable when setting).</td>\n            </tr>\n            <tr>\n              <td><code>el.attr(k, v?)</code> / <code>removeAttr(k)</code> / <code>style(k, v?)</code></td>\n              <td><code>(String|Table, String?) -&gt; Element</code></td>\n              <td data-i18n-html=\"docs.web.dom.m6\">Gets/sets HTML attributes or inline CSS styles (also accepts a <code>Table</code> for batch updates).</td>\n            </tr>\n            <tr>\n              <td><code>addClass</code> / <code>removeClass</code> / <code>toggleClass</code> / <code>hasClass</code> / <code>show</code> / <code>hide</code></td>\n              <td><code>(String?) -&gt; Element | Bool</code></td>\n              <td data-i18n-html=\"docs.web.dom.m7\">Manages CSS classes and visibility cleanly with method chaining.</td>\n            </tr>\n            <tr>\n              <td><code>append</code> / <code>prepend</code> / <code>clear</code> / <code>remove</code> / <code>replace</code> / <code>select</code> / <code>focus</code></td>\n              <td><code>(...) -&gt; Element</code></td>\n              <td data-i18n-html=\"docs.web.dom.m8\">Mutates or queries the element subtree.</td>\n            </tr>\n            <tr>\n              <td><code>el.on(ev, fn)</code> / <code>el.off(ev)</code> / <code>el.trigger(ev, [data])</code> / <code>el.render()</code></td>\n              <td><code>(...) -&gt; Element | String</code></td>\n              <td data-i18n-html=\"docs.web.dom.m9\">Binds/removes/triggers DOM events (callback receives <code>{ type, key, value, target }</code>) or serializes to HTML via <code>render()</code>.</td>\n            </tr>\n          </tbody>\n        </table>"
         }
       ]
     },
