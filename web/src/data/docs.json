@@ -135,16 +135,63 @@
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "import Web ~Security;\n\n~~ 1. SHA-256 & HMAC-SHA256\nivar digest = Security.Hash.sha256(\"payload\");\nivar sig = Security.Hash.hmacSha256(\"secret\", \"payload\");\n\n~~ 2. Salted PBKDF2-HMAC-SHA256 Password Hashing\nivar pwdHash = Security.Password.hash(\"my-password-123\");\npasteLn(Security.Password.verify(\"my-password-123\", pwdHash)); ~~ TRUE\n\n~~ 3. HS256 JSON Web Tokens (with optional TTL in seconds)\nivar jwt = Security.Jwt.sign({ sub: \"yami\", role: \"admin\" }, \"jwt-secret\", 3600);\nivar claims = Security.Jwt.verify(jwt, \"jwt-secret\");\npasteLn(claims.role);                                          ~~ \"admin\"\n\n~~ 4. Base64, CSPRNG Tokens, Timing-Safe Comparison & Anti-XSS\nivar b64 = Security.Base64.encode(\"Kuroba\");\nivar csrf = Security.randomToken(32);                          ~~ 64-char hex\npasteLn(Security.timingSafeEqual(csrf, csrf));                 ~~ TRUE\npasteLn(Security.escapeHtml(\"<script>alert(1)</script>\"));     ~~ \"&lt;script&gt;alert(1)&lt;/script&gt;\""
-        },
-        {
-          "type": "h3",
-          "html": "API Reference",
-          "i18n": "docs.t.473"
+          "code": "import Web ~Security;\n\nivar csrf = Security.randomToken(32);                      ~~ 64-char hex\npasteLn(Security.timingSafeEqual(csrf, csrf));             ~~ TRUE\npasteLn(Security.escapeHtml(\"<script>alert(1)</script>\")); ~~ \"&lt;script&gt;alert(1)&lt;/script&gt;\""
         },
         {
           "type": "html",
-          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Security.Hash.sha256(str)</code></td>\n              <td><code>(String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m1\">Computes the lowercase 64-character hex SHA-256 digest of <code>str</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Hash.hmacSha256(secret, msg)</code></td>\n              <td><code>(String, String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m2\">Computes the lowercase hex HMAC-SHA256 authentication code.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Password.hash(pwd)</code></td>\n              <td><code>(String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m3\">Generates a 16-byte CSPRNG salt and derives a <code>pbkdf2$10000$&lt;salt&gt;$&lt;hash&gt;</code> string.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Password.verify(pwd, hash)</code></td>\n              <td><code>(String, String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.web.sec.m4\">Verifies a password against a stored PBKDF2 hash in constant time.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Jwt.sign(payload, secret, [ttlSec])</code></td>\n              <td><code>(Table, String, Int?) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m5\">Signs an HS256 JWT (automatically sets <code>iat</code> and optional <code>exp</code>).</td>\n            </tr>\n            <tr>\n              <td><code>Security.Jwt.verify(token, secret)</code></td>\n              <td><code>(String, String) -&gt; Table?</code></td>\n              <td data-i18n-html=\"docs.web.sec.m6\">Validates HS256 header, constant-time HMAC signature, and <code>exp</code>; returns claims <code>Table</code> or <code>NULL</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Base64.encode(str)</code> / <code>decode(str)</code></td>\n              <td><code>(String) -&gt; String?</code></td>\n              <td data-i18n-html=\"docs.web.sec.m7\">Encodes or decodes standard Base64 strings (returns <code>NULL</code> on malformed input).</td>\n            </tr>\n            <tr>\n              <td><code>Security.randomToken([bytes])</code></td>\n              <td><code>(Int?) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m8\">Generates a CSPRNG hex token (1–256 bytes, default <code>32</code> → 64 hex chars).</td>\n            </tr>\n            <tr>\n              <td><code>Security.timingSafeEqual(a, b)</code></td>\n              <td><code>(String, String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.web.sec.m9\">Compares two strings in constant time to prevent timing attacks.</td>\n            </tr>\n            <tr>\n              <td><code>Security.escapeHtml(str)</code></td>\n              <td><code>(String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m10\">Escapes <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>\"</code>, and <code>'</code> to prevent XSS injection.</td>\n            </tr>\n          </tbody>\n        </table>"
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Security.randomToken([bytes])</code></td>\n              <td><code>(Int?) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m8\">Generates a CSPRNG hex token (1–256 bytes, default <code>32</code> → 64 hex chars).</td>\n            </tr>\n            <tr>\n              <td><code>Security.timingSafeEqual(a, b)</code></td>\n              <td><code>(String, String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.web.sec.m9\">Compares two strings in constant time to prevent timing attacks.</td>\n            </tr>\n            <tr>\n              <td><code>Security.escapeHtml(str)</code></td>\n              <td><code>(String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m10\">Escapes <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>\"</code>, and <code>'</code> to prevent XSS injection.</td>\n            </tr>\n          </tbody>\n        </table>"
+        },
+        {
+          "type": "html",
+          "html": "<h3 data-i18n-html=\"docs.web.sec.h1\"><code>Security.Hash</code> &mdash; SHA-256 &amp; HMAC</h3>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Web ~Security;\n\nivar digest = Security.Hash.sha256(\"payload\");\nivar sig = Security.Hash.hmacSha256(\"secret\", \"payload\");"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Security.Hash.sha256(str)</code></td>\n              <td><code>(String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m1\">Computes the lowercase 64-character hex SHA-256 digest of <code>str</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Hash.hmacSha256(secret, msg)</code></td>\n              <td><code>(String, String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m2\">Computes the lowercase hex HMAC-SHA256 authentication code.</td>\n            </tr>\n          </tbody>\n        </table>"
+        },
+        {
+          "type": "html",
+          "html": "<h3 data-i18n-html=\"docs.web.sec.h2\"><code>Security.Password</code> &mdash; Salted PBKDF2 Hashing</h3>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Web ~Security;\n\nivar pwdHash = Security.Password.hash(\"my-password-123\");\npasteLn(Security.Password.verify(\"my-password-123\", pwdHash)); ~~ TRUE"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Security.Password.hash(pwd)</code></td>\n              <td><code>(String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m3\">Generates a 16-byte CSPRNG salt and derives a <code>pbkdf2$10000$&lt;salt&gt;$&lt;hash&gt;</code> string.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Password.verify(pwd, hash)</code></td>\n              <td><code>(String, String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.web.sec.m4\">Verifies a password against a stored PBKDF2 hash in constant time.</td>\n            </tr>\n          </tbody>\n        </table>"
+        },
+        {
+          "type": "html",
+          "html": "<h3 data-i18n-html=\"docs.web.sec.h3\"><code>Security.Jwt</code> &mdash; HS256 JSON Web Tokens</h3>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Web ~Security;\n\nivar jwt = Security.Jwt.sign({ sub: \"yami\", role: \"admin\" }, \"jwt-secret\", 3600);\nivar claims = Security.Jwt.verify(jwt, \"jwt-secret\");\npasteLn(claims.role); ~~ \"admin\""
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Security.Jwt.sign(payload, secret, [ttlSec])</code></td>\n              <td><code>(Table, String, Int?) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m5\">Signs an HS256 JWT (automatically sets <code>iat</code> and optional <code>exp</code>).</td>\n            </tr>\n            <tr>\n              <td><code>Security.Jwt.verify(token, secret)</code></td>\n              <td><code>(String, String) -&gt; Table?</code></td>\n              <td data-i18n-html=\"docs.web.sec.m6\">Validates HS256 header, constant-time HMAC signature, and <code>exp</code>; returns claims <code>Table</code> or <code>NULL</code>.</td>\n            </tr>\n          </tbody>\n        </table>"
+        },
+        {
+          "type": "html",
+          "html": "<h3 data-i18n-html=\"docs.web.sec.h4\"><code>Security.Base64</code> &mdash; Base64 Encoding</h3>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Web ~Security;\n\nivar b64 = Security.Base64.encode(\"Kuroba\");\npasteLn(Security.Base64.decode(b64)); ~~ \"Kuroba\""
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Security.Base64.encode(str)</code> / <code>decode(str)</code></td>\n              <td><code>(String) -&gt; String?</code></td>\n              <td data-i18n-html=\"docs.web.sec.m7\">Encodes or decodes standard Base64 strings (returns <code>NULL</code> on malformed input).</td>\n            </tr>\n          </tbody>\n        </table>"
         }
       ]
     },
@@ -2090,16 +2137,63 @@
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "import Web ~Security;\n\n~~ 1. SHA-256 & HMAC-SHA256\nivar digest = Security.Hash.sha256(\"payload\");\nivar sig = Security.Hash.hmacSha256(\"secret\", \"payload\");\n\n~~ 2. Salted PBKDF2-HMAC-SHA256 Password Hashing\nivar pwdHash = Security.Password.hash(\"my-password-123\");\npasteLn(Security.Password.verify(\"my-password-123\", pwdHash)); ~~ TRUE\n\n~~ 3. HS256 JSON Web Tokens (with optional TTL in seconds)\nivar jwt = Security.Jwt.sign({ sub: \"yami\", role: \"admin\" }, \"jwt-secret\", 3600);\nivar claims = Security.Jwt.verify(jwt, \"jwt-secret\");\npasteLn(claims.role);                                          ~~ \"admin\"\n\n~~ 4. Base64, CSPRNG Tokens, Timing-Safe Comparison & Anti-XSS\nivar b64 = Security.Base64.encode(\"Kuroba\");\nivar csrf = Security.randomToken(32);                          ~~ 64-char hex\npasteLn(Security.timingSafeEqual(csrf, csrf));                 ~~ TRUE\npasteLn(Security.escapeHtml(\"<script>alert(1)</script>\"));     ~~ \"&lt;script&gt;alert(1)&lt;/script&gt;\""
-        },
-        {
-          "type": "h3",
-          "html": "API Reference",
-          "i18n": "docs.t.473"
+          "code": "import Web ~Security;\n\nivar csrf = Security.randomToken(32);                      ~~ 64-char hex\npasteLn(Security.timingSafeEqual(csrf, csrf));             ~~ TRUE\npasteLn(Security.escapeHtml(\"<script>alert(1)</script>\")); ~~ \"&lt;script&gt;alert(1)&lt;/script&gt;\""
         },
         {
           "type": "html",
-          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Security.Hash.sha256(str)</code></td>\n              <td><code>(String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m1\">Computes the lowercase 64-character hex SHA-256 digest of <code>str</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Hash.hmacSha256(secret, msg)</code></td>\n              <td><code>(String, String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m2\">Computes the lowercase hex HMAC-SHA256 authentication code.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Password.hash(pwd)</code></td>\n              <td><code>(String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m3\">Generates a 16-byte CSPRNG salt and derives a <code>pbkdf2$10000$&lt;salt&gt;$&lt;hash&gt;</code> string.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Password.verify(pwd, hash)</code></td>\n              <td><code>(String, String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.web.sec.m4\">Verifies a password against a stored PBKDF2 hash in constant time.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Jwt.sign(payload, secret, [ttlSec])</code></td>\n              <td><code>(Table, String, Int?) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m5\">Signs an HS256 JWT (automatically sets <code>iat</code> and optional <code>exp</code>).</td>\n            </tr>\n            <tr>\n              <td><code>Security.Jwt.verify(token, secret)</code></td>\n              <td><code>(String, String) -&gt; Table?</code></td>\n              <td data-i18n-html=\"docs.web.sec.m6\">Validates HS256 header, constant-time HMAC signature, and <code>exp</code>; returns claims <code>Table</code> or <code>NULL</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Base64.encode(str)</code> / <code>decode(str)</code></td>\n              <td><code>(String) -&gt; String?</code></td>\n              <td data-i18n-html=\"docs.web.sec.m7\">Encodes or decodes standard Base64 strings (returns <code>NULL</code> on malformed input).</td>\n            </tr>\n            <tr>\n              <td><code>Security.randomToken([bytes])</code></td>\n              <td><code>(Int?) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m8\">Generates a CSPRNG hex token (1–256 bytes, default <code>32</code> → 64 hex chars).</td>\n            </tr>\n            <tr>\n              <td><code>Security.timingSafeEqual(a, b)</code></td>\n              <td><code>(String, String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.web.sec.m9\">Compares two strings in constant time to prevent timing attacks.</td>\n            </tr>\n            <tr>\n              <td><code>Security.escapeHtml(str)</code></td>\n              <td><code>(String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m10\">Escapes <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>\"</code>, and <code>'</code> to prevent XSS injection.</td>\n            </tr>\n          </tbody>\n        </table>"
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Security.randomToken([bytes])</code></td>\n              <td><code>(Int?) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m8\">Generates a CSPRNG hex token (1–256 bytes, default <code>32</code> → 64 hex chars).</td>\n            </tr>\n            <tr>\n              <td><code>Security.timingSafeEqual(a, b)</code></td>\n              <td><code>(String, String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.web.sec.m9\">Compares two strings in constant time to prevent timing attacks.</td>\n            </tr>\n            <tr>\n              <td><code>Security.escapeHtml(str)</code></td>\n              <td><code>(String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m10\">Escapes <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>\"</code>, and <code>'</code> to prevent XSS injection.</td>\n            </tr>\n          </tbody>\n        </table>"
+        },
+        {
+          "type": "html",
+          "html": "<h3 data-i18n-html=\"docs.web.sec.h1\"><code>Security.Hash</code> &mdash; SHA-256 &amp; HMAC</h3>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Web ~Security;\n\nivar digest = Security.Hash.sha256(\"payload\");\nivar sig = Security.Hash.hmacSha256(\"secret\", \"payload\");"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Security.Hash.sha256(str)</code></td>\n              <td><code>(String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m1\">Computes the lowercase 64-character hex SHA-256 digest of <code>str</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Hash.hmacSha256(secret, msg)</code></td>\n              <td><code>(String, String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m2\">Computes the lowercase hex HMAC-SHA256 authentication code.</td>\n            </tr>\n          </tbody>\n        </table>"
+        },
+        {
+          "type": "html",
+          "html": "<h3 data-i18n-html=\"docs.web.sec.h2\"><code>Security.Password</code> &mdash; Salted PBKDF2 Hashing</h3>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Web ~Security;\n\nivar pwdHash = Security.Password.hash(\"my-password-123\");\npasteLn(Security.Password.verify(\"my-password-123\", pwdHash)); ~~ TRUE"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Security.Password.hash(pwd)</code></td>\n              <td><code>(String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m3\">Generates a 16-byte CSPRNG salt and derives a <code>pbkdf2$10000$&lt;salt&gt;$&lt;hash&gt;</code> string.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Password.verify(pwd, hash)</code></td>\n              <td><code>(String, String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.web.sec.m4\">Verifies a password against a stored PBKDF2 hash in constant time.</td>\n            </tr>\n          </tbody>\n        </table>"
+        },
+        {
+          "type": "html",
+          "html": "<h3 data-i18n-html=\"docs.web.sec.h3\"><code>Security.Jwt</code> &mdash; HS256 JSON Web Tokens</h3>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Web ~Security;\n\nivar jwt = Security.Jwt.sign({ sub: \"yami\", role: \"admin\" }, \"jwt-secret\", 3600);\nivar claims = Security.Jwt.verify(jwt, \"jwt-secret\");\npasteLn(claims.role); ~~ \"admin\""
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Security.Jwt.sign(payload, secret, [ttlSec])</code></td>\n              <td><code>(Table, String, Int?) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m5\">Signs an HS256 JWT (automatically sets <code>iat</code> and optional <code>exp</code>).</td>\n            </tr>\n            <tr>\n              <td><code>Security.Jwt.verify(token, secret)</code></td>\n              <td><code>(String, String) -&gt; Table?</code></td>\n              <td data-i18n-html=\"docs.web.sec.m6\">Validates HS256 header, constant-time HMAC signature, and <code>exp</code>; returns claims <code>Table</code> or <code>NULL</code>.</td>\n            </tr>\n          </tbody>\n        </table>"
+        },
+        {
+          "type": "html",
+          "html": "<h3 data-i18n-html=\"docs.web.sec.h4\"><code>Security.Base64</code> &mdash; Base64 Encoding</h3>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Web ~Security;\n\nivar b64 = Security.Base64.encode(\"Kuroba\");\npasteLn(Security.Base64.decode(b64)); ~~ \"Kuroba\""
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Security.Base64.encode(str)</code> / <code>decode(str)</code></td>\n              <td><code>(String) -&gt; String?</code></td>\n              <td data-i18n-html=\"docs.web.sec.m7\">Encodes or decodes standard Base64 strings (returns <code>NULL</code> on malformed input).</td>\n            </tr>\n          </tbody>\n        </table>"
         }
       ]
     },

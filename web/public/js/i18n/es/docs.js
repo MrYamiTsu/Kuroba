@@ -2,8 +2,8 @@ window.__krbI18nRegister('es', 'docs', {
   "page.title": "Docs — Kuroba",
   "docs.attr.1": "Buscar en la documentación (pulsa / para enfocar)...",
   "docs.attr.2": "Sección de documentación",
-  "docs.t.3": "<span>Guía</span>",
-  "docs.t.4": "<span>Bibliotecas</span>",
+  "docs.t.3": "Guía",
+  "docs.t.4": "Bibliotecas",
   "docs.t.5": "Explorar capítulos (16)",
   "docs.t.6": "Arquitectura y configuración",
   "docs.t.7": "Inicio rápido e instalación",
@@ -661,5 +661,9 @@ window.__krbI18nRegister('es', 'docs', {
   "docs.math.calc.m4": "Resuelve el sistema lineal <code>Ax = b</code> por eliminación de Gauss con pivoteo parcial (devuelve <code>NULL</code> si es singular).",
   "docs.math.stats.h": "<code>Math.Stats</code> &mdash; Estadística descriptiva y Regresión lineal",
   "docs.math.stats.m1": "Media aritmética, mediana, varianza poblacional y desviación estándar de una <code>List</code> numérica.",
-  "docs.math.stats.m2": "Regresión lineal por mínimos cuadrados que devuelve <code>{ slope, intercept, r2 }</code>."
+  "docs.math.stats.m2": "Regresión lineal por mínimos cuadrados que devuelve <code>{ slope, intercept, r2 }</code>.",
+  "docs.web.sec.h1": "<code>Security.Hash</code> &mdash; SHA-256 y HMAC",
+  "docs.web.sec.h2": "<code>Security.Password</code> &mdash; Hashing PBKDF2 con sal",
+  "docs.web.sec.h3": "<code>Security.Jwt</code> &mdash; JSON Web Tokens HS256",
+  "docs.web.sec.h4": "<code>Security.Base64</code> &mdash; Codificación Base64"
 });
