@@ -4236,6 +4236,42 @@ static void lock_or_unlock_statement(bool isUnlock)
     emit_op_16(isUnlock ? OP_UNLOCK_VAR : OP_LOCK_VAR, nameConst);
 }
 
+#define KRB_MAX_NS_DEPTH 8
+
+static uint16_t parse_dotted_path_constant(int *outDepth)
+{
+    char buf[512];
+    size_t len = 0;
+    int depth = 1;
+    Token first = parser.previous;
+    if ((size_t)first.length < sizeof(buf) - 1)
+    {
+        memcpy(buf, first.start, (size_t)first.length);
+        len = (size_t)first.length;
+    }
+    while (match(TOKEN_DOT))
+    {
+        consume(TOKEN_IDENTIFIER, "Expected identifier after '.' in module path.");
+        Token seg = parser.previous;
+        depth++;
+        if (depth > KRB_MAX_NS_DEPTH)
+        {
+            error("Module/namespace path exceeds maximum nesting depth of 8.");
+        }
+        if (len + 1 + (size_t)seg.length < sizeof(buf) - 1)
+        {
+            buf[len++] = '.';
+            memcpy(buf + len, seg.start, (size_t)seg.length);
+            len += (size_t)seg.length;
+        }
+    }
+    buf[len] = '\0';
+    if (outDepth) *outDepth = depth;
+    char *copy = (char *)malloc(len + 1);
+    memcpy(copy, buf, len + 1);
+    return (uint16_t)krb_add_constant(current_chunk(), krb_string(copy));
+}
+
 static void import_statement(void)
 {
     uint8_t pkgFlags = match(TOKEN_QUESTION) ? 0x01 : 0x00;
@@ -4274,8 +4310,7 @@ static void import_statement(void)
     }
 
     consume(TOKEN_IDENTIFIER, "Expected module name or file path after 'import'.");
-    Token pkg = parser.previous;
-    pkgConst = identifier_constant(&pkg);
+    pkgConst = parse_dotted_path_constant(NULL);
 
     uint16_t subConsts[64];
     uint8_t subFlags[64];
@@ -4394,8 +4429,8 @@ static void export_statement(void)
 static void namespace_declaration(void)
 {
     consume(TOKEN_IDENTIFIER, "Expected namespace name after 'namespace'.");
-    Token nsTok = parser.previous;
-    uint16_t nsConst = identifier_constant(&nsTok);
+    int nsDepth = 1;
+    uint16_t nsConst = parse_dotted_path_constant(&nsDepth);
 
     if (match(TOKEN_TILDE))
     {
@@ -4407,6 +4442,10 @@ static void namespace_declaration(void)
             return;
         }
         consume(TOKEN_IDENTIFIER, "Expected submodule name or 'class' after '~'.");
+        if (nsDepth + 1 > KRB_MAX_NS_DEPTH)
+        {
+            error("Namespace path exceeds maximum nesting depth of 8.");
+        }
         Token subTok = parser.previous;
         uint16_t subConst = identifier_constant(&subTok);
         if (match(TOKEN_SEMICOLON))

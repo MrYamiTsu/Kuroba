@@ -1808,7 +1808,7 @@ static void scan_namespaces_in_source(const char *src, NsScanCallback cb, void *
             while (*p == ' ' || *p == '\t')
                 p++;
             const char *idStart = p;
-            while (*p && (isalnum((unsigned char)*p) || *p == '_'))
+            while (*p && (isalnum((unsigned char)*p) || *p == '_' || *p == '.'))
                 p++;
             size_t idLen = (size_t)(p - idStart);
             if (idLen > 0)
@@ -1955,29 +1955,39 @@ static void discover_namespace_files(const char *pkgName, const char **subs, int
         ns_index_built = true;
     }
 
+    size_t pkgNameLen = strlen(pkgName);
     for (int i = 0; i < ns_index_count; i++)
     {
         NsIndexEntry *e = &ns_index[i];
-        if (strcmp(e->pkg, pkgName) != 0)
-            continue;
-
         bool match = false;
-        if (e->sub == NULL)
+        if (strcmp(e->pkg, pkgName) == 0)
         {
-            match = true;
-        }
-        else if (subCount == 0)
-        {
-            match = true;
-        }
-        else
-        {
-            for (int j = 0; j < subCount; j++)
+            if (e->sub == NULL || subCount == 0)
+                match = true;
+            else
             {
-                if (strcmp(e->sub, subs[j]) == 0)
+                for (int j = 0; j < subCount; j++)
                 {
-                    match = true;
-                    break;
+                    if (strcmp(e->sub, subs[j]) == 0) { match = true; break; }
+                }
+            }
+        }
+        else if (strncmp(e->pkg, pkgName, pkgNameLen) == 0 && e->pkg[pkgNameLen] == '.')
+        {
+            /* Child dot-path file, e.g. 'namespace MyApp.Routes.Users;' imported via 'import MyApp.Routes ~Users;' */
+            const char *childSeg = e->pkg + pkgNameLen + 1;
+            if (subCount == 0)
+                match = true;
+            else
+            {
+                for (int j = 0; j < subCount; j++)
+                {
+                    size_t sl = strlen(subs[j]);
+                    if (strncmp(childSeg, subs[j], sl) == 0 && (childSeg[sl] == '\0' || childSeg[sl] == '.'))
+                    {
+                        match = true;
+                        break;
+                    }
                 }
             }
         }
@@ -2299,17 +2309,63 @@ static bool execute_path_import(const char *relPath, const char *alias, Table *t
     return true;
 }
 
+static ObjTable *ensure_namespace_path(const char *dottedPath)
+{
+    Table *curFields = &vm.globals;
+    ObjTable *curTbl = NULL;
+    const char *p = dottedPath;
+    while (*p)
+    {
+        const char *dot = strchr(p, '.');
+        size_t len = dot ? (size_t)(dot - p) : strlen(p);
+        char seg[128];
+        if (len >= sizeof(seg)) len = sizeof(seg) - 1;
+        memcpy(seg, p, len);
+        seg[len] = '\0';
+        curTbl = ensure_namespace_table(curFields, seg);
+        curFields = &curTbl->fields;
+        if (!dot) break;
+        p = dot + 1;
+    }
+    return curTbl;
+}
+
+static bool resolve_module_path(const char *dottedPath, ObjTable **outTbl)
+{
+    Table *curFields = &vm.globals;
+    ObjTable *curTbl = NULL;
+    const char *p = dottedPath;
+    while (*p)
+    {
+        const char *dot = strchr(p, '.');
+        int len = dot ? (int)(dot - p) : (int)strlen(p);
+        KrbValue v;
+        if (!krb_table_get(curFields, p, len, &v) || !IS_TABLE(v))
+            return false;
+        curTbl = AS_TABLE(v);
+        curFields = &curTbl->fields;
+        if (!dot) break;
+        p = dot + 1;
+    }
+    if (!curTbl) return false;
+    *outTbl = curTbl;
+    return true;
+}
+
 static bool execute_module_import(const char *pkgName, const char *pkgAlias, const char **subNames, const char **subAliases, int subCount, bool exposeAllIfZero, Table *targetScope, bool *didThrow)
 {
     *didThrow = false;
-    if (strcmp(pkgName, "Std") != 0 && strcmp(pkgName, "Web") != 0)
+    const char *firstDot = strchr(pkgName, '.');
+    size_t rootLen = firstDot ? (size_t)(firstDot - pkgName) : strlen(pkgName);
+    bool isBuiltinRoot = (rootLen == 3 && strncmp(pkgName, "Std", 3) == 0) ||
+                         (rootLen == 3 && strncmp(pkgName, "Web", 3) == 0);
+    if (!isBuiltinRoot)
     {
         bool alreadySatisfied = false;
-        KrbValue existingPkg;
-        if (subCount > 0 && krb_table_get(&vm.globals, pkgName, (int)strlen(pkgName), &existingPkg) && IS_TABLE(existingPkg))
+        ObjTable *et = NULL;
+        if (subCount > 0 && resolve_module_path(pkgName, &et))
         {
             alreadySatisfied = true;
-            ObjTable *et = AS_TABLE(existingPkg);
             for (int i = 0; i < subCount; i++)
             {
                 KrbValue dummy;
@@ -2328,14 +2384,13 @@ static bool execute_module_import(const char *pkgName, const char *pkgAlias, con
         }
     }
 
-    KrbValue pkgVal;
-    if (!krb_table_get(&vm.globals, pkgName, (int)strlen(pkgName), &pkgVal) || !IS_TABLE(pkgVal))
+    ObjTable *pkgTbl = NULL;
+    if (!resolve_module_path(pkgName, &pkgTbl))
     {
         *didThrow = true;
         return trigger_runtime_error("ImportError", "Module '%s' not found.", pkgName);
     }
-
-    ObjTable *pkgTbl = AS_TABLE(pkgVal);
+    KrbValue pkgVal = krb_obj_val((Obj *)pkgTbl);
 
     if (subCount == 0 && exposeAllIfZero)
     {
@@ -2519,8 +2574,8 @@ static bool resolve_lazy_property(ObjTable *table, const char *propName, int pro
     for (int i = 0; i < vm.lazyImportCount; i++)
     {
         LazyImportEntry *e = &vm.lazyImports[i];
-        KrbValue pkgVal;
-        if (!krb_table_get(&vm.globals, e->pkgName, (int)strlen(e->pkgName), &pkgVal) || !IS_TABLE(pkgVal) || AS_TABLE(pkgVal) != table)
+        ObjTable *pkgTbl = NULL;
+        if (!resolve_module_path(e->pkgName, &pkgTbl) || pkgTbl != table)
             continue;
         for (int j = 0; j < e->subCount; j++)
         {
@@ -3881,7 +3936,7 @@ static InterpretResult run(int minFrameCount)
         {
             uint16_t nameIdx = READ_SHORT();
             const char *nsName = CURRENT_CHUNK.constants.values[nameIdx].as.string;
-            ObjTable *nsTbl = ensure_namespace_table(&vm.globals, nsName);
+            ObjTable *nsTbl = ensure_namespace_path(nsName);
             ObjTable *localTbl = krb_new_obj_table();
             if (vm.nsDepth < 32)
             {
@@ -3899,7 +3954,7 @@ static InterpretResult run(int minFrameCount)
             uint16_t subIdx = READ_SHORT();
             const char *parentName = CURRENT_CHUNK.constants.values[parentIdx].as.string;
             const char *subName = CURRENT_CHUNK.constants.values[subIdx].as.string;
-            ObjTable *parentTbl = ensure_namespace_table(&vm.globals, parentName);
+            ObjTable *parentTbl = ensure_namespace_path(parentName);
             ObjTable *subTbl = ensure_namespace_table(&parentTbl->fields, subName);
             ObjTable *localTbl = krb_new_obj_table();
             if (vm.nsDepth < 32)
