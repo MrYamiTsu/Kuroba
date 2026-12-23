@@ -1471,7 +1471,8 @@ void krb_init_stdlib(void)
         {"stringify", json_stringify}, {"parse", json_parse}, {"isValid", json_is_valid},
         {"minify", json_minify}, {"format", json_format}, {"write", json_write}, {"read", json_read}
     };
-    REG_MOD("Json", stdTbl, jsonFns);
+    ObjTable *jsonTbl = REG_MOD("Json", stdTbl, jsonFns);
+    krb_init_std_data(stdTbl, jsonTbl);
 
     static const NativeReg pathFns[] = {
         {"join", path_join}, {"extname", path_extname}, {"basename", path_basename}, {"dirname", path_dirname},

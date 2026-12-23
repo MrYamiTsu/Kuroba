@@ -24,6 +24,9 @@ KrbValue krb_json_parse_str(const char* str);
 // Advanced Math extensions (engine/src/math_ext.c)
 void krb_init_math_ext(ObjTable* mathTbl);
 
+// Unified Std.Data module (engine/src/data_krb.c)
+void krb_init_std_data(ObjTable* stdTbl, ObjTable* jsonTbl);
+
 // Web.Dom browser WASM + native Virtual DOM (engine/src/web_dom.c)
 void krb_init_web_dom(ObjTable* webTbl);
 void krb_dom_mark_roots(void);

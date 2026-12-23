@@ -349,6 +349,11 @@
           "i18n": "docs.t.33"
         },
         {
+          "id": "std-data",
+          "label": "Std.Data (JSON, CSV, TOML, XML, YAML, MsgPack, CBOR)",
+          "i18n": "docs.std.data.nav"
+        },
+        {
           "id": "stde-path",
           "label": "Std.Path (Filesystem Paths)",
           "i18n": "docs.t.34"
@@ -2001,6 +2006,53 @@
         {
           "type": "html",
           "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.405\">Member / Signature</th>\n              <th data-i18n=\"docs.t.406\">Type &amp; Arguments</th>\n              <th data-i18n=\"docs.t.407\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Json.parse(text)</code></td>\n              <td><code>(ivar text: String) -&gt; Any</code></td>\n              <td data-i18n=\"docs.t.408\">Parses a JSON string into a Kuroba Table, List, or primitive value.</td>\n            </tr>\n            <tr>\n              <td><code>Json.stringify(val)</code></td>\n              <td><code>(ivar val: Any) -&gt; String</code></td>\n              <td data-i18n=\"docs.t.409\">Serializes a Kuroba Table, List, or primitive into a compact JSON string.</td>\n            </tr>\n            <tr>\n              <td><code>Json.isValid(text)</code></td>\n              <td><code>(ivar text: String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.410\">Validates whether <code>text</code> is valid JSON without throwing errors.</td>\n            </tr>\n            <tr>\n              <td><code>Json.format(val, indent)</code></td>\n              <td><code>(ivar val: Any, ivar indent: Int) -&gt; String</code></td>\n              <td data-i18n=\"docs.t.411\">Formats value into pretty-printed JSON string with switch indentation spaces.</td>\n            </tr>\n            <tr>\n              <td><code>Json.minify(text)</code></td>\n              <td><code>(ivar text: String) -&gt; String</code></td>\n              <td data-i18n=\"docs.t.412\">Minifies a formatted JSON string by stripping whitespace and newlines.</td>\n            </tr>\n            <tr>\n              <td><code>Json.read(path)</code></td>\n              <td><code>(ivar path: String) -&gt; Any</code></td>\n              <td data-i18n=\"docs.t.413\">Reads a file from disk and parses its contents as JSON.</td>\n            </tr>\n            <tr>\n              <td><code>Json.write(path, val, indent)</code></td>\n              <td><code>(ivar path, ivar val, ivar indent) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.414\">Serializes and writes JSON value to <code>path</code> with optional indentation.</td>\n            </tr>\n          </tbody>\n        </table>"
+        }
+      ]
+    },
+    {
+      "id": "std-data",
+      "scope": "libraries",
+      "title": "Std.Data",
+      "titleI18n": "docs.std.data.title",
+      "blocks": [
+        {
+          "type": "html",
+          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge stde\" data-i18n=\"docs.t.401\">Std Core Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.std.data.imp\">import Std ~Data;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.std.data.title\">Std.Data</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.std.data.desc\">Unified pure-C99 structured data toolkit (0 external dependencies) covering text formats (<code>Json</code>, <code>Csv</code>, <code>Toml</code>, <code>Xml</code>, <code>Yaml</code>) and compact binary formats (<code>MsgPack</code>, <code>Cbor</code>) plus automatic extension-based <code>Data.read</code> / <code>Data.write</code>.</p>\n        </div>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Std ~Data;\n\n~~ Auto-detect format by file extension (.json, .csv, .toml, .xml, .yaml, .msgpack, .cbor)\nData.write(\"config.toml\", { app: \"Kuroba\", port: 4056 });\nivar cfg = Data.read(\"config.toml\");\npasteLn(cfg.port); ~~ 4056"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.405\">Member / Signature</th>\n              <th data-i18n=\"docs.t.406\">Type &amp; Arguments</th>\n              <th data-i18n=\"docs.t.407\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Data.read(path)</code></td>\n              <td><code>(String) -&gt; Any</code></td>\n              <td data-i18n-html=\"docs.std.data.m1\">Reads and parses/decodes a file automatically based on its extension (<code>.json</code>, <code>.csv</code>, <code>.toml</code>, <code>.xml</code>/<code>.xaml</code>/<code>.svg</code>, <code>.yaml</code>/<code>.yml</code>, <code>.msgpack</code>, <code>.cbor</code>).</td>\n            </tr>\n            <tr>\n              <td><code>Data.write(path, val)</code></td>\n              <td><code>(String, Any) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.std.data.m2\">Serializes/encodes and writes <code>val</code> to disk using the file extension format.</td>\n            </tr>\n          </tbody>\n        </table>"
+        },
+        {
+          "type": "html",
+          "html": "<h3 data-i18n-html=\"docs.std.data.h1\">Text Formats (<code>Json</code>, <code>Csv</code>, <code>Toml</code>, <code>Xml</code>, <code>Yaml</code>)</h3>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Std ~Data;\n\nivar rows = Data.Csv.parse(\"name,role\\nKenji,Shinobi\");\nivar cfg  = Data.Toml.parse(\"port = 4056\\n[db]\\nhost = \\\"localhost\\\"\");\nivar svg  = Data.Xml.parse(\"<svg width=\\\"100\\\"><rect x=\\\"0\\\"/></svg>\");\nivar yml  = Data.Yaml.parse(\"app: Kuroba\\ntags:\\n  - c99\\n  - fast\");"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.405\">Submodule</th>\n              <th data-i18n=\"docs.t.406\">Methods</th>\n              <th data-i18n=\"docs.t.407\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Data.Json</code></td>\n              <td><code>parse, stringify, read, write, isValid, format, minify</code></td>\n              <td data-i18n-html=\"docs.std.data.t1\">Direct alias to <code>Std.Json</code> (backward compatible).</td>\n            </tr>\n            <tr>\n              <td><code>Data.Csv</code></td>\n              <td><code>parse(s, opts?), stringify(l), read, write</code></td>\n              <td data-i18n-html=\"docs.std.data.t2\">RFC-4180 CSV (headers by default, <code>{ headers: FALSE }</code> for raw rows, quoted commas &amp; escaped quotes).</td>\n            </tr>\n            <tr>\n              <td><code>Data.Toml</code></td>\n              <td><code>parse(s), stringify(t), read, write</code></td>\n              <td data-i18n-html=\"docs.std.data.t3\">TOML config parser/emitter supporting <code>[sections]</code>, arrays, inline tables <code>{ k = v }</code>, and comments.</td>\n            </tr>\n            <tr>\n              <td><code>Data.Xml</code></td>\n              <td><code>parse(s), stringify(n), read, write</code></td>\n              <td data-i18n-html=\"docs.std.data.t4\">Lightweight XML/XAML/SVG tree <code>{ tag, attrs, text, children }</code> with entity escaping and self-closing tags.</td>\n            </tr>\n            <tr>\n              <td><code>Data.Yaml</code></td>\n              <td><code>parse(s), stringify(v), read, write</code></td>\n              <td data-i18n-html=\"docs.std.data.t5\">Practical indentation-based YAML subset (nested maps, lists, inline collections, scalars, comments).</td>\n            </tr>\n          </tbody>\n        </table>"
+        },
+        {
+          "type": "html",
+          "html": "<h3 data-i18n-html=\"docs.std.data.h2\">Binary Formats (<code>MsgPack</code>, <code>Cbor</code>)</h3>"
+        },
+        {
+          "type": "code",
+          "lang": "kuroba",
+          "code": "import Std ~Data;\n\nivar payload = { hero: \"Kenji\", hp: 100, tags: [\"fast\", \"binary\"] };\nivar mpBytes = Data.MsgPack.encode(payload);\nivar decoded = Data.MsgPack.decode(mpBytes);\n\nivar cborBytes = Data.Cbor.encode(payload);\nData.Cbor.write(\"save.cbor\", payload);"
+        },
+        {
+          "type": "html",
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.405\">Submodule</th>\n              <th data-i18n=\"docs.t.406\">Methods</th>\n              <th data-i18n=\"docs.t.407\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Data.MsgPack</code></td>\n              <td><code>encode(v) -&gt; List&lt;Int&gt;, decode(b), read, write</code></td>\n              <td data-i18n-html=\"docs.std.data.b1\">Compact MessagePack binary serialization for Tables, Lists, Strings, Ints, Floats, Bools, and <code>NULL</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Data.Cbor</code></td>\n              <td><code>encode(v) -&gt; List&lt;Int&gt;, decode(b), read, write</code></td>\n              <td data-i18n-html=\"docs.std.data.b2\">RFC 8949 CBOR binary encoding/decoding matching Kuroba native types.</td>\n            </tr>\n          </tbody>\n        </table>"
         }
       ]
     },

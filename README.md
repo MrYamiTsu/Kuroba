@@ -157,6 +157,7 @@ Kuroba/
   - [x] Import aliases (`import Std as S;`, `import Std ~(Json as J, ?Time as T);`) & direct relative path imports (`import "./routes/auth.krb";`)
   - [x] Multi-line triple-quoted strings (`"""..."""` & `~"""..."""` with automatic dedent and unescaped quotes)
   - [x] Advanced `Std.Math` submodules (`Math.Linear` `Vec2`/`Vec3`/`Mat2`/`Mat3`/`Mat4` & 2D/3D transforms, `Math.Complex`, `Math.Calc` `derive`/`integrate`/`newton`/`solveLinear`, `Math.Stats` `mean`/`median`/`variance`/`stdDev`/`linReg`, plus `PHI`/`INF`)
+  - [x] Unified `Std.Data` module (`Data.Json`, `Data.Csv`, `Data.Toml`, `Data.Xml`, `Data.Yaml`, `Data.MsgPack`, `Data.Cbor`, plus extension auto-detect `Data.read` / `Data.write`)
 - [ ] Full-Stack `Web` Package (Native HTTP, Security, Real-Time & Browser DOM — 8 submodules):
   - [x] `Web.Store` — Key-value & session store (`create`, `open`, `set`/`get`/`incr` with TTL expiration, JSON persistence)
   - [x] `Web.Url` — URL & query string utilities (`parse`, `encode`, `decode`, `query`)

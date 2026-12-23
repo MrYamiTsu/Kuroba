@@ -678,5 +678,20 @@ window.__krbI18nRegister('de', 'docs', {
   "docs.web.dom.m6": "Liest/setzt HTML-Attribute oder Inline-CSS-Stile (akzeptiert auch eine <code>Table</code> für mehrere Werte).",
   "docs.web.dom.m7": "Verwaltet CSS-Klassen und Sichtbarkeit sauber mit Methodenverkettung.",
   "docs.web.dom.m8": "Verändert oder durchsucht den Teilbaum des Elements.",
-  "docs.web.dom.m9": "Bindet/entfernt/löst DOM-Events aus (Callback erhält <code>{ type, key, value, target }</code>) oder serialisiert per <code>render()</code> zu HTML."
+  "docs.web.dom.m9": "Bindet/entfernt/löst DOM-Events aus (Callback erhält <code>{ type, key, value, target }</code>) oder serialisiert per <code>render()</code> zu HTML.",
+  "docs.std.data.nav": "Std.Data (JSON, CSV, TOML, XML, YAML, MsgPack, CBOR)",
+  "docs.std.data.title": "Std.Data",
+  "docs.std.data.imp": "import Std ~Data;",
+  "docs.std.data.desc": "Einheitliches C99-Daten-Toolkit (0 Abhängigkeiten) für Textformate (<code>Json</code>, <code>Csv</code>, <code>Toml</code>, <code>Xml</code>, <code>Yaml</code>) und kompakte Binärformate (<code>MsgPack</code>, <code>Cbor</code>) mit automatischer Endungserkennung per <code>Data.read</code> / <code>Data.write</code>.",
+  "docs.std.data.m1": "Liest und parst/dekodiert eine Datei automatisch anhand ihrer Endung (<code>.json</code>, <code>.csv</code>, <code>.toml</code>, <code>.xml</code>/<code>.xaml</code>/<code>.svg</code>, <code>.yaml</code>/<code>.yml</code>, <code>.msgpack</code>, <code>.cbor</code>).",
+  "docs.std.data.m2": "Serialisiert/kodiert und schreibt <code>val</code> gemäß der Dateiendung auf die Festplatte.",
+  "docs.std.data.h1": "Textformate (<code>Json</code>, <code>Csv</code>, <code>Toml</code>, <code>Xml</code>, <code>Yaml</code>)",
+  "docs.std.data.h2": "Binärformate (<code>MsgPack</code>, <code>Cbor</code>)",
+  "docs.std.data.t1": "Direkter Alias auf <code>Std.Json</code> (abwärtskompatibel).",
+  "docs.std.data.t2": "RFC-4180-CSV (standardmäßig mit Kopfzeile, <code>{ headers: FALSE }</code> für Rohzeilen, maskierte Anführungszeichen &amp; Kommas).",
+  "docs.std.data.t3": "TOML-Parser/Emitter mit <code>[Sektionen]</code>, Arrays, Inline-Tabellen <code>{ k = v }</code> und Kommentaren.",
+  "docs.std.data.t4": "Leichtgewichtiger XML/XAML/SVG-Baum <code>{ tag, attrs, text, children }</code> mit Entity-Escaping und selbstschließenden Tags.",
+  "docs.std.data.t5": "Praktische einrückungsbasierte YAML-Teilmenge (verschachtelte Maps, Listen, Inline-Strukturen, Skalare, Kommentare).",
+  "docs.std.data.b1": "Kompakte MessagePack-Binärserialisierung für Tables, Lists, Strings, Ints, Floats, Bools und <code>NULL</code>.",
+  "docs.std.data.b2": "RFC-8949-CBOR-Binärkodierung/-dekodierung passend zu nativen Kuroba-Typen."
 });

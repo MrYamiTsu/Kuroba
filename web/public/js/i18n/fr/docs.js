@@ -678,5 +678,20 @@ window.__krbI18nRegister('fr', 'docs', {
   "docs.web.dom.m6": "Lit/modifie attributs HTML ou styles CSS inline (accepte aussi une <code>Table</code> pour plusieurs propriétés).",
   "docs.web.dom.m7": "Gère classes CSS et visibilité proprement avec chaînage.",
   "docs.web.dom.m8": "Modifie ou interroge le sous-arbre DOM de l'élément.",
-  "docs.web.dom.m9": "Attache/retire/déclenche des événements DOM (reçoit <code>{ type, key, value, target }</code>) ou sérialise en HTML avec <code>render()</code>."
+  "docs.web.dom.m9": "Attache/retire/déclenche des événements DOM (reçoit <code>{ type, key, value, target }</code>) ou sérialise en HTML avec <code>render()</code>.",
+  "docs.std.data.nav": "Std.Data (JSON, CSV, TOML, XML, YAML, MsgPack, CBOR)",
+  "docs.std.data.title": "Std.Data",
+  "docs.std.data.imp": "import Std ~Data;",
+  "docs.std.data.desc": "Boîte à outils unifiée en C99 pur (0 dépendance) pour les formats texte (<code>Json</code>, <code>Csv</code>, <code>Toml</code>, <code>Xml</code>, <code>Yaml</code>) et binaires compacts (<code>MsgPack</code>, <code>Cbor</code>) avec auto-détection par extension via <code>Data.read</code> / <code>Data.write</code>.",
+  "docs.std.data.m1": "Lit et parse/décode automatiquement un fichier selon son extension (<code>.json</code>, <code>.csv</code>, <code>.toml</code>, <code>.xml</code>/<code>.xaml</code>/<code>.svg</code>, <code>.yaml</code>/<code>.yml</code>, <code>.msgpack</code>, <code>.cbor</code>).",
+  "docs.std.data.m2": "Sérialise/encode et écrit <code>val</code> sur disque selon l'extension du fichier.",
+  "docs.std.data.h1": "Formats texte (<code>Json</code>, <code>Csv</code>, <code>Toml</code>, <code>Xml</code>, <code>Yaml</code>)",
+  "docs.std.data.h2": "Formats binaires (<code>MsgPack</code>, <code>Cbor</code>)",
+  "docs.std.data.t1": "Alias direct vers <code>Std.Json</code> (rétrocompatible).",
+  "docs.std.data.t2": "CSV RFC-4180 (headers par défaut, <code>{ headers: FALSE }</code> pour lignes brutes, guillemets et virgules échappés).",
+  "docs.std.data.t3": "Parseur/émetteur TOML supportant <code>[sections]</code>, tableaux, tables inline <code>{ k = v }</code> et commentaires.",
+  "docs.std.data.t4": "Arbre léger XML/XAML/SVG <code>{ tag, attrs, text, children }</code> avec échappement d'entités et balises auto-fermantes.",
+  "docs.std.data.t5": "Sous-ensemble YAML par indentation (maps imbriquées, listes, collections inline, scalaires, commentaires).",
+  "docs.std.data.b1": "Sérialisation binaire compacte MessagePack pour Tables, Lists, Strings, Ints, Floats, Bools et <code>NULL</code>.",
+  "docs.std.data.b2": "Encodage/décodage binaire CBOR (RFC 8949) mappé sur les types natifs Kuroba."
 });
