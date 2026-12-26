@@ -34,4 +34,10 @@ void krb_dom_reset(void);
 void krb_dom_dispatch_event(int handlerId, const char* type, const char* key, const char* val);
 void krb_dom_dispatch_fetch(int cbId, int ok, int status, const char* body);
 
+// Web.Socket RFC 6455 WebSocket server + client + WASM bridge (engine/src/web_socket.c)
+void krb_init_web_socket(ObjTable* webTbl);
+void krb_ws_mark_roots(void);
+void krb_ws_reset(void);
+void krb_ws_dispatch_wasm(int wsId, int kind, const char* payload);
+
 #endif // KUROBA_STDLIB_H

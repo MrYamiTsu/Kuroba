@@ -1394,4 +1394,5 @@ void krb_init_web(void)
 
     krb_init_web_http(webTbl);
     krb_init_web_dom(webTbl);
+    krb_init_web_socket(webTbl);
 }

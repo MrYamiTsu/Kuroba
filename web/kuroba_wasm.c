@@ -43,6 +43,7 @@ WASM_EXPORT
 void krb_wasm_reset(void)
 {
     krb_dom_reset();
+    krb_ws_reset();
     if (wasm_vm_initialized)
     {
         krb_free_vm();
@@ -63,6 +64,14 @@ WASM_EXPORT
 void krb_wasm_dom_fetch_done(int cbId, int ok, int status, const char *body)
 {
     krb_dom_dispatch_fetch(cbId, ok, status, body);
+    fflush(stdout);
+    fflush(stderr);
+}
+
+WASM_EXPORT
+void krb_wasm_ws_dispatch(int wsId, int kind, const char *payload)
+{
+    krb_ws_dispatch_wasm(wsId, kind, payload);
     fflush(stdout);
     fflush(stderr);
 }

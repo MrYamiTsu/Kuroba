@@ -158,14 +158,14 @@ Kuroba/
   - [x] Multi-line triple-quoted strings (`"""..."""` & `~"""..."""` with automatic dedent and unescaped quotes)
   - [x] Advanced `Std.Math` submodules (`Math.Linear` `Vec2`/`Vec3`/`Mat2`/`Mat3`/`Mat4` & 2D/3D transforms, `Math.Complex`, `Math.Calc` `derive`/`integrate`/`newton`/`solveLinear`, `Math.Stats` `mean`/`median`/`variance`/`stdDev`/`linReg`, plus `PHI`/`INF`)
   - [x] Unified `Std.Data` module (`Data.Json`, `Data.Csv`, `Data.Toml`, `Data.Xml`, `Data.Yaml`, `Data.MsgPack`, `Data.Cbor`, plus extension auto-detect `Data.read` / `Data.write`)
-- [ ] Full-Stack `Web` Package (Native HTTP, Security, Real-Time & Browser DOM — 8 submodules):
+- [x] Full-Stack `Web` Package (Native HTTP, Security, Real-Time & Browser DOM — 8 submodules):
   - [x] `Web.Store` — Key-value & session store (`create`, `open`, `set`/`get`/`incr` with TTL expiration, JSON persistence)
   - [x] `Web.Url` — URL & query string utilities (`parse`, `encode`, `decode`, `query`)
   - [x] `Web.Security` — Native C99 cryptography & web security (`Hash`, `Password` PBKDF2, `Jwt` HS256, `Base64`, `randomToken`, `timingSafeEqual`, `escapeHtml`)
   - [x] `Web.Route` — Modular router (`get`/`post`/`put`/`patch`/`delete`, `:params`, `use` middlewares, `mount`)
   - [x] `Web.Server` — Native HTTP/1.1 server (default port `4056`, `req` with `params`/`query`/`headers`/`cookies`/`body`/`json()`, `res` with `status`/`header`/`cookie`/`text`/`html`/`json`/`redirect`/`sendFile`, `static`, CORS)
   - [x] `Web.Client` — High-performance HTTP/1.1 client (`fetch`, `get`, `post`, `put`, `patch`, `delete` with query params, headers, chunked decoding & auto-JSON)
-  - [ ] `Web.Ws` — Native WebSockets for real-time apps (chat, live updates, multiplayer)
+  - [x] `Web.Socket` — Native RFC 6455 WebSockets (`Socket.server()` with rooms, `broadcast`, `onConnect`/`onMessage`/`onClose`, default port `4057` + `Socket.connect()` native & browser WASM)
   - [x] `Web.Dom` — Browser DOM bridge via WASM + native Virtual DOM (`select`, `selectAll`, `byId`, declarative `create(tag, props?, children?)`, `mount`, `fetch`, chainable `text`/`html`/`val`/`attr`/`style`/`addClass`/`removeClass`/`toggleClass`/`show`/`hide`/`append`/`remove`/`on`/`off`/`trigger`/`render`)
 
 ### Phase 13: Built-in `App` Package (Native 2D Engine) & Universal Distribution

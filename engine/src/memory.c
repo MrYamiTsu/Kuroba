@@ -248,6 +248,7 @@ static void mark_roots(void)
 
     krb_io_mark_roots();
     krb_dom_mark_roots();
+    krb_ws_mark_roots();
 }
 
 static void trace_references(void)

@@ -693,5 +693,12 @@ window.__krbI18nRegister('fr', 'docs', {
   "docs.std.data.t4": "Arbre léger XML/XAML/SVG <code>{ tag, attrs, text, children }</code> avec échappement d'entités et balises auto-fermantes.",
   "docs.std.data.t5": "Sous-ensemble YAML par indentation (maps imbriquées, listes, collections inline, scalaires, commentaires).",
   "docs.std.data.b1": "Sérialisation binaire compacte MessagePack pour Tables, Lists, Strings, Ints, Floats, Bools et <code>NULL</code>.",
-  "docs.std.data.b2": "Encodage/décodage binaire CBOR (RFC 8949) mappé sur les types natifs Kuroba."
+  "docs.std.data.b2": "Encodage/décodage binaire CBOR (RFC 8949) mappé sur les types natifs Kuroba.",
+  "docs.web.sock.nav": "Web.Socket (WebSockets RFC 6455)",
+  "docs.web.sock.title": "Web.Socket",
+  "docs.web.sock.imp": "import Web ~Socket;",
+  "docs.web.sock.desc": "Serveur et client WebSocket RFC 6455 natifs (0 dépendance, avec bridge <code>WebSocket</code> navigateur en WASM). Inclut boucle multi-clients <code>select()</code>, rooms, broadcast global, auto-JSON, auto-pong et limite de sécurité à 4 Mo par trame.",
+  "docs.web.sock.m1": "Crée un serveur WebSocket multi-clients avec <code>onConnect</code>, <code>onMessage</code>, <code>onClose</code>, <code>broadcast(msg)</code>, <code>to(room).send(msg)</code>, <code>clients()</code>, <code>listen(port?, onReady?)</code> et <code>close()</code>.",
+  "docs.web.sock.m2": "Passé aux callbacks serveur ; <code>send(msg)</code> sérialise automatiquement <code>Table</code>/<code>List</code> en JSON et <code>join</code>/<code>leave</code> gèrent les rooms.",
+  "docs.web.sock.m3": "Se connecte à un serveur WebSocket (<code>ws://</code> natif avec <code>send</code>/<code>recv(timeoutMs?)</code>/<code>close</code> ; navigateur WASM avec <code>onOpen</code>/<code>onMessage</code>/<code>onClose</code>/<code>send</code>/<code>close</code>)."
 });
