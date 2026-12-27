@@ -8,7 +8,7 @@
 
 <br/>
 
-[![Version](https://img.shields.io/badge/version-v1.1.2-blue.svg?style=for-the-badge&logo=semver)](package.json)
+[![Version](https://img.shields.io/badge/version-v1.1.3-blue.svg?style=for-the-badge&logo=semver)](package.json)
 [![Website](https://img.shields.io/badge/website-live-success.svg?style=for-the-badge&logo=githubpages)](https://mryamitsu.github.io/Kuroba/)
 [![Engine](https://img.shields.io/badge/engine-pure%20C99-00599C.svg?style=for-the-badge&logo=c)](engine/)
 [![Dependencies](<https://img.shields.io/badge/dependencies-0%20(standalone)-orange.svg?style=for-the-badge>)](package.json)
@@ -149,12 +149,13 @@ Kuroba/
 - [x] Website Modernization & Internationalization:
   - [x] Vue 3 + Vite + Vue Router website migration & 5-language `i18n` (`EN`, `FR`, `ES`, `PT`, `DE`)
 
-### Phase 12: Full-Stack Web & Modern Module System
+### Phase 12: Full-Stack Web & Modern Module System `(v1.1.3)`
 
 - [x] Language Ergonomics & Modern Module System:
   - [x] Lazy imports (`import ?Mod;`, `import Mod~(?Sub);`, `import ?Mod~(?SMod1, SMod2);` — defer loading until first access)
   - [x] File-level namespace headers (`namespace Routes;`, `namespace Routes ~Auth;`) & selective exports (`export ~name;`, `export ~(a, b);`)
   - [x] Import aliases (`import Std as S;`, `import Std ~(Json as J, ?Time as T);`) & direct relative path imports (`import "./routes/auth.krb";`)
+  - [x] Nested dot-path imports & namespaces up to depth 8 (`import Std.Data ~(Json, Csv as C, ?Cbor);`, `namespace MyApp.Routes ~Users;`)
   - [x] Multi-line triple-quoted strings (`"""..."""` & `~"""..."""` with automatic dedent and unescaped quotes)
   - [x] Advanced `Std.Math` submodules (`Math.Linear` `Vec2`/`Vec3`/`Mat2`/`Mat3`/`Mat4` & 2D/3D transforms, `Math.Complex`, `Math.Calc` `derive`/`integrate`/`newton`/`solveLinear`, `Math.Stats` `mean`/`median`/`variance`/`stdDev`/`linReg`, plus `PHI`/`INF`)
   - [x] Unified `Std.Data` module (`Data.Json`, `Data.Csv`, `Data.Toml`, `Data.Xml`, `Data.Yaml`, `Data.MsgPack`, `Data.Cbor`, plus extension auto-detect `Data.read` / `Data.write`)

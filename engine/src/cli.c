@@ -66,7 +66,7 @@ static void repl(void)
     printf("\x1b[36m  | |/ / | | |  _ \\ / _ \\| __ )  / \\   \x1b[0m\n");
     printf("\x1b[36m  | ' /| | | | |_) | | | |  _ \\ / _ \\  \x1b[0m\n");
     printf("\x1b[36m  | . \\| |_| |  _ <| |_| | |_) / ___ \\ \x1b[0m\n");
-    printf("\x1b[36m  |_|\\_\\\\___/|_| \\_\\\\___/|____/_/   \\_\\  \x1b[33mv1.1.2 Interactive Shell\x1b[0m\n");
+    printf("\x1b[36m  |_|\\_\\\\___/|_| \\_\\\\___/|____/_/   \\_\\  \x1b[33mv1.1.3 Interactive Shell\x1b[0m\n");
     printf("\x1b[90m  Type 'exit;' or press Ctrl+C to quit, 'clear;' to clear screen.\x1b[0m\n");
 
     krb_init_vm();
@@ -305,7 +305,7 @@ int krb_cli_run(int argc, char *argv[])
     {
         if (strcmp(argv[argIdx], "-v") == 0 || strcmp(argv[argIdx], "--version") == 0)
         {
-            printf("Kuroba (KRB) v1.1.2 (Native C Engine)\n");
+            printf("Kuroba (KRB) v1.1.3 (Native C Engine)\n");
             return 0;
         }
         if (strcmp(argv[argIdx], "-h") == 0 || strcmp(argv[argIdx], "--help") == 0)
