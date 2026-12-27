@@ -930,12 +930,14 @@ nav.main-nav {
 
 .docs-article-body .syntax-table,
 .docs-article-body .docs-table {
-  display: block;
-  overflow-x: auto;
+  display: table;
+  width: 100%;
   max-width: 100%;
-  -webkit-overflow-scrolling: touch;
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
   background: var(--plum-mid);
   margin: 1.2rem 0 1.8rem;
 }
@@ -948,17 +950,18 @@ nav.main-nav {
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.6px;
-  padding: 0.85rem 1.2rem;
+  padding: 0.85rem 1.1rem;
   border-bottom: 1px solid var(--border-subtle);
   white-space: nowrap;
 }
 
 .syntax-table td,
 .docs-table td {
-  padding: 0.85rem 1.2rem;
+  padding: 0.85rem 1.1rem;
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-secondary);
   vertical-align: middle;
+  overflow-wrap: break-word;
 }
 
 .syntax-table tr:last-child td,
@@ -976,10 +979,87 @@ nav.main-nav {
   font-family: var(--font-mono);
   color: var(--text-sand);
   background: #120D1E;
-  padding: 0.2rem 0.45rem;
+  padding: 0.15rem 0.4rem;
   border-radius: 4px;
   border: 1px solid #2B233D;
-  font-size: 0.85rem;
+  font-size: 0.83rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.doc-tip {
+  margin: 0.75rem 0 1.2rem;
+}
+
+.doc-tip > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text-sand);
+  background: var(--plum-mid);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+  user-select: none;
+  outline: none;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.doc-tip > summary::-webkit-details-marker {
+  display: none;
+}
+
+.doc-tip > summary::before {
+  content: "▸";
+  font-size: 0.75rem;
+  color: var(--text-muted, #8b8599);
+  transition: transform 0.15s;
+}
+
+.doc-tip[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.doc-tip > summary:hover,
+.doc-tip[open] > summary {
+  background: #241D35;
+  border-color: #3E3357;
+}
+
+.doc-tip > summary:focus-visible {
+  border-color: var(--text-sand);
+}
+
+.doc-tip-body {
+  margin-top: 0.5rem;
+  padding: 0.9rem 1.1rem;
+  background: #14101F;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+}
+
+.doc-tip-body p {
+  margin: 0 0 0.75rem;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.doc-tip-body pre {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  background: #0D0A16;
+  border: 1px solid #2B233D;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.83rem;
+  color: var(--text-sand);
+  overflow-x: auto;
+  line-height: 1.55;
 }
 
 /* ============================================================================
