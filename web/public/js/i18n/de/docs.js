@@ -687,7 +687,7 @@ window.__krbI18nRegister('de', 'docs', {
   "docs.std.data.m2": "Serialisiert/kodiert und schreibt <code>val</code> gemäß der Dateiendung (<code>.kdat</code> schreibt standardmäßig kompaktes CRC32-gesichertes Binärformat).",
   "docs.std.data.h1": "Textformate (<code>Json</code>, <code>Csv</code>, <code>Toml</code>, <code>Xml</code>, <code>Yaml</code>)",
   "docs.std.data.h2": "Binärformate (<code>MsgPack</code>, <code>Cbor</code>)",
-  "docs.std.data.t1": "Direkter Alias auf <code>Std.Json</code> (abwärtskompatibel).",
+  "docs.std.data.t1": "JSON-Parser, Serializer, Formatierer, Minifier und Validator (bidirektional mit Kuroba-Tables &amp; -Lists).",
   "docs.std.data.t2": "RFC-4180-CSV (standardmäßig mit Kopfzeile, <code>{ headers: FALSE }</code> für Rohzeilen, maskierte Anführungszeichen &amp; Kommas).",
   "docs.std.data.t3": "TOML-Parser/Emitter mit <code>[Sektionen]</code>, Arrays, Inline-Tabellen <code>{ k = v }</code> und Kommentaren.",
   "docs.std.data.t4": "Leichtgewichtiger XML/XAML/SVG-Baum <code>{ tag, attrs, text, children }</code> mit Entity-Escaping und selbstschließenden Tags.",

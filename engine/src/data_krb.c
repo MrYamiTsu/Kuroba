@@ -2306,7 +2306,7 @@ void krb_init_std_data(ObjTable *stdTbl, ObjTable *jsonTbl)
     data_set_fn(dataTbl, "read", data_auto_read);
     data_set_fn(dataTbl, "write", data_auto_write);
 
-    /* Data.Json aliases Std.Json */
+    /* Data.Json */
     krb_table_set(&dataTbl->fields, "Json", 4, krb_obj_val((Obj *)jsonTbl), false);
 
     ObjTable *csv = make_sub(dataTbl, "Csv");

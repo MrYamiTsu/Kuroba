@@ -97,235 +97,6 @@
       ]
     },
     {
-      "id": "web-url",
-      "scope": "libraries",
-      "title": "Web.Url",
-      "titleI18n": "docs.web.url.title",
-      "blocks": [
-        {
-          "type": "html",
-          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge\" data-i18n=\"docs.web.badge\">Web Package</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.web.url.imp\">import Web ~Url;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.web.url.title\">Web.Url</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.web.url.desc\">RFC 3986 percent-encoding/decoding, query string serialization from Tables, and full or relative URL parsing.</p>\n        </div>"
-        },
-        {
-          "type": "code",
-          "lang": "kuroba",
-          "code": "import Web ~Url;\n\nivar enc = Url.encode(\"hello world!\");     ~~ \"hello%20world%21\"\npasteLn(Url.decode(enc));                  ~~ \"hello world!\"\n\nivar qs = Url.query({ q: \"kuroba\", page: 2 });\nivar u = Url.parse(\"http://localhost:3000/search?\" + qs + \"#top\");\npasteLn(u.host);                           ~~ \"localhost\"\npasteLn(u.port);                           ~~ 3000\npasteLn(u.path);                           ~~ \"/search\"\npasteLn(u.query.q);                        ~~ \"kuroba\"\npasteLn(u.hash);                           ~~ \"top\""
-        },
-        {
-          "type": "h3",
-          "html": "API Reference",
-          "i18n": "docs.t.473"
-        },
-        {
-          "type": "html",
-          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Url.encode(str)</code></td>\n              <td><code>(String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.url.m1\">Percent-encodes a string according to RFC 3986.</td>\n            </tr>\n            <tr>\n              <td><code>Url.decode(str)</code></td>\n              <td><code>(String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.url.m2\">Decodes <code>%XX</code> sequences and <code>+</code> spaces.</td>\n            </tr>\n            <tr>\n              <td><code>Url.query(table)</code></td>\n              <td><code>(Table) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.url.m3\">Serializes a <code>Table</code> into an encoded <code>k=v&amp;...</code> query string (skipping <code>NULL</code> values).</td>\n            </tr>\n            <tr>\n              <td><code>Url.parse(url)</code></td>\n              <td><code>(String) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.url.m4\">Parses a full or relative URL into <code>{ protocol, host, port, path, query, hash }</code>.</td>\n            </tr>\n          </tbody>\n        </table>"
-        }
-      ]
-    },
-    {
-      "id": "web-security",
-      "scope": "libraries",
-      "title": "Web.Security",
-      "titleI18n": "docs.web.sec.title",
-      "blocks": [
-        {
-          "type": "html",
-          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge\" data-i18n=\"docs.web.badge\">Web Package</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.web.sec.imp\">import Web ~Security;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.web.sec.title\">Web.Security</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.web.sec.desc\">Zero-dependency native C99 cryptography and web security primitives organized into clear sub-namespaces (<code>Hash</code>, <code>Password</code>, <code>Jwt</code>, <code>Base64</code>) plus CSPRNG tokens, constant-time comparisons, and HTML XSS escaping.</p>\n        </div>"
-        },
-        {
-          "type": "code",
-          "lang": "kuroba",
-          "code": "import Web ~Security;\n\nivar csrf = Security.randomToken(32);                      ~~ 64-char hex\npasteLn(Security.timingSafeEqual(csrf, csrf));             ~~ TRUE\npasteLn(Security.escapeHtml(\"<script>alert(1)</script>\")); ~~ \"&lt;script&gt;alert(1)&lt;/script&gt;\""
-        },
-        {
-          "type": "html",
-          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Security.randomToken([bytes])</code></td>\n              <td><code>(Int?) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m8\">Generates a CSPRNG hex token (1–256 bytes, default <code>32</code> → 64 hex chars).</td>\n            </tr>\n            <tr>\n              <td><code>Security.timingSafeEqual(a, b)</code></td>\n              <td><code>(String, String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.web.sec.m9\">Compares two strings in constant time to prevent timing attacks.</td>\n            </tr>\n            <tr>\n              <td><code>Security.escapeHtml(str)</code></td>\n              <td><code>(String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m10\">Escapes <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>\"</code>, and <code>'</code> to prevent XSS injection.</td>\n            </tr>\n          </tbody>\n        </table>"
-        },
-        {
-          "type": "html",
-          "html": "<h3 data-i18n-html=\"docs.web.sec.h1\"><code>Security.Hash</code> &mdash; SHA-256 &amp; HMAC</h3>"
-        },
-        {
-          "type": "code",
-          "lang": "kuroba",
-          "code": "import Web ~Security;\n\nivar digest = Security.Hash.sha256(\"payload\");\nivar sig = Security.Hash.hmacSha256(\"secret\", \"payload\");"
-        },
-        {
-          "type": "html",
-          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Security.Hash.sha256(str)</code></td>\n              <td><code>(String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m1\">Computes the lowercase 64-character hex SHA-256 digest of <code>str</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Hash.hmacSha256(secret, msg)</code></td>\n              <td><code>(String, String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m2\">Computes the lowercase hex HMAC-SHA256 authentication code.</td>\n            </tr>\n          </tbody>\n        </table>"
-        },
-        {
-          "type": "html",
-          "html": "<h3 data-i18n-html=\"docs.web.sec.h2\"><code>Security.Password</code> &mdash; Salted PBKDF2 Hashing</h3>"
-        },
-        {
-          "type": "code",
-          "lang": "kuroba",
-          "code": "import Web ~Security;\n\nivar pwdHash = Security.Password.hash(\"my-password-123\");\npasteLn(Security.Password.verify(\"my-password-123\", pwdHash)); ~~ TRUE"
-        },
-        {
-          "type": "html",
-          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Security.Password.hash(pwd)</code></td>\n              <td><code>(String) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m3\">Generates a 16-byte CSPRNG salt and derives a <code>pbkdf2$10000$&lt;salt&gt;$&lt;hash&gt;</code> string.</td>\n            </tr>\n            <tr>\n              <td><code>Security.Password.verify(pwd, hash)</code></td>\n              <td><code>(String, String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.web.sec.m4\">Verifies a password against a stored PBKDF2 hash in constant time.</td>\n            </tr>\n          </tbody>\n        </table>"
-        },
-        {
-          "type": "html",
-          "html": "<h3 data-i18n-html=\"docs.web.sec.h3\"><code>Security.Jwt</code> &mdash; HS256 JSON Web Tokens</h3>"
-        },
-        {
-          "type": "code",
-          "lang": "kuroba",
-          "code": "import Web ~Security;\n\nivar jwt = Security.Jwt.sign({ sub: \"yami\", role: \"admin\" }, \"jwt-secret\", 3600);\nivar claims = Security.Jwt.verify(jwt, \"jwt-secret\");\npasteLn(claims.role); ~~ \"admin\""
-        },
-        {
-          "type": "html",
-          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Security.Jwt.sign(payload, secret, [ttlSec])</code></td>\n              <td><code>(Table, String, Int?) -&gt; String</code></td>\n              <td data-i18n-html=\"docs.web.sec.m5\">Signs an HS256 JWT (automatically sets <code>iat</code> and optional <code>exp</code>).</td>\n            </tr>\n            <tr>\n              <td><code>Security.Jwt.verify(token, secret)</code></td>\n              <td><code>(String, String) -&gt; Table?</code></td>\n              <td data-i18n-html=\"docs.web.sec.m6\">Validates HS256 header, constant-time HMAC signature, and <code>exp</code>; returns claims <code>Table</code> or <code>NULL</code>.</td>\n            </tr>\n          </tbody>\n        </table>"
-        },
-        {
-          "type": "html",
-          "html": "<h3 data-i18n-html=\"docs.web.sec.h4\"><code>Security.Base64</code> &mdash; Base64 Encoding</h3>"
-        },
-        {
-          "type": "code",
-          "lang": "kuroba",
-          "code": "import Web ~Security;\n\nivar b64 = Security.Base64.encode(\"Kuroba\");\npasteLn(Security.Base64.decode(b64)); ~~ \"Kuroba\""
-        },
-        {
-          "type": "html",
-          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Security.Base64.encode(str)</code> / <code>decode(str)</code></td>\n              <td><code>(String) -&gt; String?</code></td>\n              <td data-i18n-html=\"docs.web.sec.m7\">Encodes or decodes standard Base64 strings (returns <code>NULL</code> on malformed input).</td>\n            </tr>\n          </tbody>\n        </table>"
-        }
-      ]
-    },
-    {
-      "id": "web-route",
-      "scope": "libraries",
-      "title": "Web.Route",
-      "titleI18n": "docs.web.route.title",
-      "blocks": [
-        {
-          "type": "html",
-          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge\" data-i18n=\"docs.web.badge\">Web Package</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.web.route.imp\">import Web ~Route;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.web.route.title\">Web.Route</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.web.route.desc\">Modular HTTP router designed to pair with Kuroba <code>namespace</code> and <code>export</code>. Supports dynamic <code>:params</code>, <code>*</code> wildcards, router-level middlewares via <code>use()</code>, and per-route middleware chains (stop automatically once <code>res</code> sends a response).</p>\n        </div>"
-        },
-        {
-          "type": "code",
-          "lang": "kuroba",
-          "code": "~~ routes/users.krb\nnamespace Routes ~Users;\nimport Web ~(Route, Store, Security);\n\nivar db = Store.create();\nivar router = Route.create();\n\nfunction requireAdmin(ivar req, ivar res) then\n    ivar claims = Security.Jwt.verify(req.headers.authorization ?? \"\", \"secret\");\n    if (claims == NULL || claims.role != \"admin\") then\n        res.status(403).json({ error: \"Admin required\" }); ~~ Stops chain here\n        return;\n    end\n    req.user = claims;\nend\n\nrouter.get(\"/:id\", function ~(ivar req, ivar res) then\n    res.json({ id: req.params.id, filter: req.query.filter ?? \"all\" });\nend);\n\nrouter.delete(\"/:id\", requireAdmin, function ~(ivar req, ivar res) then\n    db.delete(req.params.id);\n    res.json({ deleted: req.params.id, by: req.user.sub });\nend);\n\nexport ~router;"
-        },
-        {
-          "type": "h3",
-          "html": "API Reference",
-          "i18n": "docs.t.473"
-        },
-        {
-          "type": "html",
-          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Route.create()</code></td>\n              <td><code>() -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.route.m1\">Creates a new modular router instance mountable via <code>app.mount(prefix, router)</code>.</td>\n            </tr>\n            <tr>\n              <td><code>r.get / post / put / patch / delete / all(path, ...fns)</code></td>\n              <td><code>(String, ...Function) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.route.m2\">Registers one or more middlewares + handler for the given HTTP method and pattern (<code>:param</code>, <code>*</code>).</td>\n            </tr>\n            <tr>\n              <td><code>r.use(...mws)</code></td>\n              <td><code>(...Function) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.route.m3\">Attaches middleware functions executed before every matched route in this router.</td>\n            </tr>\n          </tbody>\n        </table>"
-        }
-      ]
-    },
-    {
-      "id": "web-server",
-      "scope": "libraries",
-      "title": "Web.Server",
-      "titleI18n": "docs.web.srv.title",
-      "blocks": [
-        {
-          "type": "html",
-          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge\" data-i18n=\"docs.web.badge\">Web Package</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.web.srv.imp\">import Web ~Server;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.web.srv.title\">Web.Server</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.web.srv.desc\">Zero-dependency native HTTP/1.1 server built on WinSock2 / POSIX sockets. Supports direct routes, mounted <code>Web.Route</code> routers, global middlewares, CORS, static file serving with MIME detection &amp; path-traversal protection, cookies, and automatic GC between requests.</p>\n        </div>"
-        },
-        {
-          "type": "code",
-          "lang": "kuroba",
-          "code": "import Web ~Server;\nimport \"./routes/users.krb\";\n\nivar app = Server.create();\napp.cors();\napp.static(\"/\", \"./public\");\napp.mount(\"/api/users\", Users.router);\n\napp.get(\"/health\", function ~(ivar req, ivar res) then\n    res.json({ ok: TRUE });\nend);\n\n~~ Port defaults to 4056 (KURB) when omitted\napp.listen(function ~() then\n    pasteLn(\"Server listening on http://localhost:4056\");\nend);"
-        },
-        {
-          "type": "h3",
-          "html": "API Reference",
-          "i18n": "docs.t.473"
-        },
-        {
-          "type": "html",
-          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method / Property</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Server.create()</code></td>\n              <td><code>() -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.srv.m1\">Creates a new HTTP/1.1 server instance (also supports all <code>Route</code> methods: <code>get/post/put/patch/delete/all/use</code>).</td>\n            </tr>\n            <tr>\n              <td><code>app.mount(prefix, router)</code></td>\n              <td><code>(String, Table) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.srv.m2\">Mounts a <code>Web.Route</code> instance under <code>prefix</code> (e.g. <code>\"/api/users\"</code>).</td>\n            </tr>\n            <tr>\n              <td><code>app.static(prefix, dir)</code></td>\n              <td><code>(String, String) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.srv.m3\">Serves static files from <code>dir</code> with automatic MIME types and <code>..</code> traversal blocking.</td>\n            </tr>\n            <tr>\n              <td><code>app.cors([origin])</code></td>\n              <td><code>(String?) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.srv.m4\">Enables CORS headers (default <code>\"*\"</code>) and automatic <code>204</code> preflight <code>OPTIONS</code> handling.</td>\n            </tr>\n            <tr>\n              <td><code>app.listen([port], [onReady])</code> / <code>app.close()</code></td>\n              <td><code>(Int?, Function?) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.web.srv.m5\">Starts listening on TCP <code>port</code> (defaults to <code>4056</code>, calling optional <code>onReady</code>) or gracefully stops the server.</td>\n            </tr>\n            <tr>\n              <td><code>req</code></td>\n              <td><code>method, url, path, params, query, headers, cookies, body, json()</code></td>\n              <td data-i18n-html=\"docs.web.srv.m6\">Incoming HTTP request object (header keys are lowercased; <code>req.json()</code> parses the JSON body).</td>\n            </tr>\n            <tr>\n              <td><code>res</code></td>\n              <td><code>status, header, cookie, text, html, json, redirect, sendFile, sent</code></td>\n              <td data-i18n-html=\"docs.web.srv.m7\">Chainable response builder (<code>res.status(201).cookie(\"sid\", \"1\", { httpOnly: TRUE }).json({...})</code>).</td>\n            </tr>\n          </tbody>\n        </table>"
-        }
-      ]
-    },
-    {
-      "id": "web-client",
-      "scope": "libraries",
-      "title": "Web.Client",
-      "titleI18n": "docs.web.cli.title",
-      "blocks": [
-        {
-          "type": "html",
-          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge\" data-i18n=\"docs.web.badge\">Web Package</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.web.cli.imp\">import Web ~Client;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.web.cli.title\">Web.Client</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.web.cli.desc\">Zero-dependency native HTTP/1.1 client for consuming APIs. Supports custom headers, automatic query string encoding, automatic JSON serialization when passing a <code>Table</code>/<code>List</code> body, chunked transfer decoding, and configurable timeouts.</p>\n        </div>"
-        },
-        {
-          "type": "code",
-          "lang": "kuroba",
-          "code": "import Web ~Client;\n\n~~ GET with query parameters Table\nivar res = Client.get(\"http://localhost:4056/api/users\", { query: { role: \"admin\" } });\nif (res.ok) then\n    pasteLn(res.json());\nend\n\n~~ POST with automatic JSON serialization + custom headers\nivar created = Client.post(\"http://localhost:4056/api/users\", { name: \"Kenji\" }, {\n    headers: { Authorization: \"Bearer my-token\" },\n    timeout: 5000\n});\npasteLn(created.status); ~~ 201"
-        },
-        {
-          "type": "h3",
-          "html": "API Reference",
-          "i18n": "docs.t.473"
-        },
-        {
-          "type": "html",
-          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method / Property</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Client.fetch(url, [opts])</code></td>\n              <td><code>(String, Table?) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.cli.m1\">Sends an HTTP/1.1 request with optional <code>{ method, headers, query, body, timeout }</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Client.get(url, [opts])</code> / <code>delete(url, [opts])</code></td>\n              <td><code>(String, Table?) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.cli.m2\">Shorthand helpers for <code>GET</code> and <code>DELETE</code> requests.</td>\n            </tr>\n            <tr>\n              <td><code>Client.post / put / patch(url, [body], [opts])</code></td>\n              <td><code>(String, String|Table?, Table?) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.cli.m3\">Sends <code>POST</code>/<code>PUT</code>/<code>PATCH</code>; automatically serializes <code>Table</code>/<code>List</code> bodies as JSON.</td>\n            </tr>\n            <tr>\n              <td><code>Response</code></td>\n              <td><code>status, ok, headers, body, json()</code></td>\n              <td data-i18n-html=\"docs.web.cli.m4\">Returned response <code>Table</code> (<code>ok</code> is <code>TRUE</code> for 2xx; <code>json()</code> parses <code>body</code>).</td>\n            </tr>\n          </tbody>\n        </table>"
-        }
-      ]
-    },
-    {
-      "id": "web-dom",
-      "scope": "libraries",
-      "title": "Web.Dom",
-      "titleI18n": "docs.web.dom.title",
-      "blocks": [
-        {
-          "type": "html",
-          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge\" data-i18n=\"docs.web.badge\">Web Package</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.web.dom.imp\">import Web ~Dom;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.web.dom.title\">Web.Dom</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.web.dom.desc\">Declarative, chainable Browser DOM bridge via WebAssembly (with a built-in native C99 Virtual DOM for CLI testing and SSR). Build interactive frontends in 100% pure Kuroba without writing JavaScript DOM boilerplate.</p>\n        </div>"
-        },
-        {
-          "type": "code",
-          "lang": "kuroba",
-          "code": "import Web ~Dom;\n\nivar count = 0;\nivar card = Dom.create(\"div\", {\n    class: \"card\",\n    style: { padding: \"16px\", borderRadius: \"12px\" }\n}, [\n    Dom.create(\"h3\", { text: \"Kuroba WASM Counter\" }),\n    Dom.create(\"button\", {\n        class: \"btn\",\n        text: \"Clicks: 0\",\n        onClick: function ~(ivar e) then\n            count++;\n            e.target.text(~\"Clicks: {count}\");\n        end\n    })\n]);\n\nDom.mount(\"#app\", card);"
-        },
-        {
-          "type": "h3",
-          "html": "API Reference",
-          "i18n": "docs.t.473"
-        },
-        {
-          "type": "html",
-          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method / Property</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Dom.create(tag, [props], [children])</code></td>\n              <td><code>(String, Table?, List?) -&gt; Element</code></td>\n              <td data-i18n-html=\"docs.web.dom.m1\">Declaratively creates an element with optional props (<code>text</code>, <code>html</code>, <code>class</code>, <code>id</code>, <code>value</code>, <code>style</code>, <code>attrs</code>, <code>onClick</code>/<code>onInput</code>/...) and child list.</td>\n            </tr>\n            <tr>\n              <td><code>Dom.select(css)</code> / <code>selectAll(css)</code> / <code>byId(id)</code></td>\n              <td><code>(String) -&gt; Element | List</code></td>\n              <td data-i18n-html=\"docs.web.dom.m2\">Queries DOM elements by CSS selector or ID (returns <code>NULL</code> if not found).</td>\n            </tr>\n            <tr>\n              <td><code>Dom.body()</code> / <code>Dom.title([str])</code> / <code>Dom.mount(target, node)</code></td>\n              <td><code>(...) -&gt; Element | String</code></td>\n              <td data-i18n-html=\"docs.web.dom.m3\">Accesses <code>document.body</code>, gets/sets page title, or clears <code>target</code> and mounts a node or list of nodes.</td>\n            </tr>\n            <tr>\n              <td><code>Dom.fetch(url, callback)</code></td>\n              <td><code>(String, Fn) -&gt; NULL</code></td>\n              <td data-i18n-html=\"docs.web.dom.m4\">Async browser <code>fetch()</code> bridge; invokes <code>callback({ ok, status, body, data })</code> with auto-parsed JSON in <code>data</code>.</td>\n            </tr>\n            <tr>\n              <td><code>el.text(s?)</code> / <code>el.html(s?)</code> / <code>el.val(s?)</code></td>\n              <td><code>(String?) -&gt; String | Element</code></td>\n              <td data-i18n-html=\"docs.web.dom.m5\">Gets or sets <code>textContent</code>, <code>innerHTML</code>, or form <code>value</code> (chainable when setting).</td>\n            </tr>\n            <tr>\n              <td><code>el.attr(k, v?)</code> / <code>removeAttr(k)</code> / <code>style(k, v?)</code></td>\n              <td><code>(String|Table, String?) -&gt; Element</code></td>\n              <td data-i18n-html=\"docs.web.dom.m6\">Gets/sets HTML attributes or inline CSS styles (also accepts a <code>Table</code> for batch updates).</td>\n            </tr>\n            <tr>\n              <td><code>addClass</code> / <code>removeClass</code> / <code>toggleClass</code> / <code>hasClass</code> / <code>show</code> / <code>hide</code></td>\n              <td><code>(String?) -&gt; Element | Bool</code></td>\n              <td data-i18n-html=\"docs.web.dom.m7\">Manages CSS classes and visibility cleanly with method chaining.</td>\n            </tr>\n            <tr>\n              <td><code>append</code> / <code>prepend</code> / <code>clear</code> / <code>remove</code> / <code>replace</code> / <code>select</code> / <code>focus</code></td>\n              <td><code>(...) -&gt; Element</code></td>\n              <td data-i18n-html=\"docs.web.dom.m8\">Mutates or queries the element subtree.</td>\n            </tr>\n            <tr>\n              <td><code>el.on(ev, fn)</code> / <code>el.off(ev)</code> / <code>el.trigger(ev, [data])</code> / <code>el.render()</code></td>\n              <td><code>(...) -&gt; Element | String</code></td>\n              <td data-i18n-html=\"docs.web.dom.m9\">Binds/removes/triggers DOM events (callback receives <code>{ type, key, value, target }</code>) or serializes to HTML via <code>render()</code>.</td>\n            </tr>\n          </tbody>\n        </table>"
-        }
-      ]
-    },
-    {
-      "id": "web-socket",
-      "scope": "libraries",
-      "title": "Web.Socket",
-      "titleI18n": "docs.web.sock.title",
-      "blocks": [
-        {
-          "type": "html",
-          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge\" data-i18n=\"docs.web.badge\">Web Package</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.web.sock.imp\">import Web ~Socket;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.web.sock.title\">Web.Socket</h2>\n          <p class=\"doc-module-desc\" data-i18n-html=\"docs.web.sock.desc\">Zero-dependency native RFC 6455 WebSocket server and client (with browser <code>WebSocket</code> bridge in WASM). Includes multi-client <code>select()</code> loop, rooms, global broadcast, auto-JSON, auto-pong, and a 4 MB frame safety cap.</p>\n        </div>"
-        },
-        {
-          "type": "code",
-          "lang": "kuroba",
-          "code": "import Web ~Socket;\n\n~~ Server (native CLI, default port 4057)\nivar ws = Socket.server();\nws.onConnect(function ~(ivar client) then\n    client.join(\"lobby\");\n    ws.to(\"lobby\").send({ type: \"join\", id: client.id });\nend);\nws.onMessage(function ~(ivar client, ivar msg) then\n    ws.broadcast(msg);\nend);\nws.listen(4057);"
-        },
-        {
-          "type": "h3",
-          "html": "API Reference",
-          "i18n": "docs.t.473"
-        },
-        {
-          "type": "html",
-          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method / Property</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Socket.server()</code></td>\n              <td><code>() -&gt; WsServer</code></td>\n              <td data-i18n-html=\"docs.web.sock.m1\">Creates a multi-client RFC 6455 WebSocket server with <code>onConnect</code>, <code>onMessage</code>, <code>onClose</code>, <code>broadcast(msg)</code>, <code>to(room).send(msg)</code>, <code>clients()</code>, <code>listen(port?, onReady?)</code>, and <code>close()</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Client Handle (Server)</code></td>\n              <td><code>id, send, join, leave, close</code></td>\n              <td data-i18n-html=\"docs.web.sock.m2\">Passed to server callbacks; <code>send(msg)</code> auto-serializes <code>Table</code>/<code>List</code> to JSON and <code>join</code>/<code>leave</code> manage rooms.</td>\n            </tr>\n            <tr>\n              <td><code>Socket.connect(url)</code></td>\n              <td><code>(String) -&gt; WsClient</code></td>\n              <td data-i18n-html=\"docs.web.sock.m3\">Connects to a WebSocket server (<code>ws://</code> native with <code>send</code>/<code>recv(timeoutMs?)</code>/<code>close</code>; browser WASM with <code>onOpen</code>/<code>onMessage</code>/<code>onClose</code>/<code>send</code>/<code>close</code>).</td>\n            </tr>\n          </tbody>\n        </table>"
-        }
-      ]
-    },
-    {
       "id": "errors",
       "label": "Diagnostics &amp; Conventions",
       "i18n": "docs.t.24",
@@ -368,11 +139,6 @@
           "id": "std-random",
           "label": "Std.Random (PRNG &amp; Gaming)",
           "i18n": "docs.t.31"
-        },
-        {
-          "id": "stde-json",
-          "label": "Std.Json (Serialization)",
-          "i18n": "docs.t.33"
         },
         {
           "id": "std-data",
@@ -767,6 +533,10 @@
           "type": "code",
           "lang": "kuroba",
           "code": "ivar~Range zone = 0..100;\nivar~Range hot = 26..~;\npasteLn(hot.min);           ~~ 26\npasteLn(hot.max);           ~~ NULL (open upper bound)\n\nif (42 in zone) then pasteLn(\"In range!\"); end\n\nfor (ivar i in 1..5) then pasteLn(i); end\nfor (ivar n in 0..~) then   ~~ Infinite counter loop\n    if (n == 3) then break; end\nend\n\nswitch temp then\n    case ~..0  then pasteLn(\"Freezing\"); break; end\n    case 1..25 then pasteLn(\"Mild\"); break; end\n    case hot   then pasteLn(\"Hot\"); break; end\nend\n\n~~ Bounded numeric variables (static or dynamic)\nivar max = 12;\nivar~(Int[0..max]) nb = 5;\nivar~Int[zone] hp = 100; ~~ Throws RangeError if out of bounds"
+        },
+        {
+          "type": "html",
+          "html": "<details class=\"doc-tip\">\n          <summary data-i18n=\"docs.tip.types.btn\">Pro Tip: Triple-Quoted \"\"\"...\"\"\" for HTML, JSON & SQL</summary>\n          <div class=\"doc-tip-body\">\n            <p data-i18n-html=\"docs.tip.types.body\">When writing strings that contain quotes or multiple lines (HTML, JSON, CSV, SQL), use <code>\"\"\"...\"\"\"</code> or <code>~\"\"\"...\"\"\"</code> instead of escaping quotes manually. Kuroba automatically strips common leading indentation (dedent) and keeps inner <code>\"</code> untouched.</p>\n          </div>\n        </details>"
         }
       ]
     },
@@ -1069,6 +839,10 @@
           "type": "code",
           "lang": "kuroba",
           "code": "try\n    ~~ Trigger a division by zero error\n    ivar result = 100 / 0;\ncatch (ivar e) then\n    pasteLn(\"Error intercepted: \" + e.eName);\n    pasteLn(\"Details: \" + e.eContext);\nend\n~~ Output:\n~~ Error intercepted: MathError\n~~ Details: Division by zero is undefined."
+        },
+        {
+          "type": "html",
+          "html": "<details class=\"doc-tip\">\n          <summary data-i18n=\"docs.tip.err.btn\">Good Practice: Inspect Error Type & Avoid Empty catch</summary>\n          <div class=\"doc-tip-body\">\n            <p data-i18n-html=\"docs.tip.err.body\">An empty <code>catch (ivar e) then end</code> emits a compiler warning because it hides real bugs. Log or handle the error cleanly, and remember that <code>try / catch</code> also catches rejected <code>await</code> tasks and native errors like <code>IOError</code> or <code>KdatError</code>.</p>\n          </div>\n        </details>"
         }
       ]
     },
@@ -1219,6 +993,10 @@
           "type": "code",
           "lang": "kuroba",
           "code": "ivar grid = [[\".\", \".\"], [\".\", \".\"]];\ngrid[1][0] = \"#\";              ~~ Matrix 2D cell assignment\n\nivar enemies = [{ hp: 30 }, { hp: 50 }];\nenemies[1].hp -= 10;           ~~ Mutate Table inside List -> 40\nenemies[0].hp++;               ~~ Increment nested property -> 31\n\nivar player = { bag: [\"Sword\", \"Potion\"] };\nplayer.bag[0] = \"Bow\";         ~~ Mutate List inside Table"
+        },
+        {
+          "type": "html",
+          "html": "<details class=\"doc-tip\">\n          <summary data-i18n=\"docs.tip.col.btn\">Table Keys & Non-Destructive Destructuring</summary>\n          <div class=\"doc-tip-body\">\n            <p data-i18n-html=\"docs.tip.col.body\">Reserved keywords (like <code>class</code>, <code>default</code>, or <code>get</code>) work directly as unquoted keys in table literals (<code>{ class: \"Shinobi\" }</code>) and dot access (<code>hero.class</code>). Use <code>ivar [head, ..tail] = list;</code> to split a list without mutating the original.</p>\n          </div>\n        </details>"
         }
       ]
     },
@@ -1656,6 +1434,10 @@
           "type": "code",
           "lang": "kuroba",
           "code": "class Vec2 then\n    ivar x = 0;\n    ivar y = 0;\n\n    function Vec2(ivar x, ivar y) then\n        this.x = x;\n        this.y = y;\n    end\n\n    function toString() then\n        return ~\"({this.x}, {this.y})\";\n    end\n\n    operator +(ivar other) then\n        return Vec2(this.x + other.x, this.y + other.y);\n    end\n\n    operator -(ivar other) then\n        return Vec2(this.x - other.x, this.y - other.y);\n    end\n\n    operator -() then\n        return Vec2(-this.x, -this.y);\n    end\n\n    operator *(ivar factor) then\n        if (factor is Vec2) then\n            return Vec2(this.x * factor.x, this.y * factor.y);\n        end\n        return Vec2(this.x * factor, this.y * factor);\n    end\n\n    operator ==(ivar other) then\n        if (!(other is Vec2)) then return FALSE; end\n        return this.x == other.x && this.y == other.y;\n    end\nend\n\nivar a = Vec2(3, 4);\nivar b = Vec2(1, 2);\na += b * 2;\npasteLn(a);            ~~ (5, 8)\npasteLn(-b);           ~~ (-1, -2)\npasteLn(a == Vec2(5, 8)); ~~ TRUE"
+        },
+        {
+          "type": "html",
+          "html": "<details class=\"doc-tip\">\n          <summary data-i18n=\"docs.tip.cls.btn\">Custom Operators & String Interpolation with toString()</summary>\n          <div class=\"doc-tip-body\">\n            <p data-i18n-html=\"docs.tip.cls.body\">Implement <code>__op_add</code>, <code>__op_sub</code>, <code>__op_mul</code>, <code>__op_div</code>, <code>__op_eq</code>, <code>__op_lt</code>, or <code>__op_gt</code> on any class to overload operators. Define <code>toString()</code> so <code>pasteLn(obj)</code> and <code>~\"{obj}\"</code> print human-readable output automatically.</p>\n          </div>\n        </details>"
         }
       ]
     },
@@ -1859,6 +1641,10 @@
           "type": "code",
           "lang": "kuroba",
           "code": "~~! Combat utility module for damage calculations.\n~~! @example import Combat ~calcDamage;\n\n~~~ Default critical hit multiplier.\niconst CRIT_MULT = 1.5;\n\n~~~ Computes final attack damage.\n~~~ @param dmg Raw weapon damage\n~~~ @param mult Critical multiplier (default: 1.5)\n~~~ @return Rounded integer damage\nfunction calcDamage(ivar dmg, ivar mult = 1.5) then\n    return [Int](dmg * mult);\nend"
+        },
+        {
+          "type": "html",
+          "html": "<details class=\"doc-tip\">\n          <summary data-i18n=\"docs.tip.ns.btn\">Nested Dot-Path Imports & Depth Limit (8)</summary>\n          <div class=\"doc-tip-body\">\n            <p data-i18n-html=\"docs.tip.ns.body\">Both <code>import</code> and <code>namespace</code> support dot-paths up to <strong>8 levels deep</strong> (e.g. <code>import Std.Data ~(Json, Csv as C, ?Cbor);</code> and <code>namespace MyApp.Routes ~Users;</code>). Project files are indexed automatically, cached after first execution, and guarded against circular imports.</p>\n          </div>\n        </details>"
         }
       ]
     },
@@ -1932,6 +1718,10 @@
         {
           "type": "html",
           "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.297\">Member / Signature</th>\n              <th data-i18n=\"docs.t.298\">Type &amp; Arguments</th>\n              <th data-i18n=\"docs.t.299\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>mean</code>, <code>median</code>, <code>variance</code>, <code>stdDev</code></td>\n              <td><code>(List) -&gt; Float</code></td>\n              <td data-i18n-html=\"docs.math.stats.m1\">Arithmetic mean, median, population variance, and standard deviation of a numeric <code>List</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Math.Stats.linReg(xs, ys)</code></td>\n              <td><code>(List, List) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.math.stats.m2\">Ordinary least-squares linear regression returning <code>{ slope, intercept, r2 }</code>.</td>\n            </tr>\n          </tbody>\n        </table>"
+        },
+        {
+          "type": "html",
+          "html": "<details class=\"doc-tip\">\n          <summary data-i18n=\"docs.tip.math.btn\">Operator Overloading & Transform Chaining</summary>\n          <div class=\"doc-tip-body\">\n            <p data-i18n-html=\"docs.tip.math.body\"><code>Vec2</code>, <code>Vec3</code>, <code>Mat2</code>, <code>Mat3</code>, <code>Mat4</code>, and <code>Complex</code> are native C99 classes supporting <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>==</code>, and <code>toString()</code>. You can chain 2D/3D transforms naturally with <code>translate2D(x, y) * rotate2D(a) * scale2D(sx, sy) * Vec3(px, py, 1)</code>.</p>\n          </div>\n        </details>"
         }
       ]
     },
@@ -2020,27 +1810,6 @@
       ]
     },
     {
-      "id": "stde-json",
-      "scope": "libraries",
-      "title": "Std.Json",
-      "titleI18n": "docs.t.403",
-      "blocks": [
-        {
-          "type": "html",
-          "html": "<div class=\"doc-module-card\">\n          <div class=\"doc-module-header\">\n            <span class=\"doc-module-badge stde\" data-i18n=\"docs.t.401\">Std Core Module</span>\n            <span class=\"doc-module-import\" data-i18n=\"docs.t.402\">import Std ~Json;</span>\n          </div>\n          <h2 style=\"margin: 0.25rem 0 0.5rem; border: none; padding: 0;\" data-i18n=\"docs.t.403\">Std.Json</h2>\n          <p class=\"doc-module-desc\" data-i18n=\"docs.t.404\">Comprehensive JSON parser and serializer with seamless bidirectional translation between Kuroba Tables/Lists and JSON data.</p>\n        </div>"
-        },
-        {
-          "type": "code",
-          "lang": "kuroba",
-          "code": "import Std ~Json;\n\nivar data = {\n    player: \"Kenji\",\n    level: 42,\n    inventory: [\"Blade\", \"Potion\"]\n};\n\n~~ Serialize to JSON string\nivar raw = Json.stringify(data);\npasteLn(Json.isValid(raw)); ~~ TRUE\n\n~~ Format (pretty-print) & Minify\nivar formatted = Json.format(data, 2);\nivar minified = Json.minify(formatted);\n\n~~ Filesystem JSON read / write (CLI & Web virtualFS)\nJson.write(\"save.json\", data, 2);\nivar loaded = Json.read(\"save.json\");\npasteLn(loaded.player); ~~ \"Kenji\""
-        },
-        {
-          "type": "html",
-          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.405\">Member / Signature</th>\n              <th data-i18n=\"docs.t.406\">Type &amp; Arguments</th>\n              <th data-i18n=\"docs.t.407\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Json.parse(text)</code></td>\n              <td><code>(ivar text: String) -&gt; Any</code></td>\n              <td data-i18n=\"docs.t.408\">Parses a JSON string into a Kuroba Table, List, or primitive value.</td>\n            </tr>\n            <tr>\n              <td><code>Json.stringify(val)</code></td>\n              <td><code>(ivar val: Any) -&gt; String</code></td>\n              <td data-i18n=\"docs.t.409\">Serializes a Kuroba Table, List, or primitive into a compact JSON string.</td>\n            </tr>\n            <tr>\n              <td><code>Json.isValid(text)</code></td>\n              <td><code>(ivar text: String) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.410\">Validates whether <code>text</code> is valid JSON without throwing errors.</td>\n            </tr>\n            <tr>\n              <td><code>Json.format(val, indent)</code></td>\n              <td><code>(ivar val: Any, ivar indent: Int) -&gt; String</code></td>\n              <td data-i18n=\"docs.t.411\">Formats value into pretty-printed JSON string with switch indentation spaces.</td>\n            </tr>\n            <tr>\n              <td><code>Json.minify(text)</code></td>\n              <td><code>(ivar text: String) -&gt; String</code></td>\n              <td data-i18n=\"docs.t.412\">Minifies a formatted JSON string by stripping whitespace and newlines.</td>\n            </tr>\n            <tr>\n              <td><code>Json.read(path)</code></td>\n              <td><code>(ivar path: String) -&gt; Any</code></td>\n              <td data-i18n=\"docs.t.413\">Reads a file from disk and parses its contents as JSON.</td>\n            </tr>\n            <tr>\n              <td><code>Json.write(path, val, indent)</code></td>\n              <td><code>(ivar path, ivar val, ivar indent) -&gt; Bool</code></td>\n              <td data-i18n-html=\"docs.t.414\">Serializes and writes JSON value to <code>path</code> with optional indentation.</td>\n            </tr>\n          </tbody>\n        </table>"
-        }
-      ]
-    },
-    {
       "id": "std-data",
       "scope": "libraries",
       "title": "Std.Data",
@@ -2061,7 +1830,7 @@
         },
         {
           "type": "html",
-          "html": "<h3 data-i18n-html=\"docs.std.data.kdat.h\"><code>Data.Kdat</code> (<code>.kdat</code>) &mdash; Recommended Native Format for Kuroba</h3>\n        <p data-i18n-html=\"docs.std.data.kdat.p\"><strong><code>.kdat</code> is the best data format for Kuroba projects</strong> (game saves, caches, state snapshots, configs). Designed specifically for the C99 VM, it combines two modes under one extension: human-readable <code>@kdat 1 txt</code> (1-char type prefixes <code>i</code>/<code>f</code>/<code>b</code>/<code>n</code>/<code>\"</code>, zero ambiguity, <code>~~</code> comments) and ultra-fast <code>@kdat 1 bin</code> (pre-allocated counts, <code>Int8</code>/<code>Int64</code>/<code>Float64</code> opcodes, mandatory <code>0xFF</code> sentinel + <strong>CRC32 integrity check</strong>), plus zero-parse line-1 metadata via <code>Kdat.meta(path)</code>.</p>"
+          "html": "<h3 data-i18n-html=\"docs.std.data.kdat.h\"><code>Data.Kdat</code> (<code>.kdat</code>) &mdash; Recommended Native Format for Kuroba</h3>\n        <p data-i18n-html=\"docs.std.data.kdat.p\"><strong><code>.kdat</code> is the best data format for Kuroba projects</strong> (game saves, caches, state snapshots, configs). Designed specifically for the C99 VM, it combines human-readable <code>txt</code> and ultra-fast CRC32-verified <code>bin</code> under one extension, plus instant line-1 metadata via <code>Kdat.meta(path)</code>.</p>\n        <details class=\"doc-tip\">\n          <summary data-i18n=\"docs.std.data.kdat.synBtn\">.kdat Syntax &amp; Type Prefixes</summary>\n          <div class=\"doc-tip-body\">\n            <p data-i18n-html=\"docs.std.data.kdat.syn\">Line 1 header is mandatory (<code>@kdat 1 txt</code> or <code>@kdat 1 bin</code>, optional <code>: metadata</code>). Values use 1-char type prefixes (<code>i</code> Int, <code>f</code> Float, <code>b1</code>/<code>b0</code> Bool, <code>n</code> NULL, <code>\"...\"</code> String), whitespace-separated tables <code>{ }</code> and lists <code>[ ]</code> (no commas), and <code>~~</code> comments:</p>\n            <pre>@kdat 1 txt : Chapter 3 - Player Save\n~~ Comments use Kuroba's ~~ syntax\nhero=\"Kenji\"\nhp=i100\ndebt=i-42\nratio=f0.75\nalive=b1\npoisoned=b0\nguild=n\nstats={\n  atk=i25\n  spd=f12.5\n}\nbag=[ \"Blade\" \"Potion\" i3 ]</pre>\n          </div>\n        </details>"
         },
         {
           "type": "code",
@@ -2083,7 +1852,7 @@
         },
         {
           "type": "html",
-          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.405\">Submodule</th>\n              <th data-i18n=\"docs.t.406\">Methods</th>\n              <th data-i18n=\"docs.t.407\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Data.Json</code></td>\n              <td><code>parse, stringify, read, write, isValid, format, minify</code></td>\n              <td data-i18n-html=\"docs.std.data.t1\">Direct alias to <code>Std.Json</code> (backward compatible).</td>\n            </tr>\n            <tr>\n              <td><code>Data.Csv</code></td>\n              <td><code>parse(s, opts?), stringify(l), read, write</code></td>\n              <td data-i18n-html=\"docs.std.data.t2\">RFC-4180 CSV (headers by default, <code>{ headers: FALSE }</code> for raw rows, quoted commas &amp; escaped quotes).</td>\n            </tr>\n            <tr>\n              <td><code>Data.Toml</code></td>\n              <td><code>parse(s), stringify(t), read, write</code></td>\n              <td data-i18n-html=\"docs.std.data.t3\">TOML config parser/emitter supporting <code>[sections]</code>, arrays, inline tables <code>{ k = v }</code>, and comments.</td>\n            </tr>\n            <tr>\n              <td><code>Data.Xml</code></td>\n              <td><code>parse(s), stringify(n), read, write</code></td>\n              <td data-i18n-html=\"docs.std.data.t4\">Lightweight XML/XAML/SVG tree <code>{ tag, attrs, text, children }</code> with entity escaping and self-closing tags.</td>\n            </tr>\n            <tr>\n              <td><code>Data.Yaml</code></td>\n              <td><code>parse(s), stringify(v), read, write</code></td>\n              <td data-i18n-html=\"docs.std.data.t5\">Practical indentation-based YAML subset (nested maps, lists, inline collections, scalars, comments).</td>\n            </tr>\n          </tbody>\n        </table>"
+          "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.405\">Submodule</th>\n              <th data-i18n=\"docs.t.406\">Methods</th>\n              <th data-i18n=\"docs.t.407\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Data.Json</code></td>\n              <td><code>parse</code>, <code>stringify</code>, <code>read</code>, <code>write</code>, <code>isValid</code>, <code>format</code>, <code>minify</code></td>\n              <td data-i18n-html=\"docs.std.data.t1\">JSON parser, serializer, formatter, minifier, and validator (bidirectional with Kuroba Tables &amp; Lists).</td>\n            </tr>\n            <tr>\n              <td><code>Data.Csv</code></td>\n              <td><code>parse(s, opts?)</code>, <code>stringify(l)</code>, <code>read</code>, <code>write</code></td>\n              <td data-i18n-html=\"docs.std.data.t2\">RFC-4180 CSV (headers by default, <code>{ headers: FALSE }</code> for raw rows, quoted commas &amp; escaped quotes).</td>\n            </tr>\n            <tr>\n              <td><code>Data.Toml</code></td>\n              <td><code>parse(s)</code>, <code>stringify(t)</code>, <code>read</code>, <code>write</code></td>\n              <td data-i18n-html=\"docs.std.data.t3\">TOML config parser/emitter supporting <code>[sections]</code>, arrays, inline tables <code>{ k = v }</code>, and comments.</td>\n            </tr>\n            <tr>\n              <td><code>Data.Xml</code></td>\n              <td><code>parse(s)</code>, <code>stringify(n)</code>, <code>read</code>, <code>write</code></td>\n              <td data-i18n-html=\"docs.std.data.t4\">Lightweight XML/XAML/SVG tree <code>{ tag, attrs, text, children }</code> with entity escaping and self-closing tags.</td>\n            </tr>\n            <tr>\n              <td><code>Data.Yaml</code></td>\n              <td><code>parse(s)</code>, <code>stringify(v)</code>, <code>read</code>, <code>write</code></td>\n              <td data-i18n-html=\"docs.std.data.t5\">Practical indentation-based YAML subset (nested maps, lists, inline collections, scalars, comments).</td>\n            </tr>\n          </tbody>\n        </table>"
         },
         {
           "type": "html",
@@ -2097,6 +1866,10 @@
         {
           "type": "html",
           "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.405\">Submodule</th>\n              <th data-i18n=\"docs.t.406\">Methods</th>\n              <th data-i18n=\"docs.t.407\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Data.MsgPack</code></td>\n              <td><code>encode(v) -&gt; List&lt;Int&gt;, decode(b), read, write</code></td>\n              <td data-i18n-html=\"docs.std.data.b1\">Compact MessagePack binary serialization for Tables, Lists, Strings, Ints, Floats, Bools, and <code>NULL</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Data.Cbor</code></td>\n              <td><code>encode(v) -&gt; List&lt;Int&gt;, decode(b), read, write</code></td>\n              <td data-i18n-html=\"docs.std.data.b2\">RFC 8949 CBOR binary encoding/decoding matching Kuroba native types.</td>\n            </tr>\n          </tbody>\n        </table>"
+        },
+        {
+          "type": "html",
+          "html": "<details class=\"doc-tip\">\n          <summary data-i18n=\"docs.tip.kdatbin.btn\">.kdat Binary Format Internals (Opcodes & CRC32)</summary>\n          <div class=\"doc-tip-body\">\n            <p data-i18n-html=\"docs.tip.kdatbin.body\">After the plain-text header <code>@kdat 1 bin\\n</code>, values are stored little-endian using 1-byte opcodes: <code>0x00</code> NULL, <code>0x01</code>/<code>0x02</code> Bool, <code>0x10</code> Int8 (-128..127), <code>0x11</code> Int64, <code>0x20</code> Float64, <code>0x30</code> String, <code>0x40</code> List, <code>0x50</code> Table, terminated by a <code>0xFF</code> EOF sentinel and a 4-byte <strong>CRC32</strong> checksum.</p>\n          </div>\n        </details>"
         }
       ]
     },
@@ -2321,6 +2094,10 @@
         {
           "type": "html",
           "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Security.Base64.encode(str)</code> / <code>decode(str)</code></td>\n              <td><code>(String) -&gt; String?</code></td>\n              <td data-i18n-html=\"docs.web.sec.m7\">Encodes or decodes standard Base64 strings (returns <code>NULL</code> on malformed input).</td>\n            </tr>\n          </tbody>\n        </table>"
+        },
+        {
+          "type": "html",
+          "html": "<details class=\"doc-tip\">\n          <summary data-i18n=\"docs.tip.sec.btn\">Security Implementation Notes (PBKDF2, JWT, Timing)</summary>\n          <div class=\"doc-tip-body\">\n            <p data-i18n-html=\"docs.tip.sec.body\"><code>Password.hash</code> generates a fresh 16-byte OS CSPRNG salt and runs 10,000 PBKDF2-HMAC-SHA256 iterations. <code>Jwt.verify</code> strictly enforces <code>alg: \"HS256\"</code> (blocking <code>alg: none</code>) and verifies signatures with <code>timingSafeEqual</code> to prevent timing attacks.</p>\n          </div>\n        </details>"
         }
       ]
     },
@@ -2347,6 +2124,10 @@
         {
           "type": "html",
           "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Route.create()</code></td>\n              <td><code>() -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.route.m1\">Creates a new modular router instance mountable via <code>app.mount(prefix, router)</code>.</td>\n            </tr>\n            <tr>\n              <td><code>r.get / post / put / patch / delete / all(path, ...fns)</code></td>\n              <td><code>(String, ...Function) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.route.m2\">Registers one or more middlewares + handler for the given HTTP method and pattern (<code>:param</code>, <code>*</code>).</td>\n            </tr>\n            <tr>\n              <td><code>r.use(...mws)</code></td>\n              <td><code>(...Function) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.route.m3\">Attaches middleware functions executed before every matched route in this router.</td>\n            </tr>\n          </tbody>\n        </table>"
+        },
+        {
+          "type": "html",
+          "html": "<details class=\"doc-tip\">\n          <summary data-i18n=\"docs.tip.route.btn\">Auth Guards Without next() Boilerplate</summary>\n          <div class=\"doc-tip-body\">\n            <p data-i18n-html=\"docs.tip.route.body\">Pass middleware functions directly before your route handler: <code>r.get(\"/admin\", requireAdmin, handler)</code>. If <code>requireAdmin</code> sends a response (e.g. <code>res.status(401).json(...)</code>), the chain stops automatically — no <code>next()</code> call required.</p>\n          </div>\n        </details>"
         }
       ]
     },
@@ -2399,6 +2180,10 @@
         {
           "type": "html",
           "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method / Property</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Client.fetch(url, [opts])</code></td>\n              <td><code>(String, Table?) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.cli.m1\">Sends an HTTP/1.1 request with optional <code>{ method, headers, query, body, timeout }</code>.</td>\n            </tr>\n            <tr>\n              <td><code>Client.get(url, [opts])</code> / <code>delete(url, [opts])</code></td>\n              <td><code>(String, Table?) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.cli.m2\">Shorthand helpers for <code>GET</code> and <code>DELETE</code> requests.</td>\n            </tr>\n            <tr>\n              <td><code>Client.post / put / patch(url, [body], [opts])</code></td>\n              <td><code>(String, String|Table?, Table?) -&gt; Table</code></td>\n              <td data-i18n-html=\"docs.web.cli.m3\">Sends <code>POST</code>/<code>PUT</code>/<code>PATCH</code>; automatically serializes <code>Table</code>/<code>List</code> bodies as JSON.</td>\n            </tr>\n            <tr>\n              <td><code>Response</code></td>\n              <td><code>status, ok, headers, body, json()</code></td>\n              <td data-i18n-html=\"docs.web.cli.m4\">Returned response <code>Table</code> (<code>ok</code> is <code>TRUE</code> for 2xx; <code>json()</code> parses <code>body</code>).</td>\n            </tr>\n          </tbody>\n        </table>"
+        },
+        {
+          "type": "html",
+          "html": "<details class=\"doc-tip\">\n          <summary data-i18n=\"docs.tip.cli.btn\">HTTP/1.1 Scope & 32 MB Safety Cap</summary>\n          <div class=\"doc-tip-body\">\n            <p data-i18n-html=\"docs.tip.cli.body\"><code>Web.Client</code> speaks pure zero-dependency HTTP/1.1 over TCP (<code>http://</code>) with automatic chunked transfer decoding and a <strong>32 MB</strong> response safety cap. In browser WASM builds, use <code>Dom.fetch()</code> instead of raw sockets.</p>\n          </div>\n        </details>"
         }
       ]
     },
@@ -2425,6 +2210,10 @@
         {
           "type": "html",
           "html": "<table class=\"syntax-table\" style=\"margin: 1.2rem 0 1.8rem;\">\n          <thead>\n            <tr>\n              <th data-i18n=\"docs.t.474\">Method / Property</th>\n              <th data-i18n=\"docs.t.475\">Signature</th>\n              <th data-i18n=\"docs.t.476\">Description</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <td><code>Dom.create(tag, [props], [children])</code></td>\n              <td><code>(String, Table?, List?) -&gt; Element</code></td>\n              <td data-i18n-html=\"docs.web.dom.m1\">Declaratively creates an element with optional props (<code>text</code>, <code>html</code>, <code>class</code>, <code>id</code>, <code>value</code>, <code>style</code>, <code>attrs</code>, <code>onClick</code>/<code>onInput</code>/...) and child list.</td>\n            </tr>\n            <tr>\n              <td><code>Dom.select(css)</code> / <code>selectAll(css)</code> / <code>byId(id)</code></td>\n              <td><code>(String) -&gt; Element | List</code></td>\n              <td data-i18n-html=\"docs.web.dom.m2\">Queries DOM elements by CSS selector or ID (returns <code>NULL</code> if not found).</td>\n            </tr>\n            <tr>\n              <td><code>Dom.body()</code> / <code>Dom.title([str])</code> / <code>Dom.mount(target, node)</code></td>\n              <td><code>(...) -&gt; Element | String</code></td>\n              <td data-i18n-html=\"docs.web.dom.m3\">Accesses <code>document.body</code>, gets/sets page title, or clears <code>target</code> and mounts a node or list of nodes.</td>\n            </tr>\n            <tr>\n              <td><code>Dom.fetch(url, callback)</code></td>\n              <td><code>(String, Fn) -&gt; NULL</code></td>\n              <td data-i18n-html=\"docs.web.dom.m4\">Async browser <code>fetch()</code> bridge; invokes <code>callback({ ok, status, body, data })</code> with auto-parsed JSON in <code>data</code>.</td>\n            </tr>\n            <tr>\n              <td><code>el.text(s?)</code> / <code>el.html(s?)</code> / <code>el.val(s?)</code></td>\n              <td><code>(String?) -&gt; String | Element</code></td>\n              <td data-i18n-html=\"docs.web.dom.m5\">Gets or sets <code>textContent</code>, <code>innerHTML</code>, or form <code>value</code> (chainable when setting).</td>\n            </tr>\n            <tr>\n              <td><code>el.attr(k, v?)</code> / <code>removeAttr(k)</code> / <code>style(k, v?)</code></td>\n              <td><code>(String|Table, String?) -&gt; Element</code></td>\n              <td data-i18n-html=\"docs.web.dom.m6\">Gets/sets HTML attributes or inline CSS styles (also accepts a <code>Table</code> for batch updates).</td>\n            </tr>\n            <tr>\n              <td><code>addClass</code> / <code>removeClass</code> / <code>toggleClass</code> / <code>hasClass</code> / <code>show</code> / <code>hide</code></td>\n              <td><code>(String?) -&gt; Element | Bool</code></td>\n              <td data-i18n-html=\"docs.web.dom.m7\">Manages CSS classes and visibility cleanly with method chaining.</td>\n            </tr>\n            <tr>\n              <td><code>append</code> / <code>prepend</code> / <code>clear</code> / <code>remove</code> / <code>replace</code> / <code>select</code> / <code>focus</code></td>\n              <td><code>(...) -&gt; Element</code></td>\n              <td data-i18n-html=\"docs.web.dom.m8\">Mutates or queries the element subtree.</td>\n            </tr>\n            <tr>\n              <td><code>el.on(ev, fn)</code> / <code>el.off(ev)</code> / <code>el.trigger(ev, [data])</code> / <code>el.render()</code></td>\n              <td><code>(...) -&gt; Element | String</code></td>\n              <td data-i18n-html=\"docs.web.dom.m9\">Binds/removes/triggers DOM events (callback receives <code>{ type, key, value, target }</code>) or serializes to HTML via <code>render()</code>.</td>\n            </tr>\n          </tbody>\n        </table>"
+        },
+        {
+          "type": "html",
+          "html": "<details class=\"doc-tip\">\n          <summary data-i18n=\"docs.tip.dom.btn\">Browser WASM vs Native Virtual DOM</summary>\n          <div class=\"doc-tip-body\">\n            <p data-i18n-html=\"docs.tip.dom.body\">In the browser (WASM), <code>Web.Dom</code> talks directly to the real DOM and browser <code>fetch()</code>. In the native CLI, it automatically switches to a built-in C99 Virtual DOM so you can unit-test UI components in <code>*.test.krb</code> or render SSR HTML with <code>el.render()</code>.</p>\n          </div>\n        </details>"
         }
       ]
     },

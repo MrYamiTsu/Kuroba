@@ -687,7 +687,7 @@ window.__krbI18nRegister('es', 'docs', {
   "docs.std.data.m2": "Serializa/codifica y escribe <code>val</code> en disco según la extensión (<code>.kdat</code> escribe binario compacto con CRC32 por defecto).",
   "docs.std.data.h1": "Formatos de texto (<code>Json</code>, <code>Csv</code>, <code>Toml</code>, <code>Xml</code>, <code>Yaml</code>)",
   "docs.std.data.h2": "Formatos binarios (<code>MsgPack</code>, <code>Cbor</code>)",
-  "docs.std.data.t1": "Alias directo a <code>Std.Json</code> (retrocompatible).",
+  "docs.std.data.t1": "Analizador, serializador, formateador, minificador y validador JSON (bidireccional con Tables y Lists de Kuroba).",
   "docs.std.data.t2": "CSV RFC-4180 (encabezados por defecto, <code>{ headers: FALSE }</code> para filas crudas, comillas y comas escapadas).",
   "docs.std.data.t3": "Parser/emisor TOML con soporte para <code>[secciones]</code>, arreglos, tablas inline <code>{ k = v }</code> y comentarios.",
   "docs.std.data.t4": "Árbol ligero XML/XAML/SVG <code>{ tag, attrs, text, children }</code> con escape de entidades y etiquetas autocerradas.",

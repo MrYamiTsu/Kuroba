@@ -1471,7 +1471,10 @@ void krb_init_stdlib(void)
         {"stringify", json_stringify}, {"parse", json_parse}, {"isValid", json_is_valid},
         {"minify", json_minify}, {"format", json_format}, {"write", json_write}, {"read", json_read}
     };
-    ObjTable *jsonTbl = REG_MOD("Json", stdTbl, jsonFns);
+    ObjTable *jsonTbl = krb_new_table();
+    jsonTbl->isModule = true;
+    for (size_t i = 0; i < sizeof(jsonFns) / sizeof(jsonFns[0]); i++)
+        table_set_fn(jsonTbl, jsonFns[i].name, jsonFns[i].fn);
     krb_init_std_data(stdTbl, jsonTbl);
 
     static const NativeReg pathFns[] = {

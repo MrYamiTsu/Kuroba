@@ -2238,21 +2238,21 @@ end
     title: 'Seeded ProcGen & JSON Persistence (Std)',
     summary: 'Generate reproducible loot tables with Random.seed and round-trip state through Json.',
     body: `
-      <p><code>Std.Random</code> decouples deterministic game randomness from <code>Math</code>, while <code>Std.Json</code> parses, validates, formats, and persists structured data:</p>
+      <p><code>Std.Random</code> decouples deterministic game randomness from <code>Math</code>, while <code>Std.Data.Json</code> parses, validates, formats, and persists structured data:</p>
       <pre><code class="language-kuroba">import Std ~Random;
-import Std ~Json;
+import Std.Data ~Json;
 Random.seed(99);
 Json.isValid("{\"ok\":true}"); ~~ TRUE</code></pre>
-      <p><strong>Challenge:</strong> Import <code>Random</code> from <code>Std</code> and <code>Json</code> from <code>Std</code>, and write <code>loadOrGenerateLoot(ivar rawJson, ivar seedVal)</code>:</p>
+      <p><strong>Challenge:</strong> Import <code>Random</code> from <code>Std</code> and <code>Json</code> from <code>Std.Data</code>, and write <code>loadOrGenerateLoot(ivar rawJson, ivar seedVal)</code>:</p>
       <ul>
         <li>If <code>rawJson</code> is non-null and valid JSON (<code>Json.isValid</code>), return <code>Json.parse(rawJson)</code>.</li>
         <li>Otherwise seed the PRNG with <code>seedVal</code>, shuffle <code>["Ruby", "Sapphire", "Emerald", "Topaz"]</code> in place, roll <code>gold = Random.int(50, 150)</code>, and return <code>Json.stringify({ gold: gold, firstGem: deck[0] })</code>.</li>
       </ul>
     `,
-    starter: `~~ Import Random from Std and Json from Std\n\n~~ Implement loadOrGenerateLoot(rawJson, seedVal)\n`,
+    starter: `~~ Import Random from Std and Json from Std.Data\n\n~~ Implement loadOrGenerateLoot(rawJson, seedVal)\n`,
     hint: 'Test !(rawJson is NULL) && Json.isValid(rawJson) first; otherwise seed, shuffle the 4-gem list, roll gold, and stringify.',
     solution: `import Std ~Random;
-import Std ~Json;
+import Std.Data ~Json;
 
 function loadOrGenerateLoot(ivar rawJson, ivar seedVal) then
     if (!(rawJson is NULL) && Json.isValid(rawJson)) then
@@ -2279,7 +2279,7 @@ end
     body: `
       <p><strong>Final Boss Specification:</strong> Combine OOP, operator overloading, sealed security, exceptions, and standard libraries into a working save engine:</p>
       <ol>
-        <li>Declare sealed global <code>lastVaultDigest = "NONE"</code> and import <code>Path</code> and <code>Json</code> from <code>Std</code>.</li>
+        <li>Declare sealed global <code>lastVaultDigest = "NONE"</code> and import <code>Path</code> from <code>Std</code> and <code>Json</code> from <code>Std.Data</code>.</li>
         <li><strong>Value Class <code>Shard(element, power)</code></strong>:
           <ul>
             <li>Typed fields <code>element</code> (<code>String</code>) and <code>power</code> (<code>Int</code>).</li>
@@ -2298,7 +2298,8 @@ end
     `,
     starter: `~~ Imports & sealed lastVaultDigest\n\n~~ Shard value class\n\n~~ exportVault(rawPath, shards, bonusFn = 0)\n`,
     hint: 'Start fused = shards[0] and loop 1..shards.count()-1 doing fused = fused + shards[i]. Annotate bonusFn as ivar~Function bonusFn = 0 so bonusFn() works uniformly, and unlock lastVaultDigest before writing.',
-    solution: `import Std ~(Path, Json);
+    solution: `import Std ~Path;
+import Std.Data ~Json;
 
 isealed lastVaultDigest = "NONE";
 
