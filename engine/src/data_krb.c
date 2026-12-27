@@ -1584,7 +1584,643 @@ static KrbValue data_cbor_write(int n, KrbValue *a)
 }
 
 /* ============================================================================
- * 7. Top-Level Auto-Detect: Data.read(path) & Data.write(path, val)
+ * 7. Data.Kdat v1.0 (Kuroba Native Data Format: txt + bin + CRC32)
+ * ============================================================================ */
+
+static uint32_t kdat_crc32(const uint8_t *data, size_t len)
+{
+    uint32_t crc = 0xFFFFFFFFu;
+    for (size_t i = 0; i < len; i++)
+    {
+        crc ^= (uint32_t)data[i];
+        for (int b = 0; b < 8; b++)
+            crc = (crc >> 1) ^ (0xEDB88320u & (uint32_t)(-(int32_t)(crc & 1u)));
+    }
+    return ~crc;
+}
+
+/* Header parser: "@kdat 1 txt" or "@kdat 1 bin" with optional " : <metadata>"
+ * Returns: 1 = txt, 2 = bin, 0 = invalid (raises KdatError).
+ * Sets *bodyStart to byte right after '\n' (or end of buffer). */
+static int kdat_parse_header(const uint8_t *raw, size_t len, size_t *bodyStart, char **metaOut)
+{
+    if (metaOut) *metaOut = NULL;
+    size_t lineEnd = 0;
+    while (lineEnd < len && raw[lineEnd] != '\n') lineEnd++;
+    size_t trimEnd = lineEnd;
+    if (trimEnd > 0 && raw[trimEnd - 1] == '\r') trimEnd--;
+    if (bodyStart) *bodyStart = (lineEnd < len) ? (lineEnd + 1) : len;
+
+    if (trimEnd < 11 || memcmp(raw, "@kdat ", 6) != 0)
+    {
+        krb_raise_error("KdatError", "Missing or malformed @kdat header on line 1.");
+        return 0;
+    }
+    const char *p = (const char *)raw + 6;
+    const char *end = (const char *)raw + trimEnd;
+    while (p < end && *p == ' ') p++;
+    const char *verStart = p;
+    while (p < end && *p != ' ') p++;
+    if ((size_t)(p - verStart) != 1 || *verStart != '1')
+    {
+        krb_raise_error("KdatError", "Unsupported @kdat version (only v1 is supported).");
+        return 0;
+    }
+    while (p < end && *p == ' ') p++;
+    const char *modeStart = p;
+    while (p < end && *p != ' ' && *p != ':') p++;
+    size_t modeLen = (size_t)(p - modeStart);
+    int mode = 0;
+    if (modeLen == 3 && memcmp(modeStart, "txt", 3) == 0) mode = 1;
+    else if (modeLen == 3 && memcmp(modeStart, "bin", 3) == 0) mode = 2;
+    else
+    {
+        krb_raise_error("KdatError", "Invalid @kdat mode (expected 'txt' or 'bin').");
+        return 0;
+    }
+    while (p < end && *p == ' ') p++;
+    if (p < end)
+    {
+        if (*p != ':')
+        {
+            krb_raise_error("KdatError", "Unexpected trailing tokens in @kdat header (expected ':' before metadata).");
+            return 0;
+        }
+        p++;
+        while (p < end && (*p == ' ' || *p == '\t')) p++;
+        while (end > p && (end[-1] == ' ' || end[-1] == '\t')) end--;
+        if (metaOut && end > p)
+        {
+            size_t ml = (size_t)(end - p);
+            char *m = (char *)malloc(ml + 1);
+            memcpy(m, p, ml);
+            m[ml] = '\0';
+            *metaOut = m;
+        }
+    }
+    return mode;
+}
+
+static void kdat_emit_header(ByteBuf *b, const char *mode, const char *meta)
+{
+    bb_puts(b, "@kdat 1 ");
+    bb_puts(b, mode);
+    if (meta && meta[0] != '\0')
+    {
+        bb_puts(b, " : ");
+        for (const char *p = meta; *p; p++)
+            if (*p != '\r' && *p != '\n') bb_push(b, (uint8_t)*p);
+    }
+    bb_push(b, '\n');
+}
+
+/* --- Kdat Text Mode --- */
+
+static void kdat_skip_ws(const char **pp)
+{
+    for (;;)
+    {
+        while (**pp && isspace((unsigned char)**pp)) (*pp)++;
+        if ((*pp)[0] == '~' && (*pp)[1] == '~')
+        {
+            while (**pp && **pp != '\n') (*pp)++;
+            continue;
+        }
+        break;
+    }
+}
+
+static KrbValue kdat_parse_txt_val(const char **pp, bool *ok);
+
+static KrbValue kdat_parse_txt_table_body(const char **pp, char stopChar, bool *ok)
+{
+    ObjTable *t = krb_new_obj_table();
+    for (;;)
+    {
+        kdat_skip_ws(pp);
+        if (stopChar != '\0' && **pp == stopChar) { (*pp)++; break; }
+        if (!**pp)
+        {
+            if (stopChar != '\0') { krb_raise_error("KdatError", "Unterminated table '{' in Kdat text."); *ok = false; }
+            break;
+        }
+        const char *ks = *pp;
+        while (**pp && !isspace((unsigned char)**pp) && **pp != '=' && **pp != stopChar) (*pp)++;
+        int kl = (int)(*pp - ks);
+        if (kl <= 0) { krb_raise_error("KdatError", "Expected key in Kdat table."); *ok = false; return krb_null(); }
+        kdat_skip_ws(pp);
+        if (**pp != '=') { krb_raise_error("KdatError", "Expected '=' after key in Kdat table."); *ok = false; return krb_null(); }
+        (*pp)++;
+        KrbValue v = kdat_parse_txt_val(pp, ok);
+        if (!*ok) return krb_null();
+        tbl_set_heap_key(t, ks, kl, v);
+    }
+    return krb_obj_val((Obj *)t);
+}
+
+static KrbValue kdat_parse_txt_val(const char **pp, bool *ok)
+{
+    kdat_skip_ws(pp);
+    char c = **pp;
+    switch (c)
+    {
+    case 'i':
+    {
+        (*pp)++;
+        char *endp = NULL;
+        long long iv = strtoll(*pp, &endp, 10);
+        if (endp == *pp) { krb_raise_error("KdatError", "Invalid Int literal after 'i' prefix."); *ok = false; return krb_null(); }
+        *pp = endp;
+        return krb_int((int64_t)iv);
+    }
+    case 'f':
+    {
+        (*pp)++;
+        char *endp = NULL;
+        double fv = strtod(*pp, &endp);
+        if (endp == *pp) { krb_raise_error("KdatError", "Invalid Float literal after 'f' prefix."); *ok = false; return krb_null(); }
+        *pp = endp;
+        return krb_float(fv);
+    }
+    case 'b':
+    {
+        (*pp)++;
+        if (**pp == '1') { (*pp)++; return krb_bool(true); }
+        if (**pp == '0') { (*pp)++; return krb_bool(false); }
+        krb_raise_error("KdatError", "Invalid Bool literal (expected 'b1' or 'b0').");
+        *ok = false;
+        return krb_null();
+    }
+    case 'n':
+        (*pp)++;
+        return krb_null();
+    case '"':
+    {
+        (*pp)++;
+        ByteBuf sb = { NULL, 0, 0 };
+        while (**pp && **pp != '"')
+        {
+            if (**pp == '\\' && (*pp)[1])
+            {
+                (*pp)++;
+                switch (**pp)
+                {
+                case '"': bb_push(&sb, '"'); break;
+                case '\\': bb_push(&sb, '\\'); break;
+                case 'n': bb_push(&sb, '\n'); break;
+                case 't': bb_push(&sb, '\t'); break;
+                default: bb_push(&sb, (uint8_t)**pp); break;
+                }
+                (*pp)++;
+            }
+            else bb_push(&sb, (uint8_t)*(*pp)++);
+        }
+        if (**pp != '"') { bb_free(&sb); krb_raise_error("KdatError", "Unterminated string literal in Kdat text."); *ok = false; return krb_null(); }
+        (*pp)++;
+        KrbValue sv = sb.data ? krb_heap_string_copy((const char *)sb.data, sb.len) : krb_heap_string_copy("", 0);
+        bb_free(&sb);
+        return sv;
+    }
+    case '{':
+        (*pp)++;
+        return kdat_parse_txt_table_body(pp, '}', ok);
+    case '[':
+    {
+        (*pp)++;
+        ObjList *l = krb_new_list();
+        for (;;)
+        {
+            kdat_skip_ws(pp);
+            if (**pp == ']') { (*pp)++; break; }
+            if (!**pp) { krb_raise_error("KdatError", "Unterminated list '[' in Kdat text."); *ok = false; return krb_null(); }
+            KrbValue item = kdat_parse_txt_val(pp, ok);
+            if (!*ok) return krb_null();
+            krb_write_value_array(&l->elements, item);
+        }
+        return krb_obj_val((Obj *)l);
+    }
+    case 'v': case 'c': case 'x': case '!':
+    {
+        char msg[96];
+        snprintf(msg, sizeof(msg), "Prefix '%c' is reserved for future Kdat versions (unsupported in v1).", c);
+        krb_raise_error("KdatError", msg);
+        *ok = false;
+        return krb_null();
+    }
+    default:
+    {
+        char msg[96];
+        snprintf(msg, sizeof(msg), "Unexpected character '%c' in Kdat text.", c ? c : '?');
+        krb_raise_error("KdatError", msg);
+        *ok = false;
+        return krb_null();
+    }
+    }
+}
+
+static KrbValue kdat_parse_txt_body(const char *body)
+{
+    const char *p = body;
+    kdat_skip_ws(&p);
+    if (!*p) return krb_null();
+    bool ok = true;
+    /* Support explicit { ... }, [ ... ], primitive values, OR implicit root key=value pairs */
+    if (*p == '{' || *p == '[' || *p == '"' ||
+        ((*p == 'i' || *p == 'f' || *p == 'b' || *p == 'n') && (p[1] == '\0' || p[1] == '-' || isdigit((unsigned char)p[1]) || isspace((unsigned char)p[1]))))
+    {
+        return kdat_parse_txt_val(&p, &ok);
+    }
+    /* Check if it looks like key=val at root */
+    const char *scan = p;
+    while (*scan && !isspace((unsigned char)*scan) && *scan != '=') scan++;
+    while (*scan == ' ' || *scan == '\t') scan++;
+    if (*scan == '=')
+        return kdat_parse_txt_table_body(&p, '\0', &ok);
+    return kdat_parse_txt_val(&p, &ok);
+}
+
+static void kdat_emit_txt_str(ByteBuf *out, const char *s)
+{
+    bb_push(out, '"');
+    for (const char *p = s; *p; p++)
+    {
+        if (*p == '"') bb_puts(out, "\\\"");
+        else if (*p == '\\') bb_puts(out, "\\\\");
+        else if (*p == '\n') bb_puts(out, "\\n");
+        else if (*p == '\t') bb_puts(out, "\\t");
+        else bb_push(out, (uint8_t)*p);
+    }
+    bb_push(out, '"');
+}
+
+static void kdat_emit_txt_val(ByteBuf *out, KrbValue v, int indent, bool rootTable)
+{
+    char tmp[64];
+    switch (v.type)
+    {
+    case VAL_NULL: bb_push(out, 'n'); break;
+    case VAL_BOOL: bb_puts(out, v.as.boolean ? "b1" : "b0"); break;
+    case VAL_INT: snprintf(tmp, sizeof(tmp), "i%lld", (long long)v.as.integer); bb_puts(out, tmp); break;
+    case VAL_FLOAT: snprintf(tmp, sizeof(tmp), "f%.15g", v.as.number); bb_puts(out, tmp); break;
+    case VAL_STRING: kdat_emit_txt_str(out, v.as.string); break;
+    case VAL_OBJ:
+        if (IS_LIST(v))
+        {
+            ObjList *l = AS_LIST(v);
+            bb_puts(out, "[");
+            for (int i = 0; i < l->elements.count; i++)
+            {
+                bb_push(out, ' ');
+                kdat_emit_txt_val(out, l->elements.values[i], indent + 2, false);
+            }
+            bb_puts(out, " ]");
+        }
+        else if (IS_TABLE(v))
+        {
+            ObjTable *t = AS_TABLE(v);
+            if (!rootTable) bb_puts(out, "{\n");
+            int innerInd = rootTable ? indent : (indent + 2);
+            for (int i = 0; i < t->fields.capacity; i++)
+            {
+                Entry *e = &t->fields.entries[i];
+                if (!e->key) continue;
+                for (int sp = 0; sp < innerInd; sp++) bb_push(out, ' ');
+                bb_puts(out, e->key);
+                bb_push(out, '=');
+                kdat_emit_txt_val(out, e->value, innerInd, false);
+                bb_push(out, '\n');
+            }
+            if (!rootTable)
+            {
+                for (int sp = 0; sp < indent; sp++) bb_push(out, ' ');
+                bb_push(out, '}');
+            }
+        }
+        else bb_push(out, 'n');
+        break;
+    }
+}
+
+/* --- Kdat Binary Mode (Little-Endian + Pre-allocated Counts + 0xFF + CRC32) --- */
+
+static void bb_push_le32(ByteBuf *b, uint32_t v)
+{
+    uint8_t tmp[4] = { (uint8_t)(v & 0xFF), (uint8_t)((v >> 8) & 0xFF), (uint8_t)((v >> 16) & 0xFF), (uint8_t)((v >> 24) & 0xFF) };
+    bb_append(b, tmp, 4);
+}
+static void bb_push_le64(ByteBuf *b, uint64_t v)
+{
+    uint8_t tmp[8];
+    for (int i = 0; i < 8; i++) tmp[i] = (uint8_t)((v >> (i * 8)) & 0xFF);
+    bb_append(b, tmp, 8);
+}
+static bool br_le32(BinReader *r, uint32_t *out)
+{
+    uint8_t b[4];
+    if (!br_read(r, b, 4)) return false;
+    *out = (uint32_t)b[0] | ((uint32_t)b[1] << 8) | ((uint32_t)b[2] << 16) | ((uint32_t)b[3] << 24);
+    return true;
+}
+static bool br_le64(BinReader *r, uint64_t *out)
+{
+    uint8_t b[8];
+    if (!br_read(r, b, 8)) return false;
+    uint64_t v = 0;
+    for (int i = 7; i >= 0; i--) v = (v << 8) | b[i];
+    *out = v;
+    return true;
+}
+
+static void kdat_encode_bin_val(ByteBuf *b, KrbValue v)
+{
+    switch (v.type)
+    {
+    case VAL_NULL: bb_push(b, 0x00); break;
+    case VAL_BOOL: bb_push(b, v.as.boolean ? 0x02 : 0x01); break;
+    case VAL_INT:
+        if (v.as.integer >= -128 && v.as.integer <= 127)
+        {
+            bb_push(b, 0x10);
+            bb_push(b, (uint8_t)(int8_t)v.as.integer);
+        }
+        else
+        {
+            bb_push(b, 0x11);
+            bb_push_le64(b, (uint64_t)v.as.integer);
+        }
+        break;
+    case VAL_FLOAT:
+    {
+        uint64_t bits = 0;
+        memcpy(&bits, &v.as.number, 8);
+        bb_push(b, 0x20);
+        bb_push_le64(b, bits);
+        break;
+    }
+    case VAL_STRING:
+    {
+        uint32_t len = (uint32_t)strlen(v.as.string);
+        bb_push(b, 0x30);
+        bb_push_le32(b, len);
+        bb_append(b, v.as.string, len);
+        break;
+    }
+    case VAL_OBJ:
+        if (IS_LIST(v))
+        {
+            ObjList *l = AS_LIST(v);
+            bb_push(b, 0x40);
+            bb_push_le32(b, (uint32_t)l->elements.count);
+            for (int i = 0; i < l->elements.count; i++)
+                kdat_encode_bin_val(b, l->elements.values[i]);
+        }
+        else if (IS_TABLE(v))
+        {
+            ObjTable *t = AS_TABLE(v);
+            uint32_t cnt = 0;
+            for (int i = 0; i < t->fields.capacity; i++) if (t->fields.entries[i].key) cnt++;
+            bb_push(b, 0x50);
+            bb_push_le32(b, cnt);
+            for (int i = 0; i < t->fields.capacity; i++)
+            {
+                Entry *e = &t->fields.entries[i];
+                if (!e->key) continue;
+                bb_push_le32(b, (uint32_t)e->length);
+                bb_append(b, e->key, (size_t)e->length);
+                kdat_encode_bin_val(b, e->value);
+            }
+        }
+        else bb_push(b, 0x00);
+        break;
+    }
+}
+
+static KrbValue kdat_decode_bin_val(BinReader *r, bool *ok)
+{
+    uint8_t op = 0;
+    if (!br_read(r, &op, 1)) { *ok = false; return krb_null(); }
+    switch (op)
+    {
+    case 0x00: return krb_null();
+    case 0x01: return krb_bool(false);
+    case 0x02: return krb_bool(true);
+    case 0x10: { uint8_t u = 0; if (!br_read(r, &u, 1)) { *ok = false; return krb_null(); } return krb_int((int8_t)u); }
+    case 0x11: { uint64_t u = 0; if (!br_le64(r, &u)) { *ok = false; return krb_null(); } return krb_int((int64_t)u); }
+    case 0x20: { uint64_t u = 0; if (!br_le64(r, &u)) { *ok = false; return krb_null(); } double d = 0; memcpy(&d, &u, 8); return krb_float(d); }
+    case 0x30:
+    {
+        uint32_t sl = 0;
+        if (!br_le32(r, &sl) || r->pos + sl > r->len) { *ok = false; return krb_null(); }
+        KrbValue sv = krb_heap_string_copy((const char *)(r->d + r->pos), sl);
+        r->pos += sl;
+        return sv;
+    }
+    case 0x40:
+    {
+        uint32_t cnt = 0;
+        if (!br_le32(r, &cnt) || cnt > 10000000u) { *ok = false; return krb_null(); }
+        ObjList *l = krb_new_list();
+        if (cnt > 0)
+        {
+            l->elements.values = (KrbValue *)malloc(sizeof(KrbValue) * cnt);
+            l->elements.capacity = (int)cnt;
+        }
+        for (uint32_t i = 0; i < cnt; i++)
+        {
+            KrbValue item = kdat_decode_bin_val(r, ok);
+            if (!*ok) return krb_null();
+            l->elements.values[l->elements.count++] = item;
+        }
+        return krb_obj_val((Obj *)l);
+    }
+    case 0x50:
+    {
+        uint32_t cnt = 0;
+        if (!br_le32(r, &cnt) || cnt > 10000000u) { *ok = false; return krb_null(); }
+        ObjTable *t = krb_new_obj_table();
+        for (uint32_t i = 0; i < cnt; i++)
+        {
+            uint32_t kl = 0;
+            if (!br_le32(r, &kl) || r->pos + kl > r->len) { *ok = false; return krb_null(); }
+            const char *ks = (const char *)(r->d + r->pos);
+            r->pos += kl;
+            KrbValue vv = kdat_decode_bin_val(r, ok);
+            if (!*ok) return krb_null();
+            tbl_set_heap_key(t, ks, (int)kl, vv);
+        }
+        return krb_obj_val((Obj *)t);
+    }
+    default:
+        *ok = false;
+        return krb_null();
+    }
+}
+
+static void kdat_build_bin_buf(ByteBuf *out, KrbValue val, const char *meta)
+{
+    kdat_emit_header(out, "bin", meta);
+    size_t payloadStart = out->len;
+    kdat_encode_bin_val(out, val);
+    bb_push(out, 0xFF); /* EOF sentinel */
+    uint32_t crc = kdat_crc32(out->data + payloadStart, out->len - payloadStart);
+    bb_push_le32(out, crc);
+}
+
+static KrbValue kdat_decode_bin_body(const uint8_t *payload, size_t payloadLen)
+{
+    /* Must have at least 1 byte body + 0xFF sentinel + 4-byte CRC32 */
+    if (payloadLen < 6)
+    {
+        krb_raise_error("KdatError", "Corrupted or truncated binary file.");
+        return krb_null();
+    }
+    size_t dataWithSentinel = payloadLen - 4;
+    if (payload[dataWithSentinel - 1] != 0xFF)
+    {
+        krb_raise_error("KdatError", "Corrupted or truncated binary file (missing 0xFF EOF sentinel).");
+        return krb_null();
+    }
+    uint32_t expectedCrc = (uint32_t)payload[dataWithSentinel]
+                         | ((uint32_t)payload[dataWithSentinel + 1] << 8)
+                         | ((uint32_t)payload[dataWithSentinel + 2] << 16)
+                         | ((uint32_t)payload[dataWithSentinel + 3] << 24);
+    uint32_t actualCrc = kdat_crc32(payload, dataWithSentinel);
+    if (actualCrc != expectedCrc)
+    {
+        krb_raise_error("KdatError", "Corrupted or truncated binary file (CRC32 mismatch).");
+        return krb_null();
+    }
+    BinReader r = { payload, 0, dataWithSentinel - 1 };
+    bool ok = true;
+    KrbValue res = kdat_decode_bin_val(&r, &ok);
+    if (!ok || r.pos != r.len)
+    {
+        krb_raise_error("KdatError", "Corrupted or truncated binary file.");
+        return krb_null();
+    }
+    return res;
+}
+
+static KrbValue kdat_read_buffer(const uint8_t *raw, size_t len)
+{
+    size_t bodyStart = 0;
+    int mode = kdat_parse_header(raw, len, &bodyStart, NULL);
+    if (mode == 0) return krb_null();
+    if (mode == 1)
+    {
+        char *txt = (char *)malloc(len - bodyStart + 1);
+        memcpy(txt, raw + bodyStart, len - bodyStart);
+        txt[len - bodyStart] = '\0';
+        KrbValue res = kdat_parse_txt_body(txt);
+        free(txt);
+        return res;
+    }
+    return kdat_decode_bin_body(raw + bodyStart, len - bodyStart);
+}
+
+static KrbValue data_kdat_parse(int n, KrbValue *a)
+{
+    if (n < 1 || a[0].type != VAL_STRING) { krb_raise_error("TypeError", "Kdat.parse(str) expects a String."); return krb_null(); }
+    const char *s = a[0].as.string;
+    size_t len = strlen(s);
+    size_t bodyStart = 0;
+    int mode = kdat_parse_header((const uint8_t *)s, len, &bodyStart, NULL);
+    if (mode == 0) return krb_null();
+    if (mode != 1) { krb_raise_error("KdatError", "Kdat.parse expects '@kdat 1 txt' header (use Kdat.decode for binary)."); return krb_null(); }
+    return kdat_parse_txt_body(s + bodyStart);
+}
+
+static KrbValue data_kdat_stringify(int n, KrbValue *a)
+{
+    if (n < 1) { krb_raise_error("TypeError", "Kdat.stringify(val, meta?) expects a value."); return krb_null(); }
+    const char *meta = (n >= 2 && a[1].type == VAL_STRING) ? a[1].as.string : NULL;
+    ByteBuf out = { NULL, 0, 0 };
+    kdat_emit_header(&out, "txt", meta);
+    kdat_emit_txt_val(&out, a[0], 0, IS_TABLE(a[0]));
+    if (out.len > 0 && out.data[out.len - 1] != '\n') bb_push(&out, '\n');
+    return out.data ? krb_heap_string_take((char *)out.data) : krb_heap_string_copy("", 0);
+}
+
+static KrbValue data_kdat_encode(int n, KrbValue *a)
+{
+    if (n < 1) { krb_raise_error("TypeError", "Kdat.encode(val, meta?) expects a value."); return krb_null(); }
+    const char *meta = (n >= 2 && a[1].type == VAL_STRING) ? a[1].as.string : NULL;
+    ByteBuf out = { NULL, 0, 0 };
+    kdat_build_bin_buf(&out, a[0], meta);
+    KrbValue res = bytes_to_list(out.data, out.len);
+    bb_free(&out);
+    return res;
+}
+
+static KrbValue data_kdat_decode(int n, KrbValue *a)
+{
+    if (n < 1) { krb_raise_error("TypeError", "Kdat.decode(bytes) expects a List of bytes."); return krb_null(); }
+    size_t len = 0;
+    uint8_t *buf = list_to_bytes(a[0], &len);
+    if (!buf) return krb_null();
+    KrbValue res = kdat_read_buffer(buf, len);
+    free(buf);
+    return res;
+}
+
+static KrbValue data_kdat_read(int n, KrbValue *a)
+{
+    if (n < 1 || a[0].type != VAL_STRING) { krb_raise_error("TypeError", "Kdat.read(path) expects a String path."); return krb_null(); }
+    size_t len = 0;
+    uint8_t *raw = read_file_all(a[0].as.string, &len);
+    if (!raw) return krb_null();
+    KrbValue res = kdat_read_buffer(raw, len);
+    free(raw);
+    return res;
+}
+
+static KrbValue data_kdat_write_txt(int n, KrbValue *a)
+{
+    if (n < 2 || a[0].type != VAL_STRING) { krb_raise_error("TypeError", "Kdat.writeTxt(path, val, meta?) expects path and value."); return krb_bool(false); }
+    const char *meta = (n >= 3 && a[2].type == VAL_STRING) ? a[2].as.string : NULL;
+    ByteBuf out = { NULL, 0, 0 };
+    kdat_emit_header(&out, "txt", meta);
+    kdat_emit_txt_val(&out, a[1], 0, IS_TABLE(a[1]));
+    if (out.len > 0 && out.data[out.len - 1] != '\n') bb_push(&out, '\n');
+    bool ok = write_file_all(a[0].as.string, out.data, out.len);
+    bb_free(&out);
+    return krb_bool(ok);
+}
+
+static KrbValue data_kdat_write_bin(int n, KrbValue *a)
+{
+    if (n < 2 || a[0].type != VAL_STRING) { krb_raise_error("TypeError", "Kdat.writeBin(path, val, meta?) expects path and value."); return krb_bool(false); }
+    const char *meta = (n >= 3 && a[2].type == VAL_STRING) ? a[2].as.string : NULL;
+    ByteBuf out = { NULL, 0, 0 };
+    kdat_build_bin_buf(&out, a[1], meta);
+    bool ok = write_file_all(a[0].as.string, out.data, out.len);
+    bb_free(&out);
+    return krb_bool(ok);
+}
+
+static KrbValue data_kdat_meta(int n, KrbValue *a)
+{
+    if (n < 1 || a[0].type != VAL_STRING) { krb_raise_error("TypeError", "Kdat.meta(path) expects a String path."); return krb_null(); }
+    FILE *f = fopen(a[0].as.string, "rb");
+    if (!f) { krb_raise_error("IOError", "Cannot open .kdat file."); return krb_null(); }
+    char line[1024];
+    size_t got = 0;
+    int ch;
+    while (got < sizeof(line) - 1 && (ch = fgetc(f)) != EOF)
+    {
+        line[got++] = (char)ch;
+        if (ch == '\n') break;
+    }
+    fclose(f);
+    char *meta = NULL;
+    int mode = kdat_parse_header((const uint8_t *)line, got, NULL, &meta);
+    if (mode == 0) return krb_null();
+    if (!meta) return krb_null();
+    return krb_heap_string_take(meta);
+}
+
+/* ============================================================================
+ * 8. Top-Level Auto-Detect: Data.read(path) & Data.write(path, val)
  * ============================================================================ */
 
 static bool ext_eq(const char *ext, const char *target)
@@ -1617,6 +2253,7 @@ static KrbValue data_auto_read(int n, KrbValue *a)
     if (ext_eq(dot, ".yaml") || ext_eq(dot, ".yml")) return data_yaml_read(n, a);
     if (ext_eq(dot, ".msgpack")) return data_mp_read(n, a);
     if (ext_eq(dot, ".cbor")) return data_cbor_read(n, a);
+    if (ext_eq(dot, ".kdat")) return data_kdat_read(n, a);
     krb_raise_error("ValueError", "Unsupported file extension in Data.read.");
     return krb_null();
 }
@@ -1640,6 +2277,7 @@ static KrbValue data_auto_write(int n, KrbValue *a)
     if (ext_eq(dot, ".yaml") || ext_eq(dot, ".yml")) return data_yaml_write(n, a);
     if (ext_eq(dot, ".msgpack")) return data_mp_write(n, a);
     if (ext_eq(dot, ".cbor")) return data_cbor_write(n, a);
+    if (ext_eq(dot, ".kdat")) return data_kdat_write_bin(n, a);
     krb_raise_error("ValueError", "Unsupported file extension in Data.write.");
     return krb_bool(false);
 }
@@ -1706,4 +2344,15 @@ void krb_init_std_data(ObjTable *stdTbl, ObjTable *jsonTbl)
     data_set_fn(cbor, "decode", data_cbor_decode);
     data_set_fn(cbor, "read", data_cbor_read);
     data_set_fn(cbor, "write", data_cbor_write);
+
+    ObjTable *kdat = make_sub(dataTbl, "Kdat");
+    data_set_fn(kdat, "parse", data_kdat_parse);
+    data_set_fn(kdat, "stringify", data_kdat_stringify);
+    data_set_fn(kdat, "encode", data_kdat_encode);
+    data_set_fn(kdat, "decode", data_kdat_decode);
+    data_set_fn(kdat, "read", data_kdat_read);
+    data_set_fn(kdat, "write", data_kdat_write_bin);
+    data_set_fn(kdat, "writeTxt", data_kdat_write_txt);
+    data_set_fn(kdat, "writeBin", data_kdat_write_bin);
+    data_set_fn(kdat, "meta", data_kdat_meta);
 }
