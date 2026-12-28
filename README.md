@@ -158,7 +158,7 @@ Kuroba/
   - [x] Nested dot-path imports & namespaces up to depth 8 (`import Std.Data ~(Json, Csv as C, ?Cbor);`, `namespace MyApp.Routes ~Users;`)
   - [x] Multi-line triple-quoted strings (`"""..."""` & `~"""..."""` with automatic dedent and unescaped quotes)
   - [x] Advanced `Std.Math` submodules (`Math.Linear` `Vec2`/`Vec3`/`Mat2`/`Mat3`/`Mat4` & 2D/3D transforms, `Math.Complex`, `Math.Calc` `derive`/`integrate`/`newton`/`solveLinear`, `Math.Stats` `mean`/`median`/`variance`/`stdDev`/`linReg`, plus `PHI`/`INF`)
-  - [x] Unified `Std.Data` module (`Data.Kdat` native `.kdat` dual `txt`/`bin` + CRC32 format, `Data.Json`, `Data.Csv`, `Data.Toml`, `Data.Xml`, `Data.Yaml`, `Data.MsgPack`, `Data.Cbor`, plus extension auto-detect `Data.read` / `Data.write`)
+  - [x] Unified `Std.Data` module (`Data.Json`, `Data.Csv`, `Data.Toml`, `Data.Xml`, `Data.Yaml`, `Data.MsgPack`, `Data.Cbor`, plus extension auto-detect `Data.read` / `Data.write`)
 - [x] Full-Stack `Web` Package (Native HTTP, Security, Real-Time & Browser DOM — 8 submodules):
   - [x] `Web.Store` — Key-value & session store (`create`, `open`, `set`/`get`/`incr` with TTL expiration, JSON persistence)
   - [x] `Web.Url` — URL & query string utilities (`parse`, `encode`, `decode`, `query`)
@@ -169,7 +169,20 @@ Kuroba/
   - [x] `Web.Socket` — Native RFC 6455 WebSockets (`Socket.server()` with rooms, `broadcast`, `onConnect`/`onMessage`/`onClose`, default port `4057` + `Socket.connect()` native & browser WASM)
   - [x] `Web.Dom` — Browser DOM bridge via WASM + native Virtual DOM (`select`, `selectAll`, `byId`, declarative `create(tag, props?, children?)`, `mount`, `fetch`, chainable `text`/`html`/`val`/`attr`/`style`/`addClass`/`removeClass`/`toggleClass`/`show`/`hide`/`append`/`remove`/`on`/`off`/`trigger`/`render`)
 
-### Phase 13: Built-in `App` Package (Native 2D Engine) & Universal Distribution
+### Phase 13: Native `.kdat` Format, Developer Experience & Stdlib Polish `(v1.1.4 — In Progress)`
+
+- [x] Native `Std.Data.Kdat` (`.kdat` v1.0):
+  - [x] Dual-mode format under one extension: human-readable `@kdat 1 txt` (`~~` comments, 1-char type prefixes) and compact little-endian `@kdat 1 bin` with pre-allocated counts, `0xFF` EOF sentinel & **CRC32** integrity verification
+  - [x] Mandatory fail-fast line-1 header + instant line-1 metadata reader (`Kdat.meta(path)`)
+  - [x] Unified API (`read`, `write` / `writeBin`, `writeTxt`, `parse`, `stringify`, `encode`, `decode`, `meta`) integrated into `Data.read` / `Data.write`
+- [x] Standard Library & Web Ergonomics:
+  - [x] `Std.Process.Env` submodule (`Env.load([path])` native `.env` loader, `Env.get`, `Env.set`)
+  - [x] `Std.Time` duration conversion helpers (`Time.convert`, `Time.toMs`, `Time.toSeconds` supporting `"ms"`, `"s"`, `"m"`, `"h"`, `"d"`, `"w"`, `"y"` and compound strings like `"1h30m"`)
+  - [x] `Web.Server` native colorized HTTP request logger (`app.logger([enabled])` with high-resolution millisecond timing)
+  - [x] Native `String.count()` method & stdlib cleanup (removed legacy `len()` builtin and `Std.Json` alias in favor of `.count()` and `Std.Data.Json`)
+- [ ] Additional polish & features in progress for `v1.1.4`
+
+### Phase 14: Built-in `App` Package (Native 2D Engine) & Universal Distribution
 
 - [ ] Built-in `App` Package (Native 2D Engine):
   - [ ] Native window creation with framerate and resolution control (`App.window`, `App.fps`)
@@ -181,7 +194,7 @@ Kuroba/
   - [ ] One-liner installation scripts (`irm ... | iex` on Windows PowerShell, `curl ... | bash` on macOS/Linux)
   - [ ] Official npm global distribution (`npm install -g kuroba`)
   - [ ] Package Manager & Developer Tooling (`kpm` / `krb install`, `krb publish`, `krb fmt`, VS Code LSP)
-- [ ] Additional features to be announced (more coming in Phase 13)
+- [ ] Additional features to be announced (more coming in Phase 14)
 
 ---
 
