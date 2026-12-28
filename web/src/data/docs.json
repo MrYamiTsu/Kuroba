@@ -756,7 +756,7 @@
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "~~ 1. switch expression (ranges & multi-value supported, no break; needed)\nivar status = switch code then\n    case 200 then \"OK\" end\n    case 400..499 then \"Client Error\" end\n    case 500..~ then \"Server Error\" end\n    case ~ then \"Unknown\" end\nend;\n\n~~ 2. if / elif / else expression\nivar tier = if (score >= 90) then \"S\"\n    elif (score >= 70) then \"A\"\n    else \"B\"\nend;\n\n~~ 3. for expression (list comprehension with optional if filter)\nivar squares = for (ivar i in 1..5) then i * i end;                  ~~ [1, 4, 9, 16, 25]\nivar evens   = for (ivar i in 1..10) if (i % 2 == 0) then i end;     ~~ [2, 4, 6, 8, 10]"
+          "code": "~~ 1. switch expression (ranges & multi-value supported, no break; needed)\nivar status = switch code then\n    case 200 then \"OK\" end\n    case 400..499 then \"Client Error\" end\n    case 500..~ then \"Server Error\" end\n    case ~ then \"Unknown\" end\nend;\n\n~~ 2. if / elif / else expression\nivar tier = if (score >= 90) then \"S\"\n    elif (score >= 70) then \"A\"\n    else \"B\"\nend;\n\n~~ 3. for expression (list comprehension)\nivar squares = for (ivar i in 1..5) then i * i end;                  ~~ [1, 4, 9, 16, 25]"
         }
       ]
     },

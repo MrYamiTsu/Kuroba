@@ -156,6 +156,8 @@ typedef struct Loop
     struct Loop *enclosing;
 } Loop;
 
+static Loop *currentExprLoop = NULL;
+
 static bool lastRangeWasOpenHi = false;
 
 static void warn_if_unreachable(const char *afterKw)
@@ -173,6 +175,7 @@ static Loop *currentLoop = NULL;
 static void declaration(void);
 static void statement(void);
 static void expression(void);
+static void parse_condition(void);
 static void parse_precedence(Precedence precedence);
 static uint16_t identifier_constant(Token *name);
 static void named_variable(Token name, bool canAssign);
@@ -1638,8 +1641,8 @@ static void if_expression(bool canAssign)
 
     do
     {
-        expression();
-        consume(TOKEN_THEN, "Expected 'then' after 'if' condition.");
+        parse_condition();
+        consume(TOKEN_THEN, "Expected 'then' after 'if' condition (wrap complex conditions in parentheses).");
         int falseJump = emit_jump(OP_JUMP_IF_FALSE);
 
         expression();
@@ -1824,6 +1827,12 @@ static void for_expression(bool canAssign)
         v2Slot = current->localCount - 1;
     }
 
+    emit_constant(krb_null());
+    Token valTok = {TOKEN_IDENTIFIER, "$val", 4, parser.previous.line, 0};
+    add_local(valTok, false);
+    current->locals[current->localCount - 1].depth = current->scopeDepth;
+    int valSlot = current->localCount - 1;
+
     int loopStart = current_chunk()->count;
     emit_bytes(OP_GET_LOCAL, (uint8_t)idxSlot);
     emit_bytes(OP_GET_LOCAL, (uint8_t)collSlot);
@@ -1856,24 +1865,29 @@ static void for_expression(bool canAssign)
         emit_byte(OP_POP);
     }
 
-    int skipJump = -1;
-    if (match(TOKEN_IF))
-    {
-        expression();
-        skipJump = emit_jump(OP_JUMP_IF_FALSE);
-    }
-
     consume(TOKEN_THEN, "Expected 'then' in 'for' expression.");
-    emit_bytes(OP_GET_LOCAL, (uint8_t)resSlot);
+
+    Loop exprLoop;
+    memset(&exprLoop, 0, sizeof(exprLoop));
+    Loop *prevExprLoop = currentExprLoop;
+    currentExprLoop = &exprLoop;
+
     expression();
     match(TOKEN_SEMICOLON);
+
+    currentExprLoop = prevExprLoop;
+
+    emit_bytes(OP_SET_LOCAL, (uint8_t)valSlot);
+    emit_byte(OP_POP);
+    emit_bytes(OP_GET_LOCAL, (uint8_t)resSlot);
+    emit_bytes(OP_GET_LOCAL, (uint8_t)valSlot);
     uint16_t pushConst = (uint16_t)krb_add_constant(current_chunk(), krb_string(_strdup("push")));
     emit_op_16(OP_INVOKE, pushConst);
     emit_byte(1);
     emit_byte(OP_POP);
 
-    if (skipJump != -1)
-        patch_jump(skipJump);
+    for (int i = 0; i < exprLoop.skipJumpCount; i++)
+        patch_jump(exprLoop.skipJumps[i]);
 
     emit_bytes(OP_GET_LOCAL, (uint8_t)idxSlot);
     emit_constant(krb_int(1));
@@ -1890,6 +1904,19 @@ static void for_expression(bool canAssign)
 
     emit_closure(&sub);
     emit_bytes(OP_CALL, 0);
+}
+
+static void skip_expression(bool canAssign)
+{
+    (void)canAssign;
+    if (currentExprLoop == NULL)
+    {
+        error("'skip' can only be used as an expression inside a 'for' expression.");
+        emit_constant(krb_null());
+        return;
+    }
+    if (currentExprLoop->skipJumpCount < 64)
+        currentExprLoop->skipJumps[currentExprLoop->skipJumpCount++] = emit_jump(OP_JUMP);
 }
 
 static void literal(bool canAssign)
@@ -2132,7 +2159,7 @@ ParseRule rules[] = {
     [TOKEN_WHILE] = {NULL, NULL, PREC_NONE},
     [TOKEN_DO] = {NULL, NULL, PREC_NONE},
     [TOKEN_BREAK] = {NULL, NULL, PREC_NONE},
-    [TOKEN_SKIP] = {NULL, NULL, PREC_NONE},
+    [TOKEN_SKIP] = {skip_expression, NULL, PREC_NONE},
     [TOKEN_FUNCTION] = {lambda_expression, NULL, PREC_NONE},
     [TOKEN_RETURN] = {NULL, NULL, PREC_NONE},
     [TOKEN_HOOK] = {NULL, NULL, PREC_NONE},
@@ -2213,6 +2240,19 @@ static void parse_precedence(Precedence precedence)
 static void expression(void)
 {
     parse_precedence(PREC_ASSIGNMENT);
+}
+
+static void parse_condition(void)
+{
+    if (match(TOKEN_LEFT_PAREN))
+    {
+        expression();
+        consume(TOKEN_RIGHT_PAREN, "Expected ')' after condition.");
+    }
+    else
+    {
+        parse_precedence(PREC_UNARY);
+    }
 }
 
 static void paste_statement(bool isLn)
@@ -2839,8 +2879,8 @@ static void if_statement(void)
 
     do
     {
-        expression();
-        consume(TOKEN_THEN, "Expected 'then' after condition.");
+        parse_condition();
+        consume(TOKEN_THEN, "Expected 'then' after condition (wrap complex conditions in parentheses).");
         int falseJump = emit_jump(OP_JUMP_IF_FALSE);
 
         begin_scope();
@@ -2885,8 +2925,8 @@ static void while_statement(void)
     currentLoop = &loop;
 
     bool isAlwaysTrue = check(TOKEN_TRUE) || (check(TOKEN_LEFT_PAREN) && krb_peek_token().type == TOKEN_TRUE);
-    expression();
-    consume(TOKEN_THEN, "Expected 'then' after 'while' condition.");
+    parse_condition();
+    consume(TOKEN_THEN, "Expected 'then' after 'while' condition (wrap complex conditions in parentheses).");
 
     int exitJump = emit_jump(OP_JUMP_IF_FALSE);
 
@@ -3898,16 +3938,14 @@ static void do_statement(void)
         end_scope();
 
         consume(TOKEN_WHILE, "Expected 'while' after 'do' body.");
-        consume(TOKEN_LEFT_PAREN, "Expected '(' before 'while' condition.");
 
         for (int i = 0; i < loop.skipJumpCount; i++)
         {
             patch_jump(loop.skipJumps[i]);
         }
 
-        expression();
-        consume(TOKEN_RIGHT_PAREN, "Expected ')' after 'while' condition.");
-        consume(TOKEN_SEMICOLON, "Expected ';' after 'while (...)'.");
+        parse_condition();
+        consume(TOKEN_SEMICOLON, "Expected ';' after 'do ... while' condition (wrap complex conditions in parentheses).");
 
         int exitJump = emit_jump(OP_JUMP_IF_FALSE);
         emit_loop(loop.start);
