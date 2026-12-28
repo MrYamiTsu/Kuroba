@@ -732,5 +732,8 @@ window.__krbI18nRegister('es', 'docs', {
   "docs.tip.cls.btn": "Operadores personalizados y toString()",
   "docs.tip.cls.body": "Implementa <code>__op_add</code>, <code>__op_sub</code>, <code>__op_mul</code>, <code>__op_div</code>, <code>__op_eq</code>, <code>__op_lt</code> o <code>__op_gt</code> para sobrecargar operadores. Define <code>toString()</code> para formatear <code>pasteLn(obj)</code> y <code>~\"{obj}\"</code> automáticamente.",
   "docs.tip.route.btn": "Guards de autenticación sin boilerplate next()",
-  "docs.tip.route.body": "Pasa middlewares antes del handler: <code>r.get(\"/admin\", requireAdmin, handler)</code>. En cuanto un middleware responde (ej. <code>res.status(401).json(...)</code>), la cadena se detiene automáticamente sin necesidad de <code>next()</code>."
+  "docs.tip.route.body": "Pasa middlewares antes del handler: <code>r.get(\"/admin\", requireAdmin, handler)</code>. En cuanto un middleware responde (ej. <code>res.status(401).json(...)</code>), la cadena se detiene automáticamente sin necesidad de <code>next()</code>.",
+  "docs.std.time.convert": "Convierte duraciones entre <code>\"ms\"</code>, <code>\"s\"</code>, <code>\"m\"</code>, <code>\"h\"</code>, <code>\"d\"</code>, <code>\"w\"</code>, <code>\"y\"</code> (soporta cadenas compuestas como <code>\"1h30m\"</code>; lanza <code>ValueError</code> si es inválida).",
+  "docs.std.time.toms": "Atajo para <code>Time.convert(dur, \"ms\", fromUnit)</code> (ej. <code>Time.toMs(\"5m\")</code> &rarr; <code>300000</code>).",
+  "docs.std.time.tosec": "Atajo para <code>Time.convert(dur, \"s\", fromUnit)</code> (ej. <code>Time.toSeconds(\"7d\")</code> &rarr; <code>604800</code>)."
 });

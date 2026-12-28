@@ -506,6 +506,138 @@ static KrbValue time_stopwatch(int argCount, KrbValue *args)
     return krb_obj((Obj *)tbl);
 }
 
+static double parse_unit_ms(const char *u, size_t len)
+{
+    if (len == 2 && u[0] == 'm' && u[1] == 's')
+        return 1.0;
+    if (len == 1)
+    {
+        switch (u[0])
+        {
+        case 's': return 1000.0;
+        case 'm': return 60000.0;
+        case 'h': return 3600000.0;
+        case 'd': return 86400000.0;
+        case 'w': return 604800000.0;
+        case 'y': return 31536000000.0; /* 365d */
+        default: break;
+        }
+    }
+    return -1.0;
+}
+
+static bool parse_duration_ms(const char *s, double *outMs)
+{
+    if (!s)
+        return false;
+    const char *p = s;
+    double total = 0.0;
+    int parts = 0;
+    while (*p)
+    {
+        while (*p && isspace((unsigned char)*p))
+            p++;
+        if (!*p)
+            break;
+        char *end = NULL;
+        double num = strtod(p, &end);
+        if (end == p)
+            return false;
+        p = end;
+        while (*p && isspace((unsigned char)*p))
+            p++;
+        const char *uStart = p;
+        while (*p && isalpha((unsigned char)*p))
+            p++;
+        double mult = parse_unit_ms(uStart, (size_t)(p - uStart));
+        if (mult < 0.0)
+            return false;
+        total += num * mult;
+        parts++;
+    }
+    if (parts == 0)
+        return false;
+    *outMs = total;
+    return true;
+}
+
+static bool resolve_duration_ms(KrbValue dur, KrbValue *fromUnitArg, double *outMs)
+{
+    if (dur.type == VAL_STRING)
+    {
+        if (!parse_duration_ms(dur.as.string, outMs))
+        {
+            krb_raise_error("ValueError", "Invalid duration string (expected e.g. '7d', '5m', '1h30m').");
+            return false;
+        }
+        return true;
+    }
+    if (dur.type == VAL_INT || dur.type == VAL_FLOAT)
+    {
+        if (!fromUnitArg || fromUnitArg->type != VAL_STRING)
+        {
+            krb_raise_error("ValueError", "Numeric duration requires a fromUnit String ('ms', 's', 'm', 'h', 'd', 'w', 'y').");
+            return false;
+        }
+        double mult = parse_unit_ms(fromUnitArg->as.string, strlen(fromUnitArg->as.string));
+        if (mult < 0.0)
+        {
+            krb_raise_error("ValueError", "Unknown time unit (supported: 'ms', 's', 'm', 'h', 'd', 'w', 'y').");
+            return false;
+        }
+        double val = (dur.type == VAL_INT) ? (double)dur.as.integer : dur.as.number;
+        *outMs = val * mult;
+        return true;
+    }
+    krb_raise_error("ValueError", "Duration must be a String or Number.");
+    return false;
+}
+
+static KrbValue time_convert(int argCount, KrbValue *args)
+{
+    if (argCount < 2 || args[1].type != VAL_STRING)
+    {
+        krb_raise_error("ValueError", "Time.convert(duration, toUnit, [fromUnit]) requires a toUnit String.");
+        return krb_null();
+    }
+    double toMult = parse_unit_ms(args[1].as.string, strlen(args[1].as.string));
+    if (toMult < 0.0)
+    {
+        krb_raise_error("ValueError", "Unknown target time unit (supported: 'ms', 's', 'm', 'h', 'd', 'w', 'y').");
+        return krb_null();
+    }
+    double ms = 0.0;
+    if (!resolve_duration_ms(args[0], argCount >= 3 ? &args[2] : NULL, &ms))
+        return krb_null();
+    return krb_float(ms / toMult);
+}
+
+static KrbValue time_to_ms(int argCount, KrbValue *args)
+{
+    if (argCount < 1)
+    {
+        krb_raise_error("ValueError", "Time.toMs(duration, [fromUnit]) expects at least 1 argument.");
+        return krb_null();
+    }
+    double ms = 0.0;
+    if (!resolve_duration_ms(args[0], argCount >= 2 ? &args[1] : NULL, &ms))
+        return krb_null();
+    return krb_float(ms);
+}
+
+static KrbValue time_to_seconds(int argCount, KrbValue *args)
+{
+    if (argCount < 1)
+    {
+        krb_raise_error("ValueError", "Time.toSeconds(duration, [fromUnit]) expects at least 1 argument.");
+        return krb_null();
+    }
+    double ms = 0.0;
+    if (!resolve_duration_ms(args[0], argCount >= 2 ? &args[1] : NULL, &ms))
+        return krb_null();
+    return krb_float(ms / 1000.0);
+}
+
 static KrbValue io_file_copy_async(int argCount, KrbValue *args)
 {
     if (argCount < 1 || args[0].type != VAL_STRING)
@@ -1450,7 +1582,7 @@ void krb_init_stdlib(void)
     static const NativeReg timeFns[] = {
         {"now", time_now}, {"since", time_since}, {"unix", time_unix}, {"perf", time_perf},
         {"iso", time_iso}, {"clock", time_clock}, {"format", time_format}, {"stopwatch", time_stopwatch},
-        {"delay", time_delay}
+        {"delay", time_delay}, {"convert", time_convert}, {"toMs", time_to_ms}, {"toSeconds", time_to_seconds}
     };
     REG_MOD("Time", stdTbl, timeFns);
 

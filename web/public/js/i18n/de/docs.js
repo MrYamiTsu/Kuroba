@@ -732,5 +732,8 @@ window.__krbI18nRegister('de', 'docs', {
   "docs.tip.cls.btn": "Eigene Operatoren & toString()",
   "docs.tip.cls.body": "Implementiere <code>__op_add</code>, <code>__op_sub</code>, <code>__op_mul</code>, <code>__op_div</code>, <code>__op_eq</code>, <code>__op_lt</code> oder <code>__op_gt</code> für Operatorüberladung. Definiere <code>toString()</code> für automatische Ausgabe in <code>pasteLn(obj)</code> und <code>~\"{obj}\"</code>.",
   "docs.tip.route.btn": "Auth-Guards ohne next()-Boilerplate",
-  "docs.tip.route.body": "Übergib Middlewares direkt vor dem Handler: <code>r.get(\"/admin\", requireAdmin, handler)</code>. Sobald eine Middleware eine Antwort sendet (z. B. <code>res.status(401).json(...)</code>), stoppt die Kette automatisch ohne <code>next()</code>."
+  "docs.tip.route.body": "Übergib Middlewares direkt vor dem Handler: <code>r.get(\"/admin\", requireAdmin, handler)</code>. Sobald eine Middleware eine Antwort sendet (z. B. <code>res.status(401).json(...)</code>), stoppt die Kette automatisch ohne <code>next()</code>.",
+  "docs.std.time.convert": "Konvertiert Zeitspannen zwischen <code>\"ms\"</code>, <code>\"s\"</code>, <code>\"m\"</code>, <code>\"h\"</code>, <code>\"d\"</code>, <code>\"w\"</code>, <code>\"y\"</code> (unterstützt zusammengesetzte Angaben wie <code>\"1h30m\"</code>; wirft <code>ValueError</code> bei ungültiger Eingabe).",
+  "docs.std.time.toms": "Kurzform für <code>Time.convert(dur, \"ms\", fromUnit)</code> (z. B. <code>Time.toMs(\"5m\")</code> &rarr; <code>300000</code>).",
+  "docs.std.time.tosec": "Kurzform für <code>Time.convert(dur, \"s\", fromUnit)</code> (z. B. <code>Time.toSeconds(\"7d\")</code> &rarr; <code>604800</code>)."
 });
