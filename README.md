@@ -138,7 +138,7 @@ Kuroba/
   - [x] Range literals & conditions (`0..100`, open bounds `~..100` / `0..~`, `x in 0..100`, `for (ivar i in 0..10)` & infinite `0..~`, `switch` range cases `case ~..0`, `case 1..25`, `case 26..~`)
   - [x] Range-constrained numeric variables (`ivar~Int[0..100]`, `ivar~Int[~..100]`, `ivar~Int[0..~]`, constraint dropped on type cast / core change)
   - [x] Null-coalescing (`??`, `??=`) & Optional Chaining (`?.`) integrated with `~(Type)` non-nullability
-  - [x] Control-flow expressions: `switch` (`ivar label = switch x then case 1 then "A" end case ~ then "B" end end;`), `if / elif / else`, and `for` list comprehensions (`for (ivar i in 1..10) if (i % 2 == 0) then i * i end`)
+  - [x] Control-flow expressions: `switch` (`ivar label = switch x then case 1 then "A" end case ~ then "B" end end;`), `if / elif / else`, and `for` list comprehensions (`for (ivar i in 1..5) then i * i end`, with `skip` filtering)
   - [x] Destructuring declarations for Lists, Tables & Instances (`ivar [head, ..tail] = list;`, `ivar [~, second = 0] = list;`, `ivar { name as pName, pos as [x, y], ..rest } = player;`)
   - [x] Pipe operator for chaining transformations (`x |> f`, implicit 1st arg `x |> f(a)`, explicit `~` placeholder `x |> f(a, ~)`, compile-time warnings for redundant `f()` / `f(~)` / `f(~, a)`)
   - [x] Lua-style variadic functions (`function f(...)` binding `args`, `function f(ivar head, ...items)`, works on lambdas, methods & `async function`)
@@ -176,10 +176,12 @@ Kuroba/
   - [x] Mandatory fail-fast line-1 header + instant line-1 metadata reader (`Kdat.meta(path)`)
   - [x] Unified API (`read`, `write` / `writeBin`, `writeTxt`, `parse`, `stringify`, `encode`, `decode`, `meta`) integrated into `Data.read` / `Data.write`
 - [x] Standard Library & Web Ergonomics:
-  - [x] `Std.Process.Env` submodule (`Env.load([path])` native `.env` loader, `Env.get`, `Env.set`)
+  - [x] `Std.Process` lifecycle & `Std.Process.Env` submodule (`Process.exit`, `Process.onExit` for graceful shutdown / `Ctrl+C`, `Env.load([path])` native `.env` loader, `Env.get`, `Env.set`)
+  - [x] `Std.IO` directory & file metadata APIs (`IO.mkdir`, `IO.readDir`, `IO.isDir`, `IO.stat`, `IO.rename` atomic replace)
   - [x] `Std.Time` duration conversion helpers (`Time.convert`, `Time.toMs`, `Time.toSeconds` supporting `"ms"`, `"s"`, `"m"`, `"h"`, `"d"`, `"w"`, `"y"` and compound strings like `"1h30m"`)
-  - [x] `Web.Server` native colorized HTTP request logger (`app.logger([enabled])` with high-resolution millisecond timing)
-  - [x] Native `String.count()` method & stdlib cleanup (removed legacy `len()` builtin and `Std.Json` alias in favor of `.count()` and `Std.Data.Json`)
+  - [x] `Web.Server` ergonomics: colorized HTTP request logger (`app.logger([enabled])` with high-resolution millisecond timing), `req.ip`, `res.clearCookie(name)`, and global `app.onError(fn)`
+  - [x] Native collection & string methods: `Table` (`.keys`, `.values`, `.delete`, `.clear`), `List` (`.removeAt`, `.shift`, `.slice`, `.indexOf`, `.reverse`, `.sort`, `.clear`), `String.count()`, `String.padStart`, `String.padEnd`, `String.isBlank`, plus stdlib cleanup (removed legacy `len()` and `Std.Json` alias)
+  - [x] Compiler syntax consistency: parentheses required around complex conditions (`if`/`elif`/`while`/`do ... while`, single flags like `flag`/`!flag` stay paren-free), removed inline `for (...) if (...) then` shortcut, and added `skip` expression support inside `for (...) then ... end` comprehensions
 - [ ] Additional polish & features in progress for `v1.1.4`
 
 ### Phase 14: Built-in `App` Package (Native 2D Engine) & Universal Distribution

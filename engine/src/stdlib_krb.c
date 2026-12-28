@@ -388,6 +388,67 @@ static KrbValue str_join(int argCount, KrbValue *args)
     return krb_heap_string_copy(buffer, strlen(buffer));
 }
 
+static KrbValue str_pad_impl(int argCount, KrbValue *args, bool atStart)
+{
+    if (argCount < 2 || args[0].type != VAL_STRING || args[1].type != VAL_INT)
+    {
+        krb_raise_error("TypeError", atStart ? "String.padStart(str, len, pad?) expects (String, Int, String?)."
+                                             : "String.padEnd(str, len, pad?) expects (String, Int, String?).");
+        return krb_string("");
+    }
+    const char *s = args[0].as.string;
+    size_t sLen = strlen(s);
+    int64_t target = args[1].as.integer;
+    const char *pad = (argCount >= 3 && args[2].type == VAL_STRING) ? args[2].as.string : " ";
+    size_t pLen = strlen(pad);
+    if (target <= (int64_t)sLen || pLen == 0)
+        return args[0];
+
+    size_t tLen = (size_t)target;
+    size_t fill = tLen - sLen;
+    char *out = (char *)malloc(tLen + 1);
+    if (atStart)
+    {
+        for (size_t i = 0; i < fill; i++)
+            out[i] = pad[i % pLen];
+        memcpy(out + fill, s, sLen);
+    }
+    else
+    {
+        memcpy(out, s, sLen);
+        for (size_t i = 0; i < fill; i++)
+            out[sLen + i] = pad[i % pLen];
+    }
+    out[tLen] = '\0';
+    return krb_heap_string_take(out);
+}
+
+static KrbValue str_pad_start(int argCount, KrbValue *args)
+{
+    return str_pad_impl(argCount, args, true);
+}
+
+static KrbValue str_pad_end(int argCount, KrbValue *args)
+{
+    return str_pad_impl(argCount, args, false);
+}
+
+static KrbValue str_is_blank(int argCount, KrbValue *args)
+{
+    if (argCount < 1 || args[0].type == VAL_NULL)
+        return krb_bool(true);
+    if (args[0].type != VAL_STRING)
+        return krb_bool(false);
+    const unsigned char *p = (const unsigned char *)args[0].as.string;
+    while (*p)
+    {
+        if (!isspace(*p))
+            return krb_bool(false);
+        p++;
+    }
+    return krb_bool(true);
+}
+
 static KrbValue time_now(int argCount, KrbValue *args)
 {
     (void)argCount;
@@ -1833,7 +1894,8 @@ void krb_init_stdlib(void)
         {"upper", str_upper}, {"lower", str_lower}, {"trim", str_trim}, {"contains", str_contains},
         {"startsWith", str_starts_with}, {"endsWith", str_ends_with}, {"indexOf", str_index_of},
         {"replace", str_replace}, {"repeat", str_repeat}, {"reverse", str_reverse},
-        {"slice", str_slice}, {"count", str_count}, {"split", str_split}, {"join", str_join}
+        {"slice", str_slice}, {"count", str_count}, {"split", str_split}, {"join", str_join},
+        {"padStart", str_pad_start}, {"padEnd", str_pad_end}, {"isBlank", str_is_blank}
     };
     REG_MOD("String", stdTbl, strFns);
 
