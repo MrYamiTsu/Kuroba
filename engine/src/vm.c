@@ -512,6 +512,25 @@ static bool values_equal(KrbValue a, KrbValue b)
     return false;
 }
 
+static int krb_value_cmp(const void *pa, const void *pb)
+{
+    const KrbValue *a = (const KrbValue *)pa;
+    const KrbValue *b = (const KrbValue *)pb;
+    bool aNum = (a->type == VAL_INT || a->type == VAL_FLOAT);
+    bool bNum = (b->type == VAL_INT || b->type == VAL_FLOAT);
+    if (aNum && bNum)
+    {
+        double da = (a->type == VAL_INT) ? (double)a->as.integer : a->as.number;
+        double db = (b->type == VAL_INT) ? (double)b->as.integer : b->as.number;
+        return (da < db) ? -1 : (da > db ? 1 : 0);
+    }
+    if (a->type == VAL_STRING && b->type == VAL_STRING)
+        return strcmp(a->as.string, b->as.string);
+    if (a->type == VAL_BOOL && b->type == VAL_BOOL)
+        return (int)a->as.boolean - (int)b->as.boolean;
+    return (int)a->type - (int)b->type;
+}
+
 #define SEAL_UNLOCK_INF INT64_MAX
 #define SEAL_LOCK_INF   INT64_MIN
 
@@ -3353,6 +3372,116 @@ static InterpretResult run(int minFrameCount)
                     krb_push(peeked);
                     break;
                 }
+                if (strcmp(mName, "removeAt") == 0)
+                {
+                    if (argCount < 1 || krb_peek(argCount - 1).type != VAL_INT)
+                    {
+                        VM_ERROR("TypeError", "List.removeAt(index) expects an Int index.");
+                        break;
+                    }
+                    int64_t pos = krb_peek(argCount - 1).as.integer;
+                    if (pos < 0)
+                        pos += list->elements.count;
+                    if (pos < 0 || pos >= list->elements.count)
+                    {
+                        VM_ERROR("IndexError", "Index out of bounds.");
+                        break;
+                    }
+                    KrbValue removed = list->elements.values[pos];
+                    for (int i = (int)pos; i < list->elements.count - 1; i++)
+                        list->elements.values[i] = list->elements.values[i + 1];
+                    list->elements.count--;
+                    vm.stackTop -= (argCount + 1);
+                    krb_push(removed);
+                    break;
+                }
+                if (strcmp(mName, "shift") == 0)
+                {
+                    if (list->elements.count == 0)
+                    {
+                        VM_ERROR("IndexError", "Cannot shift from an empty list.");
+                        break;
+                    }
+                    KrbValue first = list->elements.values[0];
+                    for (int i = 0; i < list->elements.count - 1; i++)
+                        list->elements.values[i] = list->elements.values[i + 1];
+                    list->elements.count--;
+                    vm.stackTop -= (argCount + 1);
+                    krb_push(first);
+                    break;
+                }
+                if (strcmp(mName, "slice") == 0)
+                {
+                    int count = list->elements.count;
+                    int64_t start = (argCount >= 1 && krb_peek(argCount - 1).type == VAL_INT)
+                                        ? krb_peek(argCount - 1).as.integer
+                                        : 0;
+                    int64_t endIdx = (argCount >= 2 && krb_peek(argCount - 2).type == VAL_INT)
+                                         ? krb_peek(argCount - 2).as.integer
+                                         : count;
+                    if (start < 0)
+                        start += count;
+                    if (endIdx < 0)
+                        endIdx += count;
+                    if (start < 0)
+                        start = 0;
+                    if (endIdx > count)
+                        endIdx = count;
+                    ObjList *out = krb_new_list();
+                    for (int64_t i = start; i < endIdx; i++)
+                        krb_write_value_array(&out->elements, list->elements.values[i]);
+                    vm.stackTop -= (argCount + 1);
+                    krb_push(krb_obj_val((Obj *)out));
+                    break;
+                }
+                if (strcmp(mName, "indexOf") == 0)
+                {
+                    if (argCount < 1)
+                    {
+                        VM_ERROR("ArgumentError", "List.indexOf(value) expects 1 argument.");
+                        break;
+                    }
+                    KrbValue needle = krb_peek(argCount - 1);
+                    int64_t found = -1;
+                    for (int i = 0; i < list->elements.count; i++)
+                    {
+                        if (values_equal(list->elements.values[i], needle))
+                        {
+                            found = i;
+                            break;
+                        }
+                    }
+                    vm.stackTop -= (argCount + 1);
+                    krb_push(krb_int(found));
+                    break;
+                }
+                if (strcmp(mName, "reverse") == 0)
+                {
+                    for (int i = 0, j = list->elements.count - 1; i < j; i++, j--)
+                    {
+                        KrbValue tmp = list->elements.values[i];
+                        list->elements.values[i] = list->elements.values[j];
+                        list->elements.values[j] = tmp;
+                    }
+                    vm.stackTop -= (argCount + 1);
+                    krb_push(receiver);
+                    break;
+                }
+                if (strcmp(mName, "sort") == 0)
+                {
+                    if (list->elements.count > 1)
+                        qsort(list->elements.values, (size_t)list->elements.count, sizeof(KrbValue), krb_value_cmp);
+                    vm.stackTop -= (argCount + 1);
+                    krb_push(receiver);
+                    break;
+                }
+                if (strcmp(mName, "clear") == 0)
+                {
+                    list->elements.count = 0;
+                    vm.stackTop -= (argCount + 1);
+                    krb_push(krb_null());
+                    break;
+                }
             }
 
             if (IS_TABLE(receiver))
@@ -3399,6 +3528,53 @@ static InterpretResult run(int minFrameCount)
                 {
                     vm.stackTop -= (argCount + 1);
                     krb_push(krb_int(table->fields.count));
+                    break;
+                }
+                if (strcmp(mName, "keys") == 0)
+                {
+                    ObjList *out = krb_new_list();
+                    for (int i = 0; i < table->fields.capacity; i++)
+                    {
+                        Entry *e = &table->fields.entries[i];
+                        if (e->isOccupied && e->key != NULL)
+                            krb_write_value_array(&out->elements, krb_heap_string_copy(e->key, (size_t)e->length));
+                    }
+                    vm.stackTop -= (argCount + 1);
+                    krb_push(krb_obj_val((Obj *)out));
+                    break;
+                }
+                if (strcmp(mName, "values") == 0)
+                {
+                    ObjList *out = krb_new_list();
+                    for (int i = 0; i < table->fields.capacity; i++)
+                    {
+                        Entry *e = &table->fields.entries[i];
+                        if (e->isOccupied && e->key != NULL)
+                            krb_write_value_array(&out->elements, e->value);
+                    }
+                    vm.stackTop -= (argCount + 1);
+                    krb_push(krb_obj_val((Obj *)out));
+                    break;
+                }
+                if (strcmp(mName, "delete") == 0)
+                {
+                    if (argCount < 1 || krb_peek(argCount - 1).type != VAL_STRING)
+                    {
+                        VM_ERROR("TypeError", "Table.delete(key) expects a String key.");
+                        break;
+                    }
+                    const char *k = krb_peek(argCount - 1).as.string;
+                    bool deleted = krb_table_delete(&table->fields, k, (int)strlen(k));
+                    vm.stackTop -= (argCount + 1);
+                    krb_push(krb_bool(deleted));
+                    break;
+                }
+                if (strcmp(mName, "clear") == 0)
+                {
+                    krb_free_table(&table->fields);
+                    krb_init_table(&table->fields);
+                    vm.stackTop -= (argCount + 1);
+                    krb_push(krb_null());
                     break;
                 }
             }
