@@ -245,26 +245,6 @@ void krb_define_native(const char *name, NativeFn function)
     krb_pop();
 }
 
-static KrbValue native_len(int argCount, KrbValue *args)
-{
-    if (argCount != 1)
-        return krb_int(0);
-    KrbValue val = args[0];
-    if (val.type == VAL_STRING)
-    {
-        return krb_int((int64_t)strlen(val.as.string));
-    }
-    if (IS_LIST(val))
-    {
-        return krb_int((int64_t)AS_LIST(val)->elements.count);
-    }
-    if (IS_TABLE(val))
-    {
-        return krb_int((int64_t)AS_TABLE(val)->fields.count);
-    }
-    return krb_int(0);
-}
-
 static KrbValue native_type(int argCount, KrbValue *args)
 {
     if (argCount != 1)
@@ -376,7 +356,6 @@ void krb_init_vm(void)
     vm.lazyImportCount = 0;
     ns_index_clear();
 
-    krb_define_native("len", native_len);
     krb_define_native("type", native_type);
     krb_define_native("push", native_push);
     krb_define_native("pop", native_pop);
@@ -3300,6 +3279,14 @@ static InterpretResult run(int minFrameCount)
                 name.as.string = "count";
 
             KrbValue receiver = krb_peek(argCount);
+
+            if (receiver.type == VAL_STRING && strcmp(name.as.string, "count") == 0)
+            {
+                int64_t n = (int64_t)strlen(receiver.as.string);
+                vm.stackTop -= (argCount + 1);
+                krb_push(krb_int(n));
+                break;
+            }
 
             if (IS_LIST(receiver))
             {

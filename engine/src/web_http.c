@@ -887,7 +887,6 @@ static double http_now_ms(void)
 
 static void handle_client_socket(KrbServerData *srv, krb_sock_t client)
 {
-    double reqStartMs = srv->loggerEnabled ? http_now_ms() : 0.0;
     size_t rawLen = 0;
     char *raw = read_http_request(client, &rawLen);
     if (!raw || rawLen == 0)
@@ -895,6 +894,7 @@ static void handle_client_socket(KrbServerData *srv, krb_sock_t client)
         if (raw) free(raw);
         return;
     }
+    double reqStartMs = srv->loggerEnabled ? http_now_ms() : 0.0;
 
     char *firstLineEnd = strstr(raw, "\r\n");
     if (!firstLineEnd)

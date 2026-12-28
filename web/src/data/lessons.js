@@ -1659,7 +1659,7 @@ end
 `,
     checks: [
       { label: 'Uses async function, yield, and await', type: 'code', pattern: /\basync\s+function\b[\s\S]*\byield\b[\s\S]*\bawait\b/ },
-      { label: 'Interleaves A and B cooperatively into trace and returns "A+B"', type: 'krb', script: 'ivar out = await runPair();\nif (out == "A+B" && len(trace) == 4 && trace[0] == "A1" && trace[1] == "B1" && trace[2] == "A2" && trace[3] == "B2") then pasteLn("__KRB_OK__"); end' }
+      { label: 'Interleaves A and B cooperatively into trace and returns "A+B"', type: 'krb', script: 'ivar out = await runPair();\nif (out == "A+B" && trace.count() == 4 && trace[0] == "A1" && trace[1] == "B1" && trace[2] == "A2" && trace[3] == "B2") then pasteLn("__KRB_OK__"); end' }
     ]
   },
 
