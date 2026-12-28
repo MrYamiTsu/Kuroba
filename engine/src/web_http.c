@@ -81,6 +81,7 @@ typedef struct {
     bool corsEnabled;
     char *corsOrigin;
     bool loggerEnabled;
+    KrbValue errorHandler;
     bool running;
     krb_sock_t listenSock;
 } KrbServerData;
@@ -184,6 +185,7 @@ static void server_trace(void *ptr)
     router_data_trace(&s->router);
     for (int i = 0; i < s->mountCount; i++)
         krb_mark_object((Obj *)s->mounts[i].routerObj);
+    krb_mark_value(s->errorHandler);
 }
 
 static void res_free(void *ptr)
@@ -573,6 +575,28 @@ static KrbValue res_send_file(int argCount, KrbValue *args)
     return args[-1];
 }
 
+static KrbValue res_clear_cookie(int argCount, KrbValue *args)
+{
+    KrbResData *rd = extract_res_from_self(args[-1]);
+    if (!rd || argCount < 1 || args[0].type != VAL_STRING)
+    {
+        krb_raise_error("TypeError", "res.clearCookie(name, opts?) expects a String cookie name.");
+        return krb_null();
+    }
+    const char *path = "/";
+    if (argCount >= 2 && IS_TABLE(args[1]))
+    {
+        KrbValue v;
+        if (krb_table_get(&AS_TABLE(args[1])->fields, "path", 4, &v) && v.type == VAL_STRING)
+            path = v.as.string;
+    }
+    char buf[1024];
+    snprintf(buf, sizeof(buf), "%s=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=%s",
+             args[0].as.string, path);
+    res_add_header(rd, "Set-Cookie", buf, true);
+    return args[-1];
+}
+
 static KrbValue req_json(int argCount, KrbValue *args)
 {
     (void)argCount;
@@ -602,6 +626,7 @@ static ObjTable *make_res_object(void)
     web_set_fn(tbl, "status", res_status);
     web_set_fn(tbl, "header", res_header);
     web_set_fn(tbl, "cookie", res_cookie);
+    web_set_fn(tbl, "clearCookie", res_clear_cookie);
     web_set_fn(tbl, "text", res_text);
     web_set_fn(tbl, "html", res_html);
     web_set_fn(tbl, "json", res_json);
@@ -688,7 +713,7 @@ static bool path_has_prefix(const char *path, const char *prefix, const char **r
     return false;
 }
 
-static bool invoke_handler_list(KrbValue *fns, int count, KrbValue reqVal, KrbValue resVal, ObjTable *resTbl, KrbResData *rd)
+static bool invoke_handler_list(KrbServerData *srv, KrbValue *fns, int count, KrbValue reqVal, KrbValue resVal, ObjTable *resTbl, KrbResData *rd)
 {
     KrbValue callArgs[2] = {reqVal, resVal};
     char errName[64], errMsg[512];
@@ -698,6 +723,15 @@ static bool invoke_handler_list(KrbValue *fns, int count, KrbValue reqVal, KrbVa
             return true;
         if (!krb_call_protected_args(fns[i], 2, callArgs, errName, sizeof(errName), errMsg, sizeof(errMsg)))
         {
+            if (!rd->sent && srv && (IS_CLOSURE(srv->errorHandler) || IS_FUNCTION(srv->errorHandler) || IS_NATIVE(srv->errorHandler)))
+            {
+                ObjTable *errTbl = krb_new_obj_table();
+                krb_table_set(&errTbl->fields, "name", 4, krb_heap_string_copy(errName, strlen(errName)), false);
+                krb_table_set(&errTbl->fields, "message", 7, krb_heap_string_copy(errMsg, strlen(errMsg)), false);
+                KrbValue errArgs[3] = {krb_obj_val((Obj *)errTbl), reqVal, resVal};
+                char hErrName[64], hErrMsg[256];
+                krb_call_protected_args(srv->errorHandler, 3, errArgs, hErrName, sizeof(hErrName), hErrMsg, sizeof(hErrMsg));
+            }
             if (!rd->sent)
             {
                 rd->status = 500;
@@ -711,7 +745,7 @@ static bool invoke_handler_list(KrbValue *fns, int count, KrbValue reqVal, KrbVa
     return true;
 }
 
-static bool dispatch_router(KrbRouterData *r, const char *method, const char *relPath, ObjTable *reqTbl, KrbValue reqVal, KrbValue resVal, ObjTable *resTbl, KrbResData *rd)
+static bool dispatch_router(KrbServerData *srv, KrbRouterData *r, const char *method, const char *relPath, ObjTable *reqTbl, KrbValue reqVal, KrbValue resVal, ObjTable *resTbl, KrbResData *rd)
 {
     for (int i = 0; i < r->routeCount; i++)
     {
@@ -722,10 +756,10 @@ static bool dispatch_router(KrbRouterData *r, const char *method, const char *re
         if (match_route_pattern(rt->pattern, relPath, params))
         {
             krb_table_set(&reqTbl->fields, "params", 6, krb_obj_val((Obj *)params), false);
-            if (!invoke_handler_list(r->middlewares, r->mwCount, reqVal, resVal, resTbl, rd))
+            if (!invoke_handler_list(srv, r->middlewares, r->mwCount, reqVal, resVal, resTbl, rd))
                 return true;
             if (!rd->sent)
-                invoke_handler_list(rt->handlers, rt->handlerCount, reqVal, resVal, resTbl, rd);
+                invoke_handler_list(srv, rt->handlers, rt->handlerCount, reqVal, resVal, resTbl, rd);
             return true;
         }
     }
@@ -885,7 +919,7 @@ static double http_now_ms(void)
 #endif
 }
 
-static void handle_client_socket(KrbServerData *srv, krb_sock_t client)
+static void handle_client_socket(KrbServerData *srv, krb_sock_t client, const char *clientIp)
 {
     size_t rawLen = 0;
     char *raw = read_http_request(client, &rawLen);
@@ -975,6 +1009,7 @@ static void handle_client_socket(KrbServerData *srv, krb_sock_t client)
     krb_table_set(&reqTbl->fields, "headers", 7, krb_obj_val((Obj *)headersTbl), false);
     krb_table_set(&reqTbl->fields, "cookies", 7, krb_obj_val((Obj *)cookiesTbl), false);
     krb_table_set(&reqTbl->fields, "body", 4, krb_heap_string_copy(bodyStart, bodyLen), false);
+    krb_table_set(&reqTbl->fields, "ip", 2, krb_heap_string_copy(clientIp, strlen(clientIp)), false);
     web_set_fn(reqTbl, "json", req_json);
 
     /* CORS headers & preflight */
@@ -992,11 +1027,11 @@ static void handle_client_socket(KrbServerData *srv, krb_sock_t client)
 
     /* Global middlewares -> direct routes -> mounted routers -> static files -> 404 */
     if (!rd->sent)
-        invoke_handler_list(srv->router.middlewares, srv->router.mwCount, reqVal, resVal, resTbl, rd);
+        invoke_handler_list(srv, srv->router.middlewares, srv->router.mwCount, reqVal, resVal, resTbl, rd);
 
     bool matched = rd->sent;
     if (!matched)
-        matched = dispatch_router(&srv->router, method, pathVal.as.string, reqTbl, reqVal, resVal, resTbl, rd);
+        matched = dispatch_router(srv, &srv->router, method, pathVal.as.string, reqTbl, reqVal, resVal, resTbl, rd);
 
     if (!matched)
     {
@@ -1007,7 +1042,7 @@ static void handle_client_socket(KrbServerData *srv, krb_sock_t client)
             {
                 KrbRouterData *subR = extract_router_from_self(krb_obj_val((Obj *)srv->mounts[i].routerObj));
                 if (subR)
-                    matched = dispatch_router(subR, method, rest, reqTbl, reqVal, resVal, resTbl, rd);
+                    matched = dispatch_router(srv, subR, method, rest, reqTbl, reqVal, resVal, resTbl, rd);
             }
         }
     }
@@ -1122,6 +1157,18 @@ static KrbValue server_logger(int argCount, KrbValue *args)
     KrbServerData *srv = extract_server_from_self(args[-1]);
     if (!srv) return krb_null();
     srv->loggerEnabled = (argCount >= 1 && args[0].type == VAL_BOOL) ? args[0].as.boolean : true;
+    return args[-1];
+}
+
+static KrbValue server_on_error(int argCount, KrbValue *args)
+{
+    KrbServerData *srv = extract_server_from_self(args[-1]);
+    if (!srv || argCount < 1 || (!IS_CLOSURE(args[0]) && !IS_FUNCTION(args[0]) && !IS_NATIVE(args[0])))
+    {
+        krb_raise_error("TypeError", "app.onError(fn) expects a Function (err, req, res).");
+        return krb_null();
+    }
+    srv->errorHandler = args[0];
     return args[-1];
 }
 
@@ -1258,9 +1305,21 @@ static KrbValue server_listen(int argCount, KrbValue *args)
         if (!srv->running || srv->listenSock == KRB_INVALID_SOCK)
             break;
 
-        krb_sock_t client = accept(srv->listenSock, NULL, NULL);
+        struct sockaddr_in clientAddr;
+#ifdef _WIN32
+        int addrLen = (int)sizeof(clientAddr);
+#else
+        socklen_t addrLen = (socklen_t)sizeof(clientAddr);
+#endif
+        memset(&clientAddr, 0, sizeof(clientAddr));
+        krb_sock_t client = accept(srv->listenSock, (struct sockaddr *)&clientAddr, &addrLen);
         if (client == KRB_INVALID_SOCK)
             continue;
+        uint32_t ipHost = ntohl(clientAddr.sin_addr.s_addr);
+        char clientIp[32];
+        snprintf(clientIp, sizeof(clientIp), "%u.%u.%u.%u",
+                 (ipHost >> 24) & 0xFF, (ipHost >> 16) & 0xFF,
+                 (ipHost >> 8) & 0xFF, ipHost & 0xFF);
 #ifdef _WIN32
         DWORD clientTimeout = 5000;
         setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, (const char *)&clientTimeout, sizeof(clientTimeout));
@@ -1272,7 +1331,7 @@ static KrbValue server_listen(int argCount, KrbValue *args)
         setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &ctv, sizeof(ctv));
         setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, &ctv, sizeof(ctv));
 #endif
-        handle_client_socket(srv, client);
+        handle_client_socket(srv, client, clientIp);
         krb_close_sock(client);
     }
 
@@ -1302,6 +1361,7 @@ static KrbValue server_create(int argCount, KrbValue *args)
     srv->corsEnabled = false;
     srv->corsOrigin = NULL;
     srv->loggerEnabled = false;
+    srv->errorHandler = krb_null();
     srv->running = false;
     srv->listenSock = KRB_INVALID_SOCK;
 
@@ -1314,6 +1374,7 @@ static KrbValue server_create(int argCount, KrbValue *args)
     web_set_fn(tbl, "static", server_static);
     web_set_fn(tbl, "cors", server_cors);
     web_set_fn(tbl, "logger", server_logger);
+    web_set_fn(tbl, "onError", server_on_error);
     web_set_fn(tbl, "listen", server_listen);
     web_set_fn(tbl, "close", server_close);
     return krb_obj_val((Obj *)tbl);
