@@ -737,5 +737,15 @@ window.__krbI18nRegister('pt', 'docs', {
   "docs.std.time.toms": "Atalho para <code>Time.convert(dur, \"ms\", fromUnit)</code> (ex. <code>Time.toMs(\"5m\")</code> &rarr; <code>300000</code>).",
   "docs.std.time.tosec": "Atalho para <code>Time.convert(dur, \"s\", fromUnit)</code> (ex. <code>Time.toSeconds(\"7d\")</code> &rarr; <code>604800</code>).",
   "docs.web.srv.m4b": "Ativa logs HTTP coloridos no terminal (<code>[HH:MM:SS] METHOD /path STATUS (ms)</code>, padrão <code>TRUE</code>).",
-  "docs.std.proc.loadenv": "Carrega pares <code>KEY=VALUE</code> de um arquivo <code>.env</code> (padrão <code>\".env\"</code>) no ambiente do processo (ignora comentários <code>#</code> e aspas)."
+  "docs.std.proc.loadenv": "Carrega pares <code>KEY=VALUE</code> de um arquivo <code>.env</code> (padrão <code>\".env\"</code>) no ambiente do processo (ignora comentários <code>#</code> e aspas).",
+  "docs.std.proc.onexit": "Registra um callback de limpeza executado em <code>Process.exit()</code>, encerramento normal ou <code>SIGINT</code>/<code>SIGTERM</code> (<code>Ctrl+C</code>).",
+  "docs.std.io.mkdir": "Cria o diretório <code>path</code> recursivamente (como <code>mkdir -p</code>).",
+  "docs.std.io.readdir": "Lista os nomes de arquivos e pastas dentro de <code>path</code> (excluindo <code>.</code> e <code>..</code>).",
+  "docs.std.io.isdir": "Retorna <code>TRUE</code> se <code>path</code> existe e é um diretório.",
+  "docs.std.io.stat": "Retorna metadados <code>{ size, isDir, isFile, mtime }</code>, ou <code>NULL</code> se não existir.",
+  "docs.std.io.rename": "Renomeia ou substitui atomicamente <code>newPath</code> por <code>oldPath</code>.",
+  "docs.std.str.padstart": "Preenche o início de <code>s</code> com <code>pad</code> (espaço por padrão) até <code>len</code> caracteres.",
+  "docs.std.str.padend": "Preenche o fim de <code>s</code> com <code>pad</code> (espaço por padrão) até <code>len</code> caracteres.",
+  "docs.std.str.isblank": "Retorna <code>TRUE</code> se <code>val</code> for <code>NULL</code>, vazia ou apenas espaços.",
+  "docs.web.srv.m4c": "Registra um handler global de erros <code>function~(err, req, res)</code> chamado quando qualquer rota ou middleware lança um erro."
 });

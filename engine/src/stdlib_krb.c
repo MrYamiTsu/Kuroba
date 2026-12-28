@@ -850,7 +850,7 @@ static KrbValue io_read_dir(int argCount, KrbValue *args)
 {
     if (argCount < 1 || args[0].type != VAL_STRING)
     {
-        krb_raise_error("TypeError", "IO.readDir(path) expects a String path.");
+        krb_raise_error("TypeError", "IO.Dir.list(path) expects a String path.");
         return krb_null();
     }
     const char *dirPath = args[0].as.string;
@@ -913,7 +913,7 @@ static KrbValue io_rename(int argCount, KrbValue *args)
 {
     if (argCount < 2 || args[0].type != VAL_STRING || args[1].type != VAL_STRING)
     {
-        krb_raise_error("TypeError", "IO.rename(oldPath, newPath) expects two Strings.");
+        krb_raise_error("TypeError", "IO.File.rename(oldPath, newPath) expects two Strings.");
         return krb_bool(false);
     }
 #ifdef _WIN32
@@ -1906,14 +1906,22 @@ void krb_init_stdlib(void)
     };
     REG_MOD("Time", stdTbl, timeFns);
 
-    static const NativeReg ioFns[] = {
-        {"filePaste", io_file_paste}, {"filePasteLn", io_file_paste_ln}, {"fileExists", io_file_exists},
-        {"fileCopy", io_file_copy}, {"fileAppend", io_file_append}, {"fileAppendLn", io_file_paste_ln},
-        {"fileKill", io_file_kill}, {"fileCopyAsync", io_file_copy_async}, {"filePasteAsync", io_file_paste_async},
-        {"mkdir", io_mkdir}, {"readDir", io_read_dir}, {"isDir", io_is_dir},
-        {"stat", io_stat}, {"rename", io_rename}
+    ObjTable *ioTbl = krb_new_table();
+    ioTbl->isModule = true;
+    table_set_val(stdTbl, "IO", krb_obj(ioTbl));
+
+    static const NativeReg ioFileFns[] = {
+        {"copy", io_file_copy}, {"paste", io_file_paste}, {"pasteLn", io_file_paste_ln},
+        {"append", io_file_append}, {"appendLn", io_file_paste_ln}, {"exists", io_file_exists},
+        {"kill", io_file_kill}, {"stat", io_stat}, {"rename", io_rename},
+        {"copyAsync", io_file_copy_async}, {"pasteAsync", io_file_paste_async}
     };
-    REG_MOD("IO", stdTbl, ioFns);
+    REG_MOD("File", ioTbl, ioFileFns);
+
+    static const NativeReg ioDirFns[] = {
+        {"create", io_mkdir}, {"list", io_read_dir}, {"exists", io_is_dir}
+    };
+    REG_MOD("Dir", ioTbl, ioDirFns);
 
     static const NativeReg randFns[] = {
         {"seed", random_seed}, {"int", random_int}, {"float", random_float}, {"chance", random_chance},

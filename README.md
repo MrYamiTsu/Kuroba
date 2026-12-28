@@ -177,7 +177,7 @@ Kuroba/
   - [x] Unified API (`read`, `write` / `writeBin`, `writeTxt`, `parse`, `stringify`, `encode`, `decode`, `meta`) integrated into `Data.read` / `Data.write`
 - [x] Standard Library & Web Ergonomics:
   - [x] `Std.Process` lifecycle & `Std.Process.Env` submodule (`Process.exit`, `Process.onExit` for graceful shutdown / `Ctrl+C`, `Env.load([path])` native `.env` loader, `Env.get`, `Env.set`)
-  - [x] `Std.IO` directory & file metadata APIs (`IO.mkdir`, `IO.readDir`, `IO.isDir`, `IO.stat`, `IO.rename` atomic replace)
+  - [x] `Std.IO` split into `Std.IO.File` (`copy`, `paste`, `pasteLn`, `append`, `exists`, `kill`, `stat`, `rename`, `copyAsync`, `pasteAsync`) & `Std.IO.Dir` (`create`, `list`, `exists`)
   - [x] `Std.Time` duration conversion helpers (`Time.convert`, `Time.toMs`, `Time.toSeconds` supporting `"ms"`, `"s"`, `"m"`, `"h"`, `"d"`, `"w"`, `"y"` and compound strings like `"1h30m"`)
   - [x] `Web.Server` ergonomics: colorized HTTP request logger (`app.logger([enabled])` with high-resolution millisecond timing), `req.ip`, `res.clearCookie(name)`, and global `app.onError(fn)`
   - [x] Native collection & string methods: `Table` (`.keys`, `.values`, `.delete`, `.clear`), `List` (`.removeAt`, `.shift`, `.slice`, `.indexOf`, `.reverse`, `.sort`, `.clear`), `String.count()`, `String.padStart`, `String.padEnd`, `String.isBlank`, plus stdlib cleanup (removed legacy `len()` and `Std.Json` alias)
