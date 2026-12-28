@@ -735,5 +735,6 @@ window.__krbI18nRegister('es', 'docs', {
   "docs.tip.route.body": "Pasa middlewares antes del handler: <code>r.get(\"/admin\", requireAdmin, handler)</code>. En cuanto un middleware responde (ej. <code>res.status(401).json(...)</code>), la cadena se detiene automáticamente sin necesidad de <code>next()</code>.",
   "docs.std.time.convert": "Convierte duraciones entre <code>\"ms\"</code>, <code>\"s\"</code>, <code>\"m\"</code>, <code>\"h\"</code>, <code>\"d\"</code>, <code>\"w\"</code>, <code>\"y\"</code> (soporta cadenas compuestas como <code>\"1h30m\"</code>; lanza <code>ValueError</code> si es inválida).",
   "docs.std.time.toms": "Atajo para <code>Time.convert(dur, \"ms\", fromUnit)</code> (ej. <code>Time.toMs(\"5m\")</code> &rarr; <code>300000</code>).",
-  "docs.std.time.tosec": "Atajo para <code>Time.convert(dur, \"s\", fromUnit)</code> (ej. <code>Time.toSeconds(\"7d\")</code> &rarr; <code>604800</code>)."
+  "docs.std.time.tosec": "Atajo para <code>Time.convert(dur, \"s\", fromUnit)</code> (ej. <code>Time.toSeconds(\"7d\")</code> &rarr; <code>604800</code>).",
+  "docs.web.srv.m4b": "Activa logs HTTP con color en consola (<code>[HH:MM:SS] METHOD /path STATUS (ms)</code>, <code>TRUE</code> por defecto)."
 });

@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <ctype.h>
+#include <time.h>
 
 #if defined(_WIN32) && !defined(__EMSCRIPTEN__)
 #define WIN32_LEAN_AND_MEAN
@@ -79,6 +80,7 @@ typedef struct {
     int staticCap;
     bool corsEnabled;
     char *corsOrigin;
+    bool loggerEnabled;
     bool running;
     krb_sock_t listenSock;
 } KrbServerData;
@@ -867,8 +869,25 @@ static char *read_http_request(krb_sock_t client, size_t *outLen)
     return buf;
 }
 
+static double http_now_ms(void)
+{
+#ifdef _WIN32
+    static LARGE_INTEGER freq = {0};
+    if (freq.QuadPart == 0)
+        QueryPerformanceFrequency(&freq);
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    return (double)now.QuadPart * 1000.0 / (double)freq.QuadPart;
+#else
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec * 1000.0 + (double)ts.tv_nsec / 1000000.0;
+#endif
+}
+
 static void handle_client_socket(KrbServerData *srv, krb_sock_t client)
 {
+    double reqStartMs = srv->loggerEnabled ? http_now_ms() : 0.0;
     size_t rawLen = 0;
     char *raw = read_http_request(client, &rawLen);
     if (!raw || rawLen == 0)
@@ -1019,6 +1038,21 @@ static void handle_client_socket(KrbServerData *srv, krb_sock_t client)
     if (rd->body && rd->bodyLen > 0)
         send_all(client, rd->body, rd->bodyLen);
 
+    if (srv->loggerEnabled)
+    {
+        double elapsed = http_now_ms() - reqStartMs;
+        const char *sc = (rd->status >= 500) ? "\033[31m" :
+                         (rd->status >= 400) ? "\033[33m" :
+                         (rd->status >= 300) ? "\033[36m" : "\033[32m";
+        time_t now = time(NULL);
+        struct tm *lt = localtime(&now);
+        char ts[16] = "00:00:00";
+        if (lt) strftime(ts, sizeof(ts), "%H:%M:%S", lt);
+        printf("\033[2m[%s]\033[0m \033[36m%-6s\033[0m %s %s%d\033[0m \033[2m(%.2fms)\033[0m\n",
+               ts, method, url, sc, rd->status, elapsed);
+        fflush(stdout);
+    }
+
     free(raw);
     krb_pop(); /* resVal */
     krb_pop(); /* reqVal */
@@ -1080,6 +1114,14 @@ static KrbValue server_cors(int argCount, KrbValue *args)
         srv->corsOrigin = _strdup(args[0].as.string);
     else
         srv->corsOrigin = _strdup("*");
+    return args[-1];
+}
+
+static KrbValue server_logger(int argCount, KrbValue *args)
+{
+    KrbServerData *srv = extract_server_from_self(args[-1]);
+    if (!srv) return krb_null();
+    srv->loggerEnabled = (argCount >= 1 && args[0].type == VAL_BOOL) ? args[0].as.boolean : true;
     return args[-1];
 }
 
@@ -1259,6 +1301,7 @@ static KrbValue server_create(int argCount, KrbValue *args)
     srv->staticCap = 0;
     srv->corsEnabled = false;
     srv->corsOrigin = NULL;
+    srv->loggerEnabled = false;
     srv->running = false;
     srv->listenSock = KRB_INVALID_SOCK;
 
@@ -1270,6 +1313,7 @@ static KrbValue server_create(int argCount, KrbValue *args)
     web_set_fn(tbl, "mount", server_mount);
     web_set_fn(tbl, "static", server_static);
     web_set_fn(tbl, "cors", server_cors);
+    web_set_fn(tbl, "logger", server_logger);
     web_set_fn(tbl, "listen", server_listen);
     web_set_fn(tbl, "close", server_close);
     return krb_obj_val((Obj *)tbl);
