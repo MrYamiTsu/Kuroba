@@ -5,6 +5,8 @@
 #include <math.h>
 #include <time.h>
 #include <ctype.h>
+#include <errno.h>
+#include <sys/stat.h>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -15,7 +17,7 @@
 #define getpid _getpid
 #else
 #include <unistd.h>
-#include <sys/stat.h>
+#include <dirent.h>
 #include <sys/time.h>
 #endif
 
@@ -718,6 +720,145 @@ static KrbValue io_file_kill(int argCount, KrbValue *args)
     if (argCount < 1 || args[0].type != VAL_STRING)
         return krb_bool(false);
     return krb_bool(remove(args[0].as.string) == 0);
+}
+
+static bool path_is_dir(const char *path)
+{
+#ifdef _WIN32
+    DWORD attr = GetFileAttributesA(path);
+    return (attr != INVALID_FILE_ATTRIBUTES) && ((attr & FILE_ATTRIBUTE_DIRECTORY) != 0);
+#else
+    struct stat st;
+    return stat(path, &st) == 0 && S_ISDIR(st.st_mode);
+#endif
+}
+
+static KrbValue io_is_dir(int argCount, KrbValue *args)
+{
+    if (argCount < 1 || args[0].type != VAL_STRING)
+        return krb_bool(false);
+    return krb_bool(path_is_dir(args[0].as.string));
+}
+
+static KrbValue io_mkdir(int argCount, KrbValue *args)
+{
+    if (argCount < 1 || args[0].type != VAL_STRING)
+        return krb_bool(false);
+    const char *src = args[0].as.string;
+    size_t len = strlen(src);
+    if (len == 0 || len >= 2048)
+        return krb_bool(false);
+
+    char tmp[2048];
+    memcpy(tmp, src, len + 1);
+    while (len > 1 && (tmp[len - 1] == '/' || tmp[len - 1] == '\\'))
+        tmp[--len] = '\0';
+
+    for (size_t i = 1; i < len; i++)
+    {
+        if (tmp[i] == '/' || tmp[i] == '\\')
+        {
+#ifdef _WIN32
+            if (i == 2 && tmp[1] == ':')
+                continue;
+#endif
+            char saved = tmp[i];
+            tmp[i] = '\0';
+            if (!path_is_dir(tmp))
+            {
+#ifdef _WIN32
+                _mkdir(tmp);
+#else
+                mkdir(tmp, 0755);
+#endif
+            }
+            tmp[i] = saved;
+        }
+    }
+    if (path_is_dir(tmp))
+        return krb_bool(true);
+#ifdef _WIN32
+    return krb_bool(_mkdir(tmp) == 0 || errno == EEXIST);
+#else
+    return krb_bool(mkdir(tmp, 0755) == 0 || errno == EEXIST);
+#endif
+}
+
+static KrbValue io_read_dir(int argCount, KrbValue *args)
+{
+    if (argCount < 1 || args[0].type != VAL_STRING)
+    {
+        krb_raise_error("TypeError", "IO.readDir(path) expects a String path.");
+        return krb_null();
+    }
+    const char *dirPath = args[0].as.string;
+    ObjList *list = krb_new_list();
+#ifdef _WIN32
+    char pattern[2048];
+    size_t len = strlen(dirPath);
+    if (len == 0 || len >= sizeof(pattern) - 4)
+        return krb_obj(list);
+    char sep = (dirPath[len - 1] == '/' || dirPath[len - 1] == '\\') ? '\0' : '\\';
+    if (sep)
+        snprintf(pattern, sizeof(pattern), "%s\\*", dirPath);
+    else
+        snprintf(pattern, sizeof(pattern), "%s*", dirPath);
+    WIN32_FIND_DATAA fd;
+    HANDLE hFind = FindFirstFileA(pattern, &fd);
+    if (hFind == INVALID_HANDLE_VALUE)
+        return krb_obj(list);
+    do
+    {
+        if (strcmp(fd.cFileName, ".") == 0 || strcmp(fd.cFileName, "..") == 0)
+            continue;
+        krb_write_value_array(&list->elements, krb_heap_string_copy(fd.cFileName, strlen(fd.cFileName)));
+    } while (FindNextFileA(hFind, &fd));
+    FindClose(hFind);
+#else
+    DIR *d = opendir(dirPath);
+    if (!d)
+        return krb_obj(list);
+    struct dirent *ent;
+    while ((ent = readdir(d)) != NULL)
+    {
+        if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0)
+            continue;
+        krb_write_value_array(&list->elements, krb_heap_string_copy(ent->d_name, strlen(ent->d_name)));
+    }
+    closedir(d);
+#endif
+    return krb_obj(list);
+}
+
+static KrbValue io_stat(int argCount, KrbValue *args)
+{
+    if (argCount < 1 || args[0].type != VAL_STRING)
+        return krb_null();
+    struct stat st;
+    if (stat(args[0].as.string, &st) != 0)
+        return krb_null();
+    ObjTable *tbl = krb_new_table();
+    bool isDir = (st.st_mode & S_IFDIR) != 0;
+    bool isFile = (st.st_mode & S_IFREG) != 0;
+    krb_table_set(&tbl->fields, "size", 4, krb_int((int64_t)st.st_size), false);
+    krb_table_set(&tbl->fields, "isDir", 5, krb_bool(isDir), false);
+    krb_table_set(&tbl->fields, "isFile", 6, krb_bool(isFile), false);
+    krb_table_set(&tbl->fields, "mtime", 5, krb_int((int64_t)st.st_mtime), false);
+    return krb_obj(tbl);
+}
+
+static KrbValue io_rename(int argCount, KrbValue *args)
+{
+    if (argCount < 2 || args[0].type != VAL_STRING || args[1].type != VAL_STRING)
+    {
+        krb_raise_error("TypeError", "IO.rename(oldPath, newPath) expects two Strings.");
+        return krb_bool(false);
+    }
+#ifdef _WIN32
+    return krb_bool(MoveFileExA(args[0].as.string, args[1].as.string, MOVEFILE_REPLACE_EXISTING) != 0);
+#else
+    return krb_bool(rename(args[0].as.string, args[1].as.string) == 0);
+#endif
 }
 
 static void serialize_json(KrbValue v, char *buf, size_t cap, int indent, int currentIndent)
@@ -1645,7 +1786,9 @@ void krb_init_stdlib(void)
     static const NativeReg ioFns[] = {
         {"filePaste", io_file_paste}, {"filePasteLn", io_file_paste_ln}, {"fileExists", io_file_exists},
         {"fileCopy", io_file_copy}, {"fileAppend", io_file_append}, {"fileAppendLn", io_file_paste_ln},
-        {"fileKill", io_file_kill}, {"fileCopyAsync", io_file_copy_async}, {"filePasteAsync", io_file_paste_async}
+        {"fileKill", io_file_kill}, {"fileCopyAsync", io_file_copy_async}, {"filePasteAsync", io_file_paste_async},
+        {"mkdir", io_mkdir}, {"readDir", io_read_dir}, {"isDir", io_is_dir},
+        {"stat", io_stat}, {"rename", io_rename}
     };
     REG_MOD("IO", stdTbl, ioFns);
 
