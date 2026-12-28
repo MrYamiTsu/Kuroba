@@ -736,5 +736,6 @@ window.__krbI18nRegister('de', 'docs', {
   "docs.std.time.convert": "Konvertiert Zeitspannen zwischen <code>\"ms\"</code>, <code>\"s\"</code>, <code>\"m\"</code>, <code>\"h\"</code>, <code>\"d\"</code>, <code>\"w\"</code>, <code>\"y\"</code> (unterstützt zusammengesetzte Angaben wie <code>\"1h30m\"</code>; wirft <code>ValueError</code> bei ungültiger Eingabe).",
   "docs.std.time.toms": "Kurzform für <code>Time.convert(dur, \"ms\", fromUnit)</code> (z. B. <code>Time.toMs(\"5m\")</code> &rarr; <code>300000</code>).",
   "docs.std.time.tosec": "Kurzform für <code>Time.convert(dur, \"s\", fromUnit)</code> (z. B. <code>Time.toSeconds(\"7d\")</code> &rarr; <code>604800</code>).",
-  "docs.web.srv.m4b": "Aktiviert farbige HTTP-Request-Logs im Terminal (<code>[HH:MM:SS] METHOD /path STATUS (ms)</code>, Standard <code>TRUE</code>)."
+  "docs.web.srv.m4b": "Aktiviert farbige HTTP-Request-Logs im Terminal (<code>[HH:MM:SS] METHOD /path STATUS (ms)</code>, Standard <code>TRUE</code>).",
+  "docs.std.proc.loadenv": "Lädt <code>KEY=VALUE</code>-Paare aus einer <code>.env</code>-Datei (Standard <code>\".env\"</code>) in die Prozessumgebung (ignoriert <code>#</code>-Kommentare, entfernt Anführungszeichen)."
 });

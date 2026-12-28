@@ -736,5 +736,6 @@ window.__krbI18nRegister('pt', 'docs', {
   "docs.std.time.convert": "Converte durações entre <code>\"ms\"</code>, <code>\"s\"</code>, <code>\"m\"</code>, <code>\"h\"</code>, <code>\"d\"</code>, <code>\"w\"</code>, <code>\"y\"</code> (suporta durações compostas como <code>\"1h30m\"</code>; lança <code>ValueError</code> se inválido).",
   "docs.std.time.toms": "Atalho para <code>Time.convert(dur, \"ms\", fromUnit)</code> (ex. <code>Time.toMs(\"5m\")</code> &rarr; <code>300000</code>).",
   "docs.std.time.tosec": "Atalho para <code>Time.convert(dur, \"s\", fromUnit)</code> (ex. <code>Time.toSeconds(\"7d\")</code> &rarr; <code>604800</code>).",
-  "docs.web.srv.m4b": "Ativa logs HTTP coloridos no terminal (<code>[HH:MM:SS] METHOD /path STATUS (ms)</code>, padrão <code>TRUE</code>)."
+  "docs.web.srv.m4b": "Ativa logs HTTP coloridos no terminal (<code>[HH:MM:SS] METHOD /path STATUS (ms)</code>, padrão <code>TRUE</code>).",
+  "docs.std.proc.loadenv": "Carrega pares <code>KEY=VALUE</code> de um arquivo <code>.env</code> (padrão <code>\".env\"</code>) no ambiente do processo (ignora comentários <code>#</code> e aspas)."
 });

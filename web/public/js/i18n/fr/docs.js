@@ -736,5 +736,6 @@ window.__krbI18nRegister('fr', 'docs', {
   "docs.std.time.convert": "Convertit une durée entre <code>\"ms\"</code>, <code>\"s\"</code>, <code>\"m\"</code>, <code>\"h\"</code>, <code>\"d\"</code>, <code>\"w\"</code>, <code>\"y\"</code> (supporte les durées composées comme <code>\"1h30m\"</code> ; lève <code>ValueError</code> si invalide).",
   "docs.std.time.toms": "Raccourci pour <code>Time.convert(dur, \"ms\", fromUnit)</code> (ex. <code>Time.toMs(\"5m\")</code> &rarr; <code>300000</code>).",
   "docs.std.time.tosec": "Raccourci pour <code>Time.convert(dur, \"s\", fromUnit)</code> (ex. <code>Time.toSeconds(\"7d\")</code> &rarr; <code>604800</code>).",
-  "docs.web.srv.m4b": "Active les logs HTTP colorés dans le terminal (<code>[HH:MM:SS] METHOD /path STATUS (ms)</code>, <code>TRUE</code> par défaut)."
+  "docs.web.srv.m4b": "Active les logs HTTP colorés dans le terminal (<code>[HH:MM:SS] METHOD /path STATUS (ms)</code>, <code>TRUE</code> par défaut).",
+  "docs.std.proc.loadenv": "Charge les paires <code>KEY=VALUE</code> d'un fichier <code>.env</code> (défaut <code>\".env\"</code>) dans l'environnement du processus (ignore <code>#</code>, retire les guillemets)."
 });

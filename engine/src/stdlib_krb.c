@@ -1298,6 +1298,62 @@ static KrbValue proc_get_env(int argCount, KrbValue *args)
     return krb_heap_string_copy(val, strlen(val));
 }
 
+static KrbValue proc_load_env(int argCount, KrbValue *args)
+{
+    const char *path = (argCount >= 1 && args[0].type == VAL_STRING) ? args[0].as.string : ".env";
+    FILE *f = fopen(path, "rb");
+    if (!f)
+        return krb_bool(false);
+
+    char line[4096];
+    while (fgets(line, sizeof(line), f))
+    {
+        char *p = line;
+        while (*p && isspace((unsigned char)*p))
+            p++;
+        if (*p == '\0' || *p == '#')
+            continue;
+        if (strncmp(p, "export ", 7) == 0)
+        {
+            p += 7;
+            while (*p && isspace((unsigned char)*p))
+                p++;
+        }
+        char *eq = strchr(p, '=');
+        if (!eq)
+            continue;
+
+        char *kEnd = eq;
+        while (kEnd > p && isspace((unsigned char)kEnd[-1]))
+            kEnd--;
+        *kEnd = '\0';
+        if (*p == '\0')
+            continue;
+
+        char *v = eq + 1;
+        while (*v && isspace((unsigned char)*v))
+            v++;
+        char *vEnd = v + strlen(v);
+        while (vEnd > v && (vEnd[-1] == '\n' || vEnd[-1] == '\r' || isspace((unsigned char)vEnd[-1])))
+            vEnd--;
+        *vEnd = '\0';
+
+        size_t vLen = (size_t)(vEnd - v);
+        if (vLen >= 2 && ((v[0] == '"' && v[vLen - 1] == '"') || (v[0] == '\'' && v[vLen - 1] == '\'')))
+        {
+            v[vLen - 1] = '\0';
+            v++;
+        }
+#ifdef _WIN32
+        _putenv_s(p, v);
+#else
+        setenv(p, v, 1);
+#endif
+    }
+    fclose(f);
+    return krb_bool(true);
+}
+
 static KrbValue term_wrap(int argCount, KrbValue *args, const char *prefix, const char *suffix)
 {
     if (argCount < 1 || args[0].type != VAL_STRING)
@@ -1618,12 +1674,18 @@ void krb_init_stdlib(void)
     table_set_val(pathTbl, "delimiter", krb_string(";"));
 
     static const NativeReg procFns[] = {
-        {"cwd", proc_cwd}, {"uptime", proc_uptime}, {"pid", proc_pid},
-        {"setEnv", proc_set_env}, {"getEnv", proc_get_env}
+        {"cwd", proc_cwd}, {"uptime", proc_uptime}, {"pid", proc_pid}
     };
     ObjTable *procTbl = REG_MOD("Process", stdTbl, procFns);
     table_set_val(procTbl, "platform", krb_string("win32"));
     table_set_val(procTbl, "arch", krb_string("x64"));
+
+    ObjTable *envTbl = krb_new_table();
+    envTbl->isModule = true;
+    table_set_fn(envTbl, "get", proc_get_env);
+    table_set_fn(envTbl, "set", proc_set_env);
+    table_set_fn(envTbl, "load", proc_load_env);
+    table_set_val(procTbl, "Env", krb_obj((Obj *)envTbl));
 
     static const NativeReg termFns[] = {
         {"green", term_green}, {"bold", term_bold}, {"dim", term_dim}, {"red", term_red}, {"blue", term_blue},

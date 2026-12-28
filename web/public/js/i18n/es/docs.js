@@ -736,5 +736,6 @@ window.__krbI18nRegister('es', 'docs', {
   "docs.std.time.convert": "Convierte duraciones entre <code>\"ms\"</code>, <code>\"s\"</code>, <code>\"m\"</code>, <code>\"h\"</code>, <code>\"d\"</code>, <code>\"w\"</code>, <code>\"y\"</code> (soporta cadenas compuestas como <code>\"1h30m\"</code>; lanza <code>ValueError</code> si es inválida).",
   "docs.std.time.toms": "Atajo para <code>Time.convert(dur, \"ms\", fromUnit)</code> (ej. <code>Time.toMs(\"5m\")</code> &rarr; <code>300000</code>).",
   "docs.std.time.tosec": "Atajo para <code>Time.convert(dur, \"s\", fromUnit)</code> (ej. <code>Time.toSeconds(\"7d\")</code> &rarr; <code>604800</code>).",
-  "docs.web.srv.m4b": "Activa logs HTTP con color en consola (<code>[HH:MM:SS] METHOD /path STATUS (ms)</code>, <code>TRUE</code> por defecto)."
+  "docs.web.srv.m4b": "Activa logs HTTP con color en consola (<code>[HH:MM:SS] METHOD /path STATUS (ms)</code>, <code>TRUE</code> por defecto).",
+  "docs.std.proc.loadenv": "Carga pares <code>KEY=VALUE</code> desde un archivo <code>.env</code> (por defecto <code>\".env\"</code>) en el entorno del proceso (ignora comentarios <code>#</code> y comillas)."
 });
