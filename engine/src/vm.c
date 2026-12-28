@@ -366,6 +366,7 @@ void krb_init_vm(void)
 
 void krb_free_vm(void)
 {
+    krb_run_exit_hooks();
     krb_free_table(&vm.globals);
     krb_free_table(&vm.constGlobals);
     krb_free_table(&vm.sealedGlobals);

@@ -6,6 +6,7 @@
 #include <time.h>
 #include <ctype.h>
 #include <errno.h>
+#include <signal.h>
 #include <sys/stat.h>
 
 #ifdef _WIN32
@@ -1415,6 +1416,66 @@ static KrbValue proc_pid(int argCount, KrbValue *args)
     return krb_int(getpid());
 }
 
+#define MAX_EXIT_HOOKS 32
+static KrbValue exit_hooks[MAX_EXIT_HOOKS];
+static int exit_hook_count = 0;
+static bool exit_hooks_running = false;
+
+void krb_run_exit_hooks(void)
+{
+    if (exit_hooks_running || exit_hook_count == 0)
+        return;
+    exit_hooks_running = true;
+    int count = exit_hook_count;
+    exit_hook_count = 0;
+    for (int i = 0; i < count; i++)
+    {
+        char errName[64] = {0};
+        char errMsg[256] = {0};
+        krb_call_protected(exit_hooks[i], errName, sizeof(errName), errMsg, sizeof(errMsg));
+    }
+    exit_hooks_running = false;
+}
+
+#ifndef __EMSCRIPTEN__
+static void krb_sig_handler(int sig)
+{
+    krb_run_exit_hooks();
+    exit(128 + sig);
+}
+#endif
+
+static KrbValue proc_on_exit(int argCount, KrbValue *args)
+{
+    if (argCount < 1 || (!IS_CLOSURE(args[0]) && !IS_FUNCTION(args[0]) && !IS_NATIVE(args[0])))
+    {
+        krb_raise_error("TypeError", "Process.onExit(fn) expects a Function.");
+        return krb_bool(false);
+    }
+    if (exit_hook_count >= MAX_EXIT_HOOKS)
+    {
+        krb_raise_error("RuntimeError", "Maximum number of Process.onExit hooks (32) reached.");
+        return krb_bool(false);
+    }
+#ifndef __EMSCRIPTEN__
+    if (exit_hook_count == 0)
+    {
+        signal(SIGINT, krb_sig_handler);
+        signal(SIGTERM, krb_sig_handler);
+    }
+#endif
+    exit_hooks[exit_hook_count++] = args[0];
+    return krb_bool(true);
+}
+
+static KrbValue proc_exit(int argCount, KrbValue *args)
+{
+    int code = (argCount >= 1 && args[0].type == VAL_INT) ? (int)args[0].as.integer : 0;
+    krb_run_exit_hooks();
+    exit(code);
+    return krb_null();
+}
+
 static KrbValue proc_set_env(int argCount, KrbValue *args)
 {
     if (argCount < 2 || args[0].type != VAL_STRING || args[1].type != VAL_STRING)
@@ -1816,8 +1877,12 @@ void krb_init_stdlib(void)
     table_set_val(pathTbl, "sep", krb_string("\\"));
     table_set_val(pathTbl, "delimiter", krb_string(";"));
 
+    exit_hook_count = 0;
+    exit_hooks_running = false;
+
     static const NativeReg procFns[] = {
-        {"cwd", proc_cwd}, {"uptime", proc_uptime}, {"pid", proc_pid}
+        {"cwd", proc_cwd}, {"uptime", proc_uptime}, {"pid", proc_pid},
+        {"exit", proc_exit}, {"onExit", proc_on_exit}
     };
     ObjTable *procTbl = REG_MOD("Process", stdTbl, procFns);
     table_set_val(procTbl, "platform", krb_string("win32"));
