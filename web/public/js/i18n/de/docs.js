@@ -737,5 +737,15 @@ window.__krbI18nRegister('de', 'docs', {
   "docs.std.time.toms": "Kurzform für <code>Time.convert(dur, \"ms\", fromUnit)</code> (z. B. <code>Time.toMs(\"5m\")</code> &rarr; <code>300000</code>).",
   "docs.std.time.tosec": "Kurzform für <code>Time.convert(dur, \"s\", fromUnit)</code> (z. B. <code>Time.toSeconds(\"7d\")</code> &rarr; <code>604800</code>).",
   "docs.web.srv.m4b": "Aktiviert farbige HTTP-Request-Logs im Terminal (<code>[HH:MM:SS] METHOD /path STATUS (ms)</code>, Standard <code>TRUE</code>).",
-  "docs.std.proc.loadenv": "Lädt <code>KEY=VALUE</code>-Paare aus einer <code>.env</code>-Datei (Standard <code>\".env\"</code>) in die Prozessumgebung (ignoriert <code>#</code>-Kommentare, entfernt Anführungszeichen)."
+  "docs.std.proc.loadenv": "Lädt <code>KEY=VALUE</code>-Paare aus einer <code>.env</code>-Datei (Standard <code>\".env\"</code>) in die Prozessumgebung (ignoriert <code>#</code>-Kommentare, entfernt Anführungszeichen).",
+  "docs.std.proc.onexit": "Registriert einen Cleanup-Callback für <code>Process.exit()</code>, reguläres Beenden oder <code>SIGINT</code>/<code>SIGTERM</code> (<code>Ctrl+C</code>).",
+  "docs.std.io.mkdir": "Erstellt das Verzeichnis <code>path</code> rekursiv (wie <code>mkdir -p</code>).",
+  "docs.std.io.readdir": "Listet Datei- und Ordnernamen in <code>path</code> auf (ohne <code>.</code> und <code>..</code>).",
+  "docs.std.io.isdir": "Gibt <code>TRUE</code> zurück, wenn <code>path</code> existiert und ein Verzeichnis ist.",
+  "docs.std.io.stat": "Gibt Metadaten <code>{ size, isDir, isFile, mtime }</code> zurück, oder <code>NULL</code> falls nicht vorhanden.",
+  "docs.std.io.rename": "Benennt <code>oldPath</code> atomar in <code>newPath</code> um bzw. ersetzt es.",
+  "docs.std.str.padstart": "Füllt den Anfang von <code>s</code> mit <code>pad</code> (Standard Leerzeichen) bis auf <code>len</code> Zeichen auf.",
+  "docs.std.str.padend": "Füllt das Ende von <code>s</code> mit <code>pad</code> (Standard Leerzeichen) bis auf <code>len</code> Zeichen auf.",
+  "docs.std.str.isblank": "Gibt <code>TRUE</code> zurück, wenn <code>val</code> <code>NULL</code>, leer oder nur Whitespace ist.",
+  "docs.web.srv.m4c": "Registriert einen globalen Fehler-Handler <code>function~(err, req, res)</code>, wenn eine Route oder Middleware einen Fehler wirft."
 });

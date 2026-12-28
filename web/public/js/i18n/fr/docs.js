@@ -737,5 +737,15 @@ window.__krbI18nRegister('fr', 'docs', {
   "docs.std.time.toms": "Raccourci pour <code>Time.convert(dur, \"ms\", fromUnit)</code> (ex. <code>Time.toMs(\"5m\")</code> &rarr; <code>300000</code>).",
   "docs.std.time.tosec": "Raccourci pour <code>Time.convert(dur, \"s\", fromUnit)</code> (ex. <code>Time.toSeconds(\"7d\")</code> &rarr; <code>604800</code>).",
   "docs.web.srv.m4b": "Active les logs HTTP colorés dans le terminal (<code>[HH:MM:SS] METHOD /path STATUS (ms)</code>, <code>TRUE</code> par défaut).",
-  "docs.std.proc.loadenv": "Charge les paires <code>KEY=VALUE</code> d'un fichier <code>.env</code> (défaut <code>\".env\"</code>) dans l'environnement du processus (ignore <code>#</code>, retire les guillemets)."
+  "docs.std.proc.loadenv": "Charge les paires <code>KEY=VALUE</code> d'un fichier <code>.env</code> (défaut <code>\".env\"</code>) dans l'environnement du processus (ignore <code>#</code>, retire les guillemets).",
+  "docs.std.proc.onexit": "Enregistre un callback de nettoyage exécuté lors de <code>Process.exit()</code>, à la fin normale ou sur <code>SIGINT</code>/<code>SIGTERM</code> (<code>Ctrl+C</code>).",
+  "docs.std.io.mkdir": "Crée le dossier <code>path</code> récursivement (comme <code>mkdir -p</code>).",
+  "docs.std.io.readdir": "Liste les noms de fichiers et dossiers dans <code>path</code> (sans <code>.</code> ni <code>..</code>).",
+  "docs.std.io.isdir": "Retourne <code>TRUE</code> si <code>path</code> existe et est un dossier.",
+  "docs.std.io.stat": "Retourne les métadonnées <code>{ size, isDir, isFile, mtime }</code>, ou <code>NULL</code> si introuvable.",
+  "docs.std.io.rename": "Renomme ou remplace atomiquement <code>newPath</code> par <code>oldPath</code>.",
+  "docs.std.str.padstart": "Complète le début de <code>s</code> avec <code>pad</code> (espace par défaut) jusqu'à <code>len</code> caractères.",
+  "docs.std.str.padend": "Complète la fin de <code>s</code> avec <code>pad</code> (espace par défaut) jusqu'à <code>len</code> caractères.",
+  "docs.std.str.isblank": "Retourne <code>TRUE</code> si <code>val</code> est <code>NULL</code>, vide ou uniquement des espaces.",
+  "docs.web.srv.m4c": "Enregistre un gestionnaire d'erreurs global <code>function~(err, req, res)</code> appelé lorsqu'une route ou un middleware lève une erreur."
 });
