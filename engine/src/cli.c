@@ -658,7 +658,7 @@ static int run_fmt_target(const char *target, bool checkOnly)
     struct stat st;
     if (stat(target, &st) != 0)
     {
-        fprintf(stderr, "\x1b[31mFormat target not found: %s\x1b[0m\n", target);
+        fprintf(stderr, "\x1b[31mkuroba fmt: error:\x1b[0m path not found: \"%s\"\n", target);
         return 1;
     }
     if ((st.st_mode & S_IFDIR) != 0)
@@ -668,10 +668,11 @@ static int run_fmt_target(const char *target, bool checkOnly)
 
     if (files.count == 0)
     {
-        printf("\x1b[33mNo *.krb files found in \"%s\".\x1b[0m\n", target);
+        printf("\x1b[33mkuroba fmt:\x1b[0m no .krb files found in \"%s\".\n", target);
         return 0;
     }
 
+    int64_t tStart = krb_now_ms();
     int changed = 0;
     for (int i = 0; i < files.count; i++)
     {
@@ -685,7 +686,7 @@ static int run_fmt_target(const char *target, bool checkOnly)
             changed++;
             if (checkOnly)
             {
-                printf("\x1b[33m[unformatted]\x1b[0m %s\n", files.items[i]);
+                printf("  \x1b[33m[DIFF]\x1b[0m %s\n", files.items[i]);
             }
             else
             {
@@ -694,7 +695,7 @@ static int run_fmt_target(const char *target, bool checkOnly)
                 {
                     fwrite(formatted, 1, strlen(formatted), f);
                     fclose(f);
-                    printf("\x1b[32m[formatted]\x1b[0m %s\n", files.items[i]);
+                    printf("  \x1b[32m[FMT]\x1b[0m  %s\n", files.items[i]);
                 }
             }
         }
@@ -702,21 +703,42 @@ static int run_fmt_target(const char *target, bool checkOnly)
         free(src);
     }
 
+    int total = files.count;
+    int unchanged = total - changed;
+    int64_t elapsed = krb_now_ms() - tStart;
+
     for (int i = 0; i < files.count; i++)
         free(files.items[i]);
     free(files.items);
+
+    if (changed > 0)
+        printf("\n");
 
     if (checkOnly)
     {
         if (changed > 0)
         {
-            printf("\x1b[31m%d file(s) need formatting.\x1b[0m\n", changed);
+            printf("\x1b[31mkuroba fmt --check:\x1b[0m %d of %d %s %s formatting (%lldms)\n",
+                   changed, total, total == 1 ? "file" : "files",
+                   changed == 1 ? "requires" : "require", (long long)elapsed);
+            printf("Run 'kuroba fmt %s' to apply fixes.\n", target);
             return 1;
         }
-        printf("\x1b[32mAll %d file(s) are properly formatted.\x1b[0m\n", files.count);
+        printf("\x1b[32mkuroba fmt --check:\x1b[0m %d %s verified, all formatted (%lldms)\n",
+               total, total == 1 ? "file" : "files", (long long)elapsed);
         return 0;
     }
-    printf("Formatted %d/%d file(s).\n", changed, files.count);
+
+    if (changed == 0)
+    {
+        printf("\x1b[32mkuroba fmt:\x1b[0m %d %s already formatted (%lldms)\n",
+               total, total == 1 ? "file" : "files", (long long)elapsed);
+    }
+    else
+    {
+        printf("\x1b[32mkuroba fmt:\x1b[0m %d %s formatted, %d unchanged (%lldms)\n",
+               changed, changed == 1 ? "file" : "files", unchanged, (long long)elapsed);
+    }
     return 0;
 }
 
