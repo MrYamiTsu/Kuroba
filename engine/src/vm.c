@@ -245,78 +245,6 @@ void krb_define_native(const char *name, NativeFn function)
     krb_pop();
 }
 
-static KrbValue native_type(int argCount, KrbValue *args)
-{
-    if (argCount != 1)
-        return krb_string("Unknown");
-    KrbValue val = args[0];
-    switch (val.type)
-    {
-    case VAL_NULL:
-        return krb_string("Null");
-    case VAL_BOOL:
-        return krb_string("Bool");
-    case VAL_INT:
-        return krb_string("Int");
-    case VAL_FLOAT:
-        return krb_string("Float");
-    case VAL_STRING:
-        return krb_string("String");
-    case VAL_OBJ:
-    {
-        switch (val.as.obj->type)
-        {
-        case OBJ_FUNCTION:
-            return krb_string("Function");
-        case OBJ_CLOSURE:
-            return krb_string("Function");
-        case OBJ_TASK:
-            return krb_string("Task");
-        case OBJ_RANGE:
-            return krb_string("Range");
-        case OBJ_UPVALUE:
-            return krb_string("Upvalue");
-        case OBJ_NATIVE:
-            return krb_string("NativeFunction");
-        case OBJ_LIST:
-            return krb_string("List");
-        case OBJ_TABLE:
-            return krb_string("Table");
-        case OBJ_CLASS:
-            return krb_string("Class");
-        case OBJ_INSTANCE:
-            return krb_string("Instance");
-        }
-    }
-    }
-    return krb_string("Unknown");
-}
-
-static KrbValue native_push(int argCount, KrbValue *args)
-{
-    if (argCount == 2 && IS_LIST(args[0]))
-    {
-        ObjList *list = AS_LIST(args[0]);
-        krb_write_value_array(&list->elements, args[1]);
-        return krb_int((int64_t)list->elements.count);
-    }
-    return krb_null();
-}
-
-static KrbValue native_pop(int argCount, KrbValue *args)
-{
-    if (argCount == 1 && IS_LIST(args[0]))
-    {
-        ObjList *list = AS_LIST(args[0]);
-        if (list->elements.count > 0)
-        {
-            list->elements.count--;
-            return list->elements.values[list->elements.count];
-        }
-    }
-    return krb_null();
-}
-
 void krb_init_vm(void)
 {
     reset_stack();
@@ -355,10 +283,6 @@ void krb_init_vm(void)
     krb_init_table(&vm.loadingModules);
     vm.lazyImportCount = 0;
     ns_index_clear();
-
-    krb_define_native("type", native_type);
-    krb_define_native("push", native_push);
-    krb_define_native("pop", native_pop);
 
     krb_init_stdlib();
     krb_init_web();
