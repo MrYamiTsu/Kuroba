@@ -4248,14 +4248,20 @@ static void kill_statement(void)
     emit_op_16(OP_KILL, nameConst);
 }
 
-static void lock_or_unlock_statement(bool isUnlock)
+static void finish_lock_or_unlock(Token name, const Token *member, bool isUnlock)
 {
+    char full[128];
+    if (member != NULL)
+        snprintf(full, sizeof(full), "%.*s.%.*s", name.length, name.start, member->length, member->start);
+    else
+        snprintf(full, sizeof(full), "%.*s", name.length, name.start);
+
     if (match(TOKEN_LEFT_PAREN))
     {
         if (match(TOKEN_RIGHT_PAREN))
         {
             const char *kw = isUnlock ? "unlock" : "lock";
-            krb_warn(parser.previous.line, "Empty parentheses in '%s()' are redundant; use '%s <target>;'.", kw, kw);
+            krb_warn(parser.previous.line, "Empty parentheses in '.%s()' are redundant; use '%s.%s;'.", kw, full, kw);
             emit_constant(krb_int(isUnlock ? 1 : 0));
         }
         else if (match(TOKEN_TILDE))
@@ -4274,19 +4280,8 @@ static void lock_or_unlock_statement(bool isUnlock)
         emit_constant(krb_int(isUnlock ? 1 : 0));
     }
 
-    consume(TOKEN_IDENTIFIER, "Expected variable name after 'unlock' / 'lock'.");
-    Token name = parser.previous;
-    char full[128];
-    snprintf(full, sizeof(full), "%.*s", name.length, name.start);
-    bool isDotted = false;
-    if (match(TOKEN_DOT))
-    {
-        isDotted = true;
-        consume(TOKEN_IDENTIFIER, "Expected member name after '.'.");
-        snprintf(full + strlen(full), sizeof(full) - strlen(full), ".%.*s", parser.previous.length, parser.previous.start);
-    }
-    consume(TOKEN_SEMICOLON, "Expected ';' after 'unlock' / 'lock'.");
-    if (!isDotted)
+    consume(TOKEN_SEMICOLON, "Expected ';' after '.unlock' / '.lock'.");
+    if (member == NULL)
     {
         int arg = resolve_local(current, &name);
         if (arg != -1)
@@ -4298,6 +4293,42 @@ static void lock_or_unlock_statement(bool isUnlock)
     }
     uint16_t nameConst = (uint16_t)krb_add_constant(current_chunk(), krb_string(_strdup(full)));
     emit_op_16(isUnlock ? OP_UNLOCK_VAR : OP_LOCK_VAR, nameConst);
+}
+
+static bool try_member_lock_or_unlock_statement(void)
+{
+    void *st = krb_save_scanner_state();
+    Parser saved = parser;
+
+    advance(); /* consume initial TOKEN_IDENTIFIER */
+    Token name = parser.previous;
+
+    if (match(TOKEN_DOT))
+    {
+        if (match(TOKEN_UNLOCK) || match(TOKEN_LOCK))
+        {
+            bool isUnlock = (parser.previous.type == TOKEN_UNLOCK);
+            krb_free_scanner_state(st);
+            finish_lock_or_unlock(name, NULL, isUnlock);
+            return true;
+        }
+        if (match(TOKEN_IDENTIFIER))
+        {
+            Token member = parser.previous;
+            if (match(TOKEN_DOT) && (match(TOKEN_UNLOCK) || match(TOKEN_LOCK)))
+            {
+                bool isUnlock = (parser.previous.type == TOKEN_UNLOCK);
+                krb_free_scanner_state(st);
+                finish_lock_or_unlock(name, &member, isUnlock);
+                return true;
+            }
+        }
+    }
+
+    krb_restore_scanner_state(st);
+    krb_free_scanner_state(st);
+    parser = saved;
+    return false;
 }
 
 #define KRB_MAX_NS_DEPTH 8
@@ -4805,11 +4836,11 @@ static void statement(void)
     }
     else if (match(TOKEN_UNLOCK))
     {
-        lock_or_unlock_statement(true);
+        error("Prefix 'unlock' syntax was removed; use '<target>.unlock;' or '<target>.unlock(n);'.");
     }
     else if (match(TOKEN_LOCK))
     {
-        lock_or_unlock_statement(false);
+        error("Prefix 'lock' syntax was removed; use '<target>.lock;' or '<target>.lock(n);'.");
     }
     else if (match(TOKEN_CLEAR))
     {
@@ -4861,6 +4892,9 @@ static void statement(void)
         if (check(TOKEN_IDENTIFIER) && krb_is_swap_ahead())
         {
             swap_statement();
+        }
+        else if (check(TOKEN_IDENTIFIER) && try_member_lock_or_unlock_statement())
+        {
         }
         else if (is_cast_assignment_ahead())
         {

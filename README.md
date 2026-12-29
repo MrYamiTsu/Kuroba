@@ -29,7 +29,7 @@
 ## Why Kuroba?
 
 - **Performance**: Pure C99 bytecode VM (`< 250 KB` standalone binary, zero external dependencies) with sub-millisecond startup and identical in-browser WebAssembly execution.
-- **Clarity & Safety**: Hybrid typing (`ivar`, `~Type` coercion, `~(Type)` non-nullability), counted & infinite sealed locks (`isealed`, `unlock(n)`, `lock(~)`), atomic swaps (`<->`), and structured `try / catch` diagnostics.
+- **Clarity & Safety**: Hybrid typing (`ivar`, `~Type` coercion, `~(Type)` non-nullability), counted & infinite sealed locks (`isealed`, `fuel.unlock(n)`, `fuel.lock(~)`), atomic swaps (`<->`), and structured `try / catch` diagnostics.
 - **Expressiveness**: Multi-value `switch` with `~` wildcards, chained comparisons (`1 <= x < 10`), ternary (`? :`), `for/while ... else`, pipe `|>`, control-flow expressions (`switch`/`if`/`for`), C#-style OOP with operator overloading, native `hook`/`orig`, cooperative `async`/`await`/`yield` fibers, unified `Std` library (plus upcoming `Web` & `App` packages), REPL, and `*.test.krb` test runner.
 
 ---
@@ -42,7 +42,7 @@ import Std ~String;
 ~~ Hybrid typing, non-nullability & counted/infinite sealing
 ivar~(String) pilot = "Raven";
 isealed fuel = 100;
-unlock(2) fuel;
+fuel.unlock(2);
 fuel = 80; fuel = 60;              ~~ Auto-reseals after 2 writes
 
 ~~ Chained comparisons, ternary & atomic swap
@@ -132,7 +132,7 @@ Kuroba/
   - [x] Asynchronous exception handling and timeout cancellation within `try / catch` (`task.timeout(ms)` → `TimeoutError`, `task.cancel()` → `CancelledError`, unhandled rejection warning)
 - [x] Expressive Syntax & Value Constraints:
   - [x] Multi-value `switch` with partial `~` wildcards & `for ... else` / `while ... else` loop clauses
-  - [x] Counted & infinite `lock` / `unlock` modifiers (`unlock(n)`, `lock(n)`, `unlock(~)`, `lock(~)`)
+  - [x] Counted & infinite `.lock` / `.unlock` modifiers (`x.unlock;`, `x.unlock(n);`, `x.lock(n);`, `x.unlock(~);`, `x.lock(~);`)
   - [x] Ternary conditional operator (`cond ? exprTrue : exprFalse`)
   - [x] Chained comparisons (`1 <= x < 10`, `a == b == c` with single evaluation)
   - [x] Range literals & conditions (`0..100`, open bounds `~..100` / `0..~`, `x in 0..100`, `for (ivar i in 0..10)` & infinite `0..~`, `switch` range cases `case ~..0`, `case 1..25`, `case 26..~`)
@@ -181,7 +181,7 @@ Kuroba/
   - [x] `Std.Time` duration conversion helpers (`Time.convert`, `Time.toMs`, `Time.toSeconds` supporting `"ms"`, `"s"`, `"m"`, `"h"`, `"d"`, `"w"`, `"y"` and compound strings like `"1h30m"`)
   - [x] `Web.Server` ergonomics: colorized HTTP request logger (`app.logger([enabled])` with high-resolution millisecond timing), `req.ip`, `res.clearCookie(name)`, and global `app.onError(fn)`
   - [x] Native collection & string methods: `Table` (`.keys`, `.values`, `.delete`, `.clear`), `List` (`.removeAt`, `.shift`, `.slice`, `.indexOf`, `.reverse`, `.sort`, `.clear`), `String.count()`, `String.padStart`, `String.padEnd`, `String.isBlank`, plus stdlib/VM cleanup (removed legacy `len()`, `type()`, `push()`, `pop()` globals and `Std.Json` alias)
-  - [x] Compiler syntax consistency: parentheses required around complex conditions (`if`/`elif`/`while`/`do ... while`, single flags like `flag`/`!flag` stay paren-free), `iconst`/`isealed` loop variables in `for ... in` loops & expressions, removed inline `for (...) if (...) then` shortcut, and added `skip` expression support inside `for (...) then ... end` comprehensions
+  - [x] Compiler syntax consistency: parentheses required around complex conditions (`if`/`elif`/`while`/`do ... while`, single flags like `flag`/`!flag` stay paren-free), dot-style sealed locks (`x.unlock;`, `x.unlock(n);`, `x.lock(~);`), `iconst`/`isealed` loop variables in `for ... in` loops & expressions, removed inline `for (...) if (...) then` shortcut, and added `skip` expression support inside `for (...) then ... end` comprehensions
 - [ ] Additional polish & features in progress for `v1.1.4`
 
 ### Phase 14: Built-in `App` Package (Native 2D Engine) & Universal Distribution
