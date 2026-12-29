@@ -1786,14 +1786,26 @@ static void for_expression(bool canAssign)
     int resSlot = current->localCount - 1;
 
     consume(TOKEN_LEFT_PAREN, "Expected '(' after 'for' in expression.");
-    match(TOKEN_IVAR);
+    int var1Kind = VAR_MUTABLE;
+    if (match(TOKEN_ICONST))
+        var1Kind = VAR_CONST;
+    else if (match(TOKEN_ISEALED))
+        var1Kind = VAR_SEALED;
+    else
+        match(TOKEN_IVAR);
     consume(TOKEN_IDENTIFIER, "Expected loop variable name in 'for' expression.");
     Token var1 = parser.previous;
     bool hasVar2 = false;
     Token var2 = var1;
+    int var2Kind = var1Kind;
     if (match(TOKEN_COMMA))
     {
-        match(TOKEN_IVAR);
+        if (match(TOKEN_ICONST))
+            var2Kind = VAR_CONST;
+        else if (match(TOKEN_ISEALED))
+            var2Kind = VAR_SEALED;
+        else if (match(TOKEN_IVAR))
+            var2Kind = VAR_MUTABLE;
         consume(TOKEN_IDENTIFIER, "Expected second loop variable name in 'for' expression.");
         var2 = parser.previous;
         hasVar2 = true;
@@ -1814,7 +1826,7 @@ static void for_expression(bool canAssign)
     int idxSlot = current->localCount - 1;
 
     emit_constant(krb_null());
-    add_local(var1, false);
+    add_local(var1, var1Kind);
     current->locals[current->localCount - 1].depth = current->scopeDepth;
     int v1Slot = current->localCount - 1;
 
@@ -1822,7 +1834,7 @@ static void for_expression(bool canAssign)
     if (hasVar2)
     {
         emit_constant(krb_null());
-        add_local(var2, false);
+        add_local(var2, var2Kind);
         current->locals[current->localCount - 1].depth = current->scopeDepth;
         v2Slot = current->localCount - 1;
     }
@@ -2977,14 +2989,28 @@ static void for_statement(void)
     Token var1;
     Token var2;
     bool hasVar2 = false;
+    int var1Kind = VAR_MUTABLE;
+    int var2Kind = VAR_MUTABLE;
 
-    if (match(TOKEN_IVAR))
+    if (match(TOKEN_IVAR) || match(TOKEN_ICONST) || match(TOKEN_ISEALED))
     {
+        if (parser.previous.type == TOKEN_ICONST)
+            var1Kind = VAR_CONST;
+        else if (parser.previous.type == TOKEN_ISEALED)
+            var1Kind = VAR_SEALED;
+        var2Kind = var1Kind;
+
         consume(TOKEN_IDENTIFIER, "Expected variable name.");
         var1 = parser.previous;
 
         if (match(TOKEN_COMMA))
         {
+            if (match(TOKEN_ICONST))
+                var2Kind = VAR_CONST;
+            else if (match(TOKEN_ISEALED))
+                var2Kind = VAR_SEALED;
+            else if (match(TOKEN_IVAR))
+                var2Kind = VAR_MUTABLE;
             consume(TOKEN_IDENTIFIER, "Expected variable name.");
             var2 = parser.previous;
             hasVar2 = true;
@@ -2997,7 +3023,7 @@ static void for_statement(void)
         }
         else
         {
-            declare_variable_named(&var1, false);
+            declare_variable_named(&var1, var1Kind);
             if (match(TOKEN_EQUAL))
             {
                 expression();
@@ -3006,7 +3032,7 @@ static void for_statement(void)
             {
                 emit_constant(krb_null());
             }
-            define_variable(0, false);
+            define_variable(0, var1Kind);
             consume(TOKEN_SEMICOLON, "Expected ';' after 'for' initializer.");
         }
     }
@@ -3043,7 +3069,7 @@ static void for_statement(void)
         int iSlot = current->localCount - 1;
 
         emit_constant(krb_null());
-        add_local(var1, false);
+        add_local(var1, var1Kind);
         current->locals[current->localCount - 1].depth = current->scopeDepth;
         int v1Slot = current->localCount - 1;
 
@@ -3051,7 +3077,7 @@ static void for_statement(void)
         if (hasVar2)
         {
             emit_constant(krb_null());
-            add_local(var2, false);
+            add_local(var2, var2Kind);
             current->locals[current->localCount - 1].depth = current->scopeDepth;
             v2Slot = current->localCount - 1;
         }

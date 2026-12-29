@@ -180,8 +180,8 @@ Kuroba/
   - [x] `Std.IO` split into `Std.IO.File` (`copy`, `paste`, `pasteLn`, `append`, `exists`, `kill`, `stat`, `rename`, `copyAsync`, `pasteAsync`) & `Std.IO.Dir` (`create`, `list`, `exists`)
   - [x] `Std.Time` duration conversion helpers (`Time.convert`, `Time.toMs`, `Time.toSeconds` supporting `"ms"`, `"s"`, `"m"`, `"h"`, `"d"`, `"w"`, `"y"` and compound strings like `"1h30m"`)
   - [x] `Web.Server` ergonomics: colorized HTTP request logger (`app.logger([enabled])` with high-resolution millisecond timing), `req.ip`, `res.clearCookie(name)`, and global `app.onError(fn)`
-  - [x] Native collection & string methods: `Table` (`.keys`, `.values`, `.delete`, `.clear`), `List` (`.removeAt`, `.shift`, `.slice`, `.indexOf`, `.reverse`, `.sort`, `.clear`), `String.count()`, `String.padStart`, `String.padEnd`, `String.isBlank`, plus stdlib cleanup (removed legacy `len()` and `Std.Json` alias)
-  - [x] Compiler syntax consistency: parentheses required around complex conditions (`if`/`elif`/`while`/`do ... while`, single flags like `flag`/`!flag` stay paren-free), removed inline `for (...) if (...) then` shortcut, and added `skip` expression support inside `for (...) then ... end` comprehensions
+  - [x] Native collection & string methods: `Table` (`.keys`, `.values`, `.delete`, `.clear`), `List` (`.removeAt`, `.shift`, `.slice`, `.indexOf`, `.reverse`, `.sort`, `.clear`), `String.count()`, `String.padStart`, `String.padEnd`, `String.isBlank`, plus stdlib/VM cleanup (removed legacy `len()`, `type()`, `push()`, `pop()` globals and `Std.Json` alias)
+  - [x] Compiler syntax consistency: parentheses required around complex conditions (`if`/`elif`/`while`/`do ... while`, single flags like `flag`/`!flag` stay paren-free), `iconst`/`isealed` loop variables in `for ... in` loops & expressions, removed inline `for (...) if (...) then` shortcut, and added `skip` expression support inside `for (...) then ... end` comprehensions
 - [ ] Additional polish & features in progress for `v1.1.4`
 
 ### Phase 14: Built-in `App` Package (Native 2D Engine) & Universal Distribution

@@ -716,7 +716,7 @@
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "ivar~List<String> fruits = [\"apple\", \"banana\", \"cherry\"];\nfor (ivar fruit in fruits) then\n    pasteLn(fruit);\nend\n\nivar~Table hero = { name: \"Kenji\", class: \"Shinobi\" };\nfor (ivar key, val in hero) then\n    pasteLn(key + \" => \" + val);\nend"
+          "code": "ivar~List<String> fruits = [\"apple\", \"banana\", \"cherry\"];\nfor (iconst fruit in fruits) then     ~~ Supports ivar, iconst (read-only), and isealed\n    pasteLn(fruit);\nend\n\nivar~Table hero = { name: \"Kenji\", class: \"Shinobi\" };\nfor (iconst key, val in hero) then\n    pasteLn(key + \" => \" + val);\nend"
         },
         {
           "type": "h3",
@@ -756,7 +756,7 @@
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "~~ 1. switch expression (ranges & multi-value supported, no break; needed)\nivar status = switch code then\n    case 200 then \"OK\" end\n    case 400..499 then \"Client Error\" end\n    case 500..~ then \"Server Error\" end\n    case ~ then \"Unknown\" end\nend;\n\n~~ 2. if / elif / else expression\nivar tier = if (score >= 90) then \"S\"\n    elif (score >= 70) then \"A\"\n    else \"B\"\nend;\n\n~~ 3. for expression (list comprehension)\nivar squares = for (ivar i in 1..5) then i * i end;                  ~~ [1, 4, 9, 16, 25]"
+          "code": "~~ 1. switch expression (ranges & multi-value supported, no break; needed)\nivar status = switch code then\n    case 200 then \"OK\" end\n    case 400..499 then \"Client Error\" end\n    case 500..~ then \"Server Error\" end\n    case ~ then \"Unknown\" end\nend;\n\n~~ 2. if / elif / else expression\nivar tier = if (score >= 90) then \"S\"\n    elif (score >= 70) then \"A\"\n    else \"B\"\nend;\n\n~~ 3. for expression (list comprehension, with optional skip filtering)\nivar squares = for (iconst i in 1..5) then i * i end;                  ~~ [1, 4, 9, 16, 25]\nivar evens   = for (iconst i in 1..10) then if (i % 2 == 0) then i else skip; end end; ~~ [2, 4, 6, 8, 10]"
         }
       ]
     },
