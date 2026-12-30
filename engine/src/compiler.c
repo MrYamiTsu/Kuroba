@@ -3375,44 +3375,27 @@ static void function_body_ex(FunctionType type, bool isAsync)
                 error_at_current("Cannot have more than 255 parameters.");
             }
 
+            declare_variable_named(&paramTok, false);
+            define_variable(0, false);
+            int slot = current->localCount - 1;
+
             if (match(TOKEN_EQUAL))
             {
-                if (match(TOKEN_NUMBER))
-                {
-                    char buf[32] = {0};
-                    int l = parser.previous.length < 31 ? parser.previous.length : 31;
-                    memcpy(buf, parser.previous.start, l);
-                    current->function->defaultValues[paramIndex] = krb_int(_strtoi64(buf, NULL, 10));
-                }
-                else if (match(TOKEN_STRING))
-                {
-                    int len = parser.previous.length - 2;
-                    char *chars = (char *)malloc(len + 1);
-                    memcpy(chars, parser.previous.start + 1, len);
-                    chars[len] = '\0';
-                    current->function->defaultValues[paramIndex] = krb_string(chars);
-                }
-                else if (match(TOKEN_TRUE))
-                {
-                    current->function->defaultValues[paramIndex] = krb_bool(true);
-                }
-                else if (match(TOKEN_FALSE))
-                {
-                    current->function->defaultValues[paramIndex] = krb_bool(false);
-                }
-                else if (match(TOKEN_NULL))
-                {
-                    current->function->defaultValues[paramIndex] = krb_null();
-                }
+                current->function->defaultValues[paramIndex] = krb_string("$__KRB_DEFAULT__");
+                emit_bytes(OP_GET_LOCAL, (uint8_t)slot);
+                emit_constant(krb_string("$__KRB_DEFAULT__"));
+                emit_byte(OP_EQUAL);
+                int skipDefault = emit_jump(OP_JUMP_IF_FALSE);
+                expression();
+                emit_bytes(OP_SET_LOCAL, (uint8_t)slot);
+                emit_byte(OP_POP);
+                patch_jump(skipDefault);
             }
             else
             {
                 current->function->minArity = current->function->arity;
             }
 
-            declare_variable_named(&paramTok, false);
-            define_variable(0, false);
-            int slot = current->localCount - 1;
             if (paramTypeCount < 32 && (isNonNull || typeName[0] != '\0'))
             {
                 paramTypes[paramTypeCount].isNonNull = isNonNull;
