@@ -734,9 +734,10 @@ static bool invoke_handler_list(KrbServerData *srv, KrbValue *fns, int count, Kr
             }
             if (!rd->sent)
             {
+                fprintf(stderr, "\033[31m[Web.Server 500]\033[0m %s: %s\n", errName, errMsg);
+                fflush(stderr);
                 rd->status = 500;
-                char body[640];
-                snprintf(body, sizeof(body), "{\"error\":\"%s\",\"message\":\"%s\"}", errName, errMsg);
+                const char *body = "{\"error\":\"Internal Server Error\"}";
                 res_set_body(resTbl, rd, body, strlen(body), "application/json; charset=utf-8");
             }
             return false;
@@ -766,6 +767,69 @@ static bool dispatch_router(KrbServerData *srv, KrbRouterData *r, const char *me
     return false;
 }
 
+static int hex_nibble(char c)
+{
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return 10 + (c - 'a');
+    if (c >= 'A' && c <= 'F') return 10 + (c - 'A');
+    return -1;
+}
+
+static bool url_decode_path_safe(const char *src, char *out, size_t cap)
+{
+    size_t j = 0;
+    for (size_t i = 0; src[i] != '\0'; i++)
+    {
+        if (j + 1 >= cap) return false;
+        if (src[i] == '%' && src[i + 1] != '\0' && src[i + 2] != '\0')
+        {
+            int hi = hex_nibble(src[i + 1]);
+            int lo = hex_nibble(src[i + 2]);
+            if (hi >= 0 && lo >= 0)
+            {
+                unsigned char ch = (unsigned char)((hi << 4) | lo);
+                if (ch == 0) return false; /* reject null-byte injection */
+                out[j++] = (char)ch;
+                i += 2;
+                continue;
+            }
+        }
+        out[j++] = src[i];
+    }
+    out[j] = '\0';
+    return true;
+}
+
+static bool is_within_base_dir(const char *baseDir, const char *targetPath)
+{
+#ifdef _WIN32
+    char canonBase[MAX_PATH];
+    char canonFull[MAX_PATH];
+    DWORD bLen = GetFullPathNameA(baseDir, MAX_PATH, canonBase, NULL);
+    DWORD fLen = GetFullPathNameA(targetPath, MAX_PATH, canonFull, NULL);
+    if (bLen == 0 || bLen >= MAX_PATH || fLen == 0 || fLen >= MAX_PATH)
+        return false;
+    while (bLen > 1 && (canonBase[bLen - 1] == '\\' || canonBase[bLen - 1] == '/'))
+        canonBase[--bLen] = '\0';
+    if (fLen < bLen || _strnicmp(canonFull, canonBase, bLen) != 0)
+        return false;
+    char boundary = canonFull[bLen];
+    return (boundary == '\0' || boundary == '\\' || boundary == '/');
+#else
+    char canonBase[1024];
+    char canonFull[1024];
+    if (!realpath(baseDir, canonBase) || !realpath(targetPath, canonFull))
+        return false;
+    size_t bLen = strlen(canonBase);
+    while (bLen > 1 && canonBase[bLen - 1] == '/')
+        canonBase[--bLen] = '\0';
+    if (strncmp(canonFull, canonBase, bLen) != 0)
+        return false;
+    char boundary = canonFull[bLen];
+    return (boundary == '\0' || boundary == '/');
+#endif
+}
+
 static bool try_serve_static(KrbServerData *srv, const char *path, ObjTable *resTbl, KrbResData *rd)
 {
     for (int i = 0; i < srv->staticCount; i++)
@@ -773,18 +837,28 @@ static bool try_serve_static(KrbServerData *srv, const char *path, ObjTable *res
         const char *rest = NULL;
         if (!path_has_prefix(path, srv->statics[i].prefix, &rest))
             continue;
-        if (strstr(rest, "..") != NULL || strchr(rest, '\\') != NULL)
+        char decoded[1024];
+        if (!url_decode_path_safe(rest, decoded, sizeof(decoded)) ||
+            strstr(rest, "..") != NULL || strchr(rest, '\\') != NULL ||
+            strstr(decoded, "..") != NULL || strchr(decoded, '\\') != NULL || strchr(decoded, ':') != NULL)
         {
             rd->status = 403;
             res_set_body(resTbl, rd, "Forbidden", 9, "text/plain; charset=utf-8");
             return true;
         }
         char full[1024];
-        const char *rel = (rest[0] == '/') ? rest + 1 : rest;
+        const char *rel = (decoded[0] == '/') ? decoded + 1 : decoded;
         if (rel[0] == '\0')
             snprintf(full, sizeof(full), "%s/index.html", srv->statics[i].dir);
         else
             snprintf(full, sizeof(full), "%s/%s", srv->statics[i].dir, rel);
+
+        if (!is_within_base_dir(srv->statics[i].dir, full))
+        {
+            rd->status = 403;
+            res_set_body(resTbl, rd, "Forbidden", 9, "text/plain; charset=utf-8");
+            return true;
+        }
 
         FILE *f = fopen(full, "rb");
         if (!f) continue;
