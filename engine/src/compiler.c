@@ -1380,28 +1380,33 @@ static void table_literal(bool canAssign)
     {
         do
         {
+            if (check(TOKEN_RIGHT_BRACE))
+                break;
             if (match(TOKEN_STRING))
             {
                 int len = parser.previous.length - 2;
-                char *chars = (char *)malloc(len + 1);
-                memcpy(chars, parser.previous.start + 1, len);
-                chars[len] = '\0';
+                char *chars = krb_unescape_str(parser.previous.start + 1, len, false);
                 emit_constant(krb_string(chars));
+                consume(TOKEN_COLON, "Expected ':' after string key.");
+                expression();
             }
             else if (match_property_name())
             {
-                char *chars = (char *)malloc(parser.previous.length + 1);
-                memcpy(chars, parser.previous.start, parser.previous.length);
-                chars[parser.previous.length] = '\0';
+                Token keyTok = parser.previous;
+                char *chars = (char *)malloc(keyTok.length + 1);
+                memcpy(chars, keyTok.start, keyTok.length);
+                chars[keyTok.length] = '\0';
                 emit_constant(krb_string(chars));
+                if (match(TOKEN_COLON))
+                    expression();
+                else
+                    named_variable(keyTok, false);
             }
             else
             {
                 error("Expected key in table literal.");
+                break;
             }
-
-            consume(TOKEN_COLON, "Expected ':' after key.");
-            expression();
             entryCount++;
         } while (match(TOKEN_COMMA));
     }

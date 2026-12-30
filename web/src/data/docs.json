@@ -577,13 +577,13 @@
         },
         {
           "type": "p",
-          "html": "The tilde prefix allows embedded Kuroba expressions between curly braces:",
+          "html": "The tilde prefix allows embedded Kuroba expressions between curly braces. Regular and interpolated strings decode escape sequences (<code>\\n</code>, <code>\\r</code>, <code>\\t</code>, <code>\\\"</code>, <code>\\'</code>, <code>\\\\</code>, plus <code>\\{</code>/<code>\\}</code> in <code>~\"...\"</code>):",
           "i18n": "docs.t.143"
         },
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "ivar hero = \"Kenji\";\nivar hp = 85;\npasteLn(~\"Hero: {hero} | Health: {hp}/100 | Boosted: {hp + 15}\");"
+          "code": "ivar hero = \"Kenji\";\nivar hp = 85;\npasteLn(~\"Hero: {hero} | Health: {hp}/100 | Boosted: {hp + 15}\");\n\n~~ Escape sequences supported in regular and interpolated strings: \\n, \\r, \\t, \\\", \\', \\\\ (plus \\{ \\} in ~\"...\")\npasteLn(~\"Line 1\\n\\t\\\"{hero}\\\" ready\\\\\");"
         },
         {
           "type": "h3",
@@ -971,13 +971,13 @@
         },
         {
           "type": "p",
-          "html": "Key-value associative maps accessed via dot notation (<code>table.field</code>) or string-key subscripting (<code>table[\"field\"]</code>). Reading an undefined key safely returns <code>NULL</code>:",
+          "html": "Key-value associative maps supporting property shorthand (<code>{ name, hp }</code>) and accessed via dot notation (<code>table.field</code>) or string-key subscripting (<code>table[\"field\"]</code>). Reading an undefined key safely returns <code>NULL</code>:",
           "i18n": "docs.t.202"
         },
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "ivar~Table hero = {\n    name: \"Kuroba\",\n    hp: 100,\n    role: \"Shinobi\"\n};\n\nhero.hp -= 15;                 ~~ In-place update\nhero[\"level\"] = 5;             ~~ Dynamic key creation via bracket or dot syntax\npasteLn(hero.keys());          ~~ [\"name\", \"hp\", \"role\", \"level\"]\npasteLn(hero.values());        ~~ [\"Kuroba\", 85, \"Shinobi\", 5]\nhero.delete(\"role\");           ~~ TRUE (removes key)\npasteLn(hero.count());         ~~ 3\npasteLn(hero.missingProp);     ~~ NULL (safe access)\nhero.clear();                  ~~ Empties all entries"
+          "code": "ivar name = \"Kuroba\";\nivar hp = 100;\nivar~Table hero = {\n    name,                          ~~ Property shorthand (name: name)\n    hp,\n    role: \"Shinobi\",               ~~ Trailing comma allowed\n};\n\nhero.hp -= 15;                 ~~ In-place update\nhero[\"level\"] = 5;             ~~ Dynamic key creation via bracket or dot syntax\npasteLn(hero.keys());          ~~ [\"name\", \"hp\", \"role\", \"level\"]\npasteLn(hero.values());        ~~ [\"Kuroba\", 85, \"Shinobi\", 5]\nhero.delete(\"role\");           ~~ TRUE (removes key)\npasteLn(hero.count());         ~~ 3\npasteLn(hero.missingProp);     ~~ NULL (safe access)\nhero.clear();                  ~~ Empties all entries"
         },
         {
           "type": "h3",
