@@ -3359,6 +3359,56 @@ static InterpretResult run(int minFrameCount)
                     krb_push(krb_obj_val((Obj *)out));
                     break;
                 }
+                if (strcmp(mName, "splice") == 0)
+                {
+                    int64_t count = list->elements.count;
+                    ObjList *removed = krb_new_list();
+                    if (argCount == 0)
+                    {
+                        vm.stackTop -= (argCount + 1);
+                        krb_push(krb_obj_val((Obj *)removed));
+                        break;
+                    }
+                    KrbValue *callArgs = vm.stackTop - argCount;
+                    int64_t start = (callArgs[0].type == VAL_INT) ? callArgs[0].as.integer : 0;
+                    if (start < 0)
+                        start += count;
+                    if (start < 0)
+                        start = 0;
+                    if (start > count)
+                        start = count;
+
+                    int64_t deleteCount = (argCount == 1)
+                                              ? (count - start)
+                                              : ((callArgs[1].type == VAL_INT) ? callArgs[1].as.integer : 0);
+                    if (deleteCount < 0)
+                        deleteCount = 0;
+                    if (deleteCount > count - start)
+                        deleteCount = count - start;
+
+                    for (int64_t i = 0; i < deleteCount; i++)
+                        krb_write_value_array(&removed->elements, list->elements.values[start + i]);
+
+                    int64_t insertCount = (argCount > 2) ? (argCount - 2) : 0;
+                    int64_t newCount = count - deleteCount + insertCount;
+                    while (list->elements.count < newCount)
+                        krb_write_value_array(&list->elements, krb_null());
+
+                    int64_t tailCount = count - (start + deleteCount);
+                    if (tailCount > 0 && insertCount != deleteCount)
+                    {
+                        memmove(&list->elements.values[start + insertCount],
+                                &list->elements.values[start + deleteCount],
+                                (size_t)tailCount * sizeof(KrbValue));
+                    }
+                    for (int64_t i = 0; i < insertCount; i++)
+                        list->elements.values[start + i] = callArgs[2 + i];
+
+                    list->elements.count = (int)newCount;
+                    vm.stackTop -= (argCount + 1);
+                    krb_push(krb_obj_val((Obj *)removed));
+                    break;
+                }
                 if (strcmp(mName, "indexOf") == 0)
                 {
                     if (argCount < 1)

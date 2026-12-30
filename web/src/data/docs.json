@@ -933,7 +933,7 @@
         {
           "type": "code",
           "lang": "kuroba",
-          "code": "ivar~List<Int> numbers = [30, 10, 20];\nnumbers.push(40);            ~~ Appends 40 -> [30, 10, 20, 40]\nnumbers.sort();              ~~ In-place sort -> [10, 20, 30, 40]\nnumbers.reverse();           ~~ In-place reverse -> [40, 30, 20, 10]\npasteLn(numbers.indexOf(20));~~ 2 (or -1 if absent)\npasteLn(numbers.slice(0, 2));~~ [40, 30]\npasteLn(numbers.shift());    ~~ 40 (removes first)\npasteLn(numbers.removeAt(1));~~ 20 (removes at index)\npasteLn(numbers.count());    ~~ 2\nnumbers.clear();             ~~ Empties the list"
+          "code": "ivar~List<Int> numbers = [30, 10, 20];\nnumbers.push(40);            ~~ Appends 40 -> [30, 10, 20, 40]\nnumbers.sort();              ~~ In-place sort -> [10, 20, 30, 40]\nnumbers.reverse();           ~~ In-place reverse -> [40, 30, 20, 10]\npasteLn(numbers.indexOf(20));~~ 2 (or -1 if absent)\npasteLn(numbers.slice(0, 2));~~ [40, 30]\npasteLn(numbers.splice(1, 1, 99)); ~~ [30] -> [40, 99, 20, 10]\npasteLn(numbers.shift());    ~~ 40 (removes first)\npasteLn(numbers.removeAt(1));~~ 20 (removes at index)\npasteLn(numbers.count());    ~~ 2\nnumbers.clear();             ~~ Empties the list"
         },
         {
           "type": "h3",
