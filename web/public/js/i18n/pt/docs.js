@@ -206,7 +206,7 @@ window.__krbI18nRegister('pt', 'docs', {
   "docs.t.204": "Listas e Tabelas podem ser aninhadas arbitrariamente e modificadas no local através de cadeias mistas de <code>[index]</code> e <code>.property</code>, incluindo operadores compostos e incremento/decremento:",
   "docs.t.205": "Funções &amp; Hooks Nativos",
   "docs.t.206": "Funções Nomeadas, Assinaturas Tipadas &amp; Parâmetros Padrão",
-  "docs.t.207": "Funções nomeadas declaram parâmetros com coerção/imposição de tipo opcional (<code>ivar~Int x</code>, <code>ivar~Function cb</code>), contratos de não-nulabilidade (<code>ivar~(String) name</code>) e valores padrão (<code>= literal</code>):",
+  "docs.t.207": "Funções nomeadas declaram parâmetros com coerção/imposição de tipo opcional (<code>ivar~Int x</code>, <code>ivar~Function cb</code>), contratos de não-nulabilidade (<code>ivar~(String) name</code>) e expressões padrão (<code>= expr</code>, avaliadas a cada chamada):",
   "docs.t.208": "Lambdas Anônimas (<code>function ~</code>), Coerção de <code>Function</code> &amp; Funções Nulas",
   "docs.t.209": "Funções são valores de primeira classe que podem ser tipados ou convertidos com <code>ivar~Function</code> e <code>[Function]val</code>. Coagir ou converter qualquer valor que não seja função (incluindo <code>NULL</code>) para <code>Function</code> o envolve em uma função de <strong>0 argumentos</strong> que retorna esse valor. Qualquer função de 0 argumentos que não retorna nada, usa um <code>return;</code> vazio ou retorna <code>NULL</code> é tratada como uma <strong>função nula</strong> (avaliando para <code>TRUE</code> tanto em <code>fn is NULL</code> quanto em <code>fn == NULL</code>, enquanto permanece <code>fn is Function</code>):",
   "docs.t.210": "Funções Lambda Constantes &amp; Seladas (<code>iconst~Function</code> / <code>isealed~Function</code>)",
@@ -609,7 +609,7 @@ window.__krbI18nRegister('pt', 'docs', {
   "docs.web.srv.desc": "Servidor HTTP/1.1 nativo sem dependências (WinSock2 / POSIX). Suporta rotas diretas, roteadores montados <code>Web.Route</code>, middlewares globais, CORS, arquivos estáticos com MIME automático e proteção contra path-traversal, cookies e GC automático.",
   "docs.web.srv.m1": "Cria uma instância de servidor HTTP/1.1 (também suporta todos os métodos de <code>Route</code>: <code>get/post/put/patch/delete/all/use</code>).",
   "docs.web.srv.m2": "Monta um roteador <code>Web.Route</code> sob <code>prefix</code> (ex.: <code>\"/api/users\"</code>).",
-  "docs.web.srv.m3": "Serve arquivos estáticos de <code>dir</code> com tipos MIME automáticos e bloqueio de <code>..</code>.",
+  "docs.web.srv.m3": "Serve arquivos estáticos de <code>dir</code> com tipos MIME automáticos, bloqueio de traversal decodificado (<code>..</code> / <code>%2e%2e</code> / <code>%00</code>) e confinamento canônico.",
   "docs.web.srv.m4": "Ativa cabeçalhos CORS (padrão <code>\"*\"</code>) e resposta automática <code>204</code> para preflight <code>OPTIONS</code>.",
   "docs.web.srv.m5": "Inicia a escuta na porta TCP <code>port</code> (padrão <code>4056</code>, com callback <code>onReady</code> opcional) ou encerra o servidor.",
   "docs.web.srv.m6": "Objeto da requisição HTTP recebida (chaves de <code>headers</code> em minúsculas; <code>req.json()</code> analisa o corpo JSON).",
@@ -747,5 +747,5 @@ window.__krbI18nRegister('pt', 'docs', {
   "docs.std.str.padstart": "Preenche o início de <code>s</code> com <code>pad</code> (espaço por padrão) até <code>len</code> caracteres.",
   "docs.std.str.padend": "Preenche o fim de <code>s</code> com <code>pad</code> (espaço por padrão) até <code>len</code> caracteres.",
   "docs.std.str.isblank": "Retorna <code>TRUE</code> se <code>val</code> for <code>NULL</code>, vazia ou apenas espaços.",
-  "docs.web.srv.m4c": "Registra um handler global de erros <code>function~(err, req, res)</code> chamado quando qualquer rota ou middleware lança um erro."
+  "docs.web.srv.m4c": "Registra um handler global de erros <code>function~(err, req, res)</code> chamado quando qualquer rota ou middleware lança um erro. Por padrão, erros são logados em <code>stderr</code> e o cliente recebe um <code>500</code> JSON genérico.",
 });

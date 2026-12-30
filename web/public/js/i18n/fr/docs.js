@@ -206,7 +206,7 @@ window.__krbI18nRegister('fr', 'docs', {
   "docs.t.204": "Les Listes et les Tables peuvent être imbriquées arbitrairement et mutées en place à travers des chaînes mixtes <code>[index]</code> et <code>.property</code>, y compris avec les opérateurs composés et l'incrémentation/décrémentation :",
   "docs.t.205": "Fonctions &amp; Hooks natifs",
   "docs.t.206": "Fonctions nommées, Signatures typées &amp; Paramètres par défaut",
-  "docs.t.207": "Les fonctions nommées déclarent des paramètres avec coercition/contrainte de type facultative (<code>ivar~Int x</code>, <code>ivar~Function cb</code>), contrats de non-nullabilité (<code>ivar~(String) name</code>) et valeurs par défaut (<code>= literal</code>) :",
+  "docs.t.207": "Les fonctions nommées déclarent des paramètres avec coercition/contrainte de type facultative (<code>ivar~Int x</code>, <code>ivar~Function cb</code>), contrats de non-nullabilité (<code>ivar~(String) name</code>) et expressions par défaut (<code>= expr</code>, évaluées à neuf à chaque appel) :",
   "docs.t.208": "Lambdas anonymes (<code>function ~</code>), Coercition <code>Function</code> &amp; Fonctions nulles",
   "docs.t.209": "Les fonctions sont des valeurs de première classe qui peuvent être typées ou transtypées avec <code>ivar~Function</code> et <code>[Function]val</code>. La coercition ou le transtypage de toute valeur non-fonction (y compris <code>NULL</code>) en <code>Function</code> l'enveloppe dans une fonction à <strong>0 argument</strong> retournant cette valeur. Toute fonction à 0 argument qui ne renvoie rien, utilise un simple <code>return;</code> ou renvoie <code>NULL</code> est traitée comme une <strong>fonction nulle</strong> (évaluant à <code>TRUE</code> pour <code>fn is NULL</code> et <code>fn == NULL</code> tout en restant <code>fn is Function</code>) :",
   "docs.t.210": "Fonctions lambda constantes &amp; scellées (<code>iconst~Function</code> / <code>isealed~Function</code>)",
@@ -613,7 +613,7 @@ window.__krbI18nRegister('fr', 'docs', {
   "docs.web.srv.desc": "Serveur HTTP/1.1 natif (0 dépendance, WinSock2 / POSIX). Supporte routes directes, routeurs montés <code>Web.Route</code>, middlewares globaux, CORS, fichiers statiques avec MIME auto et protection path-traversal, cookies et GC automatique entre requêtes.",
   "docs.web.srv.m1": "Crée une instance serveur HTTP/1.1 (supporte aussi toutes les méthodes de <code>Route</code> : <code>get/post/put/patch/delete/all/use</code>).",
   "docs.web.srv.m2": "Monte un routeur <code>Web.Route</code> sous <code>prefix</code> (ex : <code>\"/api/users\"</code>).",
-  "docs.web.srv.m3": "Sert les fichiers statiques de <code>dir</code> avec types MIME auto et blocage de <code>..</code>.",
+  "docs.web.srv.m3": "Sert les fichiers statiques de <code>dir</code> avec types MIME auto, blocage traversal après décodage URL (<code>..</code> / <code>%2e%2e</code> / <code>%00</code>) et confinement canonique.",
   "docs.web.srv.m4": "Active les headers CORS (défaut <code>\"*\"</code>) et répond automatiquement <code>204</code> aux preflight <code>OPTIONS</code>.",
   "docs.web.srv.m5": "Démarre l'écoute sur le port TCP <code>port</code> (défaut <code>4056</code>, avec callback <code>onReady</code> optionnel) ou ferme proprement le serveur.",
   "docs.web.srv.m6": "Requête HTTP entrante (clés de <code>headers</code> en minuscules ; <code>req.json()</code> parse le corps JSON).",
@@ -747,5 +747,5 @@ window.__krbI18nRegister('fr', 'docs', {
   "docs.std.str.padstart": "Complète le début de <code>s</code> avec <code>pad</code> (espace par défaut) jusqu'à <code>len</code> caractères.",
   "docs.std.str.padend": "Complète la fin de <code>s</code> avec <code>pad</code> (espace par défaut) jusqu'à <code>len</code> caractères.",
   "docs.std.str.isblank": "Retourne <code>TRUE</code> si <code>val</code> est <code>NULL</code>, vide ou uniquement des espaces.",
-  "docs.web.srv.m4c": "Enregistre un gestionnaire d'erreurs global <code>function~(err, req, res)</code> appelé lorsqu'une route ou un middleware lève une erreur."
+  "docs.web.srv.m4c": "Enregistre un gestionnaire d'erreurs global <code>function~(err, req, res)</code> appelé lorsqu'une route ou un middleware lève une erreur. Par défaut, les erreurs sont loguées sur <code>stderr</code> et le client reçoit un <code>500</code> JSON générique.",
 });

@@ -206,7 +206,7 @@ window.__krbI18nRegister('es', 'docs', {
   "docs.t.204": "Las listas y tablas pueden anidarse arbitrariamente y mutarse en el lugar a través de cadenas mixtas de <code>[index]</code> y <code>.property</code>, incluyendo operadores compuestos e incremento/decremento:",
   "docs.t.205": "Funciones y hooks nativos",
   "docs.t.206": "Funciones con nombre, firmas tipadas y parámetros predeterminados",
-  "docs.t.207": "Las funciones con nombre declaran parámetros con coerción/aplicación de tipos opcional (<code>ivar~Int x</code>, <code>ivar~Function cb</code>), contratos de no nulabilidad (<code>ivar~(String) name</code>) y valores predeterminados (<code>= literal</code>):",
+  "docs.t.207": "Las funciones con nombre declaran parámetros con coerción/aplicación de tipos opcional (<code>ivar~Int x</code>, <code>ivar~Function cb</code>), contratos de no nulabilidad (<code>ivar~(String) name</code>) y expresiones por defecto (<code>= expr</code>, evaluadas en cada llamada):",
   "docs.t.208": "Lambdas anónimas (<code>function ~</code>), coerción de <code>Function</code> y funciones nulas",
   "docs.t.209": "Las funciones son valores de primera clase que pueden tiparse o convertirse con <code>ivar~Function</code> y <code>[Function]val</code>. Coercionar o convertir cualquier valor que no sea función (incluido <code>NULL</code>) a <code>Function</code> lo envuelve en una función de <strong>0 argumentos</strong> que devuelve ese valor. Cualquier función de 0 argumentos que no devuelva nada, use un <code>return;</code> vacío o devuelva <code>NULL</code> se trata como una <strong>función nula</strong> (evaluándose a <code>TRUE</code> tanto en <code>fn is NULL</code> como en <code>fn == NULL</code> mientras sigue siendo <code>fn is Function</code>):",
   "docs.t.210": "Funciones lambda constantes y selladas (<code>iconst~Function</code> / <code>isealed~Function</code>)",
@@ -609,7 +609,7 @@ window.__krbI18nRegister('es', 'docs', {
   "docs.web.srv.desc": "Servidor HTTP/1.1 nativo sin dependencias (WinSock2 / POSIX). Soporta rutas directas, enrutadores montados <code>Web.Route</code>, middlewares globales, CORS, archivos estáticos con MIME automático y protección path-traversal, cookies y GC automático.",
   "docs.web.srv.m1": "Crea un servidor HTTP/1.1 (también soporta todos los métodos de <code>Route</code>: <code>get/post/put/patch/delete/all/use</code>).",
   "docs.web.srv.m2": "Monta un enrutador <code>Web.Route</code> bajo <code>prefix</code> (p. ej. <code>\"/api/users\"</code>).",
-  "docs.web.srv.m3": "Sirve archivos estáticos desde <code>dir</code> con tipos MIME automáticos y bloqueo de <code>..</code>.",
+  "docs.web.srv.m3": "Sirve archivos estáticos desde <code>dir</code> con tipos MIME automáticos, bloqueo de traversal decodificado (<code>..</code> / <code>%2e%2e</code> / <code>%00</code>) y confinamiento canónico.",
   "docs.web.srv.m4": "Habilita cabeceras CORS (por defecto <code>\"*\"</code>) y respuesta automática <code>204</code> a preflight <code>OPTIONS</code>.",
   "docs.web.srv.m5": "Inicia la escucha en el puerto TCP <code>port</code> (por defecto <code>4056</code>, con callback <code>onReady</code> opcional) o detiene el servidor.",
   "docs.web.srv.m6": "Objeto de petición HTTP entrante (claves de <code>headers</code> en minúsculas; <code>req.json()</code> analiza el cuerpo JSON).",
@@ -747,5 +747,5 @@ window.__krbI18nRegister('es', 'docs', {
   "docs.std.str.padstart": "Rellena el inicio de <code>s</code> con <code>pad</code> (espacio por defecto) hasta <code>len</code> caracteres.",
   "docs.std.str.padend": "Rellena el final de <code>s</code> con <code>pad</code> (espacio por defecto) hasta <code>len</code> caracteres.",
   "docs.std.str.isblank": "Devuelve <code>TRUE</code> si <code>val</code> es <code>NULL</code>, vacía o solo espacios en blanco.",
-  "docs.web.srv.m4c": "Registra un manejador global de errores <code>function~(err, req, res)</code> invocado cuando una ruta o middleware lanza un error."
+  "docs.web.srv.m4c": "Registra un manejador global de errores <code>function~(err, req, res)</code> invocado cuando una ruta o middleware lanza un error. Por defecto, se registra en <code>stderr</code> y el cliente recibe un <code>500</code> JSON genérico.",
 });

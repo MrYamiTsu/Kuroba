@@ -206,7 +206,7 @@ window.__krbI18nRegister('de', 'docs', {
   "docs.t.204": "Listen und Tabellen können beliebig verschachtelt und über gemischte <code>[index]</code>- und <code>.property</code>-Ketten direkt am Platz verändert werden, einschließlich zusammengesetzter Operatoren sowie Inkrement/Dekrement:",
   "docs.t.205": "Funktionen &amp; Native Hooks",
   "docs.t.206": "Benannte Funktionen, typisierte Signaturen &amp; Standardparameter",
-  "docs.t.207": "Benannte Funktionen deklarieren Parameter mit optionaler Typkonvertierung/-durchsetzung (<code>ivar~Int x</code>, <code>ivar~Function cb</code>), Nicht-Nullbarkeitsverträgen (<code>ivar~(String) name</code>) und Standardwerten (<code>= literal</code>):",
+  "docs.t.207": "Benannte Funktionen deklarieren Parameter mit optionaler Typkonvertierung/-durchsetzung (<code>ivar~Int x</code>, <code>ivar~Function cb</code>), Nicht-Nullbarkeitsverträgen (<code>ivar~(String) name</code>) und Standard-Ausdrücken (<code>= expr</code>, bei jedem Aufruf frisch ausgewertet):",
   "docs.t.208": "Anonyme Lambdas (<code>function ~</code>), <code>Function</code>-Konvertierung &amp; Null-Funktionen",
   "docs.t.209": "Funktionen sind First-Class-Werte, die mit <code>ivar~Function</code> und <code>[Function]val</code> typisiert oder umgewandelt werden können. Das Konvertieren oder Umwandeln eines beliebigen Nicht-Funktionswerts (einschließlich <code>NULL</code>) in <code>Function</code> verpackt ihn in eine <strong>0-stellige</strong> Funktion, die diesen Wert zurückgibt. Jede 0-stellige Funktion, die nichts zurückgibt, ein bloßes <code>return;</code> verwendet oder <code>NULL</code> zurückgibt, wird als <strong>Null-Funktion</strong> behandelt (wertet sowohl bei <code>fn is NULL</code> als auch bei <code>fn == NULL</code> zu <code>TRUE</code> aus, während <code>fn is Function</code> weiterhin gilt):",
   "docs.t.210": "Konstante &amp; versiegelte Lambda-Funktionen (<code>iconst~Function</code> / <code>isealed~Function</code>)",
@@ -609,7 +609,7 @@ window.__krbI18nRegister('de', 'docs', {
   "docs.web.srv.desc": "Abhängigkeitsfreier nativer HTTP/1.1-Server auf Basis von WinSock2 / POSIX-Sockets. Unterstützt direkte Routen, montierte <code>Web.Route</code>-Router, globale Middlewares, CORS, statische Dateien mit automatischen MIME-Typen &amp; Traversal-Schutz, Cookies und automatischen GC.",
   "docs.web.srv.m1": "Erstellt eine HTTP/1.1-Server-Instanz (unterstützt auch alle <code>Route</code>-Methoden: <code>get/post/put/patch/delete/all/use</code>).",
   "docs.web.srv.m2": "Montiert einen <code>Web.Route</code>-Router unter <code>prefix</code> (z. B. <code>\"/api/users\"</code>).",
-  "docs.web.srv.m3": "Liefert statische Dateien aus <code>dir</code> mit automatischen MIME-Typen und <code>..</code>-Schutz.",
+  "docs.web.srv.m3": "Liefert statische Dateien aus <code>dir</code> mit automatischen MIME-Typen, URL-dekodiertem Traversal-Schutz (<code>..</code> / <code>%2e%2e</code> / <code>%00</code>) und kanonischer Pfadprüfung.",
   "docs.web.srv.m4": "Aktiviert CORS-Header (Standard <code>\"*\"</code>) und automatische <code>204</code>-Antworten für <code>OPTIONS</code>-Preflights.",
   "docs.web.srv.m5": "Startet das Lauschen auf TCP-Port <code>port</code> (Standard <code>4056</code>, mit optionalem <code>onReady</code>) oder stoppt den Server sauber.",
   "docs.web.srv.m6": "Eingehendes HTTP-Request-Objekt (<code>headers</code>-Schlüssel kleingeschrieben; <code>req.json()</code> parst JSON-Bodies).",
@@ -747,5 +747,5 @@ window.__krbI18nRegister('de', 'docs', {
   "docs.std.str.padstart": "Füllt den Anfang von <code>s</code> mit <code>pad</code> (Standard Leerzeichen) bis auf <code>len</code> Zeichen auf.",
   "docs.std.str.padend": "Füllt das Ende von <code>s</code> mit <code>pad</code> (Standard Leerzeichen) bis auf <code>len</code> Zeichen auf.",
   "docs.std.str.isblank": "Gibt <code>TRUE</code> zurück, wenn <code>val</code> <code>NULL</code>, leer oder nur Whitespace ist.",
-  "docs.web.srv.m4c": "Registriert einen globalen Fehler-Handler <code>function~(err, req, res)</code>, wenn eine Route oder Middleware einen Fehler wirft."
+  "docs.web.srv.m4c": "Registriert einen globalen Fehler-Handler <code>function~(err, req, res)</code>, wenn eine Route oder Middleware einen Fehler wirft. Standardmäßig wird nach <code>stderr</code> geloggt und der Client erhält ein generisches <code>500</code>-JSON.",
 });

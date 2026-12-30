@@ -24,7 +24,8 @@ static bool trace_execution = false;
 static char vm_project_root[1024] = ".";
 static char vm_current_dir[1024] = ".";
 
-typedef struct {
+typedef struct
+{
     char *pkg;
     char *sub;
     char *path;
@@ -457,7 +458,7 @@ static int krb_value_cmp(const void *pa, const void *pb)
 }
 
 #define SEAL_UNLOCK_INF INT64_MAX
-#define SEAL_LOCK_INF   INT64_MIN
+#define SEAL_LOCK_INF INT64_MIN
 
 static int64_t get_seal_state(const char *name, int len)
 {
@@ -502,7 +503,7 @@ static void apply_unlock(const char *name, int len, KrbValue countVal)
         return;
     }
     int64_t n = (countVal.type == VAL_INT) ? countVal.as.integer
-              : (countVal.type == VAL_FLOAT ? (int64_t)countVal.as.number : 1);
+                                           : (countVal.type == VAL_FLOAT ? (int64_t)countVal.as.number : 1);
     if (n <= 0)
         return;
     int64_t st = get_seal_state(name, len);
@@ -537,7 +538,7 @@ static void apply_lock(const char *name, int len, KrbValue countVal)
         return;
     }
     int64_t n = (countVal.type == VAL_INT) ? countVal.as.integer
-              : (countVal.type == VAL_FLOAT ? (int64_t)countVal.as.number : 0);
+                                           : (countVal.type == VAL_FLOAT ? (int64_t)countVal.as.number : 0);
     int64_t st = get_seal_state(name, len);
     if (n <= 0)
     {
@@ -567,12 +568,18 @@ static bool range_contains_val(ObjRange *r, KrbValue val)
 static void format_range_str(ObjRange *r, char *buf, size_t cap)
 {
     char lo[32], hi[32];
-    if (!r->hasMin) snprintf(lo, sizeof(lo), "~");
-    else if (r->isFloat) snprintf(lo, sizeof(lo), "%g", r->minVal);
-    else snprintf(lo, sizeof(lo), "%lld", (long long)r->minVal);
-    if (!r->hasMax) snprintf(hi, sizeof(hi), "~");
-    else if (r->isFloat) snprintf(hi, sizeof(hi), "%g", r->maxVal);
-    else snprintf(hi, sizeof(hi), "%lld", (long long)r->maxVal);
+    if (!r->hasMin)
+        snprintf(lo, sizeof(lo), "~");
+    else if (r->isFloat)
+        snprintf(lo, sizeof(lo), "%g", r->minVal);
+    else
+        snprintf(lo, sizeof(lo), "%lld", (long long)r->minVal);
+    if (!r->hasMax)
+        snprintf(hi, sizeof(hi), "~");
+    else if (r->isFloat)
+        snprintf(hi, sizeof(hi), "%g", r->maxVal);
+    else
+        snprintf(hi, sizeof(hi), "%lld", (long long)r->maxVal);
     snprintf(buf, cap, "%s..%s", lo, hi);
 }
 
@@ -1023,10 +1030,26 @@ static void wake_waiters(ObjTask *settled)
 
 static void free_task_saved_state(ObjTask *task)
 {
-    if (task->savedFrames) { free(task->savedFrames); task->savedFrames = NULL; }
-    if (task->savedSlotOffsets) { free(task->savedSlotOffsets); task->savedSlotOffsets = NULL; }
-    if (task->savedStack) { free(task->savedStack); task->savedStack = NULL; }
-    if (task->savedTryHandlers) { free(task->savedTryHandlers); task->savedTryHandlers = NULL; }
+    if (task->savedFrames)
+    {
+        free(task->savedFrames);
+        task->savedFrames = NULL;
+    }
+    if (task->savedSlotOffsets)
+    {
+        free(task->savedSlotOffsets);
+        task->savedSlotOffsets = NULL;
+    }
+    if (task->savedStack)
+    {
+        free(task->savedStack);
+        task->savedStack = NULL;
+    }
+    if (task->savedTryHandlers)
+    {
+        free(task->savedTryHandlers);
+        task->savedTryHandlers = NULL;
+    }
     task->frameCount = 0;
     task->stackCount = 0;
     task->tryCount = 0;
@@ -1091,10 +1114,14 @@ static void save_task_state(ObjTask *task, int baseFrame, KrbValue *baseStack, i
     int sCount = (int)(vm.stackTop - baseStack);
     int tCount = vm.try_count - baseTry;
 
-    if (task->savedFrames) free(task->savedFrames);
-    if (task->savedSlotOffsets) free(task->savedSlotOffsets);
-    if (task->savedStack) free(task->savedStack);
-    if (task->savedTryHandlers) free(task->savedTryHandlers);
+    if (task->savedFrames)
+        free(task->savedFrames);
+    if (task->savedSlotOffsets)
+        free(task->savedSlotOffsets);
+    if (task->savedStack)
+        free(task->savedStack);
+    if (task->savedTryHandlers)
+        free(task->savedTryHandlers);
 
     task->frameCount = fCount;
     if (fCount > 0)
@@ -1371,7 +1398,8 @@ static void drain_event_loop(ObjTask *waitTarget)
         if (waitTarget != NULL && waitTarget->deadlineMs > 0)
         {
             int64_t rem = waitTarget->deadlineMs - now;
-            if (rem < maxWait) maxWait = rem < 0 ? 0 : rem;
+            if (rem < maxWait)
+                maxWait = rem < 0 ? 0 : rem;
         }
         for (int i = 0; i < vm.taskQueueCount; i++)
         {
@@ -1379,7 +1407,8 @@ static void drain_event_loop(ObjTask *waitTarget)
             if (t && t->deadlineMs > 0 && (t->state == TASK_READY || t->state == TASK_SUSPENDED))
             {
                 int64_t rem = t->deadlineMs - now;
-                if (rem < maxWait) maxWait = rem < 0 ? 0 : rem;
+                if (rem < maxWait)
+                    maxWait = rem < 0 ? 0 : rem;
             }
         }
         krb_io_poll(maxWait > 0 ? maxWait : 1);
@@ -1770,7 +1799,8 @@ static void scan_namespaces_in_source(const char *src, NsScanCallback cb, void *
     }
 }
 
-typedef struct {
+typedef struct
+{
     char **items;
     int count;
     int cap;
@@ -1891,7 +1921,11 @@ static void discover_namespace_files(const char *pkgName, const char **subs, int
             {
                 for (int j = 0; j < subCount; j++)
                 {
-                    if (strcmp(e->sub, subs[j]) == 0) { match = true; break; }
+                    if (strcmp(e->sub, subs[j]) == 0)
+                    {
+                        match = true;
+                        break;
+                    }
                 }
             }
         }
@@ -2021,7 +2055,8 @@ static bool load_namespace_files(const char *pkgName, const char **subs, int sub
     return ok;
 }
 
-typedef struct {
+typedef struct
+{
     char *outPkg;
     size_t pkgCap;
     char *outSub;
@@ -2242,12 +2277,14 @@ static ObjTable *ensure_namespace_path(const char *dottedPath)
         const char *dot = strchr(p, '.');
         size_t len = dot ? (size_t)(dot - p) : strlen(p);
         char seg[128];
-        if (len >= sizeof(seg)) len = sizeof(seg) - 1;
+        if (len >= sizeof(seg))
+            len = sizeof(seg) - 1;
         memcpy(seg, p, len);
         seg[len] = '\0';
         curTbl = ensure_namespace_table(curFields, seg);
         curFields = &curTbl->fields;
-        if (!dot) break;
+        if (!dot)
+            break;
         p = dot + 1;
     }
     return curTbl;
@@ -2267,10 +2304,12 @@ static bool resolve_module_path(const char *dottedPath, ObjTable **outTbl)
             return false;
         curTbl = AS_TABLE(v);
         curFields = &curTbl->fields;
-        if (!dot) break;
+        if (!dot)
+            break;
         p = dot + 1;
     }
-    if (!curTbl) return false;
+    if (!curTbl)
+        return false;
     *outTbl = curTbl;
     return true;
 }
@@ -2544,7 +2583,13 @@ static InterpretResult run(int minFrameCount)
 #define READ_SHORT() (frame->ip += 2, (uint16_t)((frame->ip[-2] << 8) | frame->ip[-1]))
 #define READ_STRING() (CURRENT_CHUNK.constants.values[READ_SHORT()].as.string)
 #define CURRENT_CHUNK (frame->closure->function->chunk)
-#define VM_ERROR(type, ...) do { if (!trigger_runtime_error((type), __VA_ARGS__)) return INTERPRET_RUNTIME_ERROR; frame = &vm.frames[vm.frameCount - 1]; } while (0)
+#define VM_ERROR(type, ...)                              \
+    do                                                   \
+    {                                                    \
+        if (!trigger_runtime_error((type), __VA_ARGS__)) \
+            return INTERPRET_RUNTIME_ERROR;              \
+        frame = &vm.frames[vm.frameCount - 1];           \
+    } while (0)
 
         uint8_t instruction;
         switch (instruction = *frame->ip++)
@@ -3000,16 +3045,22 @@ static InterpretResult run(int minFrameCount)
                 ObjRange *r = AS_RANGE(target);
                 if (strcmp(propName.as.string, "min") == 0)
                 {
-                    if (!r->hasMin) krb_push(krb_null());
-                    else if (r->isFloat) krb_push(krb_float(r->minVal));
-                    else krb_push(krb_int((int64_t)r->minVal));
+                    if (!r->hasMin)
+                        krb_push(krb_null());
+                    else if (r->isFloat)
+                        krb_push(krb_float(r->minVal));
+                    else
+                        krb_push(krb_int((int64_t)r->minVal));
                     break;
                 }
                 if (strcmp(propName.as.string, "max") == 0)
                 {
-                    if (!r->hasMax) krb_push(krb_null());
-                    else if (r->isFloat) krb_push(krb_float(r->maxVal));
-                    else krb_push(krb_int((int64_t)r->maxVal));
+                    if (!r->hasMax)
+                        krb_push(krb_null());
+                    else if (r->isFloat)
+                        krb_push(krb_float(r->maxVal));
+                    else
+                        krb_push(krb_int((int64_t)r->maxVal));
                     break;
                 }
             }
@@ -3665,8 +3716,13 @@ static InterpretResult run(int minFrameCount)
         {
             uint16_t fnConst = READ_SHORT();
             ObjFunction *function = AS_FUNCTION(CURRENT_CHUNK.constants.values[fnConst]);
-            if (vm.nsDepth > vm.nsFloor && function->homeNs == NULL)
-                function->homeNs = vm.nsStack[vm.nsDepth - 1];
+            if (function->homeNs == NULL)
+            {
+                if (vm.nsDepth > vm.nsFloor)
+                    function->homeNs = vm.nsStack[vm.nsDepth - 1];
+                else if (frame->closure->function->homeNs != NULL)
+                    function->homeNs = frame->closure->function->homeNs;
+            }
             ObjClosure *closure = krb_new_closure(function);
             krb_push(krb_obj_val((Obj *)closure));
             for (int i = 0; i < closure->upvalueCount; i++)
@@ -3720,7 +3776,8 @@ static InterpretResult run(int minFrameCount)
             if (bracket != NULL)
             {
                 size_t blen = (size_t)(bracket - targetType);
-                if (blen >= sizeof(baseTypeBuf)) blen = sizeof(baseTypeBuf) - 1;
+                if (blen >= sizeof(baseTypeBuf))
+                    blen = sizeof(baseTypeBuf) - 1;
                 memcpy(baseTypeBuf, targetType, blen);
                 baseTypeBuf[blen] = '\0';
                 baseType = baseTypeBuf;
@@ -3835,8 +3892,10 @@ static InterpretResult run(int minFrameCount)
                             char loBuf[32], hiBuf[32];
                             size_t loLen = (size_t)(dots - (bracket + 1));
                             size_t hiLen = (size_t)(closeB - (dots + 2));
-                            if (loLen >= sizeof(loBuf)) loLen = sizeof(loBuf) - 1;
-                            if (hiLen >= sizeof(hiBuf)) hiLen = sizeof(hiBuf) - 1;
+                            if (loLen >= sizeof(loBuf))
+                                loLen = sizeof(loBuf) - 1;
+                            if (hiLen >= sizeof(hiBuf))
+                                hiLen = sizeof(hiBuf) - 1;
                             memcpy(loBuf, bracket + 1, loLen);
                             loBuf[loLen] = '\0';
                             memcpy(hiBuf, dots + 2, hiLen);
@@ -4773,7 +4832,8 @@ InterpretResult krb_interpret_source(const char *source)
 
 bool krb_call_val(KrbValue fnVal, int argCount, KrbValue *args, KrbValue *outVal, char *errNameOut, size_t nameCap, char *errMsgOut, size_t msgCap)
 {
-    if (outVal) *outVal = krb_null();
+    if (outVal)
+        *outVal = krb_null();
     if (!IS_CLOSURE(fnVal) && !IS_FUNCTION(fnVal) && !IS_NATIVE(fnVal))
     {
         if (errNameOut && nameCap > 0)
