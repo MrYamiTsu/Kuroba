@@ -517,19 +517,56 @@ static char *dedent_multiline(const char *src, int len, int *outLen)
     return out;
 }
 
+static char *krb_unescape_str(const char *src, int len, bool isInterp)
+{
+    char *out = (char *)malloc((size_t)len + 1);
+    int j = 0;
+    for (int i = 0; i < len; i++)
+    {
+        if (src[i] == '\\' && i + 1 < len)
+        {
+            char next = src[i + 1];
+            switch (next)
+            {
+            case 'n':  out[j++] = '\n'; i++; continue;
+            case 'r':  out[j++] = '\r'; i++; continue;
+            case 't':  out[j++] = '\t'; i++; continue;
+            case '"':  out[j++] = '"';  i++; continue;
+            case '\'': out[j++] = '\''; i++; continue;
+            case '\\': out[j++] = '\\'; i++; continue;
+            case '{':
+            case '}':
+                if (isInterp)
+                {
+                    out[j++] = next;
+                    i++;
+                    continue;
+                }
+                break;
+            default:
+                break;
+            }
+        }
+        out[j++] = src[i];
+    }
+    out[j] = '\0';
+    return out;
+}
+
 static void string(bool canAssign)
 {
     (void)canAssign;
     if (parser.previous.length >= 6 && memcmp(parser.previous.start, "\"\"\"", 3) == 0)
     {
-        char *chars = dedent_multiline(parser.previous.start + 3, parser.previous.length - 6, NULL);
+        int dLen = 0;
+        char *dedented = dedent_multiline(parser.previous.start + 3, parser.previous.length - 6, &dLen);
+        char *chars = krb_unescape_str(dedented, dLen, false);
+        free(dedented);
         emit_constant(krb_string(chars));
         return;
     }
     int len = parser.previous.length - 2;
-    char *chars = (char *)malloc(len + 1);
-    memcpy(chars, parser.previous.start + 1, len);
-    chars[len] = '\0';
+    char *chars = krb_unescape_str(parser.previous.start + 1, len, false);
     emit_constant(krb_string(chars));
 }
 
@@ -2045,15 +2082,6 @@ static void interpolated_string_expr(bool canAssign)
 
     while (p < end)
     {
-        if (*p == '\\' && (p + 1 < end) && (p[1] == '{' || p[1] == '}' || p[1] == '"'))
-        {
-            char ch[2] = {p[1], '\0'};
-            emit_constant(krb_string(_strdup(ch)));
-            emit_byte(OP_ADD);
-            p += 2;
-            continue;
-        }
-
         if (*p == '{')
         {
             p++;
@@ -2102,13 +2130,13 @@ static void interpolated_string_expr(bool canAssign)
         int litLen = (int)(p - litStart);
         if (litLen > 0)
         {
-            char *litStr = (char *)malloc(litLen + 1);
-            memcpy(litStr, litStart, litLen);
-            litStr[litLen] = '\0';
+            char *litStr = krb_unescape_str(litStart, litLen, true);
             emit_constant(krb_string(litStr));
             emit_byte(OP_ADD);
         }
     }
+    if (dedented)
+        free(dedented);
 }
 
 ParseRule rules[] = {

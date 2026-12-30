@@ -219,7 +219,7 @@ static Token interpolated_string(void)
         advance();
         while (!is_at_end())
         {
-            if (peek() == '"' && peek_next() == '"' && scanner.current[2] == '"' && scanner.current[-1] != '\\')
+            if (peek() == '"' && peek_next() == '"' && scanner.current[2] == '"')
             {
                 advance();
                 advance();
@@ -231,20 +231,22 @@ static Token interpolated_string(void)
                 scanner.line++;
                 scanner.col = 1;
             }
+            if (peek() == '\\' && peek_next() != '\0')
+                advance();
             advance();
         }
         return error_token("Unterminated multi-line interpolated string.");
     }
 
-    while (!is_at_end())
+    while (peek() != '"' && !is_at_end())
     {
-        if (peek() == '"' && scanner.current[-1] != '\\')
-            break;
         if (peek() == '\n')
         {
             scanner.line++;
             scanner.col = 1;
         }
+        if (peek() == '\\' && peek_next() != '\0')
+            advance();
         advance();
     }
     if (is_at_end())
