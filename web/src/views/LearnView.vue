@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue';
 import { CHAPTERS, LESSONS } from '../data/lessons.js';
 import { highlightKuroba } from '../utils/highlight.js';
+import { formatKurobaSource } from '../utils/format.js';
 import { useI18n } from '../composables/useI18n.js';
 import { useKurobaWasm } from '../composables/useKurobaWasm.js';
 
@@ -14,6 +15,7 @@ const completed = ref({});
 const drafts = ref({});
 const drawerOpen = ref(false);
 const searchQuery = ref('');
+const drawerFilter = ref('all'); // 'all' | 'todo' | 'boss'
 const showHint = ref(false);
 const checkResults = ref(null);
 const showSuccess = ref(false);
@@ -118,6 +120,7 @@ const lineCount = computed(() => Math.max(1, activeCode.value.split('\n').length
 
 const drawerChapters = computed(() => {
   const q = searchQuery.value.trim().toLowerCase();
+  const mode = drawerFilter.value;
   return CHAPTERS.map(rawCh => {
     const oCh = getChapter(rawCh.id);
     const ch = oCh ? { ...rawCh, title: oCh.title || rawCh.title, shortTitle: oCh.shortTitle || rawCh.shortTitle } : rawCh;
@@ -126,7 +129,11 @@ const drawerChapters = computed(() => {
     const filtered = allInCh.map(l => {
       const oL = getLesson(l.id);
       return oL ? { ...l, title: oL.title || l.title, summary: oL.summary || l.summary } : l;
-    }).filter(l => !q || l.title.toLowerCase().includes(q) || l.summary.toLowerCase().includes(q) || ch.title.toLowerCase().includes(q));
+    }).filter(l => {
+      if (mode === 'todo' && completed.value[l.id]) return false;
+      if (mode === 'boss' && !l.isBoss) return false;
+      return !q || l.title.toLowerCase().includes(q) || l.summary.toLowerCase().includes(q) || ch.title.toLowerCase().includes(q);
+    });
     return { ...ch, chDone, total: allInCh.length, lessons: filtered };
   }).filter(c => c.lessons.length > 0);
 });
@@ -333,16 +340,42 @@ function updateCursor() {
   cursorCol.value = parts[parts.length - 1].length + 1;
 }
 
+function formatCode() {
+  activeCode.value = formatKurobaSource(activeCode.value);
+  nextTick(() => updateCursor());
+}
+
 function handleKeydown(e) {
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
     e.preventDefault();
-    runUserCode(true);
+    runUserCode(e.shiftKey);
+  } else if (e.shiftKey && e.altKey && (e.key === 'F' || e.key === 'f')) {
+    e.preventDefault();
+    formatCode();
+  } else if (e.altKey && e.key === 'ArrowLeft' && lessonIdx.value > 0) {
+    e.preventDefault();
+    loadLesson(LESSONS[lessonIdx.value - 1].id);
+  } else if (e.altKey && e.key === 'ArrowRight' && lessonIdx.value < LESSONS.length - 1) {
+    e.preventDefault();
+    loadLesson(LESSONS[lessonIdx.value + 1].id);
   } else if (e.key === 'Tab') {
     e.preventDefault();
     const el = editorRef.value;
     const s = el.selectionStart;
     activeCode.value = activeCode.value.slice(0, s) + '    ' + activeCode.value.slice(el.selectionEnd);
     nextTick(() => { el.selectionStart = el.selectionEnd = s + 4; updateCursor(); });
+  } else if (e.key === 'Enter') {
+    const el = editorRef.value;
+    const s = el.selectionStart;
+    const before = activeCode.value.slice(0, s);
+    const curLine = before.slice(before.lastIndexOf('\n') + 1);
+    const baseIndent = (curLine.match(/^[ \t]*/) || [''])[0];
+    const trimmed = curLine.replace(/~~.*$/, '').trim();
+    const extra = /(\b(?:then|do|try|else|finally)\s*$|[{\[(]\s*$)/.test(trimmed) ? '    ' : '';
+    e.preventDefault();
+    const ins = '\n' + baseIndent + extra;
+    activeCode.value = before + ins + activeCode.value.slice(el.selectionEnd);
+    nextTick(() => { el.selectionStart = el.selectionEnd = s + ins.length; updateCursor(); syncEditorScroll(); });
   }
 }
 
@@ -363,25 +396,25 @@ onUnmounted(() => {
 <template>
   <div class="learn-topbar">
     <div class="learn-topbar-left">
-      <button class="learn-curriculum-btn" @click="drawerOpen = !drawerOpen">
+      <button class="learn-curriculum-btn" @click="drawerOpen = !drawerOpen" title="Open curriculum">
         <span class="learn-curriculum-icon">☰</span>
-        <span>{{ String(lessonNum).padStart(2, '0') }} / {{ LESSONS.length }} • {{ locLesson.title }}</span>
+        <span class="learn-curriculum-num">{{ String(lessonNum).padStart(2, '0') }}/{{ LESSONS.length }}</span>
+        <span class="learn-curriculum-sep">/</span>
+        <span class="learn-curriculum-title">{{ locLesson.title }}</span>
         <span class="learn-chevron">▾</span>
       </button>
     </div>
 
-    <div class="learn-topbar-center">
-      <div class="learn-progress-wrap">
-        <span class="learn-progress-text">{{ t('learn.progress', '{done} / {total} Completed ({pct}%)', { done: doneCount, total: LESSONS.length, pct: progressPct }, 'learn') }}</span>
-        <div class="learn-progress-bar">
-          <div class="learn-progress-fill" :style="{ width: progressPct + '%' }"></div>
-        </div>
+    <div class="learn-topbar-right">
+      <span class="learn-progress-text">{{ doneCount }}/{{ LESSONS.length }} ({{ progressPct }}%)</span>
+      <div class="learn-nav-group">
+        <button class="ide-btn" title="Alt+←" :disabled="lessonIdx <= 0" @click="loadLesson(LESSONS[lessonIdx - 1].id)">{{ t('learn.t.4', '← Prev', null, 'learn') }}</button>
+        <button class="ide-btn" title="Alt+→" :disabled="lessonIdx >= LESSONS.length - 1" @click="loadLesson(LESSONS[lessonIdx + 1].id)">{{ t('learn.t.6', 'Next →', null, 'learn') }}</button>
       </div>
     </div>
 
-    <div class="learn-topbar-right">
-      <button class="ide-btn" :disabled="lessonIdx <= 0" @click="loadLesson(LESSONS[lessonIdx - 1].id)">{{ t('learn.t.4', '← Prev', null, 'learn') }}</button>
-      <button class="ide-btn" :disabled="lessonIdx >= LESSONS.length - 1" @click="loadLesson(LESSONS[lessonIdx + 1].id)">{{ t('learn.t.6', 'Next →', null, 'learn') }}</button>
+    <div class="learn-topbar-rail" aria-hidden="true">
+      <div class="learn-topbar-rail-fill" :style="{ width: progressPct + '%' }"></div>
     </div>
   </div>
 
@@ -390,9 +423,14 @@ onUnmounted(() => {
       <div class="learn-drawer-header">
         <div>
           <div class="section-label" style="margin-bottom: 0.2rem;">{{ t('learn.t.8', "THE RAVEN'S MANUAL", null, 'learn') }}</div>
-          <h3 class="learn-drawer-heading">{{ t('learn.t.9', 'Tour of Kuroba — 52 Interactive Lessons', null, 'learn') }}</h3>
+          <h3 class="learn-drawer-heading">Tour of Kuroba — {{ LESSONS.length }} Lessons</h3>
         </div>
         <div class="learn-drawer-actions">
+          <div class="learn-seg" role="tablist">
+            <button class="learn-seg-btn" :class="{ active: drawerFilter === 'all' }" @click="drawerFilter = 'all'">All</button>
+            <button class="learn-seg-btn" :class="{ active: drawerFilter === 'todo' }" @click="drawerFilter = 'todo'">Todo</button>
+            <button class="learn-seg-btn" :class="{ active: drawerFilter === 'boss' }" @click="drawerFilter = 'boss'">Boss</button>
+          </div>
           <input v-model="searchQuery" type="search" class="learn-search-input" :placeholder="t('learn.attr.10', 'Filter lessons...', null, 'learn')" autocomplete="off" />
           <button
             class="ide-btn"
@@ -536,9 +574,10 @@ onUnmounted(() => {
             </template>
           </div>
           <div class="ide-toolbar-right">
+            <button class="ide-btn" title="Shift+Alt+F" @click="formatCode">Format</button>
             <button class="ide-btn" @click="resetCode">{{ t('learn.t.27', 'Reset Code', null, 'learn') }}</button>
-            <button class="ide-btn" :disabled="!isReady" @click="runUserCode(false)">{{ t('learn.t.29', 'Run ▶', null, 'learn') }}</button>
-            <button class="ide-btn ide-btn-run" :disabled="!isReady" @click="runUserCode(true)">{{ t('learn.t.31', 'Verify ✓', null, 'learn') }}</button>
+            <button class="ide-btn" title="Ctrl+Enter" :disabled="!isReady" @click="runUserCode(false)">{{ t('learn.t.29', 'Run ▶', null, 'learn') }}</button>
+            <button class="ide-btn ide-btn-run" title="Ctrl+Shift+Enter" :disabled="!isReady" @click="runUserCode(true)">{{ t('learn.t.31', 'Verify ✓', null, 'learn') }}</button>
           </div>
         </div>
 
@@ -564,7 +603,12 @@ onUnmounted(() => {
         <div class="ide-statusbar">
           <span class="ide-status-item">
             <span class="status-indicator" :style="{ color: isReady ? 'var(--text-moss)' : '' }">●</span>
-            {{ isReady ? t('learn.wasmReadyBadge', 'WASM Engine Ready', null, 'learn') : 'Loading WASM...' }}
+            {{ isReady ? t('learn.wasmReadyBadge', 'WASM Ready', null, 'learn') : 'Loading WASM...' }}
+          </span>
+          <span class="ide-status-item learn-kbd-hint">
+            <kbd>Ctrl+↵</kbd> Run
+            <kbd>Ctrl+⇧+↵</kbd> Verify
+            <kbd>⇧+Alt+F</kbd> Format
           </span>
           <span class="ide-status-item">Ln {{ cursorLine }}, Col {{ cursorCol }}</span>
         </div>

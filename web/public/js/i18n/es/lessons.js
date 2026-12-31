@@ -79,7 +79,7 @@ window.__krbI18nRegister('es', 'lessons', {
     "5": {
       "title": "Estado Sellado y Desbloqueo de Un Solo Uso",
       "summary": "Muta estado protegido de forma segura mediante ventanas de desbloqueo explícitas y rebloqueo manual.",
-      "body": "<p>Una variable <code>isealed</code> rechaza escrituras hasta que autorizas una única mutación con <code>unlock</code>. En cuanto ocurre una asignación, se <strong>vuelve a sellar automáticamente</strong>:</p>\n      <pre><code class=\"language-kuroba\">isealed stage = 1;\nunlock stage;\nstage = 2;    ~~ Succeeds, and 'stage' is immediately sealed again!\n\nunlock stage;\nlock stage;   ~~ Cancels an unlock manually without writing</code></pre>\n      <p><strong>Desafío:</strong> Implementa una secuencia de rotación de claves:</p>\n      <ul>\n        <li>Declara las variables selladas <code>accessCode = 100</code> y <code>backupCode = 777</code>.</li>\n        <li>Rota <code>accessCode</code> dos veces: primero a <code>200</code>, luego a <code>950</code>, asegurándote de que termine sellada.</li>\n        <li>Desbloquea <code>backupCode</code> y luego cancela el desbloqueo manualmente sin modificar su valor para que permanezca en <code>777</code> y bloqueada.</li>\n      </ul>",
+      "body": "<p>Una variable <code>isealed</code> rechaza escrituras hasta que autorizas una única mutación con <code>unlock</code>. En cuanto ocurre una asignación, se <strong>vuelve a sellar automáticamente</strong>:</p>\n      <pre><code class=\"language-kuroba\">isealed stage = 1;\nstage.unlock;\nstage = 2;    ~~ Succeeds, and 'stage' is immediately sealed again!\n\nstage.unlock;\nstage.lock;   ~~ Cancels an unlock manually without writing</code></pre>\n      <p><strong>Desafío:</strong> Implementa una secuencia de rotación de claves:</p>\n      <ul>\n        <li>Declara las variables selladas <code>accessCode = 100</code> y <code>backupCode = 777</code>.</li>\n        <li>Rota <code>accessCode</code> dos veces: primero a <code>200</code>, luego a <code>950</code>, asegurándote de que termine sellada.</li>\n        <li>Desbloquea <code>backupCode</code> y luego cancela el desbloqueo manualmente sin modificar su valor para que permanezca en <code>777</code> y bloqueada.</li>\n      </ul>",
       "hint": "Recuerda que el resellado automático se activa tras la primera asignación a accessCode, así que la segunda escritura necesita su propio unlock. Usa lock para cancelar un desbloqueo sin usar.",
       "checks": [
         "Usa unlock y lock manual",
@@ -351,7 +351,7 @@ window.__krbI18nRegister('es', 'lessons', {
       "title": "Bóveda de depósito atómica",
       "summary": "Desafío de jefe: Protege un saldo de depósito sellado con reversión segura y registro de auditoría.",
       "body": "<p><strong>Escenario de jefe:</strong> Declara la variable sellada <code>escrowVault = 1000</code> y la lista vacía <code>txHistory</code>, y luego construye <code>settleEscrow(ivar amount, ivar feeDivisor)</code>:</p>\n      <ul>\n        <li>Dentro de <code>try</code>: si <code>amount &lt;= 0</code> lanza <code>\"Invalid escrow\"</code>; calcula el entero <code>fee = amount / feeDivisor</code>; si <code>amount + fee &gt; escrowVault</code> lanza <code>\"Escrow depleted\"</code>.</li>\n        <li>Cuando sea válido, desbloquea y descuenta <code>amount + fee</code> de <code>escrowVault</code>, y añade <code>\"OK\"</code> a <code>txHistory</code>; ante cualquier error en <code>catch</code>, añade <code>err.eName</code> a <code>txHistory</code> sin alterar <code>escrowVault</code>.</li>\n        <li>En <code>finally</code>, asegúrate siempre de que <code>escrowVault</code> quede bloqueada.</li>\n        <li>Ejecuta cuatro llamadas: <code>(200, 10)</code>, <code>(100, 0)</code>, <code>(900, 10)</code> y <code>(-5, 2)</code>.</li>\n      </ul>",
-      "hint": "Calcula fee y valida la suficiencia ANTES de desbloquear escrowVault, y llama a lock escrowVault; dentro de finally.",
+      "hint": "Calcula fee y valida la suficiencia ANTES de desbloquear escrowVault, y llama a escrowVault.lock; dentro de finally.",
       "checks": [
         "escrowVault es igual a 780 y permanece sellada",
         "txHistory registró [\"OK\", \"MathError\", \"Exception\", \"Exception\"]"
@@ -535,8 +535,8 @@ window.__krbI18nRegister('es', 'lessons', {
     "50": {
       "title": "Rotación de archivos y marcas de tiempo (Std.IO, Std.Time)",
       "summary": "Persiste registros formateados en el sistema de archivos, léelos de vuelta y limpia archivos vacíos.",
-      "body": "<p><code>Std.IO</code> ofrece persistencia síncrona de archivos (<code>filePaste</code>, <code>filePasteLn</code>, <code>fileAppend</code>, <code>fileCopy</code>, <code>fileExists</code>, <code>fileKill</code>), y <code>Std.Time.format(ms)</code> formatea milisegundos como <code>\"MM:SS\"</code>.</p>\n      <p><strong>Desafío:</strong> Importa <code>Time</code>, <code>IO</code> y <code>String</code> de <code>Std</code>, y escribe <code>archiveEvents(ivar path, ivar events)</code> donde cada elemento de <code>events</code> es <code>{ ms, tag }</code>:</p>\n      <ul>\n        <li>Si <code>events.count() == 0</code>, elimina <code>path</code> con <code>IO.fileKill</code> y devuelve <code>\"\"</code>.</li>\n        <li>De lo contrario, escribe las entradas formateadas como <code>\"[MM:SS] TAG\"</code> (con <code>tag</code> en mayúsculas), unidas por <code>\" | \"</code>, en <code>path</code> y devuelve la cadena leída de vuelta mediante <code>IO.fileCopy(path)</code>.</li>\n      </ul>",
-      "hint": "Maneja primero events.count() == 0 con IO.fileKill(path); de lo contrario construye una lista de entradas \"[MM:SS] TAG\", únelas con \" | \", guárdalas con IO.filePaste y devuelve IO.fileCopy(path).",
+      "body": "<p><code>Std.IO</code> ofrece persistencia síncrona de archivos (<code>filePaste</code>, <code>filePasteLn</code>, <code>fileAppend</code>, <code>fileCopy</code>, <code>fileExists</code>, <code>fileKill</code>), y <code>Std.Time.format(ms)</code> formatea milisegundos como <code>\"MM:SS\"</code>.</p>\n      <p><strong>Desafío:</strong> Importa <code>Time</code>, <code>IO</code> y <code>String</code> de <code>Std</code>, y escribe <code>archiveEvents(ivar path, ivar events)</code> donde cada elemento de <code>events</code> es <code>{ ms, tag }</code>:</p>\n      <ul>\n        <li>Si <code>events.count() == 0</code>, elimina <code>path</code> con <code>IO.File.kill</code> y devuelve <code>\"\"</code>.</li>\n        <li>De lo contrario, escribe las entradas formateadas como <code>\"[MM:SS] TAG\"</code> (con <code>tag</code> en mayúsculas), unidas por <code>\" | \"</code>, en <code>path</code> y devuelve la cadena leída de vuelta mediante <code>IO.File.copy(path)</code>.</li>\n      </ul>",
+      "hint": "Maneja primero events.count() == 0 con IO.File.kill(path); de lo contrario construye una lista de entradas \"[MM:SS] TAG\", únelas con \" | \", guárdalas con IO.File.paste y devuelve IO.File.copy(path).",
       "checks": [
         "Escribe entradas de registro formateadas en disco y limpia el archivo al llamarse con eventos vacíos"
       ]
@@ -562,10 +562,10 @@ window.__krbI18nRegister('es', 'lessons', {
       ]
     },
     "53": {
-      "title": "Sellado contado e infinito (unlock(n) / lock(~))",
+      "title": "Sellado contado e infinito (.unlock(n) / .lock(~))",
       "summary": "Concede N escrituras con unlock(n), apila bloqueos con lock(n) o activa acceso infinito con ~.",
-      "body": "<p>Pasa un contador entre paréntesis tras <code>unlock</code> o <code>lock</code> para controlar escrituras o capas de bloqueo:</p><ul><li><code>unlock(n) x;</code> permite <code>n</code> escrituras antes de volver a sellarse.</li><li><code>lock(n) x;</code> apila <code>n</code> bloqueos (levantados con <code>n</code> desbloqueos o <code>unlock(n)</code>).</li><li><code>unlock(~) x;</code> permite escrituras infinitas hasta <code>lock x;</code>; <code>lock(~) x;</code> resiste desbloqueos finitos hasta <code>unlock(~) x;</code>.</li></ul><p><strong>Desafío:</strong></p><ul><li>Declara <code>isealed score = 0;</code> y usa <code>unlock(2) score;</code> para asignar <code>10</code> y luego <code>25</code> (debe quedar sellada).</li><li>Declara <code>isealed vault = 1;</code>, aplica <code>unlock(~) vault;</code>, cámbiala a <code>2</code> y <code>9</code>, y vuelve a sellarla con <code>lock vault;</code>.</li></ul>",
-      "hint": "Usa unlock(2) score; seguido de dos asignaciones. Para vault, unlock(~) vault; permite múltiples escrituras hasta lock vault;.",
+      "body": "<p>Pasa un contador entre paréntesis tras <code>unlock</code> o <code>lock</code> para controlar escrituras o capas de bloqueo:</p><ul><li><code>x.unlock(n);</code> permite <code>n</code> escrituras antes de volver a sellarse.</li><li><code>x.lock(n);</code> apila <code>n</code> bloqueos (levantados con <code>n</code> desbloqueos o <code>unlock(n)</code>).</li><li><code>x.unlock(~);</code> permite escrituras infinitas hasta <code>x.lock;</code>; <code>x.lock(~);</code> resiste desbloqueos finitos hasta <code>x.unlock(~);</code>.</li></ul><p><strong>Desafío:</strong></p><ul><li>Declara <code>isealed score = 0;</code> y usa <code>score.unlock(2);</code> para asignar <code>10</code> y luego <code>25</code> (debe quedar sellada).</li><li>Declara <code>isealed vault = 1;</code>, aplica <code>vault.unlock(~);</code>, cámbiala a <code>2</code> y <code>9</code>, y vuelve a sellarla con <code>vault.lock;</code>.</li></ul>",
+      "hint": "Usa score.unlock(2); seguido de dos asignaciones. Para vault, vault.unlock(~); permite múltiples escrituras hasta vault.lock;.",
       "checks": [
         "Usa unlock(2) contado y unlock(~) infinito",
         "score termina en 25 y sellada",
@@ -632,6 +632,57 @@ window.__krbI18nRegister('es', 'lessons', {
       "checks": [
         "Usa return múltiple con coma",
         "q == 3, r == 2 y onlyQ == 3"
+      ]
+    },
+    "60": {
+      "title": "Guardas en una línea y filtrado for (iconst ...)",
+      "summary": "Escribe guardas concisas sin then/end, variables de bucle de solo lectura y comprensiones filtradas con skip.",
+      "body": "<p>Las guardas de una sentencia se pueden escribir en <strong>una línea</strong> sin <code>then</code> ni <code>end</code>. Las condiciones complejas requieren paréntesis, no los flags simples:</p><pre><code class=\"language-kuroba\">if (score &lt; 0) return 0;\nif !active skip;</code></pre><p>En bucles <code>for ... in</code> y comprensiones, declara variables de solo lectura con <code>iconst</code> y filtra con <code>skip</code>:</p><pre><code class=\"language-kuroba\">ivar evens = for (iconst n in 1..10) then\n    if (n % 2 == 0) then n else skip; end\nend;</code></pre><p><strong>Desafío:</strong> Escribe <code>filterPositiveDoubles(ivar nums)</code> usando <code>if (nums == NULL) return [];</code> y <code>for (iconst n in nums)</code> con <code>skip</code> para duplicar solo los números <code>&gt; 0</code>.</p>",
+      "hint": "Empieza con if (nums == NULL) return []; y luego return for (iconst n in nums) then if (n > 0) then n * 2 else skip; end end;",
+      "checks": [
+        "Usa una guarda if en una línea sin then/end",
+        "Usa for (iconst ...) con filtrado skip",
+        "Maneja NULL y filtra/duplica los valores positivos"
+      ]
+    },
+    "61": {
+      "title": "Métodos modernos de List & Table + Shorthand",
+      "summary": "Ordena y modifica listas con sort/splice/slice, gestiona claves de Table y usa la abreviatura { clave }.",
+      "body": "<p>Las listas soportan <code>.sort()</code>, <code>.reverse()</code>, <code>.splice(start, deleteCount?, ...items)</code>, <code>.shift()</code>, <code>.removeAt(i)</code>, <code>.slice(a, b)</code> y <code>.indexOf(val)</code>.</p><p>Las Tables soportan <code>.keys()</code>, <code>.values()</code>, <code>.delete(key)</code>, <code>.clear()</code> y <strong>shorthand</strong> (<code>{ name, score }</code>).</p><p><strong>Desafío:</strong> Escribe <code>normalizeScores(ivar scores, ivar owner)</code> que ordene <code>scores</code>, quite el menor con <code>.shift()</code>, inserte <code>100</code> en el índice <code>0</code> con <code>.splice(0, 0, 100)</code>, cree <code>{ owner, scores, temp: TRUE }</code>, borre <code>\"temp\"</code> y devuelva la Table.</p>",
+      "hint": "Llama scores.sort(); scores.shift(); scores.splice(0, 0, 100); luego ivar report = { owner, scores, temp: TRUE }; report.delete(\"temp\"); return report;",
+      "checks": [
+        "Usa .sort(), .shift(), .splice() y .delete()",
+        "Devuelve la Table report normalizada con 2 claves"
+      ]
+    },
+    "62": {
+      "title": "Expresiones de parámetros por defecto",
+      "summary": "Evalúa cualquier expresión por defecto: negativos, floats, colecciones frescas y referencias a parámetros previos.",
+      "body": "<p>Los parámetros por defecto aceptan <strong>cualquier expresión</strong> (negativos, floats, <code>[]</code>/<code>{}</code> nuevos en cada llamada o referencias a parámetros anteriores). Pasar <code>NULL</code> conserva <code>NULL</code>.</p><p><strong>Desafío:</strong> Escribe <code>createHero(ivar power = 10, ivar crit = power * 1.5, ivar loot = [])</code> que añada <code>\"Coin\"</code> a <code>loot</code> y devuelva <code>{ power, crit, loot }</code>.</p>",
+      "hint": "Declara los valores por defecto en la firma, haz loot.push(\"Coin\"); y return { power, crit, loot };.",
+      "checks": [
+        "Usa expresiones por defecto con power y un [] nuevo",
+        "Evalúa los valores por defecto en cada llamada sin mutación compartida"
+      ]
+    },
+    "63": {
+      "title": "Directorios, duraciones y utilidades de texto",
+      "summary": "Gestiona directorios con Std.IO.Dir, convierte duraciones con Std.Time.convert y formatea con Std.String.",
+      "body": "<p><code>Std.IO</code> se divide en <code>Std.IO.File</code> y <code>Std.IO.Dir</code>. <code>Std.Time</code> convierte duraciones (<code>\"1h30m\"</code>) con <code>Time.toSeconds</code> / <code>Time.toMs</code>, y <code>Std.String</code> ofrece <code>padStart</code>, <code>padEnd</code> e <code>isBlank</code>.</p><p><strong>Desafío:</strong> Importa <code>File</code> y <code>Dir</code> de <code>Std.IO</code>, más <code>Time</code> y <code>String</code> de <code>Std</code>. Escribe <code>formatSession(ivar id, ivar ttl)</code> que devuelva <code>\"INVALID\"</code> si <code>String.isBlank(ttl)</code>, o <code>~\"{padded}:{[Int]secs}s\"</code> usando <code>padStart</code> (4 ceros) y <code>Time.toSeconds</code>.</p>",
+      "hint": "Verifica if (String.isBlank(ttl)) return \"INVALID\"; luego String.padStart([String]id, 4, \"0\") y Time.toSeconds(ttl).",
+      "checks": [
+        "Usa String.isBlank, String.padStart y Time.toSeconds",
+        "Formatea sesiones y rechaza TTL vacíos"
+      ]
+    },
+    "64": {
+      "title": "Persistencia nativa .kdat (Std.Data.Kdat)",
+      "summary": "Guarda y lee datos estructurados en archivos binarios .kdat con CRC32 y metadatos instantáneos en la línea 1.",
+      "body": "<p><code>Std.Data.Kdat</code> es el formato nativo de Kuroba con soporte binario <strong>CRC32</strong> (<code>Kdat.write</code>), texto legible (<code>Kdat.writeTxt</code>) y lectura instantánea de metadatos (<code>Kdat.meta(path)</code>).</p><p><strong>Desafío:</strong> Importa <code>Kdat</code> de <code>Std.Data</code> y escribe <code>saveAndInspect(ivar path, ivar payload, ivar tag)</code> que guarde <code>payload</code> con metadatos <code>tag</code> mediante <code>Kdat.write</code> y devuelva <code>{ meta: Kdat.meta(path), data: Kdat.read(path) }</code>.</p>",
+      "hint": "Llama Kdat.write(path, payload, tag); y luego return { meta: Kdat.meta(path), data: Kdat.read(path) };.",
+      "checks": [
+        "Usa Kdat.write, Kdat.meta y Kdat.read",
+        "Guarda y lee .kdat binario con CRC32 y extrae metadatos"
       ]
     }
   }

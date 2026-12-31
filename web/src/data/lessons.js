@@ -151,13 +151,13 @@ iconst BORDER_TOP, BORDER_BOTTOM, BORDER_SIDE = 1;
     title: 'Sealed State & One-Shot Unlocking',
     summary: 'Mutate guarded state safely through explicit unlock windows and manual re-locking.',
     body: `
-      <p>An <code>isealed</code> variable rejects writes until you authorize a single mutation with <code>unlock</code>. As soon as one assignment happens, it <strong>automatically re-seals</strong>:</p>
+      <p>An <code>isealed</code> variable rejects writes until you authorize a single mutation with <code>.unlock</code>. As soon as one assignment happens, it <strong>automatically re-seals</strong>:</p>
       <pre><code class="language-kuroba">isealed stage = 1;
-unlock stage;
+stage.unlock;
 stage = 2;    ~~ Succeeds, and 'stage' is immediately sealed again!
 
-unlock stage;
-lock stage;   ~~ Cancels an unlock manually without writing</code></pre>
+stage.unlock;
+stage.lock;   ~~ Cancels an unlock manually without writing</code></pre>
       <p><strong>Challenge:</strong> Implement a key rotation sequence:</p>
       <ul>
         <li>Declare sealed <code>accessCode = 100</code> and sealed <code>backupCode = 777</code>.</li>
@@ -166,20 +166,20 @@ lock stage;   ~~ Cancels an unlock manually without writing</code></pre>
       </ul>
     `,
     starter: `~~ Sealed declarations (accessCode, backupCode)\n\n~~ Two-step rotation of accessCode\n\n~~ Unlock then manually re-lock backupCode\n`,
-    hint: 'Remember that auto-reseal triggers after the first assignment to accessCode, so a second write needs its own unlock. Use lock to cancel an unused unlock.',
+    hint: 'Remember that auto-reseal triggers after the first assignment to accessCode, so a second write needs its own accessCode.unlock;. Use backupCode.lock; to cancel an unused unlock.',
     solution: `isealed accessCode = 100;
 isealed backupCode = 777;
 
-unlock accessCode;
+accessCode.unlock;
 accessCode = 200;
-unlock accessCode;
+accessCode.unlock;
 accessCode = 950;
 
-unlock backupCode;
-lock backupCode;
+backupCode.unlock;
+backupCode.lock;
 `,
     checks: [
-      { label: 'Uses unlock and manual lock', type: 'code', pattern: /\bunlock\b[\s\S]*\block\b/ },
+      { label: 'Uses .unlock and manual .lock', type: 'code', pattern: /\.unlock\b[\s\S]*\.lock\b/ },
       { label: 'accessCode reaches 950 and ends sealed', type: 'krb', expr: 'accessCode == 950 && (accessCode is lock)' },
       { label: 'backupCode is still 777 and ends sealed', type: 'krb', expr: 'backupCode == 777 && (backupCode is lock)' }
     ]
@@ -189,36 +189,36 @@ lock backupCode;
     id: 53,
     chapter: 1,
     isBoss: false,
-    title: 'Counted & Infinite Sealing (unlock(n) / lock(~))',
-    summary: 'Grant N writes with unlock(n), stack lock layers with lock(n), or toggle infinite access with ~.',
+    title: 'Counted & Infinite Sealing (.unlock(n) / .lock(~))',
+    summary: 'Grant N writes with .unlock(n), stack lock layers with .lock(n), or toggle infinite access with ~.',
     body: `
-      <p>Pass a count in parentheses after <code>unlock</code> or <code>lock</code> to control exactly how many writes or lock layers apply:</p>
+      <p>Pass a count in parentheses after <code>.unlock</code> or <code>.lock</code> to control exactly how many writes or lock layers apply:</p>
       <ul>
-        <li><code>unlock(n) x;</code> grants <code>n</code> writes before auto-relocking.</li>
-        <li><code>lock(n) x;</code> stacks <code>n</code> lock layers (lifted by <code>n</code> unlocks or <code>unlock(n)</code>).</li>
-        <li><code>unlock(~) x;</code> grants infinite writes until a manual <code>lock x;</code>; <code>lock(~) x;</code> resists finite unlocks until <code>unlock(~) x;</code>.</li>
+        <li><code>x.unlock(n);</code> grants <code>n</code> writes before auto-relocking.</li>
+        <li><code>x.lock(n);</code> stacks <code>n</code> lock layers (lifted by <code>n</code> unlocks or <code>x.unlock(n);</code>).</li>
+        <li><code>x.unlock(~);</code> grants infinite writes until a manual <code>x.lock;</code>; <code>x.lock(~);</code> resists finite unlocks until <code>x.unlock(~);</code>.</li>
       </ul>
       <p><strong>Challenge:</strong></p>
       <ul>
-        <li>Declare <code>isealed score = 0;</code> and use <code>unlock(2) score;</code> to set it to <code>10</code>, then <code>25</code> (it must end locked).</li>
-        <li>Declare <code>isealed vault = 1;</code>, apply <code>unlock(~) vault;</code>, update it twice to <code>2</code> then <code>9</code>, then re-lock it with <code>lock vault;</code>.</li>
+        <li>Declare <code>isealed score = 0;</code> and use <code>score.unlock(2);</code> to set it to <code>10</code>, then <code>25</code> (it must end locked).</li>
+        <li>Declare <code>isealed vault = 1;</code>, apply <code>vault.unlock(~);</code>, update it twice to <code>2</code> then <code>9</code>, then re-lock it with <code>vault.lock;</code>.</li>
       </ul>
     `,
-    starter: `~~ Counted unlock(2) on score\n\n~~ Infinite unlock(~) then manual lock on vault\n`,
-    hint: 'Use unlock(2) score; then two assignments. For vault, unlock(~) vault; allows any number of writes until lock vault;.',
+    starter: `~~ Counted score.unlock(2)\n\n~~ Infinite vault.unlock(~) then manual vault.lock\n`,
+    hint: 'Use score.unlock(2); then two assignments. For vault, vault.unlock(~); allows any number of writes until vault.lock;.',
     solution: `isealed score = 0;
-unlock(2) score;
+score.unlock(2);
 score = 10;
 score = 25;
 
 isealed vault = 1;
-unlock(~) vault;
+vault.unlock(~);
 vault = 2;
 vault = 9;
-lock vault;
+vault.lock;
 `,
     checks: [
-      { label: 'Uses counted unlock(2) and infinite unlock(~)', type: 'code', pattern: /\bunlock\s*\(\s*2\s*\)[\s\S]*\bunlock\s*\(\s*~\s*\)/ },
+      { label: 'Uses counted .unlock(2) and infinite .unlock(~)', type: 'code', pattern: /\.unlock\s*\(\s*2\s*\)[\s\S]*\.unlock\s*\(\s*~\s*\)/ },
       { label: 'score ends at 25 and is locked', type: 'krb', expr: 'score == 25 && (score is lock)' },
       { label: 'vault ends at 9 and is locked', type: 'krb', expr: 'vault == 9 && (vault is lock)' }
     ]
@@ -283,7 +283,7 @@ isealed airlockLog = "IDLE";
 
 innerClamp <-> outerClamp;
 ivar handshakeKey = 320 + 84;
-unlock airlockLog;
+airlockLog.unlock;
 airlockLog = ~"{STATION_ID}|{innerClamp}|{handshakeKey}";
 kill handshakeKey;
 pasteLn(airlockLog);
@@ -505,7 +505,7 @@ if (targetAltitude > 10000) then
     [String]statusReg = "CRUISE";
 end
 
-unlock blackboxSeal;
+blackboxSeal.unlock;
 blackboxSeal = ~"{flightCode}@{targetAltitude}:{statusReg}";
 pasteLn(blackboxSeal);
 `,
@@ -682,6 +682,42 @@ end
     checks: [
       { label: 'Handles zero/negative weights -> 0', type: 'krb', expr: 'shippingFee(0) == 0 && shippingFee(-3) == 0' },
       { label: 'Returns 5 for (0..2], 12 for (2..10], and 25 above 10', type: 'krb', expr: 'shippingFee(1) == 5 && shippingFee(2) == 5 && shippingFee(7) == 12 && shippingFee(10) == 12 && shippingFee(11) == 25' }
+    ]
+  },
+
+  {
+    id: 60,
+    chapter: 3,
+    isBoss: false,
+    title: 'Single-Line Guards & for (iconst ...) Filtering',
+    summary: 'Write concise one-line guards without then/end, read-only loop variables, and skip-filtered comprehensions.',
+    body: `
+      <p>Single-statement guards can be written on <strong>one line</strong> without <code>then</code> or <code>end</code>. Complex conditions still require parentheses, while single flags do not:</p>
+      <pre><code class="language-kuroba">if (score &lt; 0) return 0;
+if !active skip;</code></pre>
+      <p>In <code>for ... in</code> loops and list comprehensions, you can declare read-only loop variables with <code>iconst</code> and filter elements with <code>skip</code>:</p>
+      <pre><code class="language-kuroba">ivar evens = for (iconst n in 1..10) then
+    if (n % 2 == 0) then n else skip; end
+end;</code></pre>
+      <p><strong>Challenge:</strong> Write a function <code>filterPositiveDoubles(ivar nums)</code> that:</p>
+      <ul>
+        <li>Uses a single-line guard <code>if (nums == NULL) return [];</code>.</li>
+        <li>Uses a <code>for (iconst n in nums)</code> expression with <code>skip</code> to keep only numbers <code>&gt; 0</code> and double them (<code>n * 2</code>).</li>
+      </ul>
+    `,
+    starter: `~~ Implement filterPositiveDoubles(nums) with a single-line guard and for (iconst ...) + skip\n`,
+    hint: 'Start with if (nums == NULL) return []; then return for (iconst n in nums) then if (n > 0) then n * 2 else skip; end end;',
+    solution: `function filterPositiveDoubles(ivar nums) then
+    if (nums == NULL) return [];
+    return for (iconst n in nums) then
+        if (n > 0) then n * 2 else skip; end
+    end;
+end
+`,
+    checks: [
+      { label: 'Uses a single-line if guard without then/end', type: 'code', pattern: /\bif\s*\([^)]+\)\s+return\b/ },
+      { label: 'Uses for (iconst ...) with skip filtering', type: 'code', pattern: /\bfor\s*\(\s*iconst\b[\s\S]*\bskip\b/ },
+      { label: 'Handles NULL and filters/doubles positive values', type: 'krb', script: 'ivar a = filterPositiveDoubles(NULL);\nivar b = filterPositiveDoubles([-3, 0, 2, 5]);\nif (a.count() == 0 && b.count() == 2 && b[0] == 4 && b[1] == 10) then pasteLn("__KRB_OK__"); end' }
     ]
   },
 
@@ -1041,6 +1077,42 @@ ivar tally = tallyVotes(["Aoi", "Kenji", "Aoi", "Ren", "Aoi", "Kenji"]);
   },
 
   {
+    id: 61,
+    chapter: 4,
+    isBoss: false,
+    title: 'Modern List & Table Methods + Shorthand',
+    summary: 'Sort, splice, slice Lists, inspect/delete Table keys, and build Tables with { key } shorthand.',
+    body: `
+      <p>Lists support in-place <code>.sort()</code>, <code>.reverse()</code>, <code>.splice(start, deleteCount?, ...items)</code>, <code>.shift()</code>, <code>.removeAt(i)</code>, plus non-mutating <code>.slice(a, b)</code> and <code>.indexOf(val)</code>.</p>
+      <p>Tables support <code>.keys()</code>, <code>.values()</code>, <code>.delete(key)</code>, <code>.clear()</code>, and <strong>property shorthand</strong> (<code>{ name, score }</code> instead of <code>{ name: name, score: score }</code>):</p>
+      <pre><code class="language-kuroba">ivar name = "Rex";
+ivar rank = 1;
+ivar card = { name, rank, active: TRUE, };
+card.delete("active");</code></pre>
+      <p><strong>Challenge:</strong> Write <code>normalizeScores(ivar scores, ivar owner)</code> that:</p>
+      <ul>
+        <li>Sorts <code>scores</code> in place, removes the lowest element with <code>.shift()</code>, and splices <code>100</code> at index <code>0</code> with <code>.splice(0, 0, 100)</code>.</li>
+        <li>Builds a Table <code>report</code> using shorthand <code>{ owner, scores, temp: TRUE }</code>, deletes <code>"temp"</code> via <code>report.delete("temp")</code>, and returns <code>report</code>.</li>
+      </ul>
+    `,
+    starter: `~~ Implement normalizeScores(scores, owner) using sort, shift, splice, shorthand & delete\n`,
+    hint: 'Call scores.sort(); scores.shift(); scores.splice(0, 0, 100); then ivar report = { owner, scores, temp: TRUE }; report.delete("temp"); return report;',
+    solution: `function normalizeScores(ivar scores, ivar owner) then
+    scores.sort();
+    scores.shift();
+    scores.splice(0, 0, 100);
+    ivar report = { owner, scores, temp: TRUE };
+    report.delete("temp");
+    return report;
+end
+`,
+    checks: [
+      { label: 'Uses .sort(), .shift(), .splice(), and .delete()', type: 'code', pattern: /\.sort\s*\([\s\S]*\.splice\s*\([\s\S]*\.delete\s*\(/ },
+      { label: 'Returns normalized report Table with 2 keys', type: 'krb', script: 'ivar r = normalizeScores([30, 10, 20], "Kuro");\nif (r.owner == "Kuro" && r.scores.count() == 3 && r.scores[0] == 100 && r.scores[1] == 20 && r.scores[2] == 30 && r.keys().count() == 2) then pasteLn("__KRB_OK__"); end' }
+    ]
+  },
+
+  {
     id: 58,
     chapter: 4,
     isBoss: false,
@@ -1360,7 +1432,7 @@ end
       </ul>
     `,
     starter: `~~ Sealed escrowVault (1000) & txHistory list\n\n~~ Implement settleEscrow(amount, feeDivisor)\n\n~~ Execute the 4 test settlements\n`,
-    hint: 'Compute fee and validate sufficiency BEFORE unlocking escrowVault, and call lock escrowVault; inside finally.',
+    hint: 'Compute fee and validate sufficiency BEFORE unlocking escrowVault, and call escrowVault.lock; inside finally.',
     solution: `isealed escrowVault = 1000;
 ivar txHistory = [];
 
@@ -1370,13 +1442,13 @@ function settleEscrow(ivar amount, ivar feeDivisor) then
         ivar fee = amount / feeDivisor;
         ivar total = amount + fee;
         if (total > escrowVault) then throw "Escrow depleted"; end
-        unlock escrowVault;
+        escrowVault.unlock;
         escrowVault = escrowVault - total;
         txHistory.push("OK");
     catch (ivar err) then
         txHistory.push(err.eName);
     finally
-        lock escrowVault;
+        escrowVault.lock;
     end
 end
 
@@ -1418,6 +1490,33 @@ end
     checks: [
       { label: 'Supports 1, 2, or 3 arguments and coerces numeric strings', type: 'krb', expr: 'craftPotion("Mint") == "Mint+25" && craftPotion("Sage", 40) == "Sage+40" && craftPotion("Lotus", "15", "3") == "Lotus+45"' },
       { label: 'Rejects NULL for the non-nullable herb parameter', type: 'krb', script: 'ivar rejected = FALSE;\ntry craftPotion(NULL); catch (ivar e) then rejected = TRUE; end\nif (rejected) then pasteLn("__KRB_OK__"); end' }
+    ]
+  },
+
+  {
+    id: 62,
+    chapter: 6,
+    isBoss: false,
+    title: 'Dynamic Default Parameter Expressions',
+    summary: 'Evaluate arbitrary default expressions—including negative numbers, floats, fresh collections, and earlier parameters.',
+    body: `
+      <p>Default parameters in Kuroba accept <strong>any expression</strong> (negative numbers, floats, fresh <code>[]</code>/<code>{}</code> per call, or expressions referencing earlier parameters). Passing <code>NULL</code> explicitly preserves <code>NULL</code>:</p>
+      <pre><code class="language-kuroba">function spawn(ivar hp = 100, ivar shield = hp * 0.5, ivar bag = []) then
+    bag.push("Potion");
+    return { hp, shield, bag };
+end</code></pre>
+      <p><strong>Challenge:</strong> Write <code>createHero(ivar power = 10, ivar crit = power * 1.5, ivar loot = [])</code> that pushes <code>"Coin"</code> into <code>loot</code> and returns <code>{ power, crit, loot }</code>.</p>
+    `,
+    starter: `~~ Implement createHero(power = 10, crit = power * 1.5, loot = [])\n`,
+    hint: 'Declare default expressions directly in the signature, call loot.push("Coin");, and return { power, crit, loot };.',
+    solution: `function createHero(ivar power = 10, ivar crit = power * 1.5, ivar loot = []) then
+    loot.push("Coin");
+    return { power, crit, loot };
+end
+`,
+    checks: [
+      { label: 'Uses expression defaults referencing power and fresh []', type: 'code', pattern: /function\s+createHero\s*\([^)]*power\s*=\s*10[^)]*crit\s*=[^)]*loot\s*=\s*\[\s*\]/ },
+      { label: 'Evaluates defaults fresh on every call without shared list mutation', type: 'krb', script: 'ivar h1 = createHero();\nivar h2 = createHero(20);\nif (h1.power == 10 && h1.crit == 15 && h1.loot.count() == 1 && h2.power == 20 && h2.crit == 30 && h2.loot.count() == 1) then pasteLn("__KRB_OK__"); end' }
     ]
   },
 
@@ -1570,7 +1669,7 @@ isealed~Function pricingRule = function ~(ivar p) then
     return p;
 end;
 
-unlock pricingRule;
+pricingRule.unlock;
 pricingRule = function ~(ivar p) then
     return p - 10;
 end;
@@ -1643,9 +1742,9 @@ ivar res = await t;   ~~ 42</code></pre>
     solution: `ivar~List trace = [];
 
 async function pulse(ivar tag) then
-    push(trace, ~"{tag}1");
+    trace.push(~"{tag}1");
     yield;
-    push(trace, ~"{tag}2");
+    trace.push(~"{tag}2");
     return tag;
 end
 
@@ -1689,7 +1788,7 @@ isealed~Function handleRequest = function ~(ivar token, ivar amount) then
     return -1;
 end;
 
-unlock handleRequest;
+handleRequest.unlock;
 hook handleRequest(ivar token, ivar amount) then
     ivar res = orig(token, amount);
     if (res == -1) then
@@ -2202,32 +2301,99 @@ end
     title: 'File Rotation & Timestamps (Std.IO, Std.Time)',
     summary: 'Persist formatted logs to the filesystem, read them back, and clean up empty archives.',
     body: `
-      <p><code>Std.IO</code> gives synchronous file persistence (<code>filePaste</code>, <code>filePasteLn</code>, <code>fileAppend</code>, <code>fileCopy</code>, <code>fileExists</code>, <code>fileKill</code>), and <code>Std.Time.format(ms)</code> formats milliseconds as <code>"MM:SS"</code>.</p>
+      <p><code>Std.IO.File</code> gives synchronous file persistence (<code>paste</code>, <code>pasteLn</code>, <code>append</code>, <code>copy</code>, <code>exists</code>, <code>kill</code>), and <code>Std.Time.format(ms)</code> formats milliseconds as <code>"MM:SS"</code>.</p>
       <p><strong>Challenge:</strong> Import <code>Time</code>, <code>IO</code>, and <code>String</code> from <code>Std</code>, and write <code>archiveEvents(ivar path, ivar events)</code> where each element of <code>events</code> is <code>{ ms, tag }</code>:</p>
       <ul>
-        <li>If <code>events.count() == 0</code>, delete <code>path</code> with <code>IO.fileKill</code> and return <code>""</code>.</li>
-        <li>Otherwise write entries formatted as <code>"[MM:SS] TAG"</code> (with <code>tag</code> uppercased), joined by <code>" | "</code>, to <code>path</code> and return the string read back via <code>IO.fileCopy(path)</code>.</li>
+        <li>If <code>events.count() == 0</code>, delete <code>path</code> with <code>IO.File.kill</code> and return <code>""</code>.</li>
+        <li>Otherwise write entries formatted as <code>"[MM:SS] TAG"</code> (with <code>tag</code> uppercased), joined by <code>" | "</code>, to <code>path</code> and return the string read back via <code>IO.File.copy(path)</code>.</li>
       </ul>
     `,
     starter: `~~ Import Time, IO & String from Std\n\n~~ Implement archiveEvents(path, events)\n`,
-    hint: 'Handle events.count() == 0 first with IO.fileKill(path); otherwise build a list of "[MM:SS] TAG" entries, join with " | ", persist via IO.filePaste, and return IO.fileCopy(path).',
+    hint: 'Handle events.count() == 0 first with IO.File.kill(path); otherwise build a list of "[MM:SS] TAG" entries, join with " | ", persist via IO.File.paste, and return IO.File.copy(path).',
     solution: `import Std ~(Time, IO, String);
 
 function archiveEvents(ivar path, ivar events) then
     if (events.count() == 0) then
-        IO.fileKill(path);
+        IO.File.kill(path);
         return "";
     end
     ivar lines = [];
     for (ivar ev in events) then
         lines.push(~"[{Time.format(ev.ms)}] {String.upper(ev.tag)}");
     end
-    IO.filePaste(path, String.join(lines, " | "));
-    return IO.fileCopy(path);
+    IO.File.paste(path, String.join(lines, " | "));
+    return IO.File.copy(path);
 end
 `,
     checks: [
-      { label: 'Writes formatted log entries to disk and cleans up when called with empty events', type: 'krb', script: 'ivar txt = archiveEvents("tmp_ev.log", [{ ms: 65000, tag: "boot" }, { ms: 130000, tag: "ready" }]);\nivar existed = IO.fileExists("tmp_ev.log");\nivar cleared = archiveEvents("tmp_ev.log", []);\nivar gone = !IO.fileExists("tmp_ev.log");\nif (existed && txt == "[01:05] BOOT | [02:10] READY" && cleared == "" && gone) then pasteLn("__KRB_OK__"); end' }
+      { label: 'Writes formatted log entries to disk and cleans up when called with empty events', type: 'krb', script: 'ivar txt = archiveEvents("tmp_ev.log", [{ ms: 65000, tag: "boot" }, { ms: 130000, tag: "ready" }]);\nivar existed = IO.File.exists("tmp_ev.log");\nivar cleared = archiveEvents("tmp_ev.log", []);\nivar gone = !IO.File.exists("tmp_ev.log");\nif (existed && txt == "[01:05] BOOT | [02:10] READY" && cleared == "" && gone) then pasteLn("__KRB_OK__"); end' }
+    ]
+  },
+
+  {
+    id: 63,
+    chapter: 8,
+    isBoss: false,
+    title: 'Directories, Durations & Text Helpers',
+    summary: 'Manage directories with Std.IO.Dir, convert durations with Std.Time.convert, and format with Std.String.',
+    body: `
+      <p><code>Std.IO</code> is split into <code>Std.IO.File</code> (<code>copy</code>, <code>paste</code>, <code>stat</code>, <code>rename</code>, <code>kill</code>) and <code>Std.IO.Dir</code> (<code>create</code>, <code>list</code>, <code>exists</code>).</p>
+      <p><code>Std.Time</code> converts human durations (<code>"ms"</code>, <code>"s"</code>, <code>"m"</code>, <code>"h"</code>, <code>"d"</code>, <code>"w"</code>, <code>"y"</code>, or compound <code>"1h30m"</code>) via <code>Time.toSeconds</code> / <code>Time.toMs</code>, and <code>Std.String</code> provides <code>padStart</code>, <code>padEnd</code>, and <code>isBlank</code>.</p>
+      <p><strong>Challenge:</strong> Import <code>File</code> &amp; <code>Dir</code> from <code>Std.IO</code>, plus <code>Time</code> &amp; <code>String</code> from <code>Std</code>. Write <code>formatSession(ivar id, ivar ttl)</code> that:</p>
+      <ul>
+        <li>Returns <code>"INVALID"</code> if <code>String.isBlank(ttl)</code> is <code>TRUE</code>.</li>
+        <li>Pads <code>[String]id</code> to width <code>4</code> with <code>"0"</code> via <code>String.padStart</code> and converts <code>ttl</code> to seconds via <code>Time.toSeconds(ttl)</code>.</li>
+        <li>Returns <code>~"{paddedId}:{[Int]secs}s"</code> (e.g. <code>formatSession(7, "1h30m")</code> &rarr; <code>"0007:5400s"</code>).</li>
+      </ul>
+    `,
+    starter: `import Std.IO ~(File, Dir);\nimport Std ~(Time, String);\n\n~~ Implement formatSession(id, ttl)\n`,
+    hint: 'Check if (String.isBlank(ttl)) return "INVALID"; then pad [String]id with String.padStart([String]id, 4, "0") and convert ttl with Time.toSeconds(ttl).',
+    solution: `import Std.IO ~(File, Dir);
+import Std ~(Time, String);
+
+function formatSession(ivar id, ivar ttl) then
+    if (String.isBlank(ttl)) return "INVALID";
+    ivar padded = String.padStart([String]id, 4, "0");
+    ivar secs = [Int]Time.toSeconds(ttl);
+    return ~"{padded}:{secs}s";
+end
+`,
+    checks: [
+      { label: 'Uses String.isBlank, String.padStart, and Time.toSeconds', type: 'code', pattern: /String\.isBlank[\s\S]*String\.padStart[\s\S]*Time\.toSeconds/ },
+      { label: 'Formats sessions and rejects blank TTLs', type: 'krb', expr: 'formatSession(7, "1h30m") == "0007:5400s" && formatSession(42, "5m") == "0042:300s" && formatSession(1, "   ") == "INVALID"' }
+    ]
+  },
+
+  {
+    id: 64,
+    chapter: 8,
+    isBoss: false,
+    title: 'Native .kdat Persistence (Std.Data.Kdat)',
+    summary: 'Save and load structured data with Kuroba native CRC32 binary .kdat files and instant line-1 metadata.',
+    body: `
+      <p><code>Std.Data.Kdat</code> is Kuroba's native zero-dependency data format supporting both compact <strong>CRC32 binary</strong> (<code>Kdat.write</code>) and human-readable text (<code>Kdat.writeTxt</code>) under one <code>.kdat</code> extension.</p>
+      <p>You can attach line-1 metadata and inspect it instantly via <code>Kdat.meta(path)</code> without parsing the body:</p>
+      <pre><code class="language-kuroba">import Std.Data ~Kdat;
+Kdat.write("save.kdat", { level: 12, gold: 450 }, "v1:hero");
+ivar header = Kdat.meta("save.kdat"); ~~ "v1:hero"
+ivar data   = Kdat.read("save.kdat"); ~~ auto-detects bin/txt + verifies CRC32</code></pre>
+      <p><strong>Challenge:</strong> Import <code>Kdat</code> from <code>Std.Data</code> and write <code>saveAndInspect(ivar path, ivar payload, ivar tag)</code> that writes <code>payload</code> with metadata <code>tag</code> via <code>Kdat.write</code>, then returns <code>{ meta: Kdat.meta(path), data: Kdat.read(path) }</code>.</p>
+    `,
+    starter: `import Std.Data ~Kdat;\n\n~~ Implement saveAndInspect(path, payload, tag)\n`,
+    hint: 'Call Kdat.write(path, payload, tag); then return { meta: Kdat.meta(path), data: Kdat.read(path) };.',
+    solution: `import Std.Data ~Kdat;
+
+function saveAndInspect(ivar path, ivar payload, ivar tag) then
+    Kdat.write(path, payload, tag);
+    return {
+        meta: Kdat.meta(path),
+        data: Kdat.read(path)
+    };
+end
+`,
+    checks: [
+      { label: 'Uses Kdat.write, Kdat.meta, and Kdat.read', type: 'code', pattern: /Kdat\.write[\s\S]*Kdat\.meta[\s\S]*Kdat\.read/ },
+      { label: 'Round-trips binary CRC32 .kdat and extracts line-1 metadata', type: 'krb', script: 'ivar res = saveAndInspect("tmp_l64.kdat", { hp: 100, tags: ["vip", "og"] }, "slot=1");\nStd.IO.File.kill("tmp_l64.kdat");\nif (res.meta == "slot=1" && res.data.hp == 100 && res.data.tags.count() == 2) then pasteLn("__KRB_OK__"); end' }
     ]
   },
 
@@ -2339,7 +2505,7 @@ function exportVault(ivar rawPath, ivar shards, ivar~Function bonusFn = 0) then
     fused.power += bonusFn();
 
     ivar fileName = Path.basename(rawPath);
-    unlock lastVaultDigest;
+    lastVaultDigest.unlock;
     lastVaultDigest = [String]fused;
     Json.write(fileName, { core: lastVaultDigest, power: fused.power }, 2);
     return Json.read(fileName);
@@ -2348,7 +2514,7 @@ end
     checks: [
       { label: 'Shard operator+ grants +10 same-element synergy and combines distinct elements', type: 'krb', expr: '(Shard("Fire", 20) + Shard("Fire", 15)) == Shard("Fire", 45) && (Shard("Fire", 45) + Shard("Ice", 10)) == Shard("Fire/Ice", 55)' },
       { label: 'exportVault throws "Empty vault" when given an empty list', type: 'krb', script: 'ivar msg = "";\ntry exportVault("/saves/a.json", []); catch (ivar e) then msg = e.eContext; end\nif (msg == "Empty vault") then pasteLn("__KRB_OK__"); end' },
-      { label: 'Persists JSON, coerces bonusFn, and re-seals lastVaultDigest', type: 'krb', script: 'ivar saved = exportVault("/var/tmp/vault_final.json", [Shard("Void", 20), Shard("Void", 30), Shard("Star", 15)], 5);\nStd.IO.fileKill("vault_final.json");\nif ((saved is Table) && saved.power == 80 && saved.core == "Void/Star:80" && lastVaultDigest == "Void/Star:80" && (lastVaultDigest is lock)) then pasteLn("__KRB_OK__"); end' }
+      { label: 'Persists JSON, coerces bonusFn, and re-seals lastVaultDigest', type: 'krb', script: 'ivar saved = exportVault("/var/tmp/vault_final.json", [Shard("Void", 20), Shard("Void", 30), Shard("Star", 15)], 5);\nStd.IO.File.kill("vault_final.json");\nif ((saved is Table) && saved.power == 80 && saved.core == "Void/Star:80" && lastVaultDigest == "Void/Star:80" && (lastVaultDigest is lock)) then pasteLn("__KRB_OK__"); end' }
     ]
   }
 ];
