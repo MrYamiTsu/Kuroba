@@ -239,5 +239,22 @@ window.__krbI18nRegister('de', 'updates', {
   "updates.v113.f3.t": "Modernes Modulsystem &amp; zwischengespeicherte Auflösung",
   "updates.v113.f3.d": "Selektives <code>export ~</code> und dateiweite <code>namespace</code>-Header, <code>import ... as</code>-Aliase, direkte relative Pfad-Imports (<code>import \"./...\"</code>), Lazy-Imports bei Bedarf (<code>?Mod</code> / <code>?Sub</code>), verschachtelte Punktpfad-Namespaces bis Tiefe 8 und zwischengespeicherter Projektindex.",
   "updates.v113.f4.t": "Mehrzeilige Strings, Mark-and-Sweep-GC &amp; Playground-Upgrades",
-  "updates.v113.f4.d": "Dreifach-Anführungszeichen-Strings (<code>\"\"\"...\"\"\"</code> und <code>~\"\"\"...\"\"\"</code>) mit Auto-Dedent, strikte <code>is TRUE</code> / <code>is FALSE</code>-Prüfungen, unquotierte Schlüsselwörter als Table-Keys, Mark-and-Sweep-GC für langlebige Skripte, Windows-VT-Modus + <code>clear(~)</code> sowie Playground mit Load/Save, Syntax-Highlighting und verschiebbaren Trennern."
+  "updates.v113.f4.d": "Dreifach-Anführungszeichen-Strings (<code>\"\"\"...\"\"\"</code> und <code>~\"\"\"...\"\"\"</code>) mit Auto-Dedent, strikte <code>is TRUE</code> / <code>is FALSE</code>-Prüfungen, unquotierte Schlüsselwörter als Table-Keys, Mark-and-Sweep-GC für langlebige Skripte, Windows-VT-Modus + <code>clear(~)</code> sowie Playground mit Load/Save, Syntax-Highlighting und verschiebbaren Trennern.",
+  "updates.v114.filter": "v1.1.4 (Aktuell)",
+  "updates.v114.title": "Natives <code>.kdat</code>-Format, <code>Std.String.Regex</code>, CLI-Tools (<code>init</code> / <code>fmt</code>) &amp; Learn 2.0",
+  "updates.v114.tag1": "★ Natives .kdat v1.0 (txt + CRC32 bin)",
+  "updates.v114.tag2": "Std.String.Regex (Zero-Dep)",
+  "updates.v114.tag3": "krb init &amp; krb fmt CLI",
+  "updates.v114.tag4": "IO.File / IO.Dir &amp; Process.Env",
+  "updates.v114.tag5": "Einzeiliges if, Shorthand &amp; Escapes",
+  "updates.v114.tag6": "Learn 2.0 (64 Lektionen) &amp; Web-Sicherheit",
+  "updates.v114.p1": "Phase 13 bringt Kurobas natives <code>.kdat</code>-v1.0-Datenformat (<code>Std.Data.Kdat</code> als lesbares <code>txt</code> und CRC32-geprüftes <code>bin</code>), eine abhängigkeitsfreie C99-Engine <code>Std.String.Regex</code>, integrierte CLI-Tools (<code>krb init</code> &amp; <code>krb fmt</code>), die Submodule <code>Std.IO.File</code>/<code>Dir</code> und <code>Std.Process.Env</code>, Compiler-Ergonomie, gehärtete <code>Web.Server</code>-Sicherheit und das Learn-2.0-Redesign mit 64 Lektionen.",
+  "updates.v114.f1.t": "Natives <code>Std.Data.Kdat</code> (<code>.kdat</code> v1.0) &amp; <code>Std.String.Regex</code>",
+  "updates.v114.f1.d": "Dual-Mode-Format <code>.kdat</code> (<code>@kdat 1 txt</code> &amp; CRC32-geprüftes <code>@kdat 1 bin</code> mit sofortigem <code>Kdat.meta()</code>) in <code>Data.read</code>/<code>write</code> integriert, plus reines C99-<code>String.Regex</code> (<code>test</code>, <code>match</code>, <code>findAll</code>, <code>replace</code> mit Gruppen, Quantifizierern, Zeichenklassen und <code>$1</code>..<code>$9</code>).",
+  "updates.v114.f2.t": "Integrierte CLI-Tools: <code>krb init</code> &amp; <code>krb fmt</code>",
+  "updates.v114.f2.d": "Projekte sofort erstellen mit <code>krb init [-cli|-web|-kdat|-lib] [-no-test] [-no-git] [-force] [name]</code> und <code>.krb</code>-Dateien oder Ordner nativ formatieren mit <code>krb fmt</code> (<code>--check</code> für CI, 4 Leerzeichen, einzeilige Listen &lt; 16 Zeichen, VS Code <code>Shift+Alt+F</code>).",
+  "updates.v114.f3.t": "Compiler-Ergonomie, Collections &amp; Std-Submodule",
+  "updates.v114.f3.d": "Einzeiliges <code>if (cond) &lt;stmt&gt;;</code>, Punkt-Locks (<code>x.unlock;</code> / <code>x.lock(~);</code>), Table-Shorthand <code>{ a, b }</code>, String-Escapes (<code>\\n</code>, <code>\\t</code>, <code>\\\"</code>), beliebige Default-Ausdrücke, <code>for (iconst/isealed ... in ...)</code>, <code>List.splice</code>/<code>slice</code>/<code>sort</code>, <code>Table.keys</code>/<code>values</code>, <code>Std.IO.File</code>/<code>Dir</code>, <code>Std.Process.Env</code> (<code>.env</code>-Loader &amp; <code>onExit</code>) und <code>Std.Time.convert</code>.",
+  "updates.v114.f4.t": "<code>Web.Server</code>-Härtung &amp; Learn 2.0 (64 Lektionen)",
+  "updates.v114.f4.d": "Neu: <code>app.logger()</code>, <code>req.ip</code>, <code>res.clearCookie()</code>, globales <code>app.onError()</code>, URL-dekodierter + kanonischer Path-Traversal-Schutz und bereinigte <code>500</code>-Antworten; Learn auf 64 progressive Lektionen in 5 Sprachen mit Live-Formatierer und skalierbaren Panels erweitert."
 });

@@ -8,7 +8,7 @@
 
 <br/>
 
-[![Version](https://img.shields.io/badge/version-v1.1.3-blue.svg?style=for-the-badge&logo=semver)](package.json)
+[![Version](https://img.shields.io/badge/version-v1.1.4-blue.svg?style=for-the-badge&logo=semver)](package.json)
 [![Website](https://img.shields.io/badge/website-live-success.svg?style=for-the-badge&logo=githubpages)](https://mryamitsu.github.io/Kuroba/)
 [![Engine](https://img.shields.io/badge/engine-pure%20C99-00599C.svg?style=for-the-badge&logo=c)](engine/)
 [![Dependencies](<https://img.shields.io/badge/dependencies-0%20(standalone)-orange.svg?style=for-the-badge>)](package.json)
@@ -169,7 +169,7 @@ Kuroba/
   - [x] `Web.Socket` — Native RFC 6455 WebSockets (`Socket.server()` with rooms, `broadcast`, `onConnect`/`onMessage`/`onClose`, default port `4057` + `Socket.connect()` native & browser WASM)
   - [x] `Web.Dom` — Browser DOM bridge via WASM + native Virtual DOM (`select`, `selectAll`, `byId`, declarative `create(tag, props?, children?)`, `mount`, `fetch`, chainable `text`/`html`/`val`/`attr`/`style`/`addClass`/`removeClass`/`toggleClass`/`show`/`hide`/`append`/`remove`/`on`/`off`/`trigger`/`render`)
 
-### Phase 13: Native `.kdat` Format, Developer Experience & Stdlib Polish `(v1.1.4 — In Progress)`
+### Phase 13: Native `.kdat` Format, Developer Experience & Stdlib Polish `(v1.1.4)`
 
 - [x] Native `Std.Data.Kdat` (`.kdat` v1.0):
   - [x] Dual-mode format under one extension: human-readable `@kdat 1 txt` (`~~` comments, 1-char type prefixes) and compact little-endian `@kdat 1 bin` with pre-allocated counts, `0xFF` EOF sentinel & **CRC32** integrity verification
@@ -185,7 +185,7 @@ Kuroba/
   - [x] Compiler syntax consistency: parentheses required around complex conditions (`if`/`elif`/`while`/`do ... while`, single flags like `flag`/`!flag` stay paren-free), dot-style sealed locks (`x.unlock;`, `x.unlock(n);`, `x.lock(~);`), `iconst`/`isealed` loop variables in `for ... in` loops & expressions, Table property shorthand (`{ a, b }`), full string escape decoding (`\n`, `\r`, `\t`, `\"`, `\'`, `\\`), single-line `if (cond) <stmt>;` without `then`/`end`, arbitrary default parameter expressions (`= expr`), removed inline `for (...) if (...) then` shortcut, and added `skip` expression support inside `for (...) then ... end` comprehensions
   - [x] Native code formatter (`kuroba fmt <file.krb | dir>` / `--fmt`, `--check` for CI, 4-space indentation, `< 16`-char single-line list collapse, plus VS Code `Shift+Alt+F`)
   - [x] Project scaffolder (`krb init [-cli | -web | -kdat | -lib] [-no-test] [-no-git] [-force] [name]` for instant composable CLI, Web API, `.kdat`, or library projects)
-- [ ] Additional polish & features in progress for `v1.1.4`
+  - [x] Interactive Learning Manual 2.0: 64 progressive lessons covering `v1.1.4` features, synced in 5 languages, with hairline progress UI and built-in code formatter (`Shift+Alt+F`)
 
 ### Phase 14: Built-in `App` Package (Native 2D Engine) & Universal Distribution
 

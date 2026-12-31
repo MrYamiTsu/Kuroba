@@ -239,5 +239,22 @@ window.__krbI18nRegister('es', 'updates', {
   "updates.v113.f3.t": "Sistema de módulos moderno y resolución en caché",
   "updates.v113.f3.d": "<code>export ~</code> selectivo y encabezados <code>namespace</code> por archivo, alias <code>import ... as</code>, imports por ruta relativa directa (<code>import \"./...\"</code>), imports diferidos bajo demanda (<code>?Mod</code> / <code>?Sub</code>), namespaces anidados con puntos hasta profundidad 8 e índice de proyecto en caché.",
   "updates.v113.f4.t": "Cadenas multilínea, GC Mark-and-Sweep y mejoras del Playground",
-  "updates.v113.f4.d": "Cadenas de triple comilla (<code>\"\"\"...\"\"\"</code> y <code>~\"\"\"...\"\"\"</code>) con auto-dedent, comprobaciones estrictas <code>is TRUE</code> / <code>is FALSE</code>, palabras reservadas sin comillas como claves de tabla, GC mark-and-sweep para scripts largos, modo VT en Windows + <code>clear(~)</code> y Playground con Load/Save, resaltado de sintaxis y paneles redimensionables."
+  "updates.v113.f4.d": "Cadenas de triple comilla (<code>\"\"\"...\"\"\"</code> y <code>~\"\"\"...\"\"\"</code>) con auto-dedent, comprobaciones estrictas <code>is TRUE</code> / <code>is FALSE</code>, palabras reservadas sin comillas como claves de tabla, GC mark-and-sweep para scripts largos, modo VT en Windows + <code>clear(~)</code> y Playground con Load/Save, resaltado de sintaxis y paneles redimensionables.",
+  "updates.v114.filter": "v1.1.4 (Última)",
+  "updates.v114.title": "Formato nativo <code>.kdat</code>, <code>Std.String.Regex</code>, herramientas CLI (<code>init</code> / <code>fmt</code>) y Learn 2.0",
+  "updates.v114.tag1": "★ Formato .kdat v1.0 (txt + bin CRC32)",
+  "updates.v114.tag2": "Std.String.Regex (sin deps)",
+  "updates.v114.tag3": "CLI krb init y krb fmt",
+  "updates.v114.tag4": "IO.File / IO.Dir y Process.Env",
+  "updates.v114.tag5": "if en 1 línea, shorthand y escapes",
+  "updates.v114.tag6": "Learn 2.0 (64 lecciones) y seguridad Web",
+  "updates.v114.p1": "La fase 13 introduce el formato nativo <code>.kdat</code> v1.0 (<code>Std.Data.Kdat</code> en <code>txt</code> legible y <code>bin</code> verificado con CRC32), un motor <code>Std.String.Regex</code> C99 sin dependencias, las herramientas CLI <code>krb init</code> y <code>krb fmt</code>, los submódulos <code>Std.IO.File</code>/<code>Dir</code> y <code>Std.Process.Env</code>, mejoras de sintaxis, endurecimiento de <code>Web.Server</code> y el rediseño Learn 2.0 (64 lecciones).",
+  "updates.v114.f1.t": "Formato nativo <code>Std.Data.Kdat</code> (<code>.kdat</code> v1.0) y <code>Std.String.Regex</code>",
+  "updates.v114.f1.d": "Formato dual <code>.kdat</code> (<code>@kdat 1 txt</code> y <code>@kdat 1 bin</code> con CRC32 + <code>Kdat.meta()</code> instantáneo) integrado en <code>Data.read</code>/<code>write</code>, más <code>String.Regex</code> en C99 puro (<code>test</code>, <code>match</code>, <code>findAll</code>, <code>replace</code> con grupos, cuantificadores, clases y <code>$1</code>..<code>$9</code>).",
+  "updates.v114.f2.t": "Herramientas CLI integradas: <code>krb init</code> y <code>krb fmt</code>",
+  "updates.v114.f2.d": "Genera proyectos al instante con <code>krb init [-cli|-web|-kdat|-lib] [-no-test] [-no-git] [-force] [name]</code> y formatea archivos o carpetas <code>.krb</code> nativamente con <code>krb fmt</code> (<code>--check</code> para CI, 4 espacios, listas &lt; 16 car. en una línea, <code>Shift+Alt+F</code> en VS Code).",
+  "updates.v114.f3.t": "Ergonomía del compilador, colecciones y submódulos Std",
+  "updates.v114.f3.d": "Se agregó <code>if (cond) &lt;stmt&gt;;</code> en una línea, bloqueos con punto (<code>x.unlock;</code> / <code>x.lock(~);</code>), shorthand Table <code>{ a, b }</code>, escapes (<code>\\n</code>, <code>\\t</code>, <code>\\\"</code>), expresiones por defecto arbitrarias, <code>for (iconst/isealed ... in ...)</code>, <code>List.splice</code>/<code>slice</code>/<code>sort</code>, <code>Table.keys</code>/<code>values</code>, <code>Std.IO.File</code>/<code>Dir</code>, <code>Std.Process.Env</code> (cargador <code>.env</code> y <code>onExit</code>) y <code>Std.Time.convert</code>.",
+  "updates.v114.f4.t": "Seguridad de <code>Web.Server</code> y Learn 2.0 (64 lecciones)",
+  "updates.v114.f4.d": "Se agregó <code>app.logger()</code>, <code>req.ip</code>, <code>res.clearCookie()</code>, <code>app.onError()</code> global, protección anti-path-traversal canónica + decodificación URL y respuestas <code>500</code> sanitizadas; Learn actualizado a 64 lecciones progresivas en 5 idiomas con formateador y paneles redimensionables."
 });

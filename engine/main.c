@@ -1,5 +1,5 @@
 /**
- * Kuroba (KRB) Native Engine — Phase 11 (v1.1.3)
+ * Kuroba (KRB) Native Engine — Phase 11 (v1.1.4)
  * ==============================================
  * Entry point for the standalone Native C99 CLI.
  */
