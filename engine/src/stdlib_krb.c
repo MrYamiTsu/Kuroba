@@ -449,6 +449,634 @@ static KrbValue str_is_blank(int argCount, KrbValue *args)
     return krb_bool(true);
 }
 
+/* ================= Std.String.Regex (Zero-Dependency C99 Engine) ================= */
+
+#define KRE_MAX_INST    1024
+#define KRE_MAX_CLASSES 64
+#define KRE_MAX_GROUPS  16
+#define KRE_MAX_STEPS   200000
+#define KRE_MAX_DEPTH   512
+
+typedef enum {
+    KRE_MATCH,
+    KRE_CHAR,
+    KRE_ANY,
+    KRE_CLASS,
+    KRE_BOL,
+    KRE_EOL,
+    KRE_WB,
+    KRE_NWB,
+    KRE_JMP,
+    KRE_SPLIT,
+    KRE_SAVE
+} KreOp;
+
+typedef struct {
+    KreOp op;
+    int arg;
+    int x;
+    int y;
+} KreInst;
+
+typedef struct {
+    KreInst code[KRE_MAX_INST];
+    int len;
+    uint8_t classes[KRE_MAX_CLASSES][32];
+    int classCount;
+    int numGroups;
+} KreProg;
+
+typedef struct {
+    const char *pat;
+    int pos;
+    KreProg *prog;
+    const char *err;
+} KreParser;
+
+static inline void kre_set_bit(uint8_t bits[32], unsigned char c) { bits[c >> 3] |= (uint8_t)(1u << (c & 7)); }
+static inline bool kre_get_bit(const uint8_t bits[32], unsigned char c) { return (bits[c >> 3] & (1u << (c & 7))) != 0; }
+static inline bool kre_is_word(unsigned char c) { return isalnum(c) || c == '_'; }
+
+static void kre_add_shorthand(uint8_t bits[32], char esc)
+{
+    bool neg = (esc == 'D' || esc == 'W' || esc == 'S');
+    char lo = (char)tolower((unsigned char)esc);
+    for (int i = 0; i < 256; i++)
+    {
+        unsigned char c = (unsigned char)i;
+        bool m = (lo == 'd') ? (isdigit(c) != 0) :
+                 (lo == 'w') ? kre_is_word(c) : (isspace(c) != 0);
+        if (neg ? !m : m) kre_set_bit(bits, c);
+    }
+}
+
+static int kre_alloc_class(KreParser *p, const uint8_t bits[32])
+{
+    if (p->prog->classCount >= KRE_MAX_CLASSES) { p->err = "Regex pattern has too many character classes."; return -1; }
+    int idx = p->prog->classCount++;
+    memcpy(p->prog->classes[idx], bits, 32);
+    return idx;
+}
+
+static int kre_emit(KreParser *p, KreOp op, int arg, int x, int y)
+{
+    if (p->prog->len >= KRE_MAX_INST) { p->err = "Regex pattern is too complex."; return -1; }
+    int idx = p->prog->len++;
+    p->prog->code[idx] = (KreInst){op, arg, x, y};
+    return idx;
+}
+
+static bool kre_parse_alt(KreParser *p);
+
+static unsigned char kre_unescape_char(char c)
+{
+    if (c == 'n') return '\n';
+    if (c == 'r') return '\r';
+    if (c == 't') return '\t';
+    return (unsigned char)c;
+}
+
+static bool kre_parse_class(KreParser *p)
+{
+    uint8_t bits[32];
+    memset(bits, 0, sizeof(bits));
+    p->pos++; /* skip '[' */
+    bool negate = false;
+    if (p->pat[p->pos] == '^') { negate = true; p->pos++; }
+
+    bool first = true;
+    while (p->pat[p->pos] != '\0' && (first || p->pat[p->pos] != ']'))
+    {
+        first = false;
+        unsigned char c1;
+        bool isShorthand = false;
+        if (p->pat[p->pos] == '\\')
+        {
+            p->pos++;
+            char esc = p->pat[p->pos];
+            if (esc == '\0') { p->err = "Unterminated escape in character class."; return false; }
+            p->pos++;
+            if (esc == 'd' || esc == 'D' || esc == 'w' || esc == 'W' || esc == 's' || esc == 'S')
+            {
+                kre_add_shorthand(bits, esc);
+                isShorthand = true;
+            }
+            else c1 = kre_unescape_char(esc);
+        }
+        else
+        {
+            c1 = (unsigned char)p->pat[p->pos++];
+        }
+
+        if (!isShorthand)
+        {
+            if (p->pat[p->pos] == '-' && p->pat[p->pos + 1] != ']' && p->pat[p->pos + 1] != '\0')
+            {
+                p->pos++; /* skip '-' */
+                unsigned char c2;
+                if (p->pat[p->pos] == '\\')
+                {
+                    p->pos++;
+                    if (p->pat[p->pos] == '\0') { p->err = "Unterminated escape in character class."; return false; }
+                    c2 = kre_unescape_char(p->pat[p->pos++]);
+                }
+                else c2 = (unsigned char)p->pat[p->pos++];
+                if (c2 < c1) { p->err = "Invalid character range in regex class."; return false; }
+                for (int ch = c1; ch <= c2; ch++) kre_set_bit(bits, (unsigned char)ch);
+            }
+            else kre_set_bit(bits, c1);
+        }
+    }
+
+    if (p->pat[p->pos] != ']') { p->err = "Unterminated character class '[' in regex."; return false; }
+    p->pos++; /* skip ']' */
+
+    if (negate)
+    {
+        for (int i = 0; i < 32; i++) bits[i] = (uint8_t)~bits[i];
+    }
+    int idx = kre_alloc_class(p, bits);
+    if (idx < 0) return false;
+    return kre_emit(p, KRE_CLASS, idx, 0, 0) >= 0;
+}
+
+static bool kre_parse_atom(KreParser *p)
+{
+    char c = p->pat[p->pos];
+    if (c == '(')
+    {
+        p->pos++;
+        bool capturing = true;
+        if (p->pat[p->pos] == '?' && p->pat[p->pos + 1] == ':')
+        {
+            capturing = false;
+            p->pos += 2;
+        }
+        int grp = -1;
+        if (capturing && p->prog->numGroups + 1 < KRE_MAX_GROUPS)
+            grp = ++p->prog->numGroups;
+        if (grp > 0 && kre_emit(p, KRE_SAVE, grp * 2, 0, 0) < 0) return false;
+        if (!kre_parse_alt(p)) return false;
+        if (p->pat[p->pos] != ')') { p->err = "Unclosed '(' in regex."; return false; }
+        p->pos++;
+        if (grp > 0 && kre_emit(p, KRE_SAVE, grp * 2 + 1, 0, 0) < 0) return false;
+        return true;
+    }
+    if (c == '[') return kre_parse_class(p);
+    if (c == '.') { p->pos++; return kre_emit(p, KRE_ANY, 0, 0, 0) >= 0; }
+    if (c == '^') { p->pos++; return kre_emit(p, KRE_BOL, 0, 0, 0) >= 0; }
+    if (c == '$') { p->pos++; return kre_emit(p, KRE_EOL, 0, 0, 0) >= 0; }
+    if (c == '\\')
+    {
+        p->pos++;
+        char esc = p->pat[p->pos];
+        if (esc == '\0') { p->err = "Trailing backslash in regex."; return false; }
+        p->pos++;
+        if (esc == 'd' || esc == 'D' || esc == 'w' || esc == 'W' || esc == 's' || esc == 'S')
+        {
+            uint8_t bits[32];
+            memset(bits, 0, sizeof(bits));
+            kre_add_shorthand(bits, esc);
+            int idx = kre_alloc_class(p, bits);
+            if (idx < 0) return false;
+            return kre_emit(p, KRE_CLASS, idx, 0, 0) >= 0;
+        }
+        if (esc == 'b') return kre_emit(p, KRE_WB, 0, 0, 0) >= 0;
+        if (esc == 'B') return kre_emit(p, KRE_NWB, 0, 0, 0) >= 0;
+        return kre_emit(p, KRE_CHAR, kre_unescape_char(esc), 0, 0) >= 0;
+    }
+    if (c == '*' || c == '+' || c == '?')
+    {
+        p->err = "Nothing to repeat in regex.";
+        return false;
+    }
+    p->pos++;
+    return kre_emit(p, KRE_CHAR, (unsigned char)c, 0, 0) >= 0;
+}
+
+static bool kre_copy_slice(KreParser *p, const KreInst *buf, int len, int origStart)
+{
+    int dst = p->prog->len;
+    if (dst + len > KRE_MAX_INST) { p->err = "Regex pattern is too complex."; return false; }
+    int delta = dst - origStart;
+    for (int i = 0; i < len; i++)
+    {
+        KreInst ins = buf[i];
+        if (ins.op == KRE_JMP) ins.x += delta;
+        else if (ins.op == KRE_SPLIT) { ins.x += delta; ins.y += delta; }
+        p->prog->code[dst + i] = ins;
+    }
+    p->prog->len = dst + len;
+    return true;
+}
+
+static bool kre_parse_quant(KreParser *p)
+{
+    int atomStart = p->prog->len;
+    if (!kre_parse_atom(p)) return false;
+    int atomEnd = p->prog->len;
+    int atomLen = atomEnd - atomStart;
+
+    char q = p->pat[p->pos];
+    if (q == '*' || q == '+' || q == '?')
+    {
+        p->pos++;
+        bool lazy = false;
+        if (p->pat[p->pos] == '?') { lazy = true; p->pos++; }
+
+        if (q == '+')
+        {
+            int sp = kre_emit(p, KRE_SPLIT, 0, 0, 0);
+            if (sp < 0) return false;
+            p->prog->code[sp].x = lazy ? sp + 1 : atomStart;
+            p->prog->code[sp].y = lazy ? atomStart : sp + 1;
+            return true;
+        }
+        /* Shift atom right by 1 to insert leading KRE_SPLIT */
+        if (p->prog->len + (q == '*' ? 2 : 1) > KRE_MAX_INST) { p->err = "Regex pattern is too complex."; return false; }
+        for (int i = atomEnd - 1; i >= atomStart; i--)
+        {
+            KreInst ins = p->prog->code[i];
+            if (ins.op == KRE_JMP) ins.x += 1;
+            else if (ins.op == KRE_SPLIT) { ins.x += 1; ins.y += 1; }
+            p->prog->code[i + 1] = ins;
+        }
+        p->prog->len = atomEnd + 1;
+        if (q == '*')
+        {
+            int jmp = kre_emit(p, KRE_JMP, 0, atomStart, 0);
+            if (jmp < 0) return false;
+            int after = p->prog->len;
+            p->prog->code[atomStart] = (KreInst){KRE_SPLIT, 0, lazy ? after : atomStart + 1, lazy ? atomStart + 1 : after};
+        }
+        else /* '?' */
+        {
+            int after = p->prog->len;
+            p->prog->code[atomStart] = (KreInst){KRE_SPLIT, 0, lazy ? after : atomStart + 1, lazy ? atomStart + 1 : after};
+        }
+        return true;
+    }
+
+    if (q == '{')
+    {
+        int savePos = p->pos;
+        p->pos++;
+        if (!isdigit((unsigned char)p->pat[p->pos])) { p->pos = savePos; return true; }
+        int minN = 0;
+        while (isdigit((unsigned char)p->pat[p->pos])) { minN = minN * 10 + (p->pat[p->pos++] - '0'); if (minN > 255) { p->err = "Regex quantifier out of range."; return false; } }
+        int maxN = minN;
+        if (p->pat[p->pos] == ',')
+        {
+            p->pos++;
+            if (p->pat[p->pos] == '}') maxN = -1;
+            else if (isdigit((unsigned char)p->pat[p->pos]))
+            {
+                maxN = 0;
+                while (isdigit((unsigned char)p->pat[p->pos])) { maxN = maxN * 10 + (p->pat[p->pos++] - '0'); if (maxN > 255) { p->err = "Regex quantifier out of range."; return false; } }
+            }
+            else { p->pos = savePos; return true; }
+        }
+        if (p->pat[p->pos] != '}') { p->pos = savePos; return true; }
+        p->pos++;
+        if (maxN >= 0 && maxN < minN) { p->err = "Invalid regex quantifier range {min,max}."; return false; }
+        bool lazy = false;
+        if (p->pat[p->pos] == '?') { lazy = true; p->pos++; }
+
+        KreInst saved[KRE_MAX_INST];
+        memcpy(saved, &p->prog->code[atomStart], (size_t)atomLen * sizeof(KreInst));
+        p->prog->len = atomStart;
+
+        for (int i = 0; i < minN; i++)
+            if (!kre_copy_slice(p, saved, atomLen, atomStart)) return false;
+
+        if (maxN < 0)
+        {
+            int sp = kre_emit(p, KRE_SPLIT, 0, 0, 0);
+            if (sp < 0) return false;
+            int body = p->prog->len;
+            if (!kre_copy_slice(p, saved, atomLen, atomStart)) return false;
+            if (kre_emit(p, KRE_JMP, 0, sp, 0) < 0) return false;
+            int after = p->prog->len;
+            p->prog->code[sp].x = lazy ? after : body;
+            p->prog->code[sp].y = lazy ? body : after;
+        }
+        else
+        {
+            for (int i = minN; i < maxN; i++)
+            {
+                int sp = kre_emit(p, KRE_SPLIT, 0, 0, 0);
+                if (sp < 0) return false;
+                int body = p->prog->len;
+                if (!kre_copy_slice(p, saved, atomLen, atomStart)) return false;
+                int after = p->prog->len;
+                p->prog->code[sp].x = lazy ? after : body;
+                p->prog->code[sp].y = lazy ? body : after;
+            }
+        }
+    }
+    return true;
+}
+
+static bool kre_parse_seq(KreParser *p)
+{
+    while (p->pat[p->pos] != '\0' && p->pat[p->pos] != '|' && p->pat[p->pos] != ')')
+    {
+        if (!kre_parse_quant(p)) return false;
+    }
+    return true;
+}
+
+static bool kre_parse_alt(KreParser *p)
+{
+    int altStart = p->prog->len;
+    if (!kre_parse_seq(p)) return false;
+    while (p->pat[p->pos] == '|')
+    {
+        p->pos++;
+        int leftEnd = p->prog->len;
+        if (p->prog->len + 2 > KRE_MAX_INST) { p->err = "Regex pattern is too complex."; return false; }
+        /* Shift left branch right by 1 to insert KRE_SPLIT at altStart */
+        for (int i = leftEnd - 1; i >= altStart; i--)
+        {
+            KreInst ins = p->prog->code[i];
+            if (ins.op == KRE_JMP) ins.x += 1;
+            else if (ins.op == KRE_SPLIT) { ins.x += 1; ins.y += 1; }
+            p->prog->code[i + 1] = ins;
+        }
+        p->prog->len = leftEnd + 1;
+        int jmp = kre_emit(p, KRE_JMP, 0, 0, 0);
+        if (jmp < 0) return false;
+        int rightStart = p->prog->len;
+        p->prog->code[altStart] = (KreInst){KRE_SPLIT, 0, altStart + 1, rightStart};
+        if (!kre_parse_seq(p)) return false;
+        p->prog->code[jmp].x = p->prog->len;
+    }
+    return true;
+}
+
+static bool kre_compile(const char *pattern, KreProg *prog, const char **errOut)
+{
+    memset(prog, 0, sizeof(*prog));
+    KreParser p = {pattern, 0, prog, NULL};
+    if (kre_emit(&p, KRE_SAVE, 0, 0, 0) < 0) { *errOut = p.err; return false; }
+    if (!kre_parse_alt(&p)) { *errOut = p.err; return false; }
+    if (p.pat[p.pos] != '\0') { *errOut = "Unexpected ')' in regex."; return false; }
+    if (kre_emit(&p, KRE_SAVE, 1, 0, 0) < 0) { *errOut = p.err; return false; }
+    if (kre_emit(&p, KRE_MATCH, 0, 0, 0) < 0) { *errOut = p.err; return false; }
+    return true;
+}
+
+typedef struct {
+    const KreProg *prog;
+    const char *str;
+    int strLen;
+    int slots[KRE_MAX_GROUPS * 2];
+    int steps;
+} KreCtx;
+
+static bool kre_exec(KreCtx *ctx, int pc, int pos, int depth)
+{
+    if (depth > KRE_MAX_DEPTH) return false;
+    while (true)
+    {
+        if (++ctx->steps > KRE_MAX_STEPS) return false;
+        const KreInst *ins = &ctx->prog->code[pc];
+        switch (ins->op)
+        {
+        case KRE_MATCH:
+            return true;
+        case KRE_CHAR:
+            if (pos >= ctx->strLen || (unsigned char)ctx->str[pos] != (unsigned char)ins->arg) return false;
+            pos++; pc++; break;
+        case KRE_ANY:
+            if (pos >= ctx->strLen || ctx->str[pos] == '\n') return false;
+            pos++; pc++; break;
+        case KRE_CLASS:
+            if (pos >= ctx->strLen || !kre_get_bit(ctx->prog->classes[ins->arg], (unsigned char)ctx->str[pos])) return false;
+            pos++; pc++; break;
+        case KRE_BOL:
+            if (pos != 0) return false;
+            pc++; break;
+        case KRE_EOL:
+            if (pos != ctx->strLen) return false;
+            pc++; break;
+        case KRE_WB:
+        case KRE_NWB: {
+            bool leftW = (pos > 0) && kre_is_word((unsigned char)ctx->str[pos - 1]);
+            bool rightW = (pos < ctx->strLen) && kre_is_word((unsigned char)ctx->str[pos]);
+            bool isBoundary = (leftW != rightW);
+            if ((ins->op == KRE_WB && !isBoundary) || (ins->op == KRE_NWB && isBoundary)) return false;
+            pc++; break;
+        }
+        case KRE_JMP:
+            pc = ins->x; break;
+        case KRE_SPLIT: {
+            int saved[KRE_MAX_GROUPS * 2];
+            memcpy(saved, ctx->slots, sizeof(saved));
+            if (kre_exec(ctx, ins->x, pos, depth + 1)) return true;
+            memcpy(ctx->slots, saved, sizeof(saved));
+            pc = ins->y; break;
+        }
+        case KRE_SAVE: {
+            int old = ctx->slots[ins->arg];
+            ctx->slots[ins->arg] = pos;
+            if (kre_exec(ctx, pc + 1, pos, depth + 1)) return true;
+            ctx->slots[ins->arg] = old;
+            return false;
+        }
+        }
+    }
+}
+
+static bool kre_search(const KreProg *prog, const char *str, int strLen, int startPos, int outSlots[KRE_MAX_GROUPS * 2])
+{
+    for (int i = startPos; i <= strLen; i++)
+    {
+        KreCtx ctx = {prog, str, strLen, {0}, 0};
+        for (int k = 0; k < KRE_MAX_GROUPS * 2; k++) ctx.slots[k] = -1;
+        if (kre_exec(&ctx, 0, i, 0))
+        {
+            memcpy(outSlots, ctx.slots, sizeof(ctx.slots));
+            return true;
+        }
+        /* Fast exit if pattern starts with ^ (after KRE_SAVE 0) */
+        if (prog->len >= 2 && prog->code[1].op == KRE_BOL) break;
+    }
+    return false;
+}
+
+static KrbValue regex_test(int argCount, KrbValue *args)
+{
+    if (argCount < 2 || args[0].type != VAL_STRING || args[1].type != VAL_STRING)
+    {
+        krb_raise_error("TypeError", "Regex.test(pattern, str) expects (String, String).");
+        return krb_bool(false);
+    }
+    KreProg prog;
+    const char *err = NULL;
+    if (!kre_compile(args[0].as.string, &prog, &err))
+    {
+        krb_raise_error("ValueError", err ? err : "Invalid regex pattern.");
+        return krb_bool(false);
+    }
+    int slots[KRE_MAX_GROUPS * 2];
+    return krb_bool(kre_search(&prog, args[1].as.string, (int)strlen(args[1].as.string), 0, slots));
+}
+
+static KrbValue regex_match(int argCount, KrbValue *args)
+{
+    if (argCount < 2 || args[0].type != VAL_STRING || args[1].type != VAL_STRING)
+    {
+        krb_raise_error("TypeError", "Regex.match(pattern, str) expects (String, String).");
+        return krb_null();
+    }
+    KreProg prog;
+    const char *err = NULL;
+    if (!kre_compile(args[0].as.string, &prog, &err))
+    {
+        krb_raise_error("ValueError", err ? err : "Invalid regex pattern.");
+        return krb_null();
+    }
+    const char *s = args[1].as.string;
+    int slots[KRE_MAX_GROUPS * 2];
+    if (!kre_search(&prog, s, (int)strlen(s), 0, slots))
+        return krb_null();
+
+    ObjTable *res = krb_new_table();
+    table_set_val(res, "match", krb_heap_string_copy(s + slots[0], (size_t)(slots[1] - slots[0])));
+    table_set_val(res, "index", krb_int(slots[0]));
+    ObjList *groups = krb_new_list();
+    for (int g = 1; g <= prog.numGroups; g++)
+    {
+        int gs = slots[g * 2], ge = slots[g * 2 + 1];
+        if (gs >= 0 && ge >= gs)
+            krb_write_value_array(&groups->elements, krb_heap_string_copy(s + gs, (size_t)(ge - gs)));
+        else
+            krb_write_value_array(&groups->elements, krb_null());
+    }
+    table_set_val(res, "groups", krb_obj((Obj *)groups));
+    return krb_obj((Obj *)res);
+}
+
+static KrbValue regex_find_all(int argCount, KrbValue *args)
+{
+    if (argCount < 2 || args[0].type != VAL_STRING || args[1].type != VAL_STRING)
+    {
+        krb_raise_error("TypeError", "Regex.findAll(pattern, str) expects (String, String).");
+        return krb_obj((Obj *)krb_new_list());
+    }
+    KreProg prog;
+    const char *err = NULL;
+    if (!kre_compile(args[0].as.string, &prog, &err))
+    {
+        krb_raise_error("ValueError", err ? err : "Invalid regex pattern.");
+        return krb_obj((Obj *)krb_new_list());
+    }
+    const char *s = args[1].as.string;
+    int sLen = (int)strlen(s);
+    ObjList *list = krb_new_list();
+    int pos = 0;
+    int slots[KRE_MAX_GROUPS * 2];
+    while (pos <= sLen && kre_search(&prog, s, sLen, pos, slots))
+    {
+        krb_write_value_array(&list->elements, krb_heap_string_copy(s + slots[0], (size_t)(slots[1] - slots[0])));
+        pos = (slots[1] > pos) ? slots[1] : pos + 1;
+        if (prog.len >= 2 && prog.code[1].op == KRE_BOL) break;
+    }
+    return krb_obj((Obj *)list);
+}
+
+static KrbValue regex_replace(int argCount, KrbValue *args)
+{
+    if (argCount < 3 || args[0].type != VAL_STRING || args[1].type != VAL_STRING || args[2].type != VAL_STRING)
+    {
+        krb_raise_error("TypeError", "Regex.replace(pattern, str, replacement) expects (String, String, String).");
+        return krb_string("");
+    }
+    KreProg prog;
+    const char *err = NULL;
+    if (!kre_compile(args[0].as.string, &prog, &err))
+    {
+        krb_raise_error("ValueError", err ? err : "Invalid regex pattern.");
+        return krb_string("");
+    }
+    const char *s = args[1].as.string;
+    int sLen = (int)strlen(s);
+    const char *repl = args[2].as.string;
+    size_t replLen = strlen(repl);
+
+    size_t cap = (size_t)sLen + replLen + 64;
+    size_t outLen = 0;
+    char *out = (char *)malloc(cap);
+    if (!out) return krb_string("");
+
+    int pos = 0;
+    int slots[KRE_MAX_GROUPS * 2];
+    while (pos <= sLen && kre_search(&prog, s, sLen, pos, slots))
+    {
+        size_t preLen = (size_t)(slots[0] - pos);
+        if (outLen + preLen + 1 > cap) { cap = (outLen + preLen + 64) * 2; out = (char *)realloc(out, cap); }
+        memcpy(out + outLen, s + pos, preLen);
+        outLen += preLen;
+
+        for (size_t r = 0; r < replLen; r++)
+        {
+            if (repl[r] == '$' && r + 1 < replLen)
+            {
+                char nx = repl[r + 1];
+                if (nx == '$')
+                {
+                    if (outLen + 2 > cap) { cap *= 2; out = (char *)realloc(out, cap); }
+                    out[outLen++] = '$';
+                    r++;
+                    continue;
+                }
+                int grp = -1;
+                if (nx == '&' || nx == '0') grp = 0;
+                else if (nx >= '1' && nx <= '9') grp = nx - '0';
+                if (grp >= 0)
+                {
+                    if (grp <= prog.numGroups && slots[grp * 2] >= 0 && slots[grp * 2 + 1] >= slots[grp * 2])
+                    {
+                        size_t gLen = (size_t)(slots[grp * 2 + 1] - slots[grp * 2]);
+                        if (outLen + gLen + 1 > cap) { cap = (outLen + gLen + 64) * 2; out = (char *)realloc(out, cap); }
+                        memcpy(out + outLen, s + slots[grp * 2], gLen);
+                        outLen += gLen;
+                    }
+                    r++;
+                    continue;
+                }
+            }
+            if (outLen + 2 > cap) { cap *= 2; out = (char *)realloc(out, cap); }
+            out[outLen++] = repl[r];
+        }
+
+        if (slots[1] == slots[0])
+        {
+            if (slots[0] < sLen)
+            {
+                if (outLen + 2 > cap) { cap *= 2; out = (char *)realloc(out, cap); }
+                out[outLen++] = s[slots[0]];
+            }
+            pos = slots[0] + 1;
+        }
+        else pos = slots[1];
+        if (prog.len >= 2 && prog.code[1].op == KRE_BOL) break;
+    }
+
+    if (pos < sLen)
+    {
+        size_t tail = (size_t)(sLen - pos);
+        if (outLen + tail + 1 > cap) { cap = outLen + tail + 1; out = (char *)realloc(out, cap); }
+        memcpy(out + outLen, s + pos, tail);
+        outLen += tail;
+    }
+    out[outLen] = '\0';
+    KrbValue res = krb_heap_string_copy(out, outLen);
+    free(out);
+    return res;
+}
+
 static KrbValue time_now(int argCount, KrbValue *args)
 {
     (void)argCount;
@@ -1897,7 +2525,13 @@ void krb_init_stdlib(void)
         {"slice", str_slice}, {"count", str_count}, {"split", str_split}, {"join", str_join},
         {"padStart", str_pad_start}, {"padEnd", str_pad_end}, {"isBlank", str_is_blank}
     };
-    REG_MOD("String", stdTbl, strFns);
+    ObjTable *strTbl = REG_MOD("String", stdTbl, strFns);
+
+    static const NativeReg regexFns[] = {
+        {"test", regex_test}, {"match", regex_match},
+        {"findAll", regex_find_all}, {"replace", regex_replace}
+    };
+    REG_MOD("Regex", strTbl, regexFns);
 
     static const NativeReg timeFns[] = {
         {"now", time_now}, {"since", time_since}, {"unix", time_unix}, {"perf", time_perf},

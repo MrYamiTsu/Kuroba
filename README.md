@@ -178,6 +178,7 @@ Kuroba/
 - [x] Standard Library & Web Ergonomics:
   - [x] `Std.Process` lifecycle & `Std.Process.Env` submodule (`Process.exit`, `Process.onExit` for graceful shutdown / `Ctrl+C`, `Env.load([path])` native `.env` loader, `Env.get`, `Env.set`)
   - [x] `Std.IO` split into `Std.IO.File` (`copy`, `paste`, `pasteLn`, `append`, `exists`, `kill`, `stat`, `rename`, `copyAsync`, `pasteAsync`) & `Std.IO.Dir` (`create`, `list`, `exists`)
+  - [x] `Std.String` additions: `padStart`, `padEnd`, `isBlank`, `.count()`, and zero-dependency `Std.String.Regex` (`Regex.test`, `Regex.match`, `Regex.findAll`, `Regex.replace` with groups, quantifiers, character classes, and `$1`..`$9` replacement)
   - [x] `Std.Time` duration conversion helpers (`Time.convert`, `Time.toMs`, `Time.toSeconds` supporting `"ms"`, `"s"`, `"m"`, `"h"`, `"d"`, `"w"`, `"y"` and compound strings like `"1h30m"`)
   - [x] `Web.Server` ergonomics & security: colorized HTTP request logger (`app.logger([enabled])` with high-resolution millisecond timing), `req.ip`, `res.clearCookie(name)`, global `app.onError(fn)`, canonical/URL-decoded static path traversal protection, and sanitized default `500` responses
   - [x] Native collection & string methods: `Table` (`.keys`, `.values`, `.delete`, `.clear`), `List` (`.removeAt`, `.shift`, `.slice`, `.splice`, `.indexOf`, `.reverse`, `.sort`, `.clear`), `String.count()`, `String.padStart`, `String.padEnd`, `String.isBlank`, plus stdlib/VM cleanup (removed legacy `len()`, `type()`, `push()`, `pop()` globals and `Std.Json` alias)
