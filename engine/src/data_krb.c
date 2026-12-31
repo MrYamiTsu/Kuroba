@@ -60,22 +60,10 @@ static void bb_free(ByteBuf *b)
 
 static uint8_t *read_file_all(const char *path, size_t *outLen)
 {
-    FILE *f = fopen(path, "rb");
-    if (!f)
-    {
+    char *buf = krb_read_file_alloc(path, outLen);
+    if (!buf)
         krb_raise_error("IOError", "Cannot open file for reading.");
-        return NULL;
-    }
-    fseek(f, 0L, SEEK_END);
-    long sz = ftell(f);
-    rewind(f);
-    if (sz < 0) { fclose(f); krb_raise_error("IOError", "Failed to determine file size."); return NULL; }
-    uint8_t *buf = (uint8_t *)malloc((size_t)sz + 1);
-    size_t n = fread(buf, 1, (size_t)sz, f);
-    buf[n] = '\0';
-    fclose(f);
-    if (outLen) *outLen = n;
-    return buf;
+    return (uint8_t *)buf;
 }
 
 static bool write_file_all(const char *path, const void *data, size_t len)

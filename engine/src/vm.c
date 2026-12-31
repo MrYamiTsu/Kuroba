@@ -237,15 +237,6 @@ KrbValue krb_peek(int distance)
     return *(vm.stackTop - 1 - distance);
 }
 
-void krb_define_native(const char *name, NativeFn function)
-{
-    krb_push(krb_string(name));
-    krb_push(krb_obj_val((Obj *)krb_new_native(function, name)));
-    krb_table_set(&vm.globals, name, (int)strlen(name), vm.stack[1], false);
-    krb_pop();
-    krb_pop();
-}
-
 void krb_init_vm(void)
 {
     reset_stack();
@@ -1676,27 +1667,7 @@ static bool vm_should_skip_dir(const char *name)
 
 static char *vm_read_file(const char *path)
 {
-    FILE *f = fopen(path, "rb");
-    if (!f)
-        return NULL;
-    fseek(f, 0L, SEEK_END);
-    long sz = ftell(f);
-    rewind(f);
-    if (sz < 0)
-    {
-        fclose(f);
-        return NULL;
-    }
-    char *buf = (char *)malloc((size_t)sz + 1);
-    if (!buf)
-    {
-        fclose(f);
-        return NULL;
-    }
-    size_t n = fread(buf, 1, (size_t)sz, f);
-    buf[n] = '\0';
-    fclose(f);
-    return buf;
+    return krb_read_file_alloc(path, NULL);
 }
 
 typedef void (*NsScanCallback)(const char *pkg, size_t pkgLen, const char *sub, size_t subLen, void *ctx);

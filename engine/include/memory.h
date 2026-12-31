@@ -49,5 +49,6 @@ void krb_mark_object(struct Obj* object);
 void krb_mark_table(Table* table);
 void krb_collect_garbage(void);
 void krb_free_all_heap_strings(void);
+char* krb_read_file_alloc(const char* path, size_t* outLen);
 
 #endif // KUROBA_MEMORY_H

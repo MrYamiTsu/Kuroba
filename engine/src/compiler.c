@@ -417,9 +417,6 @@ static ObjFunction *end_compiler(void)
     return function;
 }
 
-static void expression(void);
-static void statement(void);
-static void declaration(void);
 static ParseRule *get_rule(TokenType type);
 static void parse_precedence(Precedence precedence);
 

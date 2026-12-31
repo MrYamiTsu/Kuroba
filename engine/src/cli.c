@@ -10,34 +10,15 @@
 #endif
 #include "../include/cli.h"
 #include "../include/vm.h"
+#include "../include/memory.h"
 #include "../include/scanner.h"
 #include "../include/stdlib_krb.h"
 
 static char *read_file_from_disk(const char *path)
 {
-    FILE *file = fopen(path, "rb");
-    if (file == NULL)
-    {
-        fprintf(stderr, "Could not open file \"%s\".\n", path);
-        return NULL;
-    }
-
-    fseek(file, 0L, SEEK_END);
-    size_t fileSize = ftell(file);
-    rewind(file);
-
-    char *buffer = (char *)malloc(fileSize + 1);
+    char *buffer = krb_read_file_alloc(path, NULL);
     if (buffer == NULL)
-    {
-        fprintf(stderr, "Not enough memory to read \"%s\".\n", path);
-        fclose(file);
-        return NULL;
-    }
-
-    size_t bytesRead = fread(buffer, sizeof(char), fileSize, file);
-    buffer[bytesRead] = '\0';
-
-    fclose(file);
+        fprintf(stderr, "Could not open file \"%s\".\n", path);
     return buffer;
 }
 
@@ -424,6 +405,8 @@ static char *krb_format_source(const char *rawSrc)
     FmtBuf out;
     fb_init(&out, n + 64);
 
+    int indentStack[512];
+    int indentTop = 0;
     int indent = 0;
     bool inTriple = false;
     int consecutiveBlanks = 0;
@@ -476,32 +459,21 @@ static char *krb_format_source(const char *rawSrc)
 
         const char *line = pre + trimStart;
 
-        /* Scan code tokens on this line (ignoring strings and ~~ comments) */
-        int leadClosers = 0;
+        /* Scan ordered open/close/mid events on this line (ignoring strings and ~~ comments) */
+        enum { EV_OPEN = 1, EV_CLOSE = 2, EV_MID = 3 };
+        typedef struct { int kind; bool leading; } FmtEv;
+        FmtEv events[256];
+        int evCount = 0;
         bool atLineStart = true;
-        bool leadDedented = false;
-        int delta = 0;
-        bool lineHasThen = false;
-        bool lineHasTry = false;
-        bool lineHasCatch = false;
-        bool lineHasElse = false;
-        bool lineHasFinally = false;
-        bool lineStartsWhile = false;
+        bool lineHasThen = false, lineHasTry = false, lineHasCatch = false;
+        bool lineHasElse = false, lineHasFinally = false, lineStartsWhile = false;
 
-        /* First quick check for leading closer chars (`}`, `]`, `)`) */
         size_t k = 0;
-        while (k < tLen && (line[k] == '}' || line[k] == ']' || line[k] == ')'))
-        {
-            leadClosers++;
-            k++;
-        }
-
-        k = 0;
         while (k < tLen)
         {
             char c = line[k];
             if (c == '~' && k + 1 < tLen && line[k + 1] == '~')
-                break; /* line comment */
+                break;
             if (c == '"' && k + 2 < tLen && line[k + 1] == '"' && line[k + 2] == '"')
             {
                 inTriple = !inTriple;
@@ -526,15 +498,14 @@ static char *krb_format_source(const char *rawSrc)
             }
             if (c == '{' || c == '[' || c == '(')
             {
-                delta++;
+                if (evCount < 256) { events[evCount].kind = EV_OPEN; events[evCount++].leading = false; }
                 atLineStart = false;
                 k++;
                 continue;
             }
             if (c == '}' || c == ']' || c == ')')
             {
-                delta--;
-                atLineStart = false;
+                if (evCount < 256) { events[evCount].kind = EV_CLOSE; events[evCount++].leading = atLineStart; }
                 k++;
                 continue;
             }
@@ -545,53 +516,28 @@ static char *krb_format_source(const char *rawSrc)
                     k++;
                 size_t wl = k - ws;
                 const char *w = line + ws;
-
-                /* Skip member names after `.` (e.g. `obj.end`, `obj.do`) */
                 bool isProp = (ws > 0 && line[ws - 1] == '.');
                 if (!isProp)
                 {
-                    if (atLineStart)
+                    if (atLineStart && (fmt_word_eq(w, wl, "elif") || fmt_word_eq(w, wl, "else") ||
+                                        fmt_word_eq(w, wl, "catch") || fmt_word_eq(w, wl, "finally")))
                     {
-                        if (fmt_word_eq(w, wl, "end") || fmt_word_eq(w, wl, "elif") ||
-                            fmt_word_eq(w, wl, "else") || fmt_word_eq(w, wl, "catch") ||
-                            fmt_word_eq(w, wl, "finally"))
-                        {
-                            leadDedented = true;
-                        }
-                        else if (fmt_word_eq(w, wl, "while"))
-                        {
-                            lineStartsWhile = true;
-                        }
+                        if (evCount < 256) { events[evCount].kind = EV_MID; events[evCount++].leading = true; }
                     }
-
-                    if (fmt_word_eq(w, wl, "then"))
+                    else if (atLineStart && fmt_word_eq(w, wl, "while"))
                     {
-                        lineHasThen = true;
-                        delta++;
+                        lineStartsWhile = true;
                     }
-                    else if (fmt_word_eq(w, wl, "do"))
-                    {
-                        delta++;
-                    }
-                    else if (fmt_word_eq(w, wl, "try"))
-                    {
-                        lineHasTry = true;
-                    }
-                    else if (fmt_word_eq(w, wl, "catch"))
-                    {
-                        lineHasCatch = true;
-                    }
-                    else if (fmt_word_eq(w, wl, "else"))
-                    {
-                        lineHasElse = true;
-                    }
-                    else if (fmt_word_eq(w, wl, "finally"))
-                    {
-                        lineHasFinally = true;
-                    }
+                    if (fmt_word_eq(w, wl, "then")) { lineHasThen = true; if (evCount < 256) { events[evCount].kind = EV_OPEN; events[evCount++].leading = false; } }
+                    else if (fmt_word_eq(w, wl, "do")) { if (evCount < 256) { events[evCount].kind = EV_OPEN; events[evCount++].leading = false; } }
+                    else if (fmt_word_eq(w, wl, "try")) lineHasTry = true;
+                    else if (fmt_word_eq(w, wl, "catch")) lineHasCatch = true;
+                    else if (fmt_word_eq(w, wl, "else")) lineHasElse = true;
+                    else if (fmt_word_eq(w, wl, "finally")) lineHasFinally = true;
                     else if (fmt_word_eq(w, wl, "end"))
                     {
-                        delta--;
+                        if (evCount < 256) { events[evCount].kind = EV_CLOSE; events[evCount++].leading = atLineStart; }
+                        continue; /* keep atLineStart true so `end);` also dedents trailing closers */
                     }
                 }
                 atLineStart = false;
@@ -602,45 +548,50 @@ static char *krb_format_source(const char *rawSrc)
             k++;
         }
 
-        /* `try`, `catch`, `else`, `finally` without `then` still open a block (+1) */
-        if (lineHasTry && !lineHasThen) delta++;
-        if (lineHasCatch && !lineHasThen) delta++;
-        if (lineHasElse && !lineHasThen) delta++;
-        if (lineHasFinally && !lineHasThen) delta++;
+        if (lineHasTry && !lineHasThen && evCount < 256) { events[evCount].kind = EV_OPEN; events[evCount++].leading = false; }
+        if (lineHasCatch && !lineHasThen && evCount < 256) { events[evCount].kind = EV_OPEN; events[evCount++].leading = false; }
+        if (lineHasElse && !lineHasThen && evCount < 256) { events[evCount].kind = EV_OPEN; events[evCount++].leading = false; }
+        if (lineHasFinally && !lineHasThen && evCount < 256) { events[evCount].kind = EV_OPEN; events[evCount++].leading = false; }
 
-        /* `do then ... while (...);` closes the `do` block when `while` has no `then` */
-        bool isDoWhileClose = (lineStartsWhile && !lineHasThen);
-        if (isDoWhileClose)
+        if (lineStartsWhile && !lineHasThen)
         {
-            leadDedented = true;
-            delta--;
+            int popped = (indentTop > 0) ? indentStack[--indentTop] : 0;
+            indent -= popped;
+            if (indent < 0) indent = 0;
         }
 
-        /* Compute print indent for this line */
-        int preDedent = leadClosers + (leadDedented ? 1 : 0);
-        int lineIndent = indent - preDedent;
-        if (lineIndent < 0)
-            lineIndent = 0;
+        int idx = 0;
+        while (idx < evCount && events[idx].leading)
+        {
+            int popped = (indentTop > 0) ? indentStack[--indentTop] : 0;
+            indent -= popped;
+            if (indent < 0) indent = 0;
+            idx++;
+        }
 
-        for (int s = 0; s < lineIndent * 4; s++)
+        for (int s = 0; s < indent * 4; s++)
             fb_push(&out, ' ');
         fb_append_n(&out, line, tLen);
         fb_push(&out, '\n');
 
-        /* Advance indent for next line */
-        if (leadDedented && !isDoWhileClose && !(lineHasElse || lineHasCatch || lineHasFinally || lineHasThen))
+        int lineOpens = 0;
+        for (; idx < evCount; idx++)
         {
-            /* `end` line already decremented via `delta` */
+            if (events[idx].kind == EV_OPEN)
+            {
+                int step = (lineOpens == 0) ? 1 : 0;
+                lineOpens++;
+                if (indentTop < 512) indentStack[indentTop++] = step;
+                indent += step;
+            }
+            else if (events[idx].kind == EV_CLOSE)
+            {
+                int popped = (indentTop > 0) ? indentStack[--indentTop] : 0;
+                indent -= popped;
+                if (indent < 0) indent = 0;
+                if (lineOpens > 0) lineOpens--;
+            }
         }
-        indent += delta;
-        /* `elif`, `else`, `catch`, `finally` closed the previous sibling (-1) and opened their own (+1) -> net 0,
-           so subtract the 1 implicit close since `delta` only saw their open (+1) */
-        if (leadDedented && (lineHasElse || lineHasCatch || lineHasFinally || (lineHasThen && !isDoWhileClose && strncmp(line, "elif", 4) == 0)))
-        {
-            indent--;
-        }
-        if (indent < 0)
-            indent = 0;
     }
 
     /* Strip trailing extra blank lines, keep single final newline */

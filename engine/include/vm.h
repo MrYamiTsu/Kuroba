@@ -120,9 +120,6 @@ void krb_push(KrbValue value);
 KrbValue krb_pop(void);
 KrbValue krb_peek(int distance);
 
-// Native function registration
-void krb_define_native(const char* name, NativeFn function);
-
 // Bytecode execution
 InterpretResult krb_interpret_source(const char* source);
 
