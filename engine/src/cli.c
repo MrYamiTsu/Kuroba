@@ -5,6 +5,7 @@
 #include <sys/stat.h>
 #ifdef _WIN32
 #include <io.h>
+#include <direct.h>
 #else
 #include <dirent.h>
 #endif
@@ -781,6 +782,257 @@ static int run_test_target(const char *target)
     return allFailed == 0 ? 0 : 1;
 }
 
+/* ============================================================================
+ * Project Scaffolder (`kuroba init [name] [--web]`)
+ * ============================================================================ */
+
+static void cli_mkdir_p(const char *path)
+{
+    if (!path || !path[0] || strcmp(path, ".") == 0)
+        return;
+    char tmp[1024];
+    snprintf(tmp, sizeof(tmp), "%s", path);
+    size_t len = strlen(tmp);
+    while (len > 1 && (tmp[len - 1] == '/' || tmp[len - 1] == '\\'))
+        tmp[--len] = '\0';
+    for (size_t i = 1; i < len; i++)
+    {
+        if (tmp[i] == '/' || tmp[i] == '\\')
+        {
+#ifdef _WIN32
+            if (i == 2 && tmp[1] == ':')
+                continue;
+#endif
+            char saved = tmp[i];
+            tmp[i] = '\0';
+#ifdef _WIN32
+            _mkdir(tmp);
+#else
+            mkdir(tmp, 0755);
+#endif
+            tmp[i] = saved;
+        }
+    }
+#ifdef _WIN32
+    _mkdir(tmp);
+#else
+    mkdir(tmp, 0755);
+#endif
+}
+
+static void cli_write_file(const char *path, const char *content, bool force, int *created, int *skipped)
+{
+    struct stat st;
+    if (!force && stat(path, &st) == 0)
+    {
+        printf("  \x1b[33m[SKIP]\x1b[0m   %s (already exists)\n", path);
+        (*skipped)++;
+        return;
+    }
+    FILE *f = fopen(path, "wb");
+    if (!f)
+    {
+        fprintf(stderr, "  \x1b[31m[ERROR]\x1b[0m  failed to write %s\n", path);
+        return;
+    }
+    fwrite(content, 1, strlen(content), f);
+    fclose(f);
+    printf("  \x1b[32m[CREATE]\x1b[0m %s\n", path);
+    (*created)++;
+}
+
+typedef struct {
+    const char *name;
+    bool tplWeb;
+    bool tplKdat;
+    bool tplLib;
+    bool noTest;
+    bool noGit;
+    bool force;
+} InitOpts;
+
+static int run_init_target(const InitOpts *opt)
+{
+    bool isCurrentDir = (opt->name == NULL || strcmp(opt->name, ".") == 0);
+    const char *root = isCurrentDir ? "." : opt->name;
+    const char *projName = isCurrentDir ? "kuroba-app" : opt->name;
+    const char *slash = strrchr(projName, '/');
+    const char *bslash = strrchr(projName, '\\');
+    if (bslash && (!slash || bslash > slash)) slash = bslash;
+    if (slash && slash[1]) projName = slash + 1;
+
+    if (!isCurrentDir)
+        cli_mkdir_p(root);
+
+    int created = 0, skipped = 0;
+    const char *kindLabel = opt->tplWeb && opt->tplKdat ? "web+kdat" :
+                            opt->tplWeb ? "web" :
+                            opt->tplLib ? "lib" :
+                            opt->tplKdat ? "kdat" : "cli";
+    printf("\x1b[36mkuroba init:\x1b[0m scaffolding %s project \"%s\"...\n\n", kindLabel, projName);
+
+    const char *gitignoreContent =
+        ".env\n"
+        "*.log\n"
+        "saves/*.tmp\n";
+
+    const char *testContent =
+        "import Std ~Test;\n"
+        "\n"
+        "Test.run(\"sanity check\", function ~() then\n"
+        "    ivar nums = [3, 1, 2];\n"
+        "    nums.sort();\n"
+        "    Test.assertEq(nums[0], 1);\n"
+        "    Test.assertEq(nums.count(), 3);\n"
+        "end);\n"
+        "\n"
+        "Test.summary();\n";
+
+    const char *kdatDbContent =
+        "namespace Db;\n"
+        "\n"
+        "import Std.Data ~Kdat;\n"
+        "import Std.IO ~(Dir, File);\n"
+        "\n"
+        "iconst DATA_DIR = \"saves\";\n"
+        "iconst DB_PATH = \"saves/store.kdat\";\n"
+        "Dir.create(DATA_DIR);\n"
+        "\n"
+        "function loadStore() then\n"
+        "    if (!File.exists(DB_PATH)) return { items: [] };\n"
+        "    return Kdat.read(DB_PATH);\n"
+        "end\n"
+        "\n"
+        "function saveStore(ivar data) then\n"
+        "    return Kdat.write(DB_PATH, data, \"v1:store\");\n"
+        "end\n"
+        "\n"
+        "export ~(loadStore, saveStore);\n";
+
+    if (opt->tplWeb)
+    {
+        char pServer[1024], pIndex[1024], pEnv[1024];
+        snprintf(pServer, sizeof(pServer), "%s/server", root);
+        snprintf(pIndex, sizeof(pIndex), "%s/server/index.krb", root);
+        snprintf(pEnv, sizeof(pEnv), "%s/.env", root);
+        cli_mkdir_p(pServer);
+
+        char webIndex[1280];
+        snprintf(webIndex, sizeof(webIndex),
+            "import Web ~Server;\n"
+            "import Std ~(Process, Term);\n"
+            "%s\n"
+            "Process.Env.load(\".env\");\n"
+            "\n"
+            "iconst app = Server.create();\n"
+            "app.cors(\"*\");\n"
+            "app.logger();\n"
+            "\n"
+            "app.onError(function ~(ivar err, ivar req, ivar res) then\n"
+            "    pasteLn(Term.red(~\"[{err.name}] {err.message} on {req.path}\"));\n"
+            "    res.status(500).json({ error: \"Internal Server Error\" });\n"
+            "end);\n"
+            "\n"
+            "app.get(\"/api/health\", function ~(ivar req, ivar res) then\n"
+            "    res.json({ ok: TRUE, app: \"%s\", ip: req.ip });\n"
+            "end);\n"
+            "\n"
+            "iconst~Int PORT = Process.Env.get(\"PORT\", 4056);\n"
+            "app.listen(PORT, function ~() then\n"
+            "    pasteLn(Term.green(~\"%s -> http://localhost:{PORT}\"));\n"
+            "end);\n",
+            opt->tplKdat ? "import Db;\n" : "", projName, projName);
+
+        cli_write_file(pIndex, webIndex, opt->force, &created, &skipped);
+        if (opt->tplKdat)
+        {
+            char pDb[1024];
+            snprintf(pDb, sizeof(pDb), "%s/server/db.krb", root);
+            cli_write_file(pDb, kdatDbContent, opt->force, &created, &skipped);
+        }
+        cli_write_file(pEnv, "PORT=4056\n", opt->force, &created, &skipped);
+    }
+    else if (opt->tplLib)
+    {
+        char pLib[1024], pMod[1024];
+        snprintf(pLib, sizeof(pLib), "%s/lib", root);
+        snprintf(pMod, sizeof(pMod), "%s/lib/index.krb", root);
+        cli_mkdir_p(pLib);
+
+        char libContent[512];
+        snprintf(libContent, sizeof(libContent),
+            "namespace Core;\n"
+            "\n"
+            "function greet(ivar name = \"world\") then\n"
+            "    return ~\"Hello from %s, {name}!\";\n"
+            "end\n"
+            "\n"
+            "export ~greet;\n",
+            projName);
+
+        cli_write_file(pMod, libContent, opt->force, &created, &skipped);
+    }
+    else if (opt->tplKdat)
+    {
+        char pMain[1024];
+        snprintf(pMain, sizeof(pMain), "%s/main.krb", root);
+        const char *kdatMain =
+            "import Std.Data ~Kdat;\n"
+            "import Std.IO ~Dir;\n"
+            "\n"
+            "Dir.create(\"saves\");\n"
+            "iconst path = \"saves/data.kdat\";\n"
+            "Kdat.write(path, { ok: TRUE, version: 1, items: [1, 2, 3] }, \"v1:demo\");\n"
+            "pasteLn(~\"Meta: {Kdat.meta(path)}\");\n"
+            "pasteLn(Kdat.read(path));\n";
+        cli_write_file(pMain, kdatMain, opt->force, &created, &skipped);
+    }
+    else
+    {
+        char pMain[1024];
+        snprintf(pMain, sizeof(pMain), "%s/main.krb", root);
+        char mainContent[512];
+        snprintf(mainContent, sizeof(mainContent),
+            "import Std ~(Term, Time);\n"
+            "\n"
+            "iconst APP_NAME = \"%s\";\n"
+            "\n"
+            "pasteLn(Term.green(~\"Welcome to {APP_NAME}!\"));\n"
+            "pasteLn(~\"Started at {Time.iso()}\");\n",
+            projName);
+        cli_write_file(pMain, mainContent, opt->force, &created, &skipped);
+    }
+
+    if (!opt->noTest)
+    {
+        char pTests[1024], pTestFile[1024];
+        snprintf(pTests, sizeof(pTests), "%s/tests", root);
+        snprintf(pTestFile, sizeof(pTestFile), "%s/tests/main.test.krb", root);
+        cli_mkdir_p(pTests);
+        cli_write_file(pTestFile, testContent, opt->force, &created, &skipped);
+    }
+    if (!opt->noGit)
+    {
+        char pGitignore[1024];
+        snprintf(pGitignore, sizeof(pGitignore), "%s/.gitignore", root);
+        cli_write_file(pGitignore, gitignoreContent, opt->force, &created, &skipped);
+    }
+
+    printf("\n\x1b[32mkuroba init:\x1b[0m %d file(s) created, %d skipped.\n", created, skipped);
+    printf("Next steps:\n");
+    if (!isCurrentDir)
+        printf("  cd %s\n", root);
+    if (opt->tplWeb)
+        printf("  krb server/index.krb\n");
+    else if (opt->tplLib)
+        printf("  krb lib/index.krb\n");
+    else
+        printf("  krb main.krb\n");
+    if (!opt->noTest)
+        printf("  krb tests\n");
+    return 0;
+}
+
 int krb_cli_run(int argc, char *argv[])
 {
     int argIdx = 1;
@@ -805,11 +1057,45 @@ int krb_cli_run(int argc, char *argv[])
             printf("  (no args)                  Start the interactive REPL shell\n");
             printf("  <file.krb>                 Execute the specified script\n");
             printf("  <file.test.krb | dir>      Auto-detect and run *.test.krb unit tests\n");
+            printf("  init [-cli|-web|-kdat|-lib] [-no-test] [-no-git] [-force] [name]\n");
+            printf("                             Scaffold a new Kuroba project\n");
             printf("  fmt <file.krb | dir>       Format Kuroba source files (add --check for CI)\n");
             printf("  --no-warnings              Disable non-fatal compiler and runtime warnings\n");
             printf("  -v, --version              Show language version\n");
             printf("  -h, --help                 Show this help message\n");
             return 0;
+        }
+        if (strcmp(argv[argIdx], "init") == 0)
+        {
+            InitOpts opt;
+            memset(&opt, 0, sizeof(opt));
+            for (int i = argIdx + 1; i < argc; i++)
+            {
+                const char *a = argv[i];
+                if (strcmp(a, "-web") == 0 || strcmp(a, "--web") == 0)
+                    opt.tplWeb = true;
+                else if (strcmp(a, "-kdat") == 0 || strcmp(a, "--kdat") == 0)
+                    opt.tplKdat = true;
+                else if (strcmp(a, "-lib") == 0 || strcmp(a, "--lib") == 0)
+                    opt.tplLib = true;
+                else if (strcmp(a, "-cli") == 0 || strcmp(a, "--cli") == 0)
+                    ; /* default */
+                else if (strcmp(a, "-no-test") == 0 || strcmp(a, "--no-test") == 0)
+                    opt.noTest = true;
+                else if (strcmp(a, "-no-git") == 0 || strcmp(a, "--no-git") == 0)
+                    opt.noGit = true;
+                else if (strcmp(a, "-force") == 0 || strcmp(a, "--force") == 0)
+                    opt.force = true;
+                else if (a[0] == '-')
+                {
+                    fprintf(stderr, "\x1b[31mkuroba init: error:\x1b[0m unknown option \"%s\"\n", a);
+                    fprintf(stderr, "Available options: -cli, -web, -kdat, -lib, -no-test, -no-git, -force\n");
+                    return 1;
+                }
+                else
+                    opt.name = a;
+            }
+            return run_init_target(&opt);
         }
         if (strcmp(argv[argIdx], "fmt") == 0 || strcmp(argv[argIdx], "--fmt") == 0)
         {

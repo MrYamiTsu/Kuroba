@@ -748,5 +748,7 @@ window.__krbI18nRegister('de', 'docs', {
   "docs.std.str.padend": "Füllt das Ende von <code>s</code> mit <code>pad</code> (Standard Leerzeichen) bis auf <code>len</code> Zeichen auf.",
   "docs.std.str.isblank": "Gibt <code>TRUE</code> zurück, wenn <code>val</code> <code>NULL</code>, leer oder nur Whitespace ist.",
   "docs.web.srv.m4c": "Registriert einen globalen Fehler-Handler <code>function~(err, req, res)</code>, wenn eine Route oder Middleware einen Fehler wirft. Standardmäßig wird nach <code>stderr</code> geloggt und der Client erhält ein generisches <code>500</code>-JSON.",
-  "docs.ifSingle.p": "Komplexe Bedingungen erfordern Klammern (einfache Flags wie <code>if running then</code> oder <code>if !running then</code> nicht). Einzeilige Guards mit einer einzelnen Anweisung funktionieren ohne <code>then</code>/<code>end</code> (<code>if (cond) return;</code>):"
+  "docs.ifSingle.p": "Komplexe Bedingungen erfordern Klammern (einfache Flags wie <code>if running then</code> oder <code>if !running then</code> nicht). Einzeilige Guards mit einer einzelnen Anweisung funktionieren ohne <code>then</code>/<code>end</code> (<code>if (cond) return;</code>):",
+  "docs.cli.tools.h": "Integrierte CLI-Befehle (<code>krb init</code> &amp; <code>krb fmt</code>)",
+  "docs.cli.tools.p": "Nutze <code>krb init</code> für neue Projekte mit kombinierbaren Flags (<code>-cli</code>, <code>-web</code>, <code>-kdat</code>, <code>-lib</code>, <code>-no-test</code>, <code>-no-git</code>, <code>-force</code>) und <code>krb fmt</code> zum Formatieren von <code>.krb</code>-Dateien (4 Leerzeichen, Listen &lt; 16 Zeichen einzeilig, <code>--check</code> für CI):"
 });

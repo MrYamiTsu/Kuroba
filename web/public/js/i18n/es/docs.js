@@ -748,5 +748,7 @@ window.__krbI18nRegister('es', 'docs', {
   "docs.std.str.padend": "Rellena el final de <code>s</code> con <code>pad</code> (espacio por defecto) hasta <code>len</code> caracteres.",
   "docs.std.str.isblank": "Devuelve <code>TRUE</code> si <code>val</code> es <code>NULL</code>, vacía o solo espacios en blanco.",
   "docs.web.srv.m4c": "Registra un manejador global de errores <code>function~(err, req, res)</code> invocado cuando una ruta o middleware lanza un error. Por defecto, se registra en <code>stderr</code> y el cliente recibe un <code>500</code> JSON genérico.",
-  "docs.ifSingle.p": "Las condiciones complejas requieren paréntesis (un flag simple como <code>if running then</code> o <code>if !running then</code> no los necesita). Las guardas de una sola sentencia pueden escribirse en una línea sin <code>then</code>/<code>end</code> (<code>if (cond) return;</code>):"
+  "docs.ifSingle.p": "Las condiciones complejas requieren paréntesis (un flag simple como <code>if running then</code> o <code>if !running then</code> no los necesita). Las guardas de una sola sentencia pueden escribirse en una línea sin <code>then</code>/<code>end</code> (<code>if (cond) return;</code>):",
+  "docs.cli.tools.h": "Comandos CLI integrados (<code>krb init</code> y <code>krb fmt</code>)",
+  "docs.cli.tools.p": "Usa <code>krb init</code> para crear proyectos listos con flags combinables (<code>-cli</code>, <code>-web</code>, <code>-kdat</code>, <code>-lib</code>, <code>-no-test</code>, <code>-no-git</code>, <code>-force</code>), y <code>krb fmt</code> para formatear archivos <code>.krb</code> (4 espacios, listas &lt; 16 chars en 1 línea, <code>--check</code> para CI):"
 });

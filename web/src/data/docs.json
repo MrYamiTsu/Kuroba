@@ -269,6 +269,21 @@
           "type": "code",
           "lang": "kuroba",
           "code": "pasteLn(\"Arguments received: \" + args.count());\n\nfor (ivar i, param in args) then\n    pasteLn(\"Arg #\" + i + \": \" + param);\nend\n\nif (args.count() > 0) then\n    if (args[0] == \"--help\" || args[0] == \"-h\") then\n        pasteLn(\"Displaying script manual...\");\n    end\nend"
+        },
+        {
+          "type": "h3",
+          "html": "Built-in CLI Commands (<code>krb init</code> &amp; <code>krb fmt</code>)",
+          "i18n": "docs.cli.tools.h"
+        },
+        {
+          "type": "p",
+          "html": "Use <code>krb init</code> to scaffold ready-to-run projects with composable flags (<code>-cli</code>, <code>-web</code>, <code>-kdat</code>, <code>-lib</code>, <code>-no-test</code>, <code>-no-git</code>, <code>-force</code>), and <code>krb fmt</code> to format <code>.krb</code> files (4-space indent, lists under 16 chars kept on one line, <code>--check</code> for CI):",
+          "i18n": "docs.cli.tools.p"
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "code": "# Scaffold a new project\nkrb init my-app\nkrb init -web -kdat my-api\nkrb init -lib -no-git my-pkg\n\n# Format files or check formatting in CI\nkrb fmt server/\nkrb fmt --check server/"
         }
       ]
     },

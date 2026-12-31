@@ -748,5 +748,7 @@ window.__krbI18nRegister('fr', 'docs', {
   "docs.std.str.padend": "Complète la fin de <code>s</code> avec <code>pad</code> (espace par défaut) jusqu'à <code>len</code> caractères.",
   "docs.std.str.isblank": "Retourne <code>TRUE</code> si <code>val</code> est <code>NULL</code>, vide ou uniquement des espaces.",
   "docs.web.srv.m4c": "Enregistre un gestionnaire d'erreurs global <code>function~(err, req, res)</code> appelé lorsqu'une route ou un middleware lève une erreur. Par défaut, les erreurs sont loguées sur <code>stderr</code> et le client reçoit un <code>500</code> JSON générique.",
-  "docs.ifSingle.p": "Les conditions complexes exigent des parenthèses (un simple flag comme <code>if running then</code> ou <code>if !running then</code> n'en a pas besoin). Les gardes d'une seule instruction peuvent s'écrire sur une ligne sans <code>then</code>/<code>end</code> (<code>if (cond) return;</code>) :"
+  "docs.ifSingle.p": "Les conditions complexes exigent des parenthèses (un simple flag comme <code>if running then</code> ou <code>if !running then</code> n'en a pas besoin). Les gardes d'une seule instruction peuvent s'écrire sur une ligne sans <code>then</code>/<code>end</code> (<code>if (cond) return;</code>) :",
+  "docs.cli.tools.h": "Commandes CLI intégrées (<code>krb init</code> &amp; <code>krb fmt</code>)",
+  "docs.cli.tools.p": "Utilise <code>krb init</code> pour générer des projets prêts à lancer avec des flags combinables (<code>-cli</code>, <code>-web</code>, <code>-kdat</code>, <code>-lib</code>, <code>-no-test</code>, <code>-no-git</code>, <code>-force</code>), et <code>krb fmt</code> pour formater tes fichiers <code>.krb</code> (4 espaces, listes &lt; 16 chars sur 1 ligne, <code>--check</code> pour la CI) :"
 });
