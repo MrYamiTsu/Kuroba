@@ -159,9 +159,12 @@ typedef struct Loop
 static Loop *currentExprLoop = NULL;
 
 static bool lastRangeWasOpenHi = false;
+static bool inSingleLineIf = false;
 
 static void warn_if_unreachable(const char *afterKw)
 {
+    if (inSingleLineIf)
+        return;
     TokenType t = parser.current.type;
     if (t != TOKEN_END && t != TOKEN_ELSE && t != TOKEN_ELIF && t != TOKEN_CATCH &&
         t != TOKEN_FINALLY && t != TOKEN_CASE && t != TOKEN_WHILE && t != TOKEN_EOF)
@@ -2922,10 +2925,41 @@ static void if_statement(void)
     int exitJumps[64];
     int exitJumpCount = 0;
 
+    parse_condition();
+    if (!match(TOKEN_THEN))
+    {
+        int condLine = parser.previous.line;
+        TokenType t = parser.current.type;
+        if (t == TOKEN_EQUAL_EQUAL || t == TOKEN_BANG_EQUAL || t == TOKEN_LESS ||
+            t == TOKEN_LESS_EQUAL || t == TOKEN_GREATER || t == TOKEN_GREATER_EQUAL ||
+            t == TOKEN_AND_AND || t == TOKEN_OR_OR || t == TOKEN_IN)
+        {
+            error_at_current("Expected 'then' after condition (wrap complex conditions in parentheses).");
+            return;
+        }
+        if (parser.current.line != condLine)
+        {
+            error_at_current("Expected 'then' after condition (single-line 'if' must stay on one line).");
+            return;
+        }
+        int falseJump = emit_jump(OP_JUMP_IF_FALSE);
+        bool prevSingle = inSingleLineIf;
+        inSingleLineIf = true;
+        statement();
+        inSingleLineIf = prevSingle;
+        patch_jump(falseJump);
+        return;
+    }
+
+    bool firstBranch = true;
     do
     {
-        parse_condition();
-        consume(TOKEN_THEN, "Expected 'then' after condition (wrap complex conditions in parentheses).");
+        if (!firstBranch)
+        {
+            parse_condition();
+            consume(TOKEN_THEN, "Expected 'then' after condition (wrap complex conditions in parentheses).");
+        }
+        firstBranch = false;
         int falseJump = emit_jump(OP_JUMP_IF_FALSE);
 
         begin_scope();

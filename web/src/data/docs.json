@@ -664,9 +664,14 @@
           "i18n": "docs.t.146"
         },
         {
+          "type": "p",
+          "html": "Complex conditions require parentheses (single flags like <code>if running then</code> or <code>if !running then</code> do not). Single-statement guards can be written on one line without <code>then</code>/<code>end</code> (<code>if (cond) return;</code>):",
+          "i18n": "docs.ifSingle.p"
+        },
+        {
           "type": "code",
           "lang": "kuroba",
-          "code": "ivar score = 75;\n\nif (score == 100) then\n    pasteLn(\"Perfect score!\");\nelif (score >= 75) then\n    pasteLn(\"Good job!\");\nelse\n    pasteLn(\"Try again.\");\nend\n\nivar running = TRUE;\nif running then ~~ Single variable checks do not require parentheses\n    pasteLn(\"System operational.\");\nend"
+          "code": "ivar score = 75;\n\nif (score == 100) then\n    pasteLn(\"Perfect score!\");\nelif (score >= 75) then\n    pasteLn(\"Good job!\");\nelse\n    pasteLn(\"Try again.\");\nend\n\nivar running = TRUE;\nif running then ~~ Single flag checks do not require parentheses\n    pasteLn(\"System operational.\");\nend\n\n~~ Single-line guard without then/end (must stay on one line)\nif (score < 0) return;\nif !running return;"
         },
         {
           "type": "h3",

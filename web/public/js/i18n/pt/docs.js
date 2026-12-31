@@ -748,4 +748,5 @@ window.__krbI18nRegister('pt', 'docs', {
   "docs.std.str.padend": "Preenche o fim de <code>s</code> com <code>pad</code> (espaço por padrão) até <code>len</code> caracteres.",
   "docs.std.str.isblank": "Retorna <code>TRUE</code> se <code>val</code> for <code>NULL</code>, vazia ou apenas espaços.",
   "docs.web.srv.m4c": "Registra um handler global de erros <code>function~(err, req, res)</code> chamado quando qualquer rota ou middleware lança um erro. Por padrão, erros são logados em <code>stderr</code> e o cliente recebe um <code>500</code> JSON genérico.",
+  "docs.ifSingle.p": "Condições complexas exigem parênteses (flags simples como <code>if running then</code> ou <code>if !running then</code> não precisam). Guardas de uma única instrução podem ser escritas em uma linha sem <code>then</code>/<code>end</code> (<code>if (cond) return;</code>):"
 });
