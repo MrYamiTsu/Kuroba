@@ -222,5 +222,22 @@ window.__krbI18nRegister('pt', 'updates', {
   "updates.t.220": "Kuroba (KRB) • Criado por MrYamiTsu • Licença MIT",
   "updates.t.221": "Motor C99 Nativo &amp; Runtime WebAssembly • Zero Dependências Externas",
   "updates.expandAll": "Expandir todos os registros",
-  "updates.collapseAll": "Recolher registros antigos"
+  "updates.collapseAll": "Recolher registros antigos",
+  "updates.v113.filter": "v1.1.3 (Mais recente)",
+  "updates.v113.title": "Pacote <code>Web</code> Full-Stack, <code>Std.Data</code> unificado, <code>Std.Math</code> avançado e Módulos modernos",
+  "updates.v113.tag1": "★ Pacote Web nativo (8 módulos)",
+  "updates.v113.tag2": "Web.Socket RFC 6455 e Web.Dom",
+  "updates.v113.tag3": "Std.Data unificado (7 formatos)",
+  "updates.v113.tag4": "Math.Linear, Complex, Calc e Stats",
+  "updates.v113.tag5": "Imports preguiçosos, aliases e caminhos com pontos",
+  "updates.v113.tag6": "GC Mark-and-Sweep e strings multilinha",
+  "updates.v113.p1": "A fase 12 entrega o pacote full-stack <code>Web</code> sem dependências (8 submódulos C99 nativos, de servidores HTTP/1.1 e WebSockets RFC 6455 a segurança PBKDF2/JWT e DOM WASM), substitui <code>Std.Json</code> pelo kit unificado <code>Std.Data</code> (7 formatos), expande <code>Std.Math</code> com álgebra linear, complexos, cálculo e estatística, e moderniza o sistema de módulos com exports seletivos, imports sob demanda, aliases e caminhos aninhados.",
+  "updates.v113.f1.t": "Pacote <code>Web</code> Full-Stack nativo (8 submódulos)",
+  "updates.v113.f1.d": "Inclui <code>Web.Server</code> (HTTP/1.1, porta padrão <code>4056</code>, timeouts de socket), <code>Web.Route</code>, <code>Web.Client</code> (limite 32 MB), <code>Web.Socket</code> (RFC 6455 nativo + WASM), <code>Web.Security</code> (<code>Hash</code>, <code>Password</code> PBKDF2, <code>Jwt</code> HS256, <code>Base64</code>, CSPRNG), <code>Web.Url</code>, <code>Web.Store</code> (KV com TTL) e <code>Web.Dom</code> (WASM + DOM virtual, pilha de 2 MB).",
+  "updates.v113.f2.t": "<code>Std.Data</code> unificado e <code>Std.Math</code> avançado",
+  "updates.v113.f2.d": "<code>Std.Data</code> unificado cobrindo <code>Json</code>, <code>Csv</code>, <code>Toml</code>, <code>Xml</code>, <code>Yaml</code>, <code>MsgPack</code> e <code>Cbor</code> com autodetecção por extensão em <code>Data.read</code> / <code>Data.write</code>; além de <code>Math.Linear</code> (<code>Vec2</code>/<code>Vec3</code>, <code>Mat2</code>/<code>Mat3</code>/<code>Mat4</code>), <code>Math.Complex</code>, <code>Math.Calc</code> e <code>Math.Stats</code>.",
+  "updates.v113.f3.t": "Sistema de módulos moderno e resolução em cache",
+  "updates.v113.f3.d": "<code>export ~</code> seletivo e cabeçalhos <code>namespace</code> por arquivo, aliases <code>import ... as</code>, imports por caminho relativo direto (<code>import \"./...\"</code>), imports sob demanda (<code>?Mod</code> / <code>?Sub</code>), namespaces aninhados com pontos até profundidade 8 e índice de projeto em cache.",
+  "updates.v113.f4.t": "Strings multilinha, GC Mark-and-Sweep e upgrades do Playground",
+  "updates.v113.f4.d": "Strings com aspas triplas (<code>\"\"\"...\"\"\"</code> e <code>~\"\"\"...\"\"\"</code>) com auto-dedent, verificações estritas <code>is TRUE</code> / <code>is FALSE</code>, palavras reservadas sem aspas como chaves de Table, GC mark-and-sweep para scripts longos, modo VT no Windows + <code>clear(~)</code> e Playground com Load/Save, destaque de sintaxe e divisores redimensionáveis."
 });
